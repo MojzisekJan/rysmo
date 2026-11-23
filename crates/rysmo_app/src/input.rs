@@ -612,10 +612,10 @@ fn enter(app: &mut App3d) {
 fn shortcut_letter(event: &KeyboardInput) -> Option<char> {
     if let LogicalKey::Character(text) = &event.logical_key {
         let mut chars = text.chars();
-        if let Some(letter) = chars.next().filter(char::is_ascii_alphabetic) {
-            if chars.next().is_none() {
-                return Some(letter.to_ascii_lowercase());
-            }
+        if let Some(letter) = chars.next().filter(char::is_ascii_alphabetic)
+            && chars.next().is_none()
+        {
+            return Some(letter.to_ascii_lowercase());
         }
     }
     match event.key_code {
