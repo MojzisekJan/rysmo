@@ -17,6 +17,32 @@ package_web = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package_web)
 
 class ModuleCacheTest(unittest.TestCase):
+    def test_new_source_files_are_archived_and_mark_the_worktree_dirty(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def git(*args):
+                return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=root, check=True, capture_output=True)
+            git("init", "--quiet")
+            (root / ".gitignore").write_text("target/\n")
+            (root / "Cargo.toml").write_text("[workspace]\n")
+            git("add", ".")
+            git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
+            files, revision, dirty = package_web.source_inputs(root)
+            self.assertFalse(dirty)
+            (root / "crates/new/src").mkdir(parents=True)
+            (root / "crates/new/src/lib.rs").write_text("pub fn added() {}\n")
+            (root / "target").mkdir()
+            (root / "target/generated.bin").write_bytes(b"not source")
+            files, same_revision, dirty = package_web.source_inputs(root)
+            self.assertEqual(revision, same_revision)
+            self.assertTrue(dirty)
+            self.assertIn("crates/new/src/lib.rs", files)
+            self.assertNotIn("target/generated.bin", files)
+            git("add", "crates")
+            files, _, dirty = package_web.source_inputs(root)
+            self.assertTrue(dirty)
+            self.assertEqual(files.count("crates/new/src/lib.rs"), 1)
+
     def test_worker_graph_is_fingerprinted_and_missing_worker_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             dist = Path(directory)
@@ -102,7 +128,23 @@ class BuiltModuleTest(unittest.TestCase):
                 (root / "snippets/a.js").write_bytes(snippet)
                 (root / "rysmo-abc.js").write_text(imports + f" from './snippets/a.js?v={digest}';\n")
                 (root / "app.wasm").write_bytes(wasm)
-                (root / "index.html").write_text(f'<meta content="{len(wasm)}"><script src="rysmo-abc.js"></script>')
+                worker = root / "worker-fixture"
+                worker.mkdir(exist_ok=True)
+                (worker / "worker.mjs").write_text("export {};\n")
+                exports = ["import_model", "export_skp", "export_kmz", "export_3ds", "export_fbx"]
+                export_section = bytes([len(exports)]) + b"".join(
+                    bytes([len(name)]) + name.encode() + bytes([0, index]) for index, name in enumerate(exports)
+                )
+                worker_wasm = (
+                    empty_wasm + b"\x01\x04\x01\x60\0\0" + b"\x03\x06\x05\0\0\0\0\0"
+                    + bytes([7, len(export_section)]) + export_section
+                    + b"\x0a\x10\x05" + b"\x02\0\x0b" * 5
+                )
+                (worker / "rysmo_worker_bg.wasm").write_bytes(worker_wasm)
+                (root / "index.html").write_text(
+                    f'<meta content="{len(wasm)}"><meta name="rysmo-worker" content="worker-fixture/worker.mjs">'
+                    '<script src="rysmo-abc.js"></script>'
+                )
                 assets = {p.relative_to(root).as_posix(): {"bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                           for p in root.rglob("*") if p.is_file() and p.name != "build-info.json"}
                 (root / "build-info.json").write_text(json.dumps({"revision": "fixture", "tracked_changes": False, "assets": assets}))

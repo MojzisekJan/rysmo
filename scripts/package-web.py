@@ -114,10 +114,12 @@ def source_inputs(root=ROOT):
                 raise SystemExit("Invalid source manifest path")
         dirty = any(not (root / name).is_file() or hashlib.sha256((root / name).read_bytes()).hexdigest() != data["files"][name] for name in files)
         return files, data["revision"], dirty
-    files = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
+    files = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root
+    ).decode().split("\0")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root).returncode != 0
-    return sorted(filter(None, files)), revision, dirty
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], cwd=root))
+    return sorted(set(filter(None, files))), revision, dirty
 
 
 def main():
