@@ -21,6 +21,8 @@ impl Command {
             Command::AttachConnections { .. } => "Attach Connection Points",
             Command::FitParametric { .. } => "Fit Architectural Component",
             Command::SetParametric { .. } => "Edit Parametric Component",
+            Command::SetInstanceParametric { .. } => "Edit Component Instance Parameters",
+            Command::AttachParametric { .. } => "Attach Architectural Component",
             Command::SolidBoolean { operation, .. } => operation.name(),
             Command::ApplyTextDefaults { .. } => "Text Settings",
             Command::ApplyTextAppearance { .. } => "Text Appearance",

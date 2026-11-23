@@ -7,15 +7,20 @@ pub struct State {
     pub open: bool,
     spec: Spec,
     editing: Option<DefinitionId>,
+    editing_instance: Option<(Option<DefinitionId>, rysmo_model::InstanceId)>,
+    update_linked: bool,
     error: Option<String>,
     resize: Option<Resize>,
 }
 
+fn selected_instance(app: &App3d) -> Option<rysmo_model::InstanceId> {
+    match app.editor.selected().as_slice() {
+        [Element::Instance(id)] => Some(*id),
+        _ => None,
+    }
+}
 fn selected(app: &App3d) -> Option<DefinitionId> {
-    let id = match app.editor.selected().as_slice() {
-        [Element::Instance(id)] => *id,
-        _ => return None,
-    };
+    let id = selected_instance(app)?;
     let instance = app.editor.doc().def(app.editor.active_definition())?.instances.get(&id)?;
     app.editor.doc().definitions.get(&instance.definition)?.parametric.as_ref()?;
     Some(instance.definition)
@@ -29,6 +34,7 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
     let mut create = false;
     let mut update = false;
     let mut fit = false;
+    let mut attach = false;
     let fitting = {
         let mut instances =
             app.editor.selection().iter().filter_map(|e| if let Element::Instance(id) = e { Some(*id) } else { None });
@@ -36,15 +42,17 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
         let face = app.editor.selection().iter().find_map(|e| if let Element::Face(id) = e { Some(*id) } else { None });
         instance.zip(face).filter(|_| instances.next().is_none() && app.editor.selection().len() == 2)
     };
-    let response=crate::theme::window("Parametric components").vscroll(true).beside_model().open(&mut state.open).default_size(egui::vec2(420.,520.)).resizable(true).show(ctx,|ui| {
+    let response=crate::theme::window("Parametric components").vscroll(true).beside_model().open(&mut state.open).default_size(egui::vec2(460.,600.)).resizable(true).show(ctx,|ui| {
         ui.horizontal_wrapped(|ui| {
             for (label,spec) in [("Window",Spec::default()),("Door",Spec::Door{width:0.9,height:2.1,depth:0.12,frame:0.06,opening:0.}), ("Stairs",Spec::Stairs{width:1.,rise:0.18,tread:0.28,steps:12})] {
-                if ui.selectable_label(state.spec.name()==label,label).clicked() {state.spec=spec;state.editing=None;state.error=None;}
+                if ui.selectable_label(state.spec.name()==label,label).clicked() {state.spec=spec;state.editing=None;state.editing_instance=None;state.error=None;}
             }
         });
         if let Some(id)=selected && ui.button("Edit selected component").clicked()
             && let Some(spec)=app.editor.doc().definitions.get(&id).and_then(|d| d.parametric.clone()) {
-                state.spec=spec;state.editing=Some(id);state.error=None;
+                state.spec=spec;state.editing=Some(id);
+                state.editing_instance=selected_instance(app).map(|instance|(app.editor.active_definition(),instance));
+                state.error=None;
         }
         let length=|ui:&mut egui::Ui,label:&str,v:&mut f64| {
             ui.label(label);ui.add(crate::widgets::Number::new(v).speed(0.005).range(0.001..=1000.).suffix(" m"));ui.end_row();
@@ -57,15 +65,30 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
         });
         fit=ui.add_enabled(fitting.is_some(),egui::Button::new("Fit selected component to selected rectangle")).clicked();
         ui.small("Fitting makes the selected occurrence unique. Select one window/door and one rectangular face. A face is used as a fitting target, not cut automatically.");
+        attach=ui.add_enabled(fitting.is_some(),egui::Button::new("Attach to selected rectangle and cut opening"))
+            .on_hover_text("Centre a window/door at its local dimensions and align its front to the face. Scale must be 1 without mirroring. The host must surround the opening. Shared geometry is separated; one Undo restores placement and the host.").clicked();
+        ui.small("Attach creates a live opening. Oversized or overlapping openings are rejected.");
         let validation=state.spec.validate();
         if let Err(error)=&validation {ui.colored_label(egui::Color32::LIGHT_RED,error);}
         if let Some(error)=&state.error {ui.colored_label(egui::Color32::LIGHT_RED,error);}
-        ui.weak("Dimensions use local metres. Panes use ordinary face materials. Regeneration retains paint on matching generated parts; instance placement remains. Make Unique to edit only one copy.");
+        ui.separator();
+        ui.label("Apply parameter changes to");
+        ui.horizontal_wrapped(|ui| {
+            ui.radio_value(&mut state.update_linked,false,"Selected instance").on_hover_text("Separates shared component geometry in one Undo step. Copies of a shared parent still remain linked; make that parent unique first to isolate a nested occurrence.");
+            ui.radio_value(&mut state.update_linked,true,"All linked instances");
+        });
+        if app.editor.active_definition().is_some_and(|id|app.editor.doc().instance_count(id)>1) {
+            ui.weak("The active parent is shared. Make it unique to isolate a nested occurrence.");
+        }
+        ui.weak("Dimensions use local metres. Resize handles use the same scope. Matching part paint is retained; manual geometry edits are protected.");
         ui.horizontal_wrapped(|ui| {
             create=ui.add_enabled(validation.is_ok(),egui::Button::new("Place new component")).clicked();
             if let Some(id)=state.editing {
                 let count=app.editor.doc().instance_count(id);
-                update=ui.add_enabled(validation.is_ok() && app.editor.doc().definitions.contains_key(&id),egui::Button::new(if count==1 {"Update 1 instance".to_owned()} else {format!("Update {count} instances")})).clicked();
+                let current = selected == Some(id) && state.editing_instance == selected_instance(app).map(|instance|(app.editor.active_definition(),instance));
+                let label = if state.update_linked {if count==1 {"Update linked instance".to_owned()} else {format!("Update {count} linked instances")}} else {"Update selected instance".to_owned()};
+                update=ui.add_enabled(validation.is_ok() && current,egui::Button::new(label)).clicked();
+                if !current {ui.weak("Select the component being edited, or load another selection with Edit selected component.");}
             }
         });
     });
@@ -80,18 +103,39 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
             Err(error) => state.error = Some(error),
         }
     }
-    if fit && let Some((instance, face)) = fitting {
-        match app.editor.apply(Command::FitParametric { instance, face, make_unique: true }) {
+    if (fit || attach)
+        && let Some((instance, face)) = fitting
+    {
+        let command = if attach {
+            Command::AttachParametric { instance, face }
+        } else {
+            Command::FitParametric { instance, face, make_unique: true }
+        };
+        match app.editor.apply(command) {
             Ok(_) => {
                 state.editing = None;
+                state.editing_instance = None;
                 state.error = None;
             }
             Err(error) => state.error = Some(error.to_string()),
         }
     }
-    if update && let Some(definition) = state.editing {
-        match app.editor.apply(Command::SetParametric { definition, spec: state.spec.clone() }) {
-            Ok(_) => state.error = None,
+    if update
+        && let Some((owner, instance)) = state.editing_instance
+        && owner == app.editor.active_definition()
+        && selected_instance(app) == Some(instance)
+        && let Some(definition) = selected
+    {
+        let command = if state.update_linked {
+            Command::SetParametric { definition, spec: state.spec.clone() }
+        } else {
+            Command::SetInstanceParametric { instance, spec: state.spec.clone() }
+        };
+        match app.editor.apply(command) {
+            Ok(_) => {
+                state.editing = self::selected(app);
+                state.error = None;
+            }
             Err(error) => state.error = Some(error.to_string()),
         }
     }
@@ -102,6 +146,7 @@ struct Resize {
     definition: DefinitionId,
     instance: rysmo_model::InstanceId,
     revision: u64,
+    update_linked: bool,
     axis: usize,
     original: Spec,
     draft: Spec,
@@ -161,13 +206,12 @@ pub fn grips(ctx: &egui::Context, app: &mut App3d) {
         return;
     };
     let transform = app.editor.context_transform() * placement.transform;
-    if app
-        .features
-        .parametric
-        .resize
-        .as_ref()
-        .is_some_and(|r| r.definition != definition || r.instance != instance || r.revision != app.editor.revision())
-        || ctx.input(|i| i.key_pressed(egui::Key::Escape))
+    if app.features.parametric.resize.as_ref().is_some_and(|r| {
+        r.definition != definition
+            || r.instance != instance
+            || r.revision != app.editor.revision()
+            || r.update_linked != app.features.parametric.update_linked
+    }) || ctx.input(|i| i.key_pressed(egui::Key::Escape))
     {
         app.features.parametric.resize = None;
         return;
@@ -238,9 +282,14 @@ pub fn grips(ctx: &egui::Context, app: &mut App3d) {
                     },
                 );
                 response.on_hover_text(format!(
-                    "Drag {} ({:.3} m). Shared copies update; Undo reverts.",
+                    "Drag {} ({:.3} m). {} Undo reverts.",
                     ["width", "depth / run", "height / rise"][axis],
-                    size[axis]
+                    size[axis],
+                    if app.features.parametric.update_linked {
+                        "All linked references update."
+                    } else {
+                        "Selected instance updates."
+                    }
                 ))
             });
         let rect = response.response.rect;
@@ -254,6 +303,7 @@ pub fn grips(ctx: &egui::Context, app: &mut App3d) {
                 definition,
                 instance,
                 revision: app.editor.revision(),
+                update_linked: app.features.parametric.update_linked,
                 axis,
                 original: spec.clone(),
                 draft: spec.clone(),
@@ -275,9 +325,16 @@ pub fn grips(ctx: &egui::Context, app: &mut App3d) {
     }
     if let Some(next) = commit {
         app.features.parametric.resize = None;
-        match app.editor.apply(Command::SetParametric { definition, spec: next.clone() }) {
+        let command = if app.features.parametric.update_linked {
+            Command::SetParametric { definition, spec: next.clone() }
+        } else {
+            Command::SetInstanceParametric { instance, spec: next.clone() }
+        };
+        match app.editor.apply(command) {
             Ok(_) => {
                 app.features.parametric.spec = next;
+                app.features.parametric.editing = selected(app);
+                app.features.parametric.editing_instance = Some((app.editor.active_definition(), instance));
                 app.features.parametric.error = None;
             }
             Err(error) => app.features.parametric.error = Some(error.to_string()),
@@ -288,3 +345,7 @@ pub fn grips(ctx: &egui::Context, app: &mut App3d) {
 pub fn cancel_resize(app: &mut App3d) {
     app.features.parametric.resize = None;
 }
+
+#[cfg(test)]
+#[path = "parametric_tests.rs"]
+mod tests;

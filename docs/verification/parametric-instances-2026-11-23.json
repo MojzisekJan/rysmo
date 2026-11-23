@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-23",
+  "base_revision": "499d90a",
+  "state": "Verified before commit; base_revision identifies the preceding committed snapshot.",
+  "implemented": [
+    "SetInstanceParametric separates shared geometry only when parameters actually change and multiple definition references exist. One Editor transaction includes uniqueness and regeneration.",
+    "Parametric panel and resize handles share Selected instance / All linked instances scope. Selected instance is the default. Changing selection or editing context disables the old panel draft.",
+    "Architectural fitting uses actual target edges and accepts in-plane rotated rectangles. Height follows the edge closest to projected local model Z.",
+    "AttachParametric centres a window or door on an editable rectangular host at local dimensions, separates shared geometry as needed, sets the local X/Z insertion plane and enables a validated live single-face opening.",
+    "Parameter changes validate attached openings. Invalid dimensions, edited source geometry, oversized or overlapping openings fail atomically. Unglue heals the effective host."
+  ],
+  "checks": {
+    "command": "cargo test --locked --profile portable -p rysmo_model -p rysmo_app -p rysmo_io -p rysmo_worker --lib",
+    "rysmo_model": {
+      "passed": 370,
+      "ignored": 2
+    },
+    "rysmo_app": {
+      "passed": 247,
+      "ignored": 5
+    },
+    "rysmo_io": {
+      "passed": 143,
+      "ignored": 0
+    },
+    "rysmo_worker": {
+      "passed": 3,
+      "ignored": 0
+    },
+    "strict_clippy": "cargo clippy --locked --profile portable -p rysmo_model -p rysmo_app -p rysmo_io --all-targets -- -D warnings passed.",
+    "web_target": "cargo check --locked --offline --target wasm32-unknown-unknown --profile web-release -p rysmo_app -p rysmo_worker passed. Existing manifest warnings about repository and the getrandom feature dependency remain.",
+    "egui": "Three headless egui event tests click real panel controls and scroll controls into view. Tests cover selected-instance and shared updates with Undo, stale-selection rejection and explicit attachment.",
+    "native_persistence": "Save/Open retains isolated parameters and the live opening. Unglue and Undo after reopening restore the expected host surface."
+  },
+  "test_coverage": [
+    "Rotated rectangular target corners and dimensions.",
+    "One-instance edits preserve other copies and placement, with one-step Undo/Redo.",
+    "Identical parameters do not allocate a new definition or add history.",
+    "Manual geometry changes reject regeneration without orphan definitions or leaked IDs.",
+    "Attachment retains the native host mesh, centres the component, separates shared geometry and restores metadata through Undo/Redo.",
+    "Attached resizing updates the opening and rejects out-of-host geometry atomically.",
+    "Overlapping attachment, scaled and mirrored instances fail without changing the document.",
+    "Nested edits preserve shared-parent semantics; a component parent remains shared."
+  ],
+  "limits": [
+    "This is parameter editing through automatic definition separation, not a formula or constraint engine.",
+    "Copies of a shared parent remain linked. Make the parent unique first to isolate one nested world occurrence.",
+    "Attachment requires one editable rectangular face and a unit-scale, non-mirrored parametric window or door.",
+    "Attachment resets front orientation and insertion axes to the architectural local X/Z plane; it keeps the existing local dimensions.",
+    "Opening must lie strictly inside one host face and cannot overlap another opening. It does not cut through a thick wall.",
+    "No new full release link, manual desktop GUI session or real-browser runtime validation was performed for this batch. Existing release artifacts predate these changes and require rebuilding before publication.",
+    "No renderer/framework port was started. The current application still uses Bevy and egui."
+  ],
+  "source_sha256": {
+    "crates/rysmo_model/src/command/types.rs": "acdca00ff10c8bfffef6be7ef5a02b82ce44f3a0e6c497f18b471b04368ab52a",
+    "crates/rysmo_model/src/command/labels.rs": "86e5ef673b9a7591dd9a178e16b35cd21b140f58c0021da92afcd8aa0a30ee25",
+    "crates/rysmo_model/src/command/execute.rs": "59b750a3329ec367857d9130fd1d214839c211b90bd8d3ed51884d2b5ba2dc76",
+    "crates/rysmo_model/src/parametric_edit.rs": "dac4427d3ca23105350b945f04f1a5152c2b56a5df62ed7f61c837c13452fd3e",
+    "crates/rysmo_app/src/features/parametric.rs": "0bf33cd6156a13eed3bbbb149599f5e80268bc010f0ab54071b06043e4437289",
+    "crates/rysmo_app/src/features/parametric_tests.rs": "a5090b6256d7031735b3e262e4955814f4322528f2d7272893c5599d223f1f55",
+    "crates/rysmo_io/src/architectural_attachment_tests.rs": "d5a137c08ac46175406890c04f445dfec614db50b63cebeb37f1ba64f138493b"
+  }
+}

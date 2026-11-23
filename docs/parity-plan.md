@@ -52,8 +52,15 @@ remain deferred by the user's earlier decision. Native Blender files are exclude
 
 - [ ] Audit built-in tools against real modelling tasks, including inference locks,
   precise numeric entry, nested editing, mirrored components and cancellation.
-- [ ] Extend existing component parameters/attributes with safe expressions,
-  instance overrides and dimension constraints where useful. This is not a promise
+- [x] Add direct selected-instance parameter editing with automatic uniqueness,
+  shared-edit scope, resize-handle scope and stale-selection protection.
+- [x] Fit architectural components to in-plane rotated rectangles and attach
+  windows/doors to rectangular hosts with validated live single-face openings.
+  Checks and limits are in [component verification](verification/parametric-instances-2026-11-23.json).
+- [ ] Include these component workflows in the next full release build and manual
+  desktop/browser validation; current GUI event checks are headless.
+- [ ] Extend existing component parameters/attributes with safe expressions
+  and dimension constraints where useful. This is not a promise
   to execute another application's component scripts or formulas unchanged.
 - [ ] Improve attached components/openings and regeneration diagnostics without
   overwriting manual edits. Cover shared definitions and Undo/Redo.

@@ -92,6 +92,16 @@ pub enum Command {
         definition: DefinitionId,
         spec: crate::parametric::Spec,
     },
+    /// Edit one instance in the active definition, separating shared geometry as needed.
+    SetInstanceParametric {
+        instance: InstanceId,
+        spec: crate::parametric::Spec,
+    },
+    /// Centre a local-size architectural component on a rectangular host and cut a live opening.
+    AttachParametric {
+        instance: InstanceId,
+        face: FaceId,
+    },
     SolidBoolean {
         left: InstanceId,
         right: InstanceId,

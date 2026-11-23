@@ -42,14 +42,35 @@ Collections contain up to 256 assets and 32 MiB of native model source.
 Model → Parametric components creates windows, doors and stairs in local metres.
 Windows expose dimensions, frame thickness and column count. Doors add an opening
 angle; stairs expose width, rise, tread and step count. Panes are editable ordinary
-geometry; assign glass through materials. These components do not automatically
-cut openings in surrounding walls.
+geometry; assign glass through materials. Creation and fitting do not cut walls;
+the explicit attachment action below creates a live single-face opening.
 
 Select an instance, open Edit selected component, adjust its parameters and Update.
-Shared instances regenerate together in one Undo step; Make Unique isolates a
-copy. Regeneration preserves front/back paint, UVs and hidden state on matching
+Choose Selected instance to separate shared component geometry automatically,
+or All linked instances to regenerate the definition references together. Both
+are one Undo step. Resize handles use the same scope. Copies of a shared parent
+remain linked: make the parent unique first to isolate a nested occurrence.
+Changing selection disables the old draft until it is loaded explicitly. Regeneration preserves front/back paint, UVs and hidden state on matching
 generated parts. Instance paint and transforms remain. Components with manual geometry changes or added annotations
 are rejected rather than overwriting those additions.
+
+Select one window or door and one editable rectangular face. Fit selected
+component to selected rectangle resizes it to that rectangle, including in-plane
+rotation. The height follows the target edge closest to projected model Z.
+
+Attach to selected rectangle and cut opening centres the component on the face
+at its existing local dimensions, aligns its front and separates shared geometry
+when needed. Unit scale without mirroring is required. Set dimensions through
+parameters before attaching a scaled copy. The rectangular host must surround
+the complete opening, with no touching or overlapping cut. Attachment sets the
+architectural insertion plane to local X/Z and enables glue/cutting on this
+component definition. It preserves the native host mesh and component paint.
+Only one face is cut; this is not a through-wall boolean operation.
+
+Changing parameters validates attached openings again. An invalid or overlapping
+opening rejects the whole edit, including any temporary unique definition and
+reserved IDs. Unglue or removing the component heals the host. Undo/Redo and
+native Save/Open retain the attachment and isolated parameter values.
 
 ## Scaled drawings
 

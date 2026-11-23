@@ -147,6 +147,47 @@ impl Command {
                 target.glued_to = None;
                 out.created = vec![Element::Instance(instance)];
             }
+            Command::AttachParametric { instance, face } => {
+                let transform = crate::parametric_edit::attachment(doc, def, instance, face)?;
+                let definition = doc.def(def).unwrap().instances[&instance].definition;
+                if doc.instance_count(definition) > 1 {
+                    make_unique(doc, def, instance)?;
+                }
+                let definition = doc.def(def).unwrap().instances[&instance].definition;
+                let settings = &mut doc.def_mut(Some(definition)).unwrap().component;
+                settings.insertion_axes = rysmo_math::DrawingAxes::new(DVec3::ZERO, DVec3::X, DVec3::Z)
+                    .expect("orthonormal architectural insertion axes");
+                settings.glue = crate::components::GlueMode::Any;
+                settings.cut_opening = true;
+                let target = doc.def_mut(def).unwrap().instances.get_mut(&instance).unwrap();
+                target.transform = transform;
+                target.glued_to = Some(face);
+                out.created = vec![Element::Instance(instance)];
+            }
+            Command::SetInstanceParametric { instance, spec } => {
+                let definition = doc
+                    .def(def)
+                    .unwrap()
+                    .instances
+                    .get(&instance)
+                    .ok_or_else(|| CommandError::Invalid("Choose a component in the active editing context".into()))?
+                    .definition;
+                let previous = doc
+                    .definitions
+                    .get(&definition)
+                    .and_then(|definition| definition.parametric.as_ref())
+                    .ok_or_else(|| CommandError::Invalid("Choose a parametric component".into()))?;
+                if previous == &spec {
+                    out.changed = false;
+                } else {
+                    if doc.instance_count(definition) > 1 {
+                        make_unique(doc, def, instance)?;
+                    }
+                    let definition = doc.def(def).unwrap().instances[&instance].definition;
+                    out.changed = Command::SetParametric { definition, spec }.run(doc, def)?.changed;
+                    out.created = vec![Element::Instance(instance)];
+                }
+            }
             Command::SetParametric { definition, spec } => {
                 let previous = doc
                     .definitions
