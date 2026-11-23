@@ -91,7 +91,7 @@ test('worker dispatches native Open after initialization and reports parse failu
     const messages = [], calls = [];
     const self = { postMessage: message => messages.push(message) };
     const context = vm.createContext({ self });
-    const bridge = new vm.SyntheticModule(['default', 'open_native', 'import_model', 'export_skp'], function () {
+    const bridge = new vm.SyntheticModule(['default', 'open_native', 'import_model', 'export_skp', 'export_kmz', 'export_3ds', 'export_fbx'], function () {
         this.setExport('default', async () => { calls.push('init'); });
         this.setExport('open_native', text => {
             calls.push(text);
@@ -99,7 +99,19 @@ test('worker dispatches native Open after initialization and reports parse failu
             return '["document","camera"]';
         });
         this.setExport('import_model', () => { throw Error('wrong operation'); });
-        this.setExport('export_skp', () => { throw Error('wrong operation'); });
+        this.setExport('export_skp', () => ({
+            take_bytes: () => new Uint8Array([83, 75]), warnings: () => '[]',
+            packaged: () => false, free: () => calls.push('free-skp'),
+        }));
+        this.setExport('export_kmz', () => new Uint8Array([80, 75]));
+        this.setExport('export_3ds', () => ({
+            take_bytes: () => new Uint8Array([77, 77]), warnings: () => '["precision"]',
+            packaged: () => false, free: () => calls.push('free'),
+        }));
+        this.setExport('export_fbx', () => ({
+            take_bytes: () => new Uint8Array([75, 70]), warnings: () => '["baked"]',
+            packaged: () => true, free: () => calls.push('free-fbx'),
+        }));
     }, { context });
     const worker = new vm.SourceTextModule(await readFile(new URL('../crates/rysmo_worker/worker.mjs', import.meta.url), 'utf8'), { context });
     await worker.link(() => bridge); await worker.evaluate();
@@ -108,4 +120,46 @@ test('worker dispatches native Open after initialization and reports parse failu
     assert.equal(messages[0].document, '["document","camera"]');
     await self.onmessage({ data: { kind: 'open', document: 'invalid' } });
     assert.match(messages[1].error, /invalid geometry/);
+    await self.onmessage({ data: { kind: 'kmz', document: '{}', name: 'Model', placement: '{}' } });
+    assert.deepEqual([...messages[2].bytes], [80, 75]);
+    await self.onmessage({ data: { kind: '3ds', document: '{}' } });
+    assert.deepEqual([...messages[3].bytes], [77, 77]);
+    assert.equal(messages[3].warnings, '["precision"]');
+    assert.equal(messages[3].packaged, false);
+    assert.equal(calls.at(-1), 'free');
+    await self.onmessage({ data: { kind: 'export', document: '{}', version: 2017 } });
+    assert.deepEqual([...messages[4].bytes], [83, 75]);
+    assert.equal(messages[4].packaged, false);
+    assert.equal(calls.at(-1), 'free-skp');
+    await self.onmessage({ data: { kind: 'fbx', document: '{}' } });
+    assert.deepEqual([...messages[5].bytes], [75, 70]);
+    assert.equal(messages[5].packaged, true);
+    assert.equal(messages[5].warnings, '["baked"]');
+    assert.equal(calls.at(-1), 'free-fbx');
+});
+
+test('model format jobs preserve their format and cancellation drops late FBX bytes', async () => {
+    const { api, workers } = await fixture();
+    const first = api.start_model('first', 'fbx');
+    assert.equal(workers[0].data.kind, 'fbx');
+    api.cancel_job(first);
+    const next = api.start_model('next', '3ds');
+    workers[0].onmessage({ data: { bytes: [99], packaged: true } });
+    assert.equal(api.poll_job(next), null);
+    workers[1].onmessage({ data: { bytes: [77, 77], packaged: false, warnings: '[]' } });
+    assert.deepEqual(api.poll_job(next).bytes, [77, 77]);
+});
+
+test('KMZ jobs retain explicit placement and cancellation isolates late downloads', async () => {
+    const { api, workers } = await fixture();
+    const first = api.start_kmz('model', 'Site', '{"longitude":14.42}');
+    assert.equal(workers[0].data.kind, 'kmz');
+    assert.equal(workers[0].data.name, 'Site');
+    assert.equal(workers[0].data.placement, '{"longitude":14.42}');
+    api.cancel_job(first);
+    const current = api.start_kmz('new', 'Other site', '{}');
+    workers[0].onmessage({ data: { bytes: [99] } });
+    assert.equal(api.poll_job(current), null);
+    workers[1].onmessage({ data: { bytes: [80, 75] } });
+    assert.deepEqual(api.poll_job(current).bytes, [80, 75]);
 });

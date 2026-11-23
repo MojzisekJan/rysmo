@@ -40,6 +40,14 @@ export function start_export(document, version) {
     return start({ kind: 'export', document, version });
 }
 
+export function start_kmz(document, name, placement) {
+    return start({ kind: 'kmz', document, name, placement });
+}
+
+export function start_model(document, format) {
+    return start({ kind: format, document });
+}
+
 export function poll_job(id) {
     const job = jobs.get(id);
     if (!job) return { error: 'Conversion job is no longer available.' };

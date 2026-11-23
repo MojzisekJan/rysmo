@@ -5,6 +5,8 @@ use wasm_bindgen::{JsCast, JsValue, prelude::wasm_bindgen};
 extern "C" {
     fn start_import(name: &str, bytes: &[u8], scale: Option<f64>, z_up: bool, segments: u32) -> f64;
     fn start_export(document: &str, version: u32) -> f64;
+    fn start_kmz(document: &str, name: &str, placement: &str) -> f64;
+    fn start_model(document: &str, format: &str) -> f64;
     fn start_open(document: &str) -> f64;
     fn poll_job(id: f64) -> JsValue;
     fn cancel_job(id: f64);
@@ -59,6 +61,34 @@ impl Job {
         })
     }
 
+    pub fn kmz(doc: &rysmo_model::Document, name: &str, placement: rysmo_io::kmz::Placement) -> Result<Self, String> {
+        let document = serde_json::to_string(doc).map_err(|error| error.to_string())?;
+        let placement = serde_json::to_string(&placement).map_err(|error| error.to_string())?;
+        Ok(Self(start_kmz(&document, name, &placement)))
+    }
+
+    pub fn poll_bytes(&self) -> Option<Result<Vec<u8>, String>> {
+        self.poll().map(|result| export_bytes(&result?))
+    }
+
+    pub fn model(doc: &rysmo_model::Document, format: &str) -> Result<Self, String> {
+        let document = serde_json::to_string(doc).map_err(|error| error.to_string())?;
+        Ok(Self(start_model(&document, format)))
+    }
+
+    pub fn poll_model(&self) -> Option<Result<rysmo_io::bundle::Download, String>> {
+        self.poll().map(|result| {
+            let value = result?;
+            let warnings =
+                serde_json::from_str(&string_field(&value, "warnings")?).map_err(|error| error.to_string())?;
+            let packaged = js_sys::Reflect::get(&value, &"packaged".into())
+                .ok()
+                .and_then(|v| v.as_bool())
+                .ok_or("Missing export bundle flag.")?;
+            Ok(rysmo_io::bundle::Download { bytes: export_bytes(&value)?, packaged, warnings })
+        })
+    }
+
     pub fn poll_import(&self) -> Option<Result<rysmo_io::import::Imported, String>> {
         self.poll().map(|result| {
             let value = result?;
@@ -73,13 +103,17 @@ impl Job {
             let value = result?;
             let warnings =
                 serde_json::from_str(&string_field(&value, "warnings")?).map_err(|error| error.to_string())?;
-            let bytes = js_sys::Reflect::get(&value, &"bytes".into()).map_err(|_| "Missing export bytes.")?;
-            if !bytes.is_instance_of::<js_sys::Uint8Array>() {
-                return Err("Invalid export bytes.".into());
-            }
-            Ok(rysmo_io::skp::Export { bytes: js_sys::Uint8Array::new(&bytes).to_vec(), warnings })
+            Ok(rysmo_io::skp::Export { bytes: export_bytes(&value)?, warnings })
         })
     }
+}
+
+fn export_bytes(value: &JsValue) -> Result<Vec<u8>, String> {
+    let bytes = js_sys::Reflect::get(value, &"bytes".into()).map_err(|_| "Missing export bytes.")?;
+    if !bytes.is_instance_of::<js_sys::Uint8Array>() {
+        return Err("Invalid export bytes.".into());
+    }
+    Ok(js_sys::Uint8Array::new(&bytes).to_vec())
 }
 
 fn string_field(value: &JsValue, key: &str) -> Result<String, String> {

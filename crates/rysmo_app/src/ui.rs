@@ -848,6 +848,13 @@ pub fn menus(ui: &mut egui::Ui, app: &mut App3d) {
                 ("glTF (.glb)...", files::export_glb),
                 ("SKP (.skp)...", |app: &mut App3d| app.features.skp.open = true),
                 ("COLLADA (.dae)...", files::export_collada),
+                ("KMZ (.kmz)...", |app: &mut App3d| app.features.kmz.open = true),
+                ("3D Studio (.3ds)...", |app: &mut App3d| {
+                    crate::features::model_export::open(app, crate::features::model_export::Format::ThreeDs)
+                }),
+                ("FBX (.fbx)...", |app: &mut App3d| {
+                    crate::features::model_export::open(app, crate::features::model_export::Format::Fbx)
+                }),
                 ("DXF (.dxf)...", files::export_dxf),
             ] {
                 if menu::button(ui, g::EXPORT, label, "").clicked() {

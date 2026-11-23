@@ -14,6 +14,9 @@ material surface controls and nested solid operations. Editable workflows add li
 operations, component connections and attributes, section hatching, document tabs
 and multi-viewport drawing sheets. See [editable workflows](docs/editable-workflows.md) and
 [editor workflows and limits](docs/editor-expansion.md).
+Model export formats, including FBX static scenes, KMZ geographic packages and legacy 3DS, are listed in
+[model exports](docs/export-formats.md). Planned improvements are tracked in the
+[modelling and documentation roadmap](docs/parity-plan.md).
 
 ## Run the desktop editor
 

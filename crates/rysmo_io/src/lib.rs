@@ -5,6 +5,8 @@
 //! - [`obj`]: Wavefront OBJ export with an MTL file.
 //! - [`gltf`]: binary glTF (`.glb`) export.
 //! - [`collada`]: COLLADA (`.dae`) with texture companions.
+//! - [`kmz`]: KML geographic placement with packaged COLLADA and textures.
+//! - [`three_ds`]: legacy 3DS triangle meshes with companion textures.
 //! - [`dxf`]: ASCII DXF 3D faces and loose lines.
 //! - [`print`]: STL and 3MF for 3D printing, and a printability check.
 //!
@@ -15,17 +17,21 @@
 
 pub mod archive;
 pub mod atomic;
+pub mod bundle;
 pub mod collada;
 pub mod collection;
 pub mod drawing;
 pub mod dxf;
 mod exchange;
+pub mod fbx;
 pub mod gltf;
 pub mod import;
+pub mod kmz;
 pub mod native;
 pub mod obj;
 pub mod print;
 pub mod skp;
+pub mod three_ds;
 
 pub use native::{load, save};
 

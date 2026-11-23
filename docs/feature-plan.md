@@ -7,6 +7,7 @@ Scene animation and spatial decorative freehand remain out of scope.
 
 Performance findings, measurements and the next optimization priorities are in
 [editor performance](performance.md).
+The next development scope is in the [modelling and documentation roadmap](parity-plan.md).
 
 - [x] Model/underlay import: OBJ, embedded GLB and ASCII 2D DXF, units and axis
   controls, explicit diagnostics, transactional placement and bounded input work.

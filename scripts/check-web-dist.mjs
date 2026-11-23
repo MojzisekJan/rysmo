@@ -62,7 +62,7 @@ if (workerPath) {
   assert.ok(info.assets[workerWasm], "Worker WASM is absent from the package manifest");
   const workerBinary = await WebAssembly.compile(await readFile(path.join(root, workerWasm)));
   const exports = WebAssembly.Module.exports(workerBinary).map(item => item.name);
-  assert.ok(exports.includes("import_model") && exports.includes("export_skp"), "Worker conversion exports are missing");
+  assert.ok(["import_model", "export_skp", "export_kmz", "export_3ds", "export_fbx"].every(name => exports.includes(name)), "Worker conversion exports are missing");
   workerWasmBytes = info.assets[workerWasm].bytes;
 }
 console.log(JSON.stringify({

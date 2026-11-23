@@ -42,6 +42,8 @@ fn update(
         || preparing.is_some_and(|preparing| preparing.busy())
         || highlighting.is_some_and(|highlighting| highlighting.busy())
         || app.features.skp.busy()
+        || app.features.kmz.busy()
+        || app.features.model_export.busy()
         || app.features.import.as_ref().is_some_and(|draft| draft.busy());
     *tail = tail.saturating_sub(1);
     let wait = if app.mcp.is_some() { Duration::from_millis(50) } else { Duration::from_secs(1) };

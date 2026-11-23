@@ -1,6 +1,6 @@
 [package]
 name = "rysmo_io"
-description = "Rysmo native files and SKP, OBJ, glTF, COLLADA, DXF, STL and 3MF export"
+description = "Rysmo native files and SKP, OBJ, glTF, COLLADA, KMZ, 3DS, DXF, STL and 3MF export"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -22,6 +22,7 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 crc32fast = "1"
 web-time = "1"
 skpwright = "=0.6.1"
+fbxcel = { version = "=0.9.0", default-features = false, features = ["writer"] }
 
 [lints]
 workspace = true

@@ -227,8 +227,12 @@ These preferences belong to the application, not the model or undo history.
 
 Auto-save writes a recovery snapshot to IndexedDB, including the camera, and does
 not mark the model saved or overwrite a user-selected file. Use Save to write or
-download `.rysmo`. This setting is currently browser-only; native recovery and
-additional interchange exporters are not implemented.
+download `.rysmo`. This setting is currently browser-only; native recovery
+is not implemented. Model interchange formats and their limits
+are listed in [model exports](export-formats.md). KMZ, 3DS and FBX preparation use the same
+isolated conversion worker as SKP; closing the export window discards the job.
+FBX uses a binary 7.4 writer with compressed geometry arrays. Textured FBX/3DS
+output downloads a ZIP with all referenced images.
 
 The web build defaults to one Cargo job to limit peak memory during the WASM release link. Set `CARGO_BUILD_JOBS` explicitly to use more jobs on a larger build host. Native builds keep Cargo's normal defaults.
 
@@ -275,6 +279,15 @@ bytes, about 27.1 MiB, or 9.8 MiB with gzip. The upload package is
 `target/web/rysmo-web.zip`, with `index.html` at its root, the GPL source archive
 and build metadata. Its exact size and revision are in `target/web/build-report.json`.
 No upload or publication was performed.
+
+The 2026-11-23 KMZ/3DS follow-up completed a full application/worker release build
+and real Chromium file-input/download checks. Its current measurements and
+validation boundaries are in [exchange verification](verification/3ds-export-2026-11-23.json).
+The source archive includes tracked files and new non-ignored files, with a hash
+manifest. Untracked additions mark the build dirty too; they must not disappear
+from the bundled source merely because they have not been staged in Git. Build
+outputs remain excluded through `.gitignore`. This fixes incomplete source bundles
+when preparing a local development build with new Rust modules.
 
 After building, run the optional static package check with Node.js:
 
@@ -364,3 +377,11 @@ The bridge checks document/text alignment before any write. Texts and file handl
 are captured before queuing, and a browser that cannot clone handles still retries
 without handles. This removes nested JSON encoding of document strings; it does
 not eliminate WASM string copying or IndexedDB storage work.
+
+The FBX follow-up uses the same isolated worker for static binary 7.4 export.
+The main WASM increased by 2,175 bytes, or 329 bytes with gzip, relative to the
+KMZ/3DS snapshot. The worker grew from 6,217,671 to 6,610,242 bytes. The writer does
+not run in the rendering WASM instance. Native/browser textured and untextured
+outputs, stale edit results, format/project switching and actual worker termination
+were checked in Chromium. Details and remaining destination-application limits
+are in [FBX verification](verification/fbx-export-2026-11-23.json).

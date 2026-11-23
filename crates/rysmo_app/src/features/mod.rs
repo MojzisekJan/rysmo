@@ -4,7 +4,9 @@ pub mod data_files;
 pub mod drawing;
 pub mod hatches;
 pub mod imports;
+pub mod kmz;
 pub mod library;
+pub mod model_export;
 pub mod parametric;
 pub mod photo;
 pub mod procedures;
@@ -29,6 +31,8 @@ pub struct State {
     pub procedures: procedures::State,
     pub sheets: sheets::State,
     pub skp: skp::State,
+    pub kmz: kmz::State,
+    pub model_export: model_export::State,
 }
 pub fn panels(ctx: &bevy_egui::egui::Context, app: &mut crate::state::App3d) {
     imports::panel(ctx, app);
@@ -42,6 +46,8 @@ pub fn panels(ctx: &bevy_egui::egui::Context, app: &mut crate::state::App3d) {
     procedures::panel(ctx, app);
     sheets::panel(ctx, app);
     skp::panel(ctx, app);
+    kmz::panel(ctx, app);
+    model_export::panel(ctx, app);
 }
 pub fn remember<R>(app: &mut crate::state::App3d, response: &Option<bevy_egui::egui::InnerResponse<Option<R>>>) {
     if let Some(response) = response {

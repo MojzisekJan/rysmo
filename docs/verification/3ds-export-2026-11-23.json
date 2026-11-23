@@ -1,0 +1,376 @@
+{
+  "date": "2026-11-23",
+  "base_revision": "82c0057",
+  "implementation": "Local 3DS static mesh export with native/browser background preparation. KMZ work remains in the same uncommitted batch.",
+  "source_sha256": {
+    "crates/rysmo_io/src/three_ds.rs": "c42dd00358314793711f481fd23e2b87300e44b3dc3c80b6cbeddb43865eb598",
+    "crates/rysmo_io/src/three_ds/tests.rs": "0bfa4d932527fa7903b4e28fcf0ee1d03ce48a3553fc6013efdb40d736a764ee",
+    "crates/rysmo_app/src/features/three_ds.rs": "d3d358273abe93f8842a416286f3898ce6270d1e94c0ca79c9c6536f44923f05",
+    "crates/rysmo_worker/src/lib.rs": "3d5610d95ef25467d0203cc2aeb4e04a1a35d26117631f2dc0465a83ceaa35e7",
+    "crates/rysmo_worker/worker.mjs": "43b0ffc2e5bcca4c2688366a9c489c376de3a0b6049073bf9904e60ef3f489c6",
+    "scripts/verify-3ds-blender.py": "ae501cc3434742a85ee29c776d5ff62357561991462e82fd11be8f54fd5711a0",
+    "testdata/export-materials.rysmo": "e71df9775d6346cf2c542b0394bbf19fb8c657fd613c95749fdf89c52ae7e329",
+    "scripts/package-web.py": "c9b8e1f92f76aae190b398e7317c17af295ead57509fa4c40952c426e0975854",
+    "scripts/web-package.test.py": "fdd54897ef441cc48049454f1367fae0ef4e0090c7a402988650476e30615e32"
+  },
+  "checks": {
+    "rust_io_library": "137 passed",
+    "rust_worker_library": "3 passed",
+    "rust_app_library": "243 passed, 5 ignored",
+    "strict_clippy": "rysmo_app, rysmo_io, rysmo_worker all targets passed",
+    "javascript_worker": "6 passed",
+    "web_release": "Full app and isolated worker release builds and packaging passed; static module/export/asset checks passed.",
+    "browser_gui": "Chromium local production build; real file-input fallback, command search, prepare/save/download, project switching, close during preparation; passed. Native desktop GUI and File System Access API dialogs not tested.",
+    "python_package": "6 passed, including untracked source inclusion, dirty flags, ignored build outputs, staged additions and realistic worker export fixtures.",
+    "source_archive": "Verified all new codec/GUI modules, roadmap and test fixture in source.tar.gz and SOURCE-MANIFEST.json."
+  },
+  "independent_reader": [
+    {
+      "reader": "Blender 4.0.2 io_scene_3ds",
+      "source": "/home/jan/src/rysmo/target/3ds-verification-textured/model.3ds",
+      "mesh_count": 1,
+      "triangle_count": 12,
+      "expected_triangle_count": 12,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "expected_bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "images": [
+        {
+          "file": "t0000000.png",
+          "dimensions": [
+            300,
+            300
+          ],
+          "sha256": "22c58567a009ec47a42d3fb3ca5d6c79e5c3094209140af9c8f6b479e08319bb"
+        }
+      ],
+      "materials": [
+        {
+          "name": "m00000",
+          "rgba": [
+            0.9599999785423279,
+            0.949999988079071,
+            0.9200000166893005,
+            1.0
+          ]
+        },
+        {
+          "name": "m00001",
+          "rgba": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+      "success": true
+    },
+    {
+      "reader": "Blender 4.0.2 io_scene_3ds",
+      "source": "/home/jan/src/rysmo/target/3ds-verification-jpeg/model.3ds",
+      "mesh_count": 1,
+      "triangle_count": 12,
+      "expected_triangle_count": 12,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "expected_bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "images": [
+        {
+          "file": "t0000000.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "sha256": "9d772ad26d209dc70defcdc5f1d94d106ba5d2586fe25b43398a1d1858e9a8fe"
+        }
+      ],
+      "materials": [
+        {
+          "name": "m00000",
+          "rgba": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+      "success": true
+    },
+    {
+      "reader": "Blender 4.0.2 io_scene_3ds",
+      "source": "/home/jan/src/rysmo/target/3ds-verification-shared/model.3ds",
+      "mesh_count": 2,
+      "triangle_count": 24,
+      "expected_triangle_count": 24,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.227262496948242,
+          2.1907498836517334,
+          0.7953374981880188
+        ]
+      ],
+      "expected_bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.2272624999999997,
+          2.19075,
+          0.7953374999999999
+        ]
+      ],
+      "images": [],
+      "materials": [
+        {
+          "name": "m00000",
+          "rgba": [
+            0.9599999785423279,
+            0.949999988079071,
+            0.9200000166893005,
+            1.0
+          ]
+        }
+      ],
+      "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+      "success": true
+    },
+    {
+      "reader": "Blender 4.0.2 io_scene_3ds",
+      "source": "/home/jan/src/rysmo/target/3ds-verification-large/model.3ds",
+      "mesh_count": 3,
+      "triangle_count": 144000,
+      "expected_triangle_count": 144000,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          199.5,
+          239.5,
+          1.5
+        ]
+      ],
+      "expected_bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          199.49999999999991,
+          239.49999999999991,
+          1.5
+        ]
+      ],
+      "images": [],
+      "materials": [
+        {
+          "name": "m00000",
+          "rgba": [
+            0.8500000238418579,
+            0.15000000596046448,
+            0.6499999761581421,
+            1.0
+          ]
+        }
+      ],
+      "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+      "success": true
+    },
+    {
+      "reader": "Blender 4.0.2 io_scene_3ds",
+      "source": "/home/jan/src/rysmo/target/3ds-verification-materials/model.3ds",
+      "mesh_count": 1,
+      "triangle_count": 4,
+      "expected_triangle_count": 4,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "expected_bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "images": [],
+      "materials": [
+        {
+          "name": "m00000",
+          "rgba": [
+            1.0,
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "name": "m00001",
+          "rgba": [
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+      "success": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "target/3ds-verification-textured/model.3ds",
+      "bytes": 758,
+      "sha256": "d12ad1edab44c131073a5d6fb07ba9eeda5f642a0f8919b207e57b74e0bb4fcc"
+    },
+    {
+      "path": "target/3ds-verification-jpeg/model.3ds",
+      "bytes": 818,
+      "sha256": "bcc1bf47f7a6dbec7e9ab70d319954cd818eeb6255ef356d547590a33e8cb6ef"
+    },
+    {
+      "path": "target/3ds-verification-shared/model.3ds",
+      "bytes": 1007,
+      "sha256": "2cf9acb53da4e69914613e0fb8c3ebbe7838790277cb8c4bf0dcf4ced23c581c"
+    },
+    {
+      "path": "target/3ds-verification-large/model.3ds",
+      "bytes": 3936773,
+      "sha256": "273ddc3819e4788db01396369afc52414751128744536f4c8cf1635a94870af7"
+    },
+    {
+      "path": "target/3ds-verification-materials/model.3ds",
+      "bytes": 525,
+      "sha256": "338c7e54752956225153af2b22d92689f8bc0258c7412445e97b8e2a0e754a82"
+    }
+  ],
+  "reproduction": [
+    "cargo run --locked --offline --profile portable -p rysmo_io --example export_exchange -- input.skp output-directory",
+    "blender --background --factory-startup --python-exit-code 1 --python scripts/verify-3ds-blender.py -- output-directory"
+  ],
+  "limits": "Tested in Blender 4.0.2 only. No Autodesk application compatibility claim. Flat front-side materials and static flattened meshes, metres Z up, short generated ASCII names, 8.3 image names, 32-bit coordinates/UVs, integer-percent opacity; no loose lines, annotations, scene cameras or procedural editing data. Textured output is a ZIP with companions.",
+  "browser_gui": {
+    "fixture_sha256": "4cebcf22fbbb43b8b13e2799aa1aee80810e2f5822c613cdb740edf2456fe199",
+    "3ds_download_sha256": "abcb924a2afbba741b4aec4cba8448d2531c7831e4181693c73c6d5319004103",
+    "3ds_zip_bytes": 13563,
+    "3ds_matches_native_bytes": true,
+    "project_change_discards_old_export": true,
+    "kmz_placement_change_disables_stale_save": true,
+    "kmz_download": {
+      "coordinates": {
+        "longitude": "14.42",
+        "latitude": "50.08",
+        "altitude": "12",
+        "heading": "45"
+      },
+      "images": [
+        "texture-80-382dfbab.png"
+      ],
+      "texture_bytes_match_native": true,
+      "zip_crc_valid": true,
+      "bytes": 17239,
+      "sha256": "3ed1deaa5a09817567583e7e37ac243e258834170b0f8a132d1679043d615495"
+    },
+    "runtime": {
+      "workerCloses": [
+        {
+          "url": "http://127.0.0.1:8123/worker-6071daaaa3070832/worker.mjs",
+          "created": 1795446941265,
+          "closed": true,
+          "elapsed": 48
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "state": "Editor updates: 1.0 FPS\nEditor frame: 6399 / revision 1\nRoot instances: 1 / mesh entities: 2\nCamera synced: true / 3D scale: 100%\nModel: 0 faces / 0 edges\nTool: Select / welcome: false\nHistory: undo 0 / redo false / dirty false"
+    },
+    "screenshots": [
+      "target/interchange-web-qa/3ds-ready.png",
+      "target/interchange-web-qa/kmz-stale.png",
+      "target/interchange-web-qa/kmz-downloaded.png",
+      "target/interchange-web-qa/closed.png"
+    ]
+  },
+  "release_wasm_assets": {
+    "rysmo-d83c58494b3616d8_bg.wasm": {
+      "bytes": 30310068,
+      "sha256": "bf8169ec4a8a3707f77ff3e7f815d646b4fdf35e5c6e45bdf1fc18b579b55875"
+    },
+    "worker-6071daaaa3070832/rysmo_worker_bg.wasm": {
+      "bytes": 6217671,
+      "sha256": "ac7847a8cfbc6819a84a7bf0573a083651229eeb5bdbc0417fac8a85d623efaa"
+    }
+  },
+  "input_material_fixture": "testdata/export-materials.rysmo",
+  "packaging_fix": "Source enumeration includes non-ignored untracked files and marks such builds dirty. The previous tracked-only enumeration omitted the new codec modules. Static-check tests now include the required worker export fixture."
+}

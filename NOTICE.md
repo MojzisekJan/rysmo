@@ -45,3 +45,7 @@ by Kurt Granroth, under GPL-3.0-only. Its license is included in
 [docs/licenses/skpwright-GPL-3.0.txt](docs/licenses/skpwright-GPL-3.0.txt).
 The SKP interoperability fixtures retain the same license and have pinned source
 links and checksums in `crates/rysmo_io/tests/fixtures/skp/README.md`.
+
+FBX export uses [fbxcel 0.9.0](https://github.com/lo48576/fbxcel), copyright
+(C) 2018-2019 YOSHIOKA Takuma, under its MIT license option. The license is included
+in [docs/licenses/fbxcel-MIT.txt](docs/licenses/fbxcel-MIT.txt).

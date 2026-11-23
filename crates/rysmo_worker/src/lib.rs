@@ -31,13 +31,14 @@ pub fn import_model(
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
 #[must_use]
-pub struct SkpOutput {
+pub struct ExportOutput {
     bytes: Vec<u8>,
     warnings: String,
+    packaged: bool,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
-impl SkpOutput {
+impl ExportOutput {
     pub fn take_bytes(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.bytes)
     }
@@ -45,10 +46,14 @@ impl SkpOutput {
     pub fn warnings(&self) -> String {
         self.warnings.clone()
     }
+
+    pub fn packaged(&self) -> bool {
+        self.packaged
+    }
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
-pub fn export_skp(document: &str, version: u32) -> Result<SkpOutput, String> {
+pub fn export_skp(document: &str, version: u32) -> Result<ExportOutput, String> {
     let version = match version {
         2017 => rysmo_io::skp::Version::V2017,
         2026 => rysmo_io::skp::Version::V2026,
@@ -57,10 +62,41 @@ pub fn export_skp(document: &str, version: u32) -> Result<SkpOutput, String> {
     let doc: rysmo_model::Document = serde_json::from_str(document).map_err(|error| error.to_string())?;
     // Export validates the complete document, including hierarchy and geometry budgets.
     let result = rysmo_io::skp::export(&doc, version)?;
-    Ok(SkpOutput {
+    Ok(ExportOutput {
         bytes: result.bytes,
         warnings: serde_json::to_string(&result.warnings).map_err(|error| error.to_string())?,
+        packaged: false,
     })
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn export_3ds(document: &str) -> Result<ExportOutput, String> {
+    let doc: rysmo_model::Document = serde_json::from_str(document).map_err(|error| error.to_string())?;
+    let output = rysmo_io::three_ds::export(&doc)?.download()?;
+    Ok(ExportOutput {
+        bytes: output.bytes,
+        packaged: output.packaged,
+        warnings: serde_json::to_string(&output.warnings).map_err(|error| error.to_string())?,
+    })
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn export_fbx(document: &str) -> Result<ExportOutput, String> {
+    let doc: rysmo_model::Document = serde_json::from_str(document).map_err(|error| error.to_string())?;
+    let output = rysmo_io::fbx::export(&doc)?.download()?;
+    Ok(ExportOutput {
+        bytes: output.bytes,
+        packaged: output.packaged,
+        warnings: serde_json::to_string(&output.warnings).map_err(|error| error.to_string())?,
+    })
+}
+
+/// Encode a geographic model in the same isolated worker used for SKP conversion.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn export_kmz(document: &str, name: &str, placement: &str) -> Result<Vec<u8>, String> {
+    let doc: rysmo_model::Document = serde_json::from_str(document).map_err(|error| error.to_string())?;
+    let placement = serde_json::from_str(placement).map_err(|error| error.to_string())?;
+    rysmo_io::kmz::export(&doc, name, placement)
 }
 
 #[cfg(test)]
@@ -107,9 +143,22 @@ mod tests {
 
     #[test]
     fn invalid_jobs_return_errors() {
+        let document = serde_json::to_string(&rysmo_model::Document::new()).unwrap();
+        let placement = serde_json::to_string(&rysmo_io::kmz::Placement::default()).unwrap();
+        assert!(export_kmz(&document, "Model", &placement).unwrap().starts_with(b"PK"));
+        assert!(export_kmz("{}", "Model", &placement).is_err());
+        assert!(export_kmz(&document, "Model", "{}").is_err());
         assert!(import_model("bad.skp", b"invalid", None, false, 48).is_err());
         assert!(import_model("bad.obj", b"", Some(f64::NAN), false, 48).is_err());
         assert!(export_skp("{}", 2017).is_err());
         assert!(export_skp("{}", 2025).is_err());
+        assert!(export_3ds("{}").is_err());
+        assert!(export_fbx("{}").is_err());
+        let mut fbx = export_fbx(&document).unwrap();
+        assert!(fbx.take_bytes().starts_with(b"Kaydara FBX Binary"));
+        assert!(!fbx.packaged());
+        let mut output = export_3ds(&document).unwrap();
+        assert!(output.take_bytes().starts_with(b"MM"));
+        assert!(!output.packaged());
     }
 }

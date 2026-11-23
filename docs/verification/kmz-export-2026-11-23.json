@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-23",
+  "base_revision": "82c0057",
+  "implementation": "KMZ exporter and native/browser background preparation with explicit geographic placement; local uncommitted changes.",
+  "source_sha256": {
+    "crates/rysmo_io/src/kmz.rs": "36c4e7e013928e3aad13678dd315b5aeda7eaad9c5222c2eb76f77cc6311636e",
+    "crates/rysmo_app/src/features/kmz.rs": "fcbdd45f60544d78df4eb9abee341106f60872d43906432488a67ede65621e15",
+    "crates/rysmo_app/src/web_worker.rs": "b4c555619f92b169026d012ee4594228ebc69117da667a4c5d7421783fa87f69",
+    "crates/rysmo_app/src/web_worker.js": "eb6244167fa38982d996e1886aaa27620278af8b10c2e99d801131dc8fa77892",
+    "crates/rysmo_worker/src/lib.rs": "335390efa39d1d2c420ef80e98dcd19362d08f8ad6b3c4bd7f4696e8720c01d7",
+    "crates/rysmo_worker/worker.mjs": "1e233444b3af139ddf3d19fdf55ffc4906b67e2b4d0ae4980860ef6fccddb835",
+    "scripts/web-worker.test.mjs": "d153a3fcd7b278d8803e51710e153552bd99bae31cd180e8128ffe3c568fa028"
+  },
+  "checks": {
+    "rust_io_library": "134 passed",
+    "rust_worker_library": "3 passed",
+    "rust_app_library": "242 passed, 5 ignored",
+    "javascript_worker": "6 passed",
+    "strict_clippy": "rysmo_app, rysmo_io, rysmo_worker; all targets; passed",
+    "wasm_check": "rysmo_app and rysmo_worker; wasm32-unknown-unknown web-release; passed",
+    "formatting_and_diff": "passed",
+    "release_build": "Completed in the 3DS follow-up batch; previous checks remain the original KMZ snapshot.",
+    "gui_validation": "Browser follow-up completed; see followup_with_3ds_batch. Native GUI remains untested.",
+    "external_geographic_viewer": "not tested"
+  },
+  "independent_package_checks": [
+    {
+      "archive": "target/kmz-verification/model.kmz",
+      "bytes": 3403,
+      "sha256": "000d430311c378cd3c9bad215e564dba018ee38743b58c24810196be76a20b67",
+      "entries": [
+        "doc.kml",
+        "model.dae"
+      ],
+      "verified_images": [],
+      "triangles": 2,
+      "validation": "Python zipfile CRC checks, XML namespace/resource checks, COLLADA units/axis and Pillow image decoding",
+      "external_viewer": "not tested"
+    },
+    {
+      "archive": "target/kmz-verification-textured/model.kmz",
+      "bytes": 7060,
+      "sha256": "61462f91c710b465cacda2521ab1857e9d14b53d07dec4e98c4438e6b1865516",
+      "entries": [
+        "doc.kml",
+        "model.dae",
+        "texture-2-566504c4.png"
+      ],
+      "verified_images": [
+        "texture-2-566504c4.png"
+      ],
+      "triangles": 12,
+      "validation": "Python zipfile CRC checks, XML namespace/resource checks, COLLADA units/axis and Pillow image decoding",
+      "external_viewer": "not tested"
+    }
+  ],
+  "input_fixtures": [
+    {
+      "path": "crates/rysmo_io/tests/fixtures/skp/texture-2026.skp",
+      "sha256": "6bf2a8940b0ec3fa2020c21c43421d086724fed63f5f1704941737965426679b"
+    },
+    {
+      "path": "target/skp-corpus/2026-png-texture.skp",
+      "sha256": "15fbc0ef09121a3cc4fbd9a79d7e5b4b352cfa12d0de4b61d7c68bbd69bdf606"
+    }
+  ],
+  "reproduction": [
+    "cargo test --locked --offline --profile portable -p rysmo_io -p rysmo_worker --lib",
+    "cargo test --locked --offline --profile portable -p rysmo_app --lib",
+    "cargo clippy --locked --offline --profile portable -p rysmo_app -p rysmo_io -p rysmo_worker --all-targets -- -D warnings",
+    "cargo check --locked --offline --profile web-release --target wasm32-unknown-unknown -p rysmo_app -p rysmo_worker",
+    "node --experimental-vm-modules scripts/web-worker.test.mjs",
+    "cargo run --locked --offline --profile portable -p rysmo_io --example export_exchange -- input.skp output-directory"
+  ],
+  "limits": "COLLADA visibility/triangulation and front-side materials; no annotations, scenes or editable hierarchy. ZIP storage is uncompressed. Placement is session export state, not native geolocation. Browser serialization/result transfer still use the UI thread. Native closing discards the result but does not interrupt the running encoding thread.",
+  "additional_change": "Collapsed a pre-existing nested shortcut conditional flagged by Clippy 1.100, without changing keyboard layout behavior.",
+  "followup_with_3ds_batch": {
+    "verification": "3ds-export-2026-11-23.json",
+    "web_release": "Full release app/worker build and package checks passed.",
+    "browser_gui": "Chromium real input/download fallback passed. Edited placement, invalidated stale prepared bytes, prepared again and saved. Desktop GUI and File System Access API dialogs remain untested.",
+    "kmz_download": {
+      "coordinates": {
+        "longitude": "14.42",
+        "latitude": "50.08",
+        "altitude": "12",
+        "heading": "45"
+      },
+      "images": [
+        "texture-80-382dfbab.png"
+      ],
+      "texture_bytes_match_native": true,
+      "zip_crc_valid": true,
+      "bytes": 17239,
+      "sha256": "3ed1deaa5a09817567583e7e37ac243e258834170b0f8a132d1679043d615495"
+    },
+    "model_dirty_after_export": false,
+    "page_errors": [],
+    "console_errors": [],
+    "external_geographic_viewer": "not tested"
+  }
+}

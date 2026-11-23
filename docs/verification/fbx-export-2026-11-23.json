@@ -1,0 +1,860 @@
+{
+  "date": "2026-11-23",
+  "base_revision": "82c0057",
+  "implementation": "Binary FBX 7.4 static export with hierarchy, shared linear-transform/material variants, corner normals, UVs and local texture companions. Earlier KMZ/3DS changes remain in the same local batch.",
+  "source_sha256": {
+    "crates/rysmo_io/src/fbx/write.rs": "8150e3d0b5aef813916e500d694a7a91cccfabb6ab4d462618594d0e922f4dbf",
+    "crates/rysmo_io/src/fbx/mod.rs": "5015d6d1049373e8deaa062c2caf2735dc71fffc53d4310ec7b52a044958d878",
+    "crates/rysmo_io/src/fbx/images.rs": "66afcbedac6031e2f773a80405068053dbbf6625bb914693cb444a674d481afe",
+    "crates/rysmo_io/src/fbx/tests.rs": "2f4a6d48bef876edf2181836474d4ccc73546213431b7734d21bd926198f498e",
+    "crates/rysmo_io/src/fbx/collect.rs": "d968b81e2f5abd447bf6d24712e5bf083d0f4f1854dd5b3c298501b8225dadc9",
+    "crates/rysmo_io/src/bundle.rs": "3af3d0254a9995ff0bfea99efb7199057299d693a8b52c1b19b94d66c5f282f3",
+    "crates/rysmo_app/src/features/model_export.rs": "56ba0e3ebcc50af18f5c071f7f95fdf837a30e04df62a5638f2c5f2e584fec55",
+    "crates/rysmo_worker/src/lib.rs": "de3d686e3a533bf4153462e8130ab9d30b4555f78b1a70500e4d29fc10cce808",
+    "crates/rysmo_worker/worker.mjs": "23b5568bca61200c7a1016184321f17e3a8485f006b4fb757cfc2d3139d19693",
+    "scripts/verify-fbx-blender.py": "c7e1ebbb015202d81078168904e3d278e28cd1c117c0ff0e8930ee31ea6c2665",
+    "scripts/verify-fbx-ufbx.c": "b59d02f7c66dc78fa747d29fde35e465cb2059ad0c3d75993b46c54d5c19e0e2",
+    "testdata/export-fbx-components.rysmo": "f2365b16423ca6346848458bbcb969f46eb758732c4b6239737232a3ab2f2bd8",
+    "Cargo.lock": "5435fac43135606e404dc85950d8794e1c12c831b8e7827199932572ed07ebca"
+  },
+  "writer": {
+    "crate": "fbxcel",
+    "version": "0.9.0",
+    "features": [
+      "writer"
+    ],
+    "default_features": false,
+    "selected_license": "MIT",
+    "new_transitive_packages": [
+      "libflate 1.4.0",
+      "libflate_lz77 1.2.0",
+      "adler32 1.2.0",
+      "rle-decode-fast 1.0.3"
+    ]
+  },
+  "checks": {
+    "io_unit_tests": "142 passed, portable profile",
+    "worker_unit_tests": "3 passed, portable profile",
+    "doctests": "Passed after stable artifacts were rebuilt. An earlier overlapping rebuild invalidated a rustdoc extern path; no doc examples failed.",
+    "strict_clippy": "rysmo_app, rysmo_io and rysmo_worker all targets, portable profile, -D warnings passed.",
+    "javascript_worker": "7 passed",
+    "python_packaging": "6 passed, none skipped",
+    "app_unit_tests": "244 passed, 5 ignored, portable profile"
+  },
+  "independent_readers": {
+    "shared": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-shared/model.fbx",
+        "mesh_count": 2,
+        "triangle_count": 24,
+        "expected_triangle_count": 24,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -1.6539701164219878e-07
+          ],
+          [
+            2.227262496948242,
+            2.1907498836517334,
+            0.7953374981880188
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.2272624999999997,
+            2.19075,
+            0.7953374999999999
+          ]
+        ],
+        "images": [],
+        "materials": [
+          {
+            "name": "Default",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 4,
+        "meshes": 1,
+        "shared_meshes": 1,
+        "stored_triangles": 12,
+        "world_triangles": 24,
+        "materials": 1,
+        "textures": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2.2272624999999997,
+            2.19075,
+            0.7953374999999999
+          ]
+        ],
+        "non_axis_corner_normals": 0,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 831,
+        "image_files": 0,
+        "meshes": 1,
+        "model_bytes": 6496,
+        "nodes": 3,
+        "stored_triangles": 12
+      },
+      "warnings": [],
+      "model_sha256": "de9275c430c54d29f268ff1920ecc0a8bc120040c438f917caa662a18ad9170e"
+    },
+    "textured": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-textured/model.fbx",
+        "mesh_count": 1,
+        "triangle_count": 12,
+        "expected_triangle_count": 12,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -7.549790126404332e-08
+          ],
+          [
+            1.0,
+            1.0000001192092896,
+            1.0
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "images": [
+          {
+            "file": "texture-0-566504c4.png",
+            "dimensions": [
+              300,
+              300
+            ],
+            "sha256": "22c58567a009ec47a42d3fb3ca5d6c79e5c3094209140af9c8f6b479e08319bb"
+          },
+          {
+            "file": "texture-0-566504c4.png",
+            "dimensions": [
+              300,
+              300
+            ],
+            "sha256": "22c58567a009ec47a42d3fb3ca5d6c79e5c3094209140af9c8f6b479e08319bb"
+          }
+        ],
+        "materials": [
+          {
+            "name": "Default",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          },
+          {
+            "name": "TextureWithAlpha",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 2,
+        "meshes": 1,
+        "shared_meshes": 0,
+        "stored_triangles": 12,
+        "world_triangles": 12,
+        "materials": 2,
+        "textures": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "non_axis_corner_normals": 0,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "meshes": 1,
+        "nodes": 1,
+        "stored_triangles": 12
+      },
+      "warnings": [],
+      "model_sha256": "65bf5898a950e21e71cfb8e8f8f7b2c631bc71d215323de1108de88a152afd6b"
+    },
+    "jpeg": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-jpeg/model.fbx",
+        "mesh_count": 1,
+        "triangle_count": 12,
+        "expected_triangle_count": 12,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -7.549790126404332e-08
+          ],
+          [
+            1.0,
+            1.0000001192092896,
+            1.0
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "images": [
+          {
+            "file": "texture-0-f2a5a292.jpg",
+            "dimensions": [
+              1024,
+              1024
+            ],
+            "sha256": "9d772ad26d209dc70defcdc5f1d94d106ba5d2586fe25b43398a1d1858e9a8fe"
+          }
+        ],
+        "materials": [
+          {
+            "name": "Oak",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 3,
+        "meshes": 1,
+        "shared_meshes": 0,
+        "stored_triangles": 12,
+        "world_triangles": 12,
+        "materials": 1,
+        "textures": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "non_axis_corner_normals": 6,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 704,
+        "image_files": 1,
+        "meshes": 1,
+        "model_bytes": 6768,
+        "nodes": 2,
+        "stored_triangles": 12
+      },
+      "warnings": [],
+      "model_sha256": "73e6a805734f6ee20b546872fc5e30a1cfc7879b167c4186ef6303fa3c6d11a7"
+    },
+    "materials": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-materials/model.fbx",
+        "mesh_count": 1,
+        "triangle_count": 4,
+        "expected_triangle_count": 4,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -7.549790126404332e-08
+          ],
+          [
+            3.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "images": [],
+        "materials": [
+          {
+            "name": "Red_u0020_half_u0020_opacity",
+            "rgb": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.5
+          },
+          {
+            "name": "Green",
+            "rgb": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_five_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 2,
+        "meshes": 1,
+        "shared_meshes": 0,
+        "stored_triangles": 4,
+        "world_triangles": 4,
+        "materials": 2,
+        "textures": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0
+          ]
+        ],
+        "non_axis_corner_normals": 0,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 385,
+        "image_files": 0,
+        "meshes": 1,
+        "model_bytes": 5664,
+        "nodes": 1,
+        "stored_triangles": 4
+      },
+      "warnings": [
+        "Independent back-side paint is not included in FBX."
+      ],
+      "model_sha256": "b903f8da75a8262ab950c9c7ac91c2ddf15299b31c23664e62daec8fcb3e13d9"
+    },
+    "large": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-large/model.fbx",
+        "mesh_count": 1,
+        "triangle_count": 144000,
+        "expected_triangle_count": 144000,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -1.808174783946015e-05
+          ],
+          [
+            199.5,
+            239.5,
+            1.5
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            199.49999999999991,
+            239.49999999999991,
+            1.5
+          ]
+        ],
+        "images": [],
+        "materials": [
+          {
+            "name": "Visible_u0020_surface_u0020_marker",
+            "rgb": [
+              0.6920710802078247,
+              0.01960664987564087,
+              0.3800562918186188
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_four_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 2,
+        "meshes": 1,
+        "shared_meshes": 0,
+        "stored_triangles": 144000,
+        "world_triangles": 144000,
+        "materials": 1,
+        "textures": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            199.49999999999991,
+            239.49999999999991,
+            1.5
+          ]
+        ],
+        "non_axis_corner_normals": 72000,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 2784842,
+        "image_files": 0,
+        "meshes": 1,
+        "model_bytes": 2070368,
+        "nodes": 1,
+        "stored_triangles": 144000
+      },
+      "warnings": [
+        "Independent back-side paint is not included in FBX."
+      ],
+      "model_sha256": "e56b8c6bf0865abecdedc39566f58f42d2a3c43d681cf3620ef29afe9b7e7cdc"
+    },
+    "components": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-components/model.fbx",
+        "mesh_count": 3,
+        "triangle_count": 36,
+        "expected_triangle_count": 36,
+        "bounds": [
+          [
+            1.0,
+            2.000000238418579,
+            2.999999761581421
+          ],
+          [
+            6.099999904632568,
+            7.600000858306885,
+            12.799999237060547
+          ]
+        ],
+        "expected_bounds": [
+          [
+            1.0,
+            2.0,
+            3.0
+          ],
+          [
+            6.1,
+            7.6,
+            12.8
+          ]
+        ],
+        "images": [
+          {
+            "file": "texture-0-a353f80e.png",
+            "dimensions": [
+              1,
+              1
+            ],
+            "sha256": "81f2375a2c228f5e766228e1001e58e096f402589cbdfc3cc76c7d75d9e9de90"
+          },
+          {
+            "file": "texture-0-a353f80e.png",
+            "dimensions": [
+              1,
+              1
+            ],
+            "sha256": "81f2375a2c228f5e766228e1001e58e096f402589cbdfc3cc76c7d75d9e9de90"
+          }
+        ],
+        "materials": [
+          {
+            "name": "Tinted_u0020_blue",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_four_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 8,
+        "meshes": 2,
+        "shared_meshes": 1,
+        "stored_triangles": 24,
+        "world_triangles": 36,
+        "materials": 1,
+        "textures": 1,
+        "bounds": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            6.1,
+            7.6,
+            12.8
+          ]
+        ],
+        "non_axis_corner_normals": 27,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 1429,
+        "image_files": 1,
+        "meshes": 2,
+        "model_bytes": 12144,
+        "nodes": 7,
+        "stored_triangles": 24
+      },
+      "warnings": [
+        "Texture tint or opacity was baked into PNG companion images; original project images remain unchanged."
+      ],
+      "model_sha256": "b4c063bd69136acaf52f72d62a745a8ce546bfd6f946d248011f46544e8ba6ee"
+    },
+    "web-reference": {
+      "blender": {
+        "reader": "Blender 4.0.2 io_scene_fbx",
+        "source": "/home/jan/src/rysmo/target/fbx-web-reference/model.fbx",
+        "mesh_count": 1,
+        "triangle_count": 12,
+        "expected_triangle_count": 12,
+        "bounds": [
+          [
+            0.0,
+            0.0,
+            -7.549790126404332e-08
+          ],
+          [
+            1.0,
+            1.0000001192092896,
+            1.0
+          ]
+        ],
+        "expected_bounds": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "images": [
+          {
+            "file": "texture-0-382dfbab.png",
+            "dimensions": [
+              1024,
+              1024
+            ],
+            "sha256": "60cc1842202ac6694c6ab32859a345f7ddcddb561c73a0faa6f77817eafa3a62"
+          }
+        ],
+        "materials": [
+          {
+            "name": "Oak",
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 1.0
+          }
+        ],
+        "geometry_uv_winding_and_materials_match_to_four_decimals": true,
+        "hierarchy_count_and_geometry_sharing_match": true,
+        "custom_normals": true,
+        "success": true
+      },
+      "ufbx": {
+        "reader": "ufbx",
+        "nodes": 3,
+        "meshes": 1,
+        "shared_meshes": 0,
+        "stored_triangles": 12,
+        "world_triangles": 12,
+        "materials": 1,
+        "textures": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "non_axis_corner_normals": 6,
+        "strict": true,
+        "maximum_bound_error_metres": 0.0
+      },
+      "stats": {
+        "export_microseconds": 668,
+        "image_files": 1,
+        "meshes": 1,
+        "model_bytes": 6768,
+        "nodes": 2,
+        "stored_triangles": 12
+      },
+      "warnings": [],
+      "model_sha256": "129f9ec079262e8d2a5dcf592929d0651ac4794041ef4838224745b1ee3cc5b0"
+    }
+  },
+  "ufbx_source": {
+    "revision": "1d097696e33b367bb3152b175aeb2d95193f9b6e",
+    "repository": "https://github.com/ufbx/ufbx",
+    "license": "MIT OR Unlicense",
+    "runtime_dependency": false
+  },
+  "precision": "ufbx strict-mode bounds match the independent COLLADA export with zero observed f64 bound error in all seven cases. Blender applies Y-up conversion in float32; the 239.5-metre fixture gains a -0.00001808174783946 m Z minimum. Blender comparisons use four decimal places and a 0.0001 m bound tolerance; small earlier checks used five decimals. This is a reader precision boundary, not evidence of arbitrary exact FBX round trips.",
+  "performance": "Native export timings use the dev example with optimized math/model crates, measured around fbx::export only. Parsing, other exports, file writes, browser snapshot serialization and result transfer are excluded. Single-run observations under concurrent build load, not a benchmark claim.",
+  "limits": [
+    "FBX import is not implemented.",
+    "No Autodesk destination application or native GUI save dialog was tested.",
+    "Linear transforms are baked; node rotations/scales reset.",
+    "Front diffuse materials only; no independent back-side paint, PBR maps, rigging, animation, annotations, cameras or editable recipes.",
+    "Textured downloads require extracting the ZIP companions.",
+    "FBX uses f64 arrays but a destination importer may reduce precision."
+  ],
+  "web_release": {
+    "full_app_and_worker_build": "passed",
+    "static_package_and_WASM_exports": "passed",
+    "main_wasm_bytes": 30312243,
+    "main_wasm_gzip_bytes": 10822504,
+    "main_wasm_delta_bytes": 2175,
+    "main_wasm_gzip_delta_bytes": 329,
+    "worker_wasm_bytes": 6610242,
+    "worker_wasm_delta_bytes": 392571,
+    "worker_wasm_gzip_bytes": 1557290,
+    "worker_sha256": "bb6b5e636c164466fa639221d7e5c883af83c4b891358714ae06807ee93a4191",
+    "revision": "82c005746723fd27f6fc776e1fb994a5f9b9691a",
+    "dirty": true
+  },
+  "browser_gui": {
+    "reader": "Chromium 156.0.8078.4 production web build, local server, 1280x900",
+    "file_access": "Real file-input and browser download fallback; showOpenFilePicker/showSaveFilePicker disabled in test context. Native dialogs not tested.",
+    "observed": [
+      "Opened the textured native model through the welcome file chooser.",
+      "Command search opens Export FBX; prepared textured ZIP downloaded with native byte identity.",
+      "Switching to 3DS discarded FBX prepared bytes. Prepared and downloaded 3DS ZIP with native byte identity.",
+      "Switching back to FBX displayed a fresh dialog without a stale Save action.",
+      "Closed FBX while a worker was pending. Instrumented real Worker received no result before termination.",
+      "Drew a rectangle while FBX was ready. Revision changed from 1 to 2, dirty became true, and Save disappeared with the prepare-again message.",
+      "Undid the test edit, then opened a separate untextured project. Its revision was also 1; old prepared output did not appear.",
+      "Downloaded model.fbx directly for the untextured material fixture, with native byte identity.",
+      "Export left undo depth zero and dirty false in the untextured project.",
+      "Downloaded the tinted nested/mirrored/sheared component fixture; baked PNG and complete FBX ZIP match native bytes."
+    ],
+    "worker_trace": [
+      {
+        "created": 1795450036225,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "open",
+        "receivedAt": 1795450036360,
+        "terminatedAt": 1795450036360
+      },
+      {
+        "created": 1795450054999,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "fbx",
+        "receivedAt": 1795450055177,
+        "terminatedAt": 1795450055177
+      },
+      {
+        "created": 1795450085807,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "3ds",
+        "receivedAt": 1795450085922,
+        "terminatedAt": 1795450085922
+      },
+      {
+        "created": 1795450127563,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": false,
+        "terminated": true,
+        "kind": "fbx",
+        "terminatedAt": 1795450127752
+      },
+      {
+        "created": 1795450161404,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "fbx",
+        "receivedAt": 1795450161543,
+        "terminatedAt": 1795450161544
+      },
+      {
+        "created": 1795450209000,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "open",
+        "receivedAt": 1795450209092,
+        "terminatedAt": 1795450209092
+      },
+      {
+        "created": 1795450230583,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "fbx",
+        "receivedAt": 1795450230722,
+        "terminatedAt": 1795450230722
+      },
+      {
+        "created": 1795450272183,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "open",
+        "receivedAt": 1795450272317,
+        "terminatedAt": 1795450272317
+      },
+      {
+        "created": 1795450273824,
+        "url": "http://127.0.0.1:8123/worker-1e13a07e2ffcd27e/worker.mjs",
+        "received": true,
+        "terminated": true,
+        "kind": "fbx",
+        "receivedAt": 1795450273984,
+        "terminatedAt": 1795450273984
+      }
+    ],
+    "page_errors": [],
+    "console_errors": [],
+    "downloads": {
+      "browser-fbx.zip": {
+        "bytes": 19533,
+        "sha256": "d5747b7f2386de8b16394e5c225ec9043179c1046503a497b753429170ee8a39",
+        "native_byte_identity": true
+      },
+      "browser-three-ds-after-fbx.zip": {
+        "bytes": 13563,
+        "sha256": "abcb924a2afbba741b4aec4cba8448d2531c7831e4181693c73c6d5319004103",
+        "native_byte_identity": true
+      },
+      "browser-materials.fbx": {
+        "bytes": 5664,
+        "sha256": "b903f8da75a8262ab950c9c7ac91c2ddf15299b31c23664e62daec8fcb3e13d9",
+        "native_byte_identity": true
+      },
+      "browser-tint-components.zip": {
+        "bytes": 12453,
+        "sha256": "5af8b23f432761182b377cd30351d2bb55f844c5e866e917b4b66cfd72c4f3e7",
+        "native_byte_identity": true
+      }
+    }
+  },
+  "source_archive": "Verified new FBX/bundle/controller modules, MIT license, roadmap, reader tools and test fixture in source.tar.gz and SOURCE-MANIFEST.json after final packaging."
+}
