@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "wasm_sha256": "f710c5b6bf9ed2e9e3c2dd0f8a51ed1348dd22aed98f0d1ed070f1f57bf48c6a",
+  "fixture": "72,000 faces / 144,000 edges, 1280x800 CSS pixels",
+  "fixture_sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+  "browser": "157.0.8103.38",
+  "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+  "backend": "Gl",
+  "result": "completed",
+  "first_visible_confirmation_upper_bound_ms": 4056.9000000059605,
+  "visible_model_coloured_pixels": 84747,
+  "pointer_editor_updates_per_second": 57.680050987890375,
+  "pointer_editor_interval_ms": {
+    "count": 181,
+    "median": 16.600000023841858,
+    "p95": 19.69999998807907,
+    "maximum": 160.40000000596046
+  },
+  "pointer_raf_interval_ms": {
+    "count": 192,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999272,
+    "maximum": 133.39999999999964
+  },
+  "steady_raf_interval_ms": {
+    "count": 345,
+    "median": 16.699999999999818,
+    "p95": 16.800000000000182,
+    "maximum": 2166.6000000000004
+  },
+  "wasm_linear_memory_allocated_bytes": 413270016,
+  "javascript_heap_bytes": 4177020,
+  "gpu_elapsed_time_queries_supported": false,
+  "page_errors": [],
+  "console_errors": [],
+  "screenshot": "eframe-web-72k-material-cache-current-2026-12-04.png",
+  "command": "RYSMO_PROFILE_CASES=raw RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs node scripts/profile-web.mjs http://127.0.0.1:8127 target/eframe-web-profile-material-cache-2026-12-04",
+  "limitations": [
+    "One confirmatory current-source run; run-to-run variance is not quantified.",
+    "First-visible value is an upper bound and includes polling and screenshot capture.",
+    "GPU elapsed-time queries were unsupported; requestAnimationFrame cadence and editor-update cadence are scheduling metrics, not GPU frame-time.",
+    "WASM linear memory is allocated capacity; browser process RSS was unavailable.",
+    "A second repeat measurement was attempted, but the sandbox denied opening the local HTTP server port; run-to-run variance therefore remains unmeasured."
+  ],
+  "repeat_run_attempt": {
+    "date": "2026-12-04",
+    "server_command": "python3 scripts/serve-web.py target/eframe-web --port 8127",
+    "result": "not_started",
+    "error": "PermissionError: [Errno 1] Operation not permitted while binding 127.0.0.1:8127",
+    "profile_command_started": false
+  }
+}

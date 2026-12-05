@@ -1,0 +1,8 @@
+    Finished `portable` profile [optimized] target(s) in 0.37s
+     Running unittests src/lib.rs (target/portable/build/rysmo_eframe/0d6682cb3657e90c/out/rysmo_eframe-0d6682cb3657e90c)
+
+running 1 test
+test viewport_capture::gpu_capture_shared_demo_viewport ... Saved 1280x720 Material viewport from AdapterInfo { name: "llvmpipe (LLVM 20.1.2, 256 bits)", vendor: 65541, device: 0, device_type: Cpu, device_pci_bus_id: "", driver: "llvmpipe", driver_info: "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)", backend: Vulkan, subgroup_min_size: 8, subgroup_max_size: 8, transient_saves_memory: Some(false), limit_bucket: None } adapter to /home/jan/src/rysmo/target/eframe-native-72k-picker-exact-current-2026-12-05.png
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 72.27s

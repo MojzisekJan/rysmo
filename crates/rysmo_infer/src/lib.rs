@@ -12,15 +12,15 @@
 
 #![forbid(unsafe_code)]
 
-// TODO: Reduce cold-picking latency on large models; measure the first query
-// separately from warm spatial-cache queries. See docs/performance.md.
+// TODO: Profile and optimize first-use picking beyond 4,000 independent meshes. That
+// stress case currently takes 17.79 ms; see docs/performance.md.
 
 use rysmo_math::{
     Axis, DMat4, DVec2, DVec3, EPS, Plane, Ray, View, closest_line_ray, closest_on_segment, distance_point_segment_2d,
 };
 use rysmo_mesh::spatial::{Aabb, Bvh};
 use rysmo_mesh::{EdgeId, Element, FaceId, GuideId, InstanceId, Mesh, MeshView};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Screen distance within which points snap, in pixels.
 pub const POINT_PX: f64 = 10.0;
@@ -192,17 +192,24 @@ pub struct Query<'a> {
 
 /// A view of one mesh and how far a query can reach in it.
 pub struct MeshIndex {
-    view: MeshView,
+    view: OnceLock<MeshView>,
     /// Curve centres included.
     bounds: Aabb,
 }
 
 impl MeshIndex {
     pub fn new(mesh: &Mesh) -> Self {
-        let view = mesh.view();
-        let centres = mesh.curves().map(|(_, curve)| Aabb::at(curve.centre));
-        let bounds = centres.fold(view.bounds(), Aabb::union).expanded(EPS * 4.);
-        MeshIndex { view, bounds }
+        // Scene construction indexes every placed definition, but a pick only visits
+        // meshes near its ray. Keep this first pass proportional to vertex count and
+        // defer edge/face BVHs until inference actually reaches a mesh.
+        let bounds = mesh.bounds().map_or(Aabb::EMPTY, |(lo, hi)| Aabb { lo, hi }.expanded(EPS * 4.));
+        let bounds =
+            mesh.curves().map(|(_, curve)| Aabb::at(curve.centre)).fold(bounds, Aabb::union).expanded(EPS * 4.);
+        MeshIndex { view: OnceLock::new(), bounds }
+    }
+
+    fn view(&self, mesh: &Mesh) -> &MeshView {
+        self.view.get_or_init(|| mesh.view())
     }
 
     pub fn bounds(&self) -> Aabb {
@@ -363,7 +370,7 @@ impl Src<'_> {
     /// The edges whose screen box comes within `tol` of the cursor, in id order.
     fn edges_near_cursor(&self, q: &Query, tol: f64) -> Vec<EdgeId> {
         let Some(index) = self.index else { return self.mesh.edges().map(|(id, _)| id).collect() };
-        index.view.edges_where(self.mesh, |b| q.reaches(b.corners().map(|p| self.p(p)), tol))
+        index.view(self.mesh).edges_where(self.mesh, |b| q.reaches(b.corners().map(|p| self.p(p)), tol))
     }
 
     /// The edges through any of `points`, given in the context's coordinates, in id order.
@@ -371,7 +378,9 @@ impl Src<'_> {
         let Some(index) = self.index else { return self.mesh.edges().map(|(id, _)| id).collect() };
         let mut found: Vec<_> = points
             .iter()
-            .flat_map(|point| index.view.edges_in(self.mesh, Aabb::at(self.from_local.transform_point3(*point))))
+            .flat_map(|point| {
+                index.view(self.mesh).edges_in(self.mesh, Aabb::at(self.from_local.transform_point3(*point)))
+            })
             .collect();
         found.sort_unstable();
         found.dedup();
@@ -381,7 +390,7 @@ impl Src<'_> {
     /// The faces whose box `ray` enters, in id order.
     fn faces_on_ray(&self, ray: &Ray) -> Vec<FaceId> {
         let Some(index) = self.index else { return self.mesh.faces().map(|(id, _)| id).collect() };
-        index.view.faces_where(self.mesh, |b| b.entry(ray, f64::INFINITY).is_some())
+        index.view(self.mesh).faces_where(self.mesh, |b| b.entry(ray, f64::INFINITY).is_some())
     }
 
     /// The nearest face the ray hits, with the distance along the context ray.

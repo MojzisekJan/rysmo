@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 653,
+    "sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+    "method": "scripts/hash-eframe-build-inputs.py; sorted relative paths and file bytes separated by NUL",
+    "change": "Windows release GUI now uses the Windows GUI subsystem; stdio MCP remains in a separate console executable."
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "native_target": "x86_64-unknown-linux-gnu",
+    "web_target": "wasm32-unknown-unknown"
+  },
+  "native": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-current-pair-2026-12-05/native/target cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 308.66,
+      "cargo_profile_seconds": 308,
+      "max_rss_kib": 982876,
+      "binary_bytes": 44863392,
+      "binary_sha256": "48a8110d5336a05d67fb9429c2a8fe6c0f16ea835c4161a42ecc814326919982",
+      "log": "eframe-native-clean-windows-subsystem-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "same command, repeated without source changes",
+      "wall_seconds": 0.61,
+      "cargo_profile_seconds": 0.57,
+      "max_rss_kib": 87480,
+      "binary_bytes": 44863392,
+      "binary_sha256": "48a8110d5336a05d67fb9429c2a8fe6c0f16ea835c4161a42ecc814326919982",
+      "log": "eframe-native-incremental-windows-subsystem-2026-12-05.log"
+    }
+  },
+  "web": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-current-pair-2026-12-05/web/target scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 371.57,
+      "pipeline_elapsed_seconds": 370,
+      "cargo_profile_seconds": 298,
+      "max_rss_kib": 3375172,
+      "wasm_bytes": 15218286,
+      "wasm_gzip_bytes": 6356765,
+      "runtime_asset_bytes": 22080436,
+      "runtime_asset_gzip_bytes": 7967174,
+      "zip_bytes": 7968540,
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "zip_sha256": "4dc2d6a4c8bc15cfa4d61f11c3f75b329262b5341c6160aabf1b33f4469e4e5a",
+      "log": "eframe-web-clean-windows-subsystem-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "same command, repeated without source changes",
+      "wall_seconds": 73.07,
+      "pipeline_elapsed_seconds": 72,
+      "cargo_profile_seconds": 0.84,
+      "max_rss_kib": 954672,
+      "wasm_bytes": 15218286,
+      "wasm_gzip_bytes": 6356765,
+      "runtime_asset_bytes": 22080436,
+      "runtime_asset_gzip_bytes": 7967174,
+      "zip_bytes": 7968540,
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "zip_sha256": "4dc2d6a4c8bc15cfa4d61f11c3f75b329262b5341c6160aabf1b33f4469e4e5a",
+      "log": "eframe-web-incremental-windows-subsystem-2026-12-05.log"
+    }
+  },
+  "current_exact_artifact_acceptance": {
+    "browser": "Chromium 157 / SwiftShader WebGL2",
+    "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "result": "82 passed, 0 failed, 0 skipped",
+    "duration_seconds": 501.015,
+    "log": "eframe-web-acceptance-pin-project-lite-2026-12-05.log",
+    "evidence": "The current-source clean and incremental builds emitted the exact same WASM SHA-256 as the artifact in this full acceptance run.",
+    "package_verifier": "passed against current 13-member archive; staged members, paths, notices and runtime references match."
+  },
+  "current_snapshot_runtime": {
+    "web_profile": "eframe-web-72k-runtime-current-pin-project-lite-2026-12-05.json",
+    "artifact_identity": "The profile uses the same WASM SHA-256 as both current clean and incremental web builds.",
+    "native_interactive": {
+      "status": "captured",
+      "report": "eframe-native-web-runtime-current-radeon-2026-12-05.json",
+      "native_binary_sha256": "48a8110d5336a05d67fb9429c2a8fe6c0f16ea835c4161a42ecc814326919982",
+      "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+      "backend": "Vulkan",
+      "pointer_samples": 90,
+      "frame_interval_median_ms": 2.152,
+      "frame_interval_p95_ms": 3.708,
+      "renderer_encode_median_ms": 0.5455,
+      "peak_rss_kib": 412528,
+      "screenshot": "eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.png"
+    },
+    "native_display_probe": {
+      "command": "Xephyr :117 -screen 1280x800 -ac -noreset -host-cursor -nolisten tcp",
+      "result": "Failed before creating a nested X display: Xephyr reported \u201ccannot open host display. Is DISPLAY set?\u201d The host DISPLAY variable was :0 but no reachable server was available. Firefox headless also segfaulted before loading the web app; see eframe-firefox-headless-smoke-current-2026-12-05.json.",
+      "later_follow_up": "A subsequent headless Marionette workflow succeeded on Firefox 159 and validated the editor's metre-based Rectangle, Push/Pull, Undo/Redo and Zoom Extents path. It used the current WASM hash recorded in the platform comparison; see eframe-cross-browser-pushpull-current-2026-12-05.json."
+    },
+    "hardware_web_profile": {
+      "report": "eframe-native-web-runtime-current-radeon-2026-12-05.json",
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "browser": "Chromium 157.0.8103.38",
+      "adapter": "AMD Radeon 610M via ANGLE/OpenGL (Mesa 26.2.7)",
+      "pointer_editor_updates_per_second": 57.71,
+      "pointer_editor_interval_p95_ms": 20.4,
+      "wasm_linear_memory_bytes": 413270016,
+      "page_or_console_errors": 0
+    },
+    "visual_comparison": "eframe-native-web-visual-comparison-current-radeon-2026-12-05.json",
+    "hardware_web_acceptance": {
+      "report": "eframe-web-acceptance-current-hardware-radeon-2026-12-05.json",
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "browser": "Chromium 157.0.8103.38",
+      "adapter": "AMD Radeon 610M via ANGLE/OpenGL, Mesa 26.2.7",
+      "result": "83 passed, 0 failed, 0 skipped",
+      "duration_seconds": 454.143294
+    }
+  },
+  "current_source_unit_tests": {
+    "rysmo_app": {
+      "passed": 241,
+      "failed": 0,
+      "ignored": 3
+    },
+    "rysmo_eframe_library": {
+      "passed": 71,
+      "failed": 0,
+      "ignored": 2
+    },
+    "rysmo_eframe_main": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rysmo_renderer": {
+      "passed": 60,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "cross_target_checks": "All five locked/offline checks passed on this source snapshot; see eframe-platform-cross-check-windows-subsystem-2026-12-05.json and .log.",
+  "comparison_limits": [
+    "The complete browser acceptance suite passed both on ANGLE/SwiftShader (earlier 82 editor scenarios) and on the physical Radeon 610M through ANGLE/OpenGL (current 83-test suite, including bloom).",
+    "Native uses Vulkan/RADV and browser uses ANGLE/OpenGL/Mesa on the same physical adapter; API and driver paths differ.",
+    "Native RSS and allocated browser WASM/JS memory are different metrics; browser process RSS remains unavailable.",
+    "Android has no attached device/emulator; Windows has no Wine/Windows runtime; macOS runtime is unavailable here."
+  ],
+  "platform_artifacts": {
+    "windows_gui": {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+      "bytes": 73381034,
+      "sha256": "3cf35a945c74f52042123c07477ea090a16b0c72ed23e21edf4c20d722bfec90",
+      "subsystem": "Windows GUI"
+    },
+    "windows_mcp_console": {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo-mcp.exe",
+      "bytes": 31330340,
+      "sha256": "839a7968dcd68c7661a1b479465ee54eda5e53c21a55380982a496589b604b64",
+      "subsystem": "Windows CUI"
+    },
+    "android_arm64_debug_apk": {
+      "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+      "bytes": 13328923,
+      "sha256": "1475dd5858e98dffbdf81762a0a7ac8b1cc756358d8ed16eede0088e0f144887",
+      "limitations": "No device/emulator attached."
+    }
+  }
+}

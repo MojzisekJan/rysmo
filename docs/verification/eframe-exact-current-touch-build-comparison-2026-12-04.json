@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "Clean and incremental builds used the same dirty source tree and Cargo.lock; between each clean/incremental pair only the editor_host.rs modification timestamp was touched, not file contents. After these paired measurements, the WebOptions initializer was rewritten to satisfy wasm Clippy; this wasm-only, behavior-equivalent source change produced a final WASM hash d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98 -> 3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8. The native source for x86_64 is cfg-independent and its artifact hash remains unchanged.",
+  "environment": {
+    "os": "Linux x86_64",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "target_directory": "/tmp/rysmo-eframe-paired-current-touch-2026-12-04",
+    "clean_target": true,
+    "incremental_trigger": "touch crates/rysmo_eframe/src/editor_host.rs without changing contents"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-touch-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 285.1,
+      "max_rss_kib": 971352,
+      "binary_bytes": 43947720,
+      "binary_sha256": "5e7573343383d77e751b316341e1bfe7a1abf700c7b3c9e0b8266393df784133"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-touch-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 96.75,
+      "max_rss_kib": 778396,
+      "binary_bytes": 43947720,
+      "binary_sha256": "5e7573343383d77e751b316341e1bfe7a1abf700c7b3c9e0b8266393df784133"
+    }
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-touch-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 309.52,
+      "max_rss_kib": 3377212,
+      "cargo_release_profile_seconds": 244,
+      "wasm_bytes": 15216249,
+      "wasm_gzip_bytes": 6356580,
+      "runtime_asset_bytes": 22070394,
+      "runtime_asset_gzip_bytes": 7965965,
+      "zip_bytes": 7967331,
+      "wasm_sha256": "d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98",
+      "zip_sha256": "0d014558827ce0df4d10e9c3178fd53aa1d44ce859dbbc6b03689839018b3d2a"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-touch-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 205.29,
+      "max_rss_kib": 3376204,
+      "cargo_release_profile_seconds": 113,
+      "wasm_bytes": 15216249,
+      "wasm_gzip_bytes": 6356580,
+      "runtime_asset_bytes": 22070394,
+      "runtime_asset_gzip_bytes": 7965965,
+      "zip_bytes": 7967331,
+      "wasm_sha256": "d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98",
+      "zip_sha256": "0d014558827ce0df4d10e9c3178fd53aa1d44ce859dbbc6b03689839018b3d2a"
+    }
+  },
+  "browser_acceptance": {
+    "report": "eframe-web-acceptance-touch-2026-12-04.json",
+    "artifact_wasm_sha256": "d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98",
+    "passed": 80,
+    "failed": 0,
+    "duration_ms": 388945.56,
+    "post_clippy_artifact": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8; targeted touch regression passed; full 80/80 acceptance was on the equivalent pre-lint artifact d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98."
+  },
+  "runtime_and_visual_quality": {
+    "status": "A same-fixture exact-final-artifact native/web runtime profile is now recorded in eframe-native-web-runtime-final-touch-2026-12-04.json. The final native binary and Clippy-clean WASM hashes match the profiled artifacts. Renderer performance is not directly comparable because native uses CPU llvmpipe while browser WebGL uses the AMD Radeon 610M; memory measurements cover different domains.",
+    "report": "eframe-native-web-runtime-final-touch-2026-12-04.json",
+    "native_binary_sha256": "5e7573343383d77e751b316341e1bfe7a1abf700c7b3c9e0b8266393df784133",
+    "wasm_sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8",
+    "remaining": "Physical-GPU native timing and comparable native/browser memory remain unavailable in this sandbox."
+  },
+  "limitations": [
+    "Web wall time includes wasm-bindgen, wasm-opt -Oz and ZIP packaging; native timing is cargo build only.",
+    "Browser acceptance was run separately on Chromium SwiftShader; it is not part of the compilation timing.",
+    "No physical Android/iOS device runtime, Windows/macOS packaging or installers were tested."
+  ],
+  "post_clippy_web_rebuild": {
+    "command": "scripts/build-eframe-web.sh web-release",
+    "wall_seconds": 170,
+    "wasm_bytes": 15216224,
+    "wasm_gzip_bytes": 6356604,
+    "runtime_asset_bytes": 22070369,
+    "runtime_asset_gzip_bytes": 7965989,
+    "zip_bytes": 7967355,
+    "wasm_sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8",
+    "zip_sha256": "169c9e5a95070b913e3458b36aacebbc1b8b39583d2ce0ad8f819d9f65e4e56e",
+    "targeted_touch_browser_test": "passed; 1/1; zero console errors"
+  },
+  "post_clippy_native_rebuild": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-touch-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+    "wall_seconds": 125.58,
+    "binary_bytes": 43947720,
+    "binary_sha256": "5e7573343383d77e751b316341e1bfe7a1abf700c7b3c9e0b8266393df784133",
+    "result": "passed; identical to paired native artifact"
+  }
+}

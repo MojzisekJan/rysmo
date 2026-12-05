@@ -1,0 +1,37 @@
+    Finished `web-release` profile [optimized] target(s) in 14.59s
+{
+  "profile": "web-release",
+  "elapsed_seconds": 82,
+  "wasm_bytes": 15219353,
+  "wasm_gzip_bytes": 6357018,
+  "runtime_asset_bytes": 22081967,
+  "runtime_asset_gzip_bytes": 7967616,
+  "zip_bytes": 7968982,
+  "wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress."
+}
+	Command being timed: "./scripts/build-eframe-web.sh web-release"
+	User time (seconds): 207.69
+	System time (seconds): 13.93
+	Percent of CPU this job got: 267%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:22.75
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 913476
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 12
+	Minor (reclaiming a frame) page faults: 978681
+	Voluntary context switches: 307391
+	Involuntary context switches: 21026
+	Swaps: 0
+	File system inputs: 94728
+	File system outputs: 98024
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

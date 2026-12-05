@@ -1,0 +1,11 @@
+# Verify the initial VSync state with an empty private preference directory.
+wait 150
+click 53 22
+wait 10
+click 100 427
+wait 25
+click 405 265
+wait 20
+shot /tmp/eframe-native-vsync-settings-default-current-2026-12-05.png
+pause 250
+exit

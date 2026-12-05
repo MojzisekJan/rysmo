@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-03",
+  "purpose": "Verify that the eframe browser editor sleeps between input and asynchronous browser work.",
+  "command": "RYSMO_PLAYWRIGHT_MODULE=tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium node --test --test-name-pattern='browser diagnostics expose live frames, WASM memory and a profile download' tests/web/editor.test.mjs",
+  "result": "passed",
+  "idle_window_ms": 3200,
+  "idle_editor_updates": 3,
+  "idle_updates_per_second": 0.9375,
+  "maximum_allowed_idle_updates": 5,
+  "interaction_repaint_deadline_ms": 750,
+  "interaction_repaint": "passed",
+  "previous_fixed_poll_hz": 10,
+  "empty_document_wasm_linear_memory_allocated_bytes": 17563648,
+  "web_release": {
+    "wasm_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4",
+    "wasm_bytes": 15214454,
+    "wasm_gzip_bytes": 6355981,
+    "zip_bytes": 7966636
+  },
+  "limitations": [
+    "Chromium headless using the repository's software WebGL2 test configuration.",
+    "Counts eframe editor updates; does not measure browser requestAnimationFrame callbacks, GPU frames, CPU power, or physical-device behavior."
+  ]
+}

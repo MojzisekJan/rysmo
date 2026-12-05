@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Scripted native eframe workflow on the physical X.Org display and AMD Radeon 610M.",
+  "runtime_command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-pushpull-2026-12-03.txt /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' target/release/rysmo /tmp/rysmo-native-empty.rysmo",
+  "fixture": {
+    "initial_document": "Empty Rysmo v20 document",
+    "result": "8 vertices, 12 edges and 6 faces forming a rectangular solid",
+    "result_document_sha256": "4289342ea25551c5eb8244af4f2eb6ba308a90b1190a66ad933d4bf59255d98e"
+  },
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 43677976,
+    "sha256": "154a1da1c3611b977fe8e2a87830e93c2aaef0fd02a84aa4e3d422cd222a7a9f"
+  },
+  "graphics": {
+    "display": "X.Org display :0",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "window_capture_pixels": [
+      1920,
+      998
+    ]
+  },
+  "result": "passed",
+  "observations": {
+    "startup": "Select tool; empty clean document",
+    "rectangle": "Created one face and four edges from typed 2 m by 1 m dimensions",
+    "push_pull": "Activated Push/Pull and created a 1 m extrusion; topology became 8 vertices, 12 edges and 6 faces",
+    "undo": "Restored the original one-face, four-edge rectangle",
+    "redo": "Restored the six-face solid",
+    "save": "Ctrl+S cleared the dirty flag and reported the native file path saved",
+    "exit": "Window closed normally and process returned successfully"
+  },
+  "runtime": {
+    "elapsed_seconds": 5.63,
+    "peak_process_rss_kib": 110920,
+    "frame_dt_ms": {
+      "startup": 16.82,
+      "rectangle": 16.646,
+      "push_pull_active": 16.699,
+      "push_pull_created": 16.731,
+      "undo": 16.647,
+      "redo": 16.549,
+      "saved": 16.895
+    },
+    "renderer_encode_ms": {
+      "startup": 1.645,
+      "rectangle": 2.885,
+      "push_pull_active": 0.657,
+      "push_pull_created": 0.818,
+      "undo": 0.864,
+      "redo": 0.829,
+      "saved": 0.829
+    }
+  },
+  "artifacts": {
+    "script": "eframe-native-pushpull-2026-12-03.txt",
+    "screenshot": "eframe-native-pushpull-2026-12-03.png"
+  },
+  "limits": [
+    "This is a deterministic core modeling workflow, not broad native UI or platform parity acceptance.",
+    "The 5.63-second elapsed time and seven sampled frame intervals are smoke evidence, not a sustained performance benchmark.",
+    "Native OS file-picker interactions, autosave recovery, accessibility and remaining application tools still require acceptance."
+  ],
+  "equivalent_browser_workflow": "The browser acceptance test uses the same Rectangle coordinates, 2 m by 1 m dimensions, Push/Pull face point, 1 m extrusion, and expects the same 8-vertex/12-edge/6-face solid plus Undo/Redo topology."
+}

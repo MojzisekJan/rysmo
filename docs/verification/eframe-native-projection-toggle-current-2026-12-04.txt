@@ -1,0 +1,14 @@
+wait 60
+click 209 22
+click 277 271
+pause 250
+save /tmp/rysmo-projection-parallel-current.rysmo
+pause 350
+click 209 22
+click 277 271
+pause 250
+save /tmp/rysmo-projection-perspective-current.rysmo
+pause 600
+shot /tmp/rysmo-projection-perspective-current.png
+pause 160
+exit

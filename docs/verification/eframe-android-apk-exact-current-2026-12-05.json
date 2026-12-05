@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "build_command": "ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_HOME=/home/jan/Android/Sdk CARGO_HOME=/tmp/rysmo-cargo-home CARGO_BUILD_JOBS=2 ./scripts/build-android-apk.sh arm64-v8a",
+  "artifact": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "6ee68ea241024490ab78f2d9b4f35960b2e5ce28f6fc943766d5d5e8f925ad0a",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "minimum_android_sdk": 26,
+    "target_android_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "application_label": "Rysmo",
+    "debuggable": true,
+    "signature_verified": ["APK Signature Scheme v2", "APK Signature Scheme v3"],
+    "embedded_library": {
+      "path": "lib/arm64-v8a/librysmo_eframe_android.so",
+      "sha256": "65f9538f5cdf317c50985113927d871fbaeb5aaa14e48b9ddec7a92614bc6aaa"
+    }
+  },
+  "device_runtime": {
+    "result": "not tested",
+    "reason": "No attached Android device was available. The installed ADB could not start its daemon in this sandbox (ADB server did not acknowledge startup)."
+  },
+  "log": "eframe-android-apk-exact-current-2026-12-05.log",
+  "scope": "Exact-source ARM64 debug APK packaging, metadata and v2/v3 signature verification. Does not establish installation, startup, input or rendering on a device."
+}

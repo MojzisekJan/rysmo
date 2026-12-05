@@ -1,0 +1,32 @@
+open /tmp/eframe-native-scenes-created.rysmo
+wait 120
+hold ShiftLeft
+key KeyS
+unhold ShiftLeft
+wait 10
+type Settings
+wait 15
+key Enter
+wait 45
+click 601 384
+wait 35
+log scene-style-changed
+shot /tmp/scene-style-changed.png
+click 1006 222
+wait 25
+move 520 470
+press middle
+wait 3
+move 610 525
+release middle
+wait 30
+log camera-orbited
+shot /tmp/scene-camera-orbited.png
+click 45 155
+wait 45
+log scene-restored
+shot /tmp/scene-restored.png
+save /tmp/eframe-native-scenes-restored.rysmo
+wait 120
+log scene-saved
+exit

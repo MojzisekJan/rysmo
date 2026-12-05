@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": "Linux x86_64; locked offline dependencies; serial test execution.",
+  "native_file_worker": {
+    "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features native_files::tests -- --test-threads=1",
+    "result": "passed",
+    "passed": 12,
+    "failed": 0,
+    "ignored": 1,
+    "coverage": [
+      "cancelled open is not installed",
+      "close waits for save and rechecks edits",
+      "failed write retains destination and dirty state",
+      "open preserves edits made during background read",
+      "tab switching keeps asynchronous open in a background tab",
+      "unsaved prompt survives open completion",
+      "non-UTF-8 paths remain saveable",
+      "concurrent tab saves cannot overwrite a newer request",
+      "stale save completions cannot mark a replacement document clean",
+      "background save completion updates the owning tab",
+      "save writes the captured model and Undo returns to the saved state",
+      "background worker Save → Open restores closed geometry, material assignment, saved scene, path, clean state and camera (including documented camera field rounding)"
+    ],
+    "ignored_reason": "Manual disk I/O benchmark requires RYSMO_RECOVERY_BENCH_MODEL.",
+    "elapsed_seconds": 0.28
+  },
+  "native_serialization_and_import": {
+    "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_io --lib native::tests -- --test-threads=1",
+    "result": "passed",
+    "passed": 24,
+    "failed": 0,
+    "ignored": 0,
+    "coverage": [
+      "malformed and adversarial records",
+      "component, instance, group, tag, guide, texture and style round trips",
+      "curves, sections, dimensions, axes, camera and scene round trips",
+      "legacy version loading and millimetre unit conversion",
+      "reversed block order and direct writer layout"
+    ],
+    "limitation": "Unit and host tests do not exercise selecting a real path from the Linux desktop portal dialog."
+  },
+  "portable_device_workspace_3mf_export": {
+    "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features portable_files::tests::device_workspace_exports_a_printable_box_as_a_complete_3mf_without_marking_it_saved -- --exact --test-threads=1",
+    "result": "passed",
+    "passed": 1,
+    "failed": 0,
+    "coverage": [
+      "printable 20×10×5 mm PushPull box",
+      "3MF ZIP contains required content-types, relationships and model entries",
+      "model declares millimetre units and contains 12 triangles",
+      "export leaves the document dirty and reports device-document destination"
+    ]
+  }
+}

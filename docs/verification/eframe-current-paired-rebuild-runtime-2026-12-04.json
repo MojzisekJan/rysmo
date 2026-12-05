@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_change_scope": "Desktop-only input replay now routes explicit open/save paths through the asynchronous host file worker; Android/iOS cfg excludes the harness. WASM acceptance and runtime profile were repeated against the resulting exact artifact.",
+  "incremental_release_pair": {
+    "native": {
+      "command": "/usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 111.87,
+      "peak_rss_kib": 830568,
+      "binary_bytes": 43942464,
+      "binary_sha256": "f62c722bba10d6aef8c51d3904e96eca6d210fbf7e397fa72c61b809433617ce"
+    },
+    "web": {
+      "command": "scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 66,
+      "wasm_bytes": 15216399,
+      "wasm_gzip_bytes": 6356694,
+      "runtime_zip_bytes": 7967436,
+      "wasm_sha256": "73f925e89044a0b1d9d307dbe8ea79fafc3a121f93e5379ec53af9216a679690"
+    },
+    "comparison_limits": [
+      "Both release artifacts were rebuilt from this same dirty source snapshot; these are incremental, not clean build times.",
+      "The native and web commands have different packaging work; web includes wasm-bindgen, wasm-opt -Oz and ZIP packaging.",
+      "Peak RSS was captured for native; this web build run did not capture command RSS. Earlier exact-source clean and incremental build RSS remains in eframe-exact-current-build-comparison-2026-12-04.json."
+    ]
+  },
+  "browser_acceptance": {
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "browser": "Chromium 157.0.8103.38 / ANGLE SwiftShader WebGL2",
+    "wasm_sha256": "73f925e89044a0b1d9d307dbe8ea79fafc3a121f93e5379ec53af9216a679690",
+    "tests": 73,
+    "passed": 73,
+    "failed": 0,
+    "duration_ms": 430986.97047
+  },
+  "browser_runtime_profile": {
+    "command_sequence": [
+      "python3 scripts/stage-web-profile.py --dist target/eframe-web",
+      "python3 scripts/serve-web.py target/web-profile-probe --port 8110",
+      "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/profile-web.mjs http://127.0.0.1:8110 target/eframe-web-profile-exact-after-replay-2026-12-04"
+    ],
+    "fixture": {
+      "faces": 72000,
+      "edges": 144000,
+      "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d"
+    },
+    "browser": "Chromium 157.0.8103.38",
+    "backend": "WebGL2 / ANGLE OpenGL",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "first_visible_upper_bound_ms": 4537.3,
+    "visible_after_model_install_upper_bound_ms": 2109.9,
+    "model_coloured_pixels": 84747,
+    "pointer_path_samples": 90,
+    "editor_update_rate_per_second": 29.2111,
+    "editor_update_interval_ms": {
+      "median": 54.9,
+      "p95": 64.8,
+      "maximum": 108.1
+    },
+    "raf_interval_ms": {
+      "median": 16.7,
+      "p95": 50.1,
+      "maximum": 2449.9
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": {
+      "after_model_settle": 3682904,
+      "after_profile": 3999951
+    },
+    "process_rss": "unavailable (Chromium PID namespace cannot be read from /proc)",
+    "gpu_timestamps": "unsupported by this WebGL profile",
+    "page_errors": [],
+    "console_errors": [],
+    "screenshots": {
+      "initial": {
+        "path": "eframe-web-72k-replay-current-2026-12-04.png",
+        "sha256": "095eac2dadce4a50f45d3208a764e154e62b80a1bb690ea71f1fc24ea790f757"
+      },
+      "inference": {
+        "path": "eframe-web-72k-replay-current-inference-2026-12-04.png",
+        "sha256": "14c1c1a8d507164a6360e7fe559329fcb427853668b0f1a1742be544ca49ce44"
+      }
+    },
+    "limitations": [
+      "First-visible values are polling and screenshot confirmation upper bounds, not precise presentation timestamps.",
+      "GPU execution time and browser process RSS are not available, so these are not directly comparable to native renderer GPU time or process memory.",
+      "A same-source native interactive runtime replay is still unavailable because the execution environment cannot access an isolated desktop display. The nearest native runtime record is explicitly prior-source in eframe-native-web-runtime-current-2026-12-04.json."
+    ]
+  }
+}

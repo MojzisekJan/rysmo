@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "bytes": 15070967,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000
+  },
+  "builds": {
+    "native": {
+      "target": "x86_64-unknown-linux-gnu",
+      "bytes": 44858208,
+      "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+      "exact_source_incremental_rebuild": {
+        "elapsed_seconds": 110.38,
+        "peak_rss_kib": 843108,
+        "log": "eframe-native-final-source-rebuild-2026-12-05.log"
+      }
+    },
+    "web": {
+      "target": "wasm32-unknown-unknown",
+      "wasm_bytes": 15219154,
+      "wasm_gzip_bytes": 6356620,
+      "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "runtime_asset_bytes": 22083046,
+      "runtime_asset_gzip_bytes": 7967914,
+      "zip_bytes": 7969280,
+      "zip_sha256": "f0652197ca2241dbb8e326a569594b61c36b7ae2fcd31fed3b8d3bde91b73e49",
+      "exact_source_release_rebuild": {
+        "build_script_seconds": 217,
+        "wall_seconds": 217.83,
+        "peak_rss_kib": 3378872,
+        "log": "eframe-web-final-source-rebuild-2026-12-05.log"
+      }
+    },
+    "paired_clean_incremental_comparison": "eframe-final-source-paired-build-comparison-current-2026-12-05.json"
+  },
+  "native_runtime": {
+    "status": "passed",
+    "binary_sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+    "backend": "Vulkan",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "display": "X.Org :0",
+    "winit_x11_scale_factor": 1,
+    "viewport_physical_pixels": [
+      1280,
+      800
+    ],
+    "pointer_samples": 90,
+    "pointer_path": "same 90 coordinate sequence as browser CSS path; no scaling needed at 1x",
+    "frame_interval": {
+      "samples": 90,
+      "median_ms": 2.11,
+      "p95_nearest_rank_ms": 3.466
+    },
+    "renderer_cpu_encode": {
+      "samples": 90,
+      "median_ms": 0.523,
+      "p95_nearest_rank_ms": 1.003
+    },
+    "command_recording": {
+      "samples": 90,
+      "median_ms": 0.444,
+      "p95_nearest_rank_ms": 0.916
+    },
+    "process_wall_seconds": 11.99,
+    "process_peak_rss_kib": 412212,
+    "exit_status": 0,
+    "input_script": "eframe-native-72k-final-1280x800-current-2026-12-05.txt",
+    "log": "docs/verification/eframe-native-72k-final-1280x800-current-2026-12-05.log",
+    "screenshot": "docs/verification/eframe-native-72k-final-1280x800-current-2026-12-05.png",
+    "screenshot_dimensions": [
+      1280,
+      800
+    ],
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "web_runtime": {
+    "status": "completed",
+    "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+    "browser": "Chromium 157.0.8103.38",
+    "backend": "Gl",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "gpu_display_type": "ANGLE_OPENGL",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "device_scale_factor": 1,
+    "fixture_faces": 72000,
+    "fixture_edges": 144000,
+    "model_open_ms": 557.1,
+    "first_visible_after_model_install_upper_bound_ms": 2150.400000035763,
+    "editor_update_cadence": {
+      "updates": 182,
+      "fps": 57.16631924618599,
+      "intervalMilliseconds": {
+        "count": 181,
+        "median": 16.80000001192093,
+        "p95": 20.700000047683716,
+        "maximum": 134.19999998807907
+      }
+    },
+    "raf_interval": {
+      "count": 189,
+      "median": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "maximum": 166.60000000000036
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_after_cold_bytes": 3718557,
+    "javascript_heap_final_bytes": 3451108,
+    "browser_process_rss_available": false,
+    "browser_process_memory_samples": [
+      {
+        "type": "browser",
+        "pid": 2,
+        "rssKiB": 0,
+        "peakRssKiB": 0
+      },
+      {
+        "type": "renderer",
+        "pid": 79,
+        "rssKiB": 0,
+        "peakRssKiB": 0
+      },
+      {
+        "type": "GPU",
+        "pid": 37,
+        "rssKiB": 0,
+        "peakRssKiB": 0
+      },
+      {
+        "type": "network.mojom.NetworkService",
+        "pid": 42,
+        "rssKiB": 0,
+        "peakRssKiB": 0
+      },
+      {
+        "type": "storage.mojom.StorageService",
+        "pid": 55,
+        "rssKiB": 0,
+        "peakRssKiB": 0
+      }
+    ],
+    "page_errors": 0,
+    "console_errors": 0,
+    "console_warnings": 0,
+    "profile_script": "scripts/profile-web.mjs",
+    "profile_environment": {
+      "RYSMO_PROFILE_BACKEND": "webgl",
+      "RYSMO_PROFILE_CASES": "raw",
+      "RYSMO_PROFILE_EDITS": "0",
+      "RYSMO_PROFILE_VIEWPORT": "1280x800",
+      "RYSMO_PROFILE_DEVICE_SCALE_FACTOR": "1"
+    },
+    "report": "docs/verification/eframe-web-72k-final-wasm-radeon-1280x800-current-2026-12-05/raw.json",
+    "screenshots": [
+      "docs/verification/eframe-web-72k-final-wasm-radeon-1280x800-current-2026-12-05/raw-first.png",
+      "docs/verification/eframe-web-72k-final-wasm-radeon-1280x800-current-2026-12-05/raw-final.png"
+    ],
+    "screenshot_sha256": "81dc11da5e1243ac7db8582356bdf92d41aaa468aa073d898b496d3b859aa37c"
+  },
+  "visual_comparison": {
+    "method": "Pillow RGB per-pixel comparison; no registration, resampling, or colour correction",
+    "dimensions": [
+      1280,
+      800
+    ],
+    "renderers": {
+      "native": {
+        "backend": "Vulkan",
+        "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)"
+      },
+      "web": {
+        "backend": "ANGLE OpenGL",
+        "adapter": "AMD Radeon 610M (radeonsi raphael_mendocino ACO)"
+      }
+    },
+    "inputs": {
+      "native": {
+        "path": "docs/verification/eframe-native-72k-final-1280x800-current-2026-12-05.png",
+        "sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+      },
+      "web": {
+        "path": "docs/verification/eframe-web-72k-final-wasm-radeon-1280x800-current-2026-12-05/raw-final.png",
+        "sha256": "81dc11da5e1243ac7db8582356bdf92d41aaa468aa073d898b496d3b859aa37c"
+      }
+    },
+    "regions": {
+      "whole": {
+        "pixels": 1024000,
+        "mean_absolute_channel_error": 7.188108,
+        "exact_pixel_fraction": 0.942347,
+        "pixel_fraction_with_all_channels_within_8": 0.949087
+      },
+      "toolbar": {
+        "pixels": 120320,
+        "mean_absolute_channel_error": 0.002748,
+        "exact_pixel_fraction": 0.992778,
+        "pixel_fraction_with_all_channels_within_8": 1.0
+      },
+      "viewport": {
+        "pixels": 789210,
+        "mean_absolute_channel_error": 7.335383,
+        "exact_pixel_fraction": 0.940789,
+        "pixel_fraction_with_all_channels_within_8": 0.947428
+      },
+      "scene_core": {
+        "pixels": 234000,
+        "mean_absolute_channel_error": 0.021036,
+        "exact_pixel_fraction": 0.978615,
+        "pixel_fraction_with_all_channels_within_8": 0.999329
+      },
+      "status": {
+        "pixels": 51200,
+        "mean_absolute_channel_error": 30.682715,
+        "exact_pixel_fraction": 0.785859,
+        "pixel_fraction_with_all_channels_within_8": 0.79209
+      }
+    },
+    "magenta_model_silhouette": {
+      "region": "viewport",
+      "mask": "R > 1.35*G and B > 1.25*G and R > 60",
+      "native_surface_pixels": 82825,
+      "web_surface_pixels": 82833,
+      "intersection_pixels": 82821,
+      "intersection_over_union": 0.999807
+    },
+    "limitations": [
+      "The web capture includes a browser performance overlay and restore notification; the native status bar differs, so whole-image error is not a pure renderer comparison.",
+      "The scene-core rectangle avoids the diagnostic overlay, but the metric remains sensitive to cursor and inference-tooltip pixels.",
+      "The magenta silhouette metric compares thresholded occupancy only; it does not assess shading, text, or input behavior.",
+      "The captures use different graphics APIs/backends, even when they share the same physical GPU."
+    ]
+  },
+  "limits": [
+    "Native frame intervals and browser editor-update cadence are different host-level measures and should not be read as a direct FPS ranking.",
+    "Native process RSS includes the complete editor; web WASM linear memory and JavaScript heap are separate measurements, and browser process RSS is unavailable.",
+    "The captures use the same AMD Radeon 610M, 1280\u00d7800 physical output and 90-point path, but native Vulkan and browser ANGLE/OpenGL are different backends.",
+    "The web capture includes profiling diagnostics and a restore notification; status-bar differences affect whole-image pixel error. The scene-core comparison excludes most overlay chrome."
+  ]
+}

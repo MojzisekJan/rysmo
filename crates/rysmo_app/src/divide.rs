@@ -1,6 +1,5 @@
 //! Equal edge subdivisions with a bounded model-space point preview.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{Command, EdgeId, Element, InstanceId};
 
 pub struct Draft {

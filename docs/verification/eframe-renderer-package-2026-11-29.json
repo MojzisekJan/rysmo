@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "crate": "crates/rysmo_renderer",
+  "package": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-renderer-package-target cargo package --locked --offline -p rysmo_renderer --allow-dirty",
+    "result": "passed",
+    "files": 66,
+    "uncompressed_size": "1.2 MiB",
+    "compressed_bytes": 526002,
+    "sha256": "6573f1febd7576e9efa317e6f34804ea7f59fad54bd780a5bf7e044273d6e1b6",
+    "note": "Repackaged after the sRGB sky interpolation correction; Cargo's package verification completed successfully from the current dirty source tree."
+  },
+  "normal_dependencies": [
+    "bytemuck",
+    "half",
+    "web-time",
+    "wgpu"
+  ],
+  "dependency_command": "cargo tree --locked --offline -p rysmo_renderer --depth 1",
+  "tests": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_renderer --lib",
+    "result": "passed",
+    "passed": 60,
+    "failed": 0,
+    "ignored": 0,
+    "includes_adapter_backed_gl_check": true,
+    "includes_gpu_data_texture_upload_check": true
+  },
+  "external_package_check": {
+    "native_command": "CARGO_TARGET_DIR=/tmp/rysmo-renderer-package-target/external cargo check --locked --offline --all-targets --manifest-path /tmp/rysmo-renderer-package-target/package/rysmo_renderer-0.1.0/Cargo.toml",
+    "native_result": "passed against the freshly extracted archive, including its offscreen example and tests",
+    "wasm_command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --target wasm32-unknown-unknown --manifest-path /tmp/rysmo-renderer-package-target/package/rysmo_renderer-0.1.0/Cargo.toml --lib --features wgpu/webgpu,wgpu/webgl",
+    "wasm_result": "passed for wasm32-unknown-unknown with both WebGPU and WebGL backend features enabled",
+    "gpu_sky_sample": {
+      "result": "Native and wasm checks passed against the freshly extracted package. The GPU sample was interrupted during headless startup after the system reported exhausted swap and 192 MiB free RAM; it yielded no test result. The same sample passed from workspace source on Vulkan and OpenGL, as recorded in the visual parity audit.",
+      "package_sample_attempt": "WGPU_BACKEND=vulkan cargo test --locked --offline --manifest-path /tmp/rysmo-renderer-package-target/package/rysmo_renderer-0.1.0/Cargo.toml --test headless gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host -- --ignored --nocapture --test-threads=1"
+    }
+  },
+  "documentation_check": {
+    "command": "RUSTDOCFLAGS='-D rustdoc::broken_intra_doc_links' CARGO_TARGET_DIR=/tmp/rysmo-renderer-package-target/docs cargo doc --locked --offline -p rysmo_renderer --no-deps",
+    "result": "passed with broken intra-doc links denied"
+  },
+  "reuse_boundary": {
+    "depends_on_rysmo_model": false,
+    "depends_on_rysmo_ui": false,
+    "depends_on_bevy": false,
+    "host_supplies_wgpu_device_and_queue": true,
+    "heron_brush_modified": false
+  },
+  "remaining": [
+    "Run the packaged archive on a hardware GPU outside the Rysmo workspace.",
+    "Measure renderer frame time, memory and allocations under representative scenes.",
+    "Compare current eframe and Bevy output on the same GPU and fixtures.",
+    "Validate the GL path on hardware browser drivers."
+  ],
+  "consumer_example": {
+    "source": "crates/rysmo_renderer/examples/offscreen.rs",
+    "command": "WGPU_BACKEND=vulkan CARGO_TARGET_DIR=/tmp/rysmo-renderer-package-target/external cargo run --locked --offline --manifest-path /tmp/rysmo-renderer-package-target/package/rysmo_renderer-0.1.0/Cargo.toml --example offscreen -- /tmp/rysmo-renderer-package-current.png",
+    "result": "passed on llvmpipe Vulkan from the extracted package outside the workspace; wrote a 640x480 PNG",
+    "output_sha256": "fe95dc3b573fb9f6d79884ab4faa594b2583ff8805a5e35822e416d4d840886d"
+  }
+}

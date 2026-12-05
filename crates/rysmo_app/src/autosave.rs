@@ -1,4 +1,4 @@
-//! Browser recovery preferences and a timer that also saves during continuous edits.
+//! Recovery preferences and a timer that also saves during continuous edits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Settings {
     pub enabled: bool,
@@ -21,7 +21,7 @@ pub(crate) struct Timer {
 
 impl Timer {
     /// A failed write remains pending, with a short delay before another attempt.
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(any(target_arch = "wasm32", not(target_os = "ios"), test))]
     pub fn retry(&mut self, now: f64) {
         self.retry_at = Some(now + 5.);
     }
@@ -57,13 +57,13 @@ impl Timer {
 }
 
 /// Revisions repeat after New/Open, so asynchronous results also identify the session.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", not(target_os = "ios"), test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct DocumentVersion {
     pub generation: u64,
     pub revision: u64,
 }
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", not(target_os = "ios"), test))]
 impl DocumentVersion {
     /// Recovery stores model content, not the current selection. File-picker
     /// operations still use the full revision to retain their existing guards.
@@ -71,6 +71,7 @@ impl DocumentVersion {
         Self { generation, revision: editor.content_revision() }
     }
 
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn same_document(self, current: Self) -> bool {
         self.generation == current.generation
     }

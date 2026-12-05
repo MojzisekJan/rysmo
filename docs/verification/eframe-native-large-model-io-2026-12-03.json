@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": {
+    "os": "Linux x86_64",
+    "cpu": "AMD Ryzen 5 40 with Radeon Graphics",
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "profile": "release",
+    "debug_assertions": false
+  },
+  "fixture": {
+    "path": "target/perf-large.rysmo",
+    "bytes": 18287042,
+    "sha256": "8689a067028e4abca5d23cf5392fa8e21ee6f30a35166c4a6c6a45c9ce134ef3",
+    "definitions": 12000,
+    "instances": 12000,
+    "occurrences": 12001,
+    "faces": 72000,
+    "vertices": 96000,
+    "edges": 144000
+  },
+  "repeat_benchmark": {
+    "command": "cargo run --locked --offline --release -p rysmo_io --example benchmark_core -- target/perf-large.rysmo",
+    "warmup_samples": 3,
+    "measured_samples": 21,
+    "results_ms": {
+      "load": {
+        "median": 299.933224,
+        "p95": 324.693936
+      },
+      "save": {
+        "median": 78.331609,
+        "p95": 85.709774
+      },
+      "clone_and_drop": {
+        "median": 0.112167,
+        "p95": 0.145063
+      },
+      "move_instance": {
+        "median": 17.943873,
+        "p95": 20.354697
+      },
+      "undo": {
+        "median": 0.001886,
+        "p95": 0.002375
+      },
+      "redo": {
+        "median": 0.001466,
+        "p95": 0.001955
+      }
+    },
+    "round_trip": "Repeated load-save output equality was asserted before timed samples."
+  },
+  "memory_profile": {
+    "command": "/usr/bin/time -v cargo run --locked --offline --release -p rysmo_io --example perf_memory -- target/perf-large.rysmo",
+    "app_process_rss_kib": {
+      "baseline": 2596,
+      "input_text_retained": 20652,
+      "loaded_with_input": 125456,
+      "loaded_without_input": 107596,
+      "saved_with_output": 148836,
+      "after_output_drop": 125420,
+      "full_undo_history": 125932,
+      "after_document_release": 125932
+    },
+    "peak_app_process_rss_kib": 148836,
+    "loaded_model_rss_kib": 107596,
+    "serialized_output_bytes": 23975569,
+    "note": "RSS values come from the benchmark process /proc snapshots; /usr/bin/time also captured Cargo and compiler children and is not the app-process peak."
+  },
+  "limits": [
+    "CPU-only serialization benchmark, not full GUI open/save latency.",
+    "Single fixture with many instances; raw topology and texture-heavy files need separate samples.",
+    "RSS and timings depend on this host and allocator."
+  ]
+}

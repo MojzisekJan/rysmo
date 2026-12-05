@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "Same current dirty source tree and Cargo.lock for clean and incremental builds; no source content changed between target builds.",
+  "environment": {
+    "os": "Linux x86_64",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "build_profile": "native release; web-release including wasm-bindgen, wasm-opt -Oz and ZIP packaging",
+    "clean_target_directory": "/tmp/rysmo-eframe-exact-clean-current-2026-12-04",
+    "incremental_trigger": "touch crates/rysmo_eframe/src/editor_host.rs without changing contents after clean build"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-exact-clean-current-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 262.92,
+      "max_rss_kib": 967072,
+      "artifact_bytes": 43942592,
+      "artifact_sha256": "64c004ea0f19632a68d22730d7047bf3adc5b5d2dc0441ba722ff55f0ebbd745"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-exact-clean-current-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 95.0,
+      "max_rss_kib": 776092,
+      "artifact_bytes": 43942592,
+      "artifact_sha256": "64c004ea0f19632a68d22730d7047bf3adc5b5d2dc0441ba722ff55f0ebbd745"
+    }
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-exact-clean-current-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 361.29,
+      "cargo_release_profile_seconds": 287,
+      "max_rss_kib": 3374840,
+      "wasm_bytes": 15216399,
+      "wasm_gzip_bytes": 6356698,
+      "runtime_asset_bytes": 22070526,
+      "runtime_asset_gzip_bytes": 7966074,
+      "distribution_zip_bytes": 7967440,
+      "wasm_sha256": "690d9ef856b3b56716177ccc806dc46fec300c10765a156bcd14e08b37624b1e"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-exact-clean-current-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 160.12,
+      "cargo_release_profile_seconds": 88,
+      "max_rss_kib": 3381716,
+      "wasm_bytes": 15216399,
+      "wasm_gzip_bytes": 6356698,
+      "runtime_asset_bytes": 22070526,
+      "runtime_asset_gzip_bytes": 7966074,
+      "distribution_zip_bytes": 7967440,
+      "wasm_sha256": "690d9ef856b3b56716177ccc806dc46fec300c10765a156bcd14e08b37624b1e"
+    }
+  },
+  "browser_acceptance": {
+    "report": "eframe-web-acceptance-current-2026-12-04.json",
+    "artifact_wasm_sha256": "690d9ef856b3b56716177ccc806dc46fec300c10765a156bcd14e08b37624b1e",
+    "passed": 73,
+    "failed": 0,
+    "duration_ms": 369584.227472
+  },
+  "runtime_memory_and_visual_comparison": {
+    "status": "Current-source web runtime profile passed on the same 72k fixture. The exact-source native replay could not reach X11 display :0 and timed out before rendering. The earlier native profile is clearly identified as a prior-source reference, not a paired current-source comparison.",
+    "exact_current_report": "eframe-native-web-runtime-exact-current-2026-12-04.json",
+    "previous_native_reference": "eframe-native-web-runtime-current-2026-12-04.json"
+  },
+  "limitations": [
+    "Native and web pipelines have different packaging steps; web time includes wasm-bindgen, wasm-opt -Oz and ZIP creation.",
+    "This pair measures eframe clean and incremental builds from the same exact dirty source snapshot; it is not a current Bevy-versus-eframe clean build comparison.",
+    "Browser acceptance ran on Chromium SwiftShader; cross-vendor GPU quality is not established by that suite.",
+    "No physical Android/iOS device runtime, Windows/macOS packaging, system dialogs, signing or installers were tested."
+  ]
+}

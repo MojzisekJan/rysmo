@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "dependencies": "locked/offline",
+    "jobs": 6,
+    "native_profile": "release",
+    "web_profile": "web-release; wasm-bindgen; wasm-opt -Oz; deterministic ZIP packaging"
+  },
+  "incremental_trigger": {
+    "file": "crates/rysmo_eframe/src/editor_host.rs",
+    "operation": "touch modification time after clean build; source bytes unchanged",
+    "sha256_before_and_after": "00a34cae60f38d81c4d274bec2a25815760fa48df6c0aabbd20e5869a8df3c70"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "clean": {
+      "seconds": 251.98,
+      "peak_rss_kib": 974644,
+      "log": "eframe-native-exact-source-clean-2026-12-05.log",
+      "time": "eframe-native-exact-source-clean-2026-12-05.time",
+      "binary_hash_capture": "Not captured before the follow-up incremental rebuild; clean build succeeded and produced the release binary, but direct clean/incremental hash equality is not asserted.",
+      "binary_bytes_capture": "The clean build completed successfully; its output size was not captured before the follow-up incremental build. The current/incremental release binary is recorded under native.incremental."
+    },
+    "incremental": {
+      "seconds": 113.76,
+      "peak_rss_kib": 780996,
+      "binary_bytes": 44858208,
+      "binary_sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+      "log": "eframe-native-exact-source-incremental-2026-12-05.log",
+      "time": "eframe-native-exact-source-incremental-2026-12-05.time",
+      "release_binary_path": "target/release/rysmo"
+    }
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "clean": {
+      "seconds": 349.87,
+      "peak_rss_kib": 3382096,
+      "main_wasm_bytes": 15219154,
+      "main_wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "gzip_bytes": 6356620,
+      "release_zip_bytes": 7969280,
+      "log": "eframe-web-exact-source-clean-2026-12-05.log",
+      "time": "eframe-web-exact-source-clean-2026-12-05.time",
+      "release_zip_hash_capture": "The clean ZIP size is recorded in its build log. Its hash was not independently captured before the incremental ZIP replaced it."
+    },
+    "incremental": {
+      "seconds": 204.55,
+      "peak_rss_kib": 3369128,
+      "main_wasm_bytes": 15219154,
+      "main_wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "gzip_bytes": 6356620,
+      "release_zip_bytes": 7969280,
+      "release_zip_sha256": "f0652197ca2241dbb8e326a569594b61c36b7ae2fcd31fed3b8d3bde91b73e49",
+      "log": "eframe-web-exact-source-incremental-2026-12-05.log",
+      "time": "eframe-web-exact-source-incremental-2026-12-05.time"
+    }
+  },
+  "verified_equal_output_hashes": {
+    "native_clean_equals_incremental": "not directly hash-verified",
+    "web_wasm_clean_equals_incremental": true,
+    "web_zip_clean_equals_incremental": "not directly hash-verified; clean and incremental ZIP sizes match"
+  },
+  "package_validation": "eframe-final-web-package-exact-current-2026-12-05.json",
+  "limitations": [
+    "Native and web are separate artifacts and their sizes are not additive for either distribution target.",
+    "Build times are specific to this Linux machine, toolchain, six-job setting and cache state."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "purpose": "Verify that a second touch beginning on tablet UI cancels an active eframe viewport gesture in the optimized browser build.",
+  "build": {
+    "command": "scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 225,
+    "wasm_sha256": "d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98",
+    "wasm_bytes": 15216249,
+    "zip_sha256": "0d014558827ce0df4d10e9c3178fd53aa1d44ce859dbbc6b03689839018b3d2a",
+    "zip_bytes": 7967331
+  },
+  "test": {
+    "name": "second touch on tablet UI cancels viewport pinch navigation",
+    "command": "node --test --test-concurrency=1 --test-name-pattern='second touch on tablet UI' tests/web/editor.test.mjs",
+    "browser": "Chromium 157.0.8103.38",
+    "result": "passed",
+    "passed": 1,
+    "failed": 0,
+    "duration_ms": 7264.04,
+    "console_errors": [],
+    "assertions": [
+      "A first-finger viewport drag changes camera yaw.",
+      "A second finger starts on the tablet header and moves; camera yaw and distance remain unchanged.",
+      "All fingers are released before the test ends."
+    ]
+  },
+  "screenshot": {
+    "path": "eframe-web-touch-panel-cancel-2026-12-04.png",
+    "sha256": "037c1bd6fce2527c93ef6677d216323430ea29150d72692a2fc650a6ba4ac089"
+  },
+  "notes": [
+    "The test's local HTTP server required loopback access outside the default sandbox network policy.",
+    "The web host now skips preventDefault for touch events and sets touch-action:none on the canvas, avoiding passive touch listener errors while keeping browser gestures off the canvas."
+  ]
+}

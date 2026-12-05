@@ -1,0 +1,19 @@
+=== wasm32-unknown-unknown ===
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 3.32s
+=== aarch64-linux-android ===
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 3.06s
+=== aarch64-apple-ios ===
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 3.39s
+=== aarch64-apple-darwin ===
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 25.34s
+=== x86_64-pc-windows-gnu ===
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 23.89s
+=== x86_64-pc-windows-msvc ===
+warning: rysmo_eframe@0.1.0: Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool.
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `portable` profile [optimized] target(s) in 5.45s

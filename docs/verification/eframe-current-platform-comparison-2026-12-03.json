@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "purpose": "Retains the Dec 2 build record and adds an exact Dec 3 clean/incremental native and web comparison for the current source; see current_exact_source_comparison.",
+  "environment": {
+    "os": "Linux x86_64",
+    "native_jobs": 6,
+    "network": "offline",
+    "native_target_directory_was_clean": true,
+    "web_target_directory_was_clean": true,
+    "builds_sequential": true
+  },
+  "native": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-native-2026-12-02 CARGO_BUILD_JOBS=6 cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+    "result": "passed",
+    "elapsed_seconds": 243.4,
+    "max_rss_kib": 981540,
+    "binary_bytes": 43647704,
+    "binary_format": "ELF x86_64",
+    "runtime_gui_check": "not available: sandbox has no usable X/Wayland display or /dev/dri device",
+    "binary_sha256": "8c58bb53e35c7746fbb3a5c93013b120824254bb343dc9a109eb431132971e90",
+    "incremental_rebuild": {
+      "command": "CARGO_TARGET_DIR=target CARGO_BUILD_JOBS=6 /usr/bin/time -f \"elapsed_seconds=%e max_rss_kib=%M\" cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "trigger": "Touch crates/rysmo_app/src/state.rs; file contents unchanged",
+      "result": "passed",
+      "elapsed_seconds": 153.57,
+      "max_rss_kib": 745748,
+      "binary_sha256": "acaae4da49424ba1b056e0a75eb09f59461465128f55d66e95d9593f09701bd1",
+      "binary_bytes": 43647704,
+      "binary_hash_note": "The warm build in target/ and clean build in /tmp have equal file sizes but different ELF build IDs, so their whole-file SHA-256 values differ."
+    }
+  },
+  "web": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-final-clean-2026-12-02 CARGO_BUILD_JOBS=6 scripts/build-eframe-web.sh web-release",
+    "result": "passed",
+    "elapsed_seconds": 548,
+    "wasm_bytes": 15200936,
+    "wasm_gzip_bytes": 6352484,
+    "runtime_asset_bytes": 22053970,
+    "runtime_asset_gzip_bytes": 7961735,
+    "runtime_zip_bytes": 7963101,
+    "wasm_sha256": "18eee462961e7c8c9b66e834c02f14421cc845d740be3dbebe3e1cb576da44f4",
+    "acceptance": "The exact same WASM hash passed 14 Chromium browser scenarios; SwiftShader WebGL2.",
+    "incremental_rebuild": {
+      "command": "CARGO_TARGET_DIR=target CARGO_BUILD_JOBS=6 /usr/bin/time -f \"command_elapsed_seconds=%e max_rss_kib=%M\" scripts/build-eframe-web.sh web-release",
+      "trigger": "Same touched state.rs; file contents unchanged",
+      "result": "passed",
+      "elapsed_seconds": 320.69,
+      "build_script_elapsed_seconds": 319,
+      "max_rss_kib": 3373100,
+      "wasm_sha256": "18eee462961e7c8c9b66e834c02f14421cc845d740be3dbebe3e1cb576da44f4"
+    }
+  },
+  "comparison_limits": [
+    "Native ELF and browser ZIP are different deployment forms and are not directly comparable as equal package formats.",
+    "Native interactive UI and frame-time parity remain unverified; the current desktop session was locked during launch inspection.",
+    "A single native process RSS snapshot is recorded separately and is not directly comparable with browser WASM linear-memory allocation.",
+    "Web GPU timer queries and Chromium process RSS were unavailable in the runtime profile.",
+    "No same-revision Bevy comparison was performed; eframe is now the primary target and Bevy is retained only as legacy reference."
+  ],
+  "web_runtime_profile": "eframe-web-acceptance-2026-12-03.json",
+  "current_exact_source_comparison": {
+    "date": "2026-12-03",
+    "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+    "working_tree_dirty": true,
+    "environment": "Linux x86_64; six build jobs; locked offline dependencies; separate initially empty target directories; sequential release builds.",
+    "native": {
+      "clean": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-clean-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "elapsed_seconds": 238.71,
+        "max_rss_kib": 969840,
+        "binary_bytes": 43659368,
+        "binary_format": "ELF x86_64",
+        "binary_sha256": "d82bc1dd4555f8f7242f2f701060c9d76c70cefa10e014751b1935a3383ecee4"
+      },
+      "incremental": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-clean-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+        "trigger": "Touch crates/rysmo_eframe/src/adapter.rs without changing file contents, after the clean build.",
+        "result": "passed",
+        "elapsed_seconds": 101.04,
+        "max_rss_kib": 756676,
+        "binary_bytes": 43659368,
+        "binary_sha256": "d82bc1dd4555f8f7242f2f701060c9d76c70cefa10e014751b1935a3383ecee4"
+      }
+    },
+    "web": {
+      "clean": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-clean-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'command_elapsed_seconds=%e max_rss_kib=%M' scripts/build-eframe-web.sh web-release",
+        "result": "passed",
+        "command_elapsed_seconds": 290.05,
+        "build_report_elapsed_seconds": 289,
+        "max_rss_kib": 3376508,
+        "wasm_bytes": 15208305,
+        "wasm_gzip_bytes": 6354295,
+        "runtime_asset_bytes": 22061339,
+        "runtime_asset_gzip_bytes": 7963546,
+        "runtime_zip_bytes": 7964912,
+        "wasm_sha256": "52d6e83317ffb92b151a09dc11058dff208648c9017b3c7138b58f7eb4d5de6e",
+        "acceptance": "This exact WASM hash passed 59 Chromium browser scenarios; see eframe-web-acceptance-2026-12-03.json."
+      },
+      "incremental": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-clean-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'command_elapsed_seconds=%e max_rss_kib=%M' scripts/build-eframe-web.sh web-release",
+        "trigger": "Touch crates/rysmo_eframe/src/adapter.rs without changing file contents, after the clean build.",
+        "result": "passed",
+        "command_elapsed_seconds": 161.41,
+        "build_report_elapsed_seconds": 161,
+        "max_rss_kib": 3379792,
+        "wasm_bytes": 15208305,
+        "runtime_zip_bytes": 7964912,
+        "wasm_sha256": "52d6e83317ffb92b151a09dc11058dff208648c9017b3c7138b58f7eb4d5de6e"
+      }
+    },
+    "comparison_limits": [
+      "The native ELF and browser ZIP are different distribution formats and are compared by their own relevant sizes.",
+      "Native GUI launch, real-device rendering, idle CPU/GPU and native process RSS were not captured in this sandbox."
+    ]
+  },
+  "pre_mobile_cleanup_source_change_rebuild": {
+    "date": "2026-12-03",
+    "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+    "working_tree_dirty": true,
+    "native": {
+      "command": "CARGO_TARGET_DIR=target CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 144.98,
+      "max_rss_kib": 747472,
+      "binary_bytes": 43659368,
+      "binary_sha256": "d82bc1dd4555f8f7242f2f701060c9d76c70cefa10e014751b1935a3383ecee4"
+    },
+    "web": {
+      "command": "scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "build_report_elapsed_seconds": 289,
+      "wasm_bytes": 15208305,
+      "wasm_gzip_bytes": 6354295,
+      "runtime_asset_bytes": 22061339,
+      "runtime_asset_gzip_bytes": 7963546,
+      "runtime_zip_bytes": 7964912,
+      "wasm_sha256": "52d6e83317ffb92b151a09dc11058dff208648c9017b3c7138b58f7eb4d5de6e",
+      "max_rss_kib": null,
+      "max_rss_note": "The build report records its own elapsed time; shell peak RSS was not captured for this invocation."
+    },
+    "limits": [
+      "These are incremental rebuilds after actual source changes, not clean builds.",
+      "The Dec 2 clean build values above predate the final large-model renderer optimization.",
+      "The exact current source is dirty and not represented by source_revision alone."
+    ]
+  },
+  "measurement_method": {
+    "incremental": "After the clean builds, the mtime of crates/rysmo_app/src/state.rs was advanced without changing its contents. This forces Cargo to rebuild the shared application crate and relink each host. Values are representative warm crate-rebuild timings, not a timing from a functional source edit.",
+    "clean": "Separate empty target directories; sequential locked offline release builds. The web clean time includes wasm-bindgen, wasm-opt, gzip and ZIP packaging."
+  },
+  "native_runtime_sample": "eframe-native-runtime-sample-2026-12-03.json",
+  "native_visual_capture": "eframe-native-live-ui-2026-12-03.png",
+  "native_only_replay_harness_update": {
+    "date": "2026-12-03",
+    "change": "Added wall-clock pause and same-frame pointer sampling to the native-only scripted replay harness. The wasm target excludes this module, so its release hash is unchanged.",
+    "native_incremental_build": {
+      "command": "/usr/bin/time -f \"elapsed_seconds=%e max_rss_kib=%M\" cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "trigger": "Touch crates/rysmo_eframe/src/input_script.rs without changing contents after the replay-harness build.",
+      "result": "passed",
+      "elapsed_seconds": 102.51,
+      "max_rss_kib": 838632,
+      "binary_bytes": 43677976,
+      "binary_sha256": "154a1da1c3611b977fe8e2a87830e93c2aaef0fd02a84aa4e3d422cd222a7a9f"
+    },
+    "runtime_comparison": "eframe-native-web-runtime-comparison-2026-12-03.json"
+  },
+  "latest_dirty_worktree_build": {
+    "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+    "working_tree_dirty": true,
+    "native": {
+      "command": "/usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe",
+      "result": "passed",
+      "elapsed_seconds": 112.43,
+      "max_rss_kib": 826592,
+      "binary_bytes": 43959576,
+      "binary_sha256": "8ecfa64027045728a2f46fcad6fe71a4b176a2b1244b18b9c1e5a15df3bddee2",
+      "binary_format": "ELF 64-bit x86-64, release, dynamically linked; not stripped",
+      "build_kind": "Warm incremental release rebuild after the eframe textured-flat display-mode correction.",
+      "command_wall_time_seconds": 112.43
+    },
+    "web": {
+      "command": "scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "build_report_elapsed_seconds": 165,
+      "build_kind": "Warm incremental optimized release rebuild after the eframe textured-flat display-mode correction.",
+      "wasm_bytes": 15212918,
+      "wasm_gzip_bytes": 6355631,
+      "runtime_asset_bytes": 22065952,
+      "runtime_asset_gzip_bytes": 7964882,
+      "zip_bytes": 7966248,
+      "wasm_sha256": "fcd6a60540857623032d3299b7c7ed3f4581c48007994611de26e39f812d787e",
+      "acceptance": "The exact WASM hash passed all 65 Chromium 157 scenarios in 315.792 seconds; SwiftShader WebGL2. The suite includes editable 3D Text and endpoint inference snap with Undo/Redo.",
+      "acceptance_test_count": 65,
+      "acceptance_elapsed_seconds": 315.792081,
+      "acceptance_page_errors": []
+    },
+    "comparison": {
+      "artifacts_from_same_dirty_worktree": "yes",
+      "native_elf_bytes": 43959576,
+      "optimized_web_wasm_bytes": 15212918,
+      "optimized_web_runtime_zip_bytes": 7966248,
+      "limits": "Warm incremental build measurements. The web elapsed time includes wasm-bindgen, wasm-opt and packaging; clean-source build and peak-memory comparison above use an earlier source snapshot."
+    },
+    "scope": "Latest native and web release builds use the same dirty source tree. The exact web artifact passed the 63-scenario Chromium suite; native runtime smoke and native OS close behavior remain verified on earlier source snapshots.",
+    "native_only_follow_up": {
+      "change": "Native raw-input hook now injects scripted events before egui consumes them; wasm output is unaffected.",
+      "native_binary_bytes": 43964728,
+      "native_binary_sha256": "0ed936edf0dd98036e9e6a5535ac7b3a05dcd12149d434bcc014e713fc3343ad",
+      "native_incremental_build_seconds": 199.54,
+      "native_incremental_build_max_rss_kib": 825144,
+      "web_follow_up": "The existing wasm hash passed the full 65-scenario Chromium suite, including editable 3D Text and endpoint inference snap, in 315.792 seconds; see eframe-web-acceptance-2026-12-03.json."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target CARGO_BUILD_JOBS=1 ./scripts/build-eframe-web.sh web-release",
+  "result": "passed; production build, wasm-bindgen processing, wasm-opt, runtime staging and ZIP packaging completed",
+  "elapsed_seconds": 244,
+  "wasm_bytes": 15199914,
+  "wasm_gzip_bytes": 6352182,
+  "runtime_asset_bytes": 22046982,
+  "runtime_asset_gzip_bytes": 7959181,
+  "zip_bytes": 7960451,
+  "wasm_sha256": "3b13ce6041242e22d080fd7e8f0744a64ab25ff9a878a7018adf8cebc16b8109",
+  "runtime_check": {
+    "result": "passed; production build loaded and rendered the demo model in Chromium; Rectangle was activated and Ctrl+Z/Ctrl+Shift+Z removed and restored a drawn face",
+    "url": "http://127.0.0.1:18773/?demo",
+    "server_log": "Served index, generated JavaScript, both snippets, and the generated Wasm successfully (HTTP 200).",
+    "visual_check": "Editor chrome, toolbars, status/measurements bar, axes and demo geometry were visible at 1280×720; Rectangle tool preview and undo/redo were visible.",
+    "screenshot_artifact": "Inspected live but not persisted.",
+    "file_open": "Not exercised in this manual smoke. Separate headless Chromium HTML input/download round trip is documented in eframe-web-workflow-2026-11-29.json.",
+    "console_errors": "Not queried"
+  },
+  "scope": "Current production eframe web build and manual startup/drawing/undo-redo smoke. Full workflow and hardware GPU acceptance remain open; Bevy comparison is not an acceptance gate."
+}

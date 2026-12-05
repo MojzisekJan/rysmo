@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline --workspace --no-default-features",
+  "profile": "test (optimized workspace dependencies)",
+  "workspace_unit_test_targets": 18,
+  "passed": 1202,
+  "failed": 0,
+  "ignored": 15,
+  "doc_tests": "passed; no documentation tests are defined",
+  "run_elapsed_seconds": 17.3,
+  "notes": [
+    "The no-default-features run exercises the eframe workspace without enabling the optional legacy Bevy host.",
+    "The first build in this workspace required compilation of updated wgpu and egui dependencies; the subsequent recorded run reused those artifacts.",
+    "Ignored tests are explicitly documented manual benchmarks or GPU checks; they were not counted as passes.",
+    "The initial test-profile compilation reported 9m 10s; the repeated warm test run took 17.3s end to end. This is not a clean release-build measurement."
+  ],
+  "compile_elapsed_seconds": 550
+}

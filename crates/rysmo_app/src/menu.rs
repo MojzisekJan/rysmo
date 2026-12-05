@@ -1,8 +1,8 @@
 //! Phosphor command icons with consistent menu rows and shortcut columns.
-use bevy_egui::egui::Color32;
+use egui::Color32;
 #[cfg(not(target_os = "macos"))]
-use bevy_egui::egui::RichText;
-use bevy_egui::egui::{self, FontId};
+use egui::RichText;
+use egui::{self, FontId};
 pub use egui_phosphor::regular as glyph;
 
 #[cfg(target_os = "macos")]

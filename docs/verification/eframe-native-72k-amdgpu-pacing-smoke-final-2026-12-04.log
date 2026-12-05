@@ -1,0 +1,30 @@
+[pacing-smoke-ready] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=1001.216 stable_dt_ms=1001.216 render_encode_ms=3.182 command_recording_ms=1.641 target_setup_ms=0.005 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+[pacing-001] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=998.765 stable_dt_ms=998.765 render_encode_ms=3.182 command_recording_ms=1.641 target_setup_ms=0.005 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+[pacing-002] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=999.074 stable_dt_ms=999.074 render_encode_ms=1.236 command_recording_ms=1.120 target_setup_ms=0.002 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+[pacing-003] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=1000.437 stable_dt_ms=1000.437 render_encode_ms=1.207 command_recording_ms=1.093 target_setup_ms=0.002 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+[pacing-004] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=1000.116 stable_dt_ms=1000.116 render_encode_ms=1.238 command_recording_ms=1.126 target_setup_ms=0.002 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+[pacing-005] adapter="AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)" backend=Vulkan frame_interval_ms=999.193 stable_dt_ms=999.193 render_encode_ms=0.791 command_recording_ms=0.670 target_setup_ms=0.002 frame_setup_ms=0.004 draws=2 prepass_draws=0 chunks=1 dirty=false path=Some("target/web-profile-probe/fixtures/profile-raw.rysmo") tool=Select selected=0 faces=72000 edges=144000 instances=0 undo=None measure="" unsaved_active=false close_ready=false message=None
+input script: saved screenshot docs/verification/eframe-native-72k-amdgpu-pacing-smoke-2026-12-04.png
+	Command being timed: "env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-amdgpu-pacing-smoke-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-2026-12-04/preferences-smoke.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo"
+	User time (seconds): 2.09
+	System time (seconds): 0.66
+	Percent of CPU this job got: 5%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:52.99
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 407716
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 25
+	Minor (reclaiming a frame) page faults: 124531
+	Voluntary context switches: 2128
+	Involuntary context switches: 56
+	Swaps: 0
+	File system inputs: 2752
+	File system outputs: 36288
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

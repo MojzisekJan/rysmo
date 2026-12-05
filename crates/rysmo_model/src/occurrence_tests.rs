@@ -78,3 +78,51 @@ fn annotation_free_models_return_no_occurrences() {
     assert!(doc.annotation_occurrences(&[]).is_empty());
     assert_eq!(doc.occurrences(&[]).len(), 5);
 }
+
+fn rectangle_mesh() -> crate::Mesh {
+    let mut editor = crate::Editor::new();
+    editor
+        .apply(crate::Command::DrawRectangle { corner: DVec3::ZERO, u: DVec3::X, v: DVec3::Y, facing: None })
+        .unwrap();
+    editor.mesh().clone()
+}
+
+#[test]
+fn expanded_geometry_counts_include_nested_repeated_and_hidden_instances() {
+    let mut doc = Document::new();
+    let mesh = rectangle_mesh();
+    doc.root_mut().mesh = mesh.clone();
+
+    let leaf = Definition { mesh: mesh.clone(), ..Definition::default() };
+    doc.definitions.insert(DefinitionId(2), leaf.into());
+
+    let mut parent = Definition { mesh, ..Definition::default() };
+    parent.instances.insert(InstanceId(20), instance(2));
+    parent.instances.insert(InstanceId(21), instance(2));
+    doc.definitions.insert(DefinitionId(1), parent.into());
+
+    doc.root_mut().instances.insert(InstanceId(10), instance(1));
+    let mut hidden = instance(1);
+    hidden.hidden = true;
+    doc.root_mut().instances.insert(InstanceId(11), hidden);
+
+    assert_eq!(doc.geometry_counts().unwrap(), crate::GeometryCounts { faces: 7, edges: 28 });
+}
+
+#[test]
+fn expanded_geometry_cache_invalidates_when_only_edge_count_changes() {
+    let mut doc = Document::new();
+    let mut definition = Definition::default();
+    definition.mesh.add_vertex(DVec3::ZERO);
+    definition.mesh.add_vertex(DVec3::X);
+    doc.definitions.insert(DefinitionId(1), definition.into());
+    doc.root_mut().instances.insert(InstanceId(10), instance(1));
+
+    assert_eq!(doc.geometry_counts().unwrap(), crate::GeometryCounts { faces: 0, edges: 0 });
+
+    let mut line = crate::Editor::new();
+    line.apply(crate::Command::DrawLines { lines: vec![[DVec3::ZERO, DVec3::X]], facing: None }).unwrap();
+    doc.def_mut(Some(DefinitionId(1))).unwrap().mesh = line.mesh().clone();
+
+    assert_eq!(doc.geometry_counts().unwrap(), crate::GeometryCounts { faces: 0, edges: 1 });
+}

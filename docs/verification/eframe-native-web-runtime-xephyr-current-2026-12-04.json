@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "wasm_sha256": "73f925e89044a0b1d9d307dbe8ea79fafc3a121f93e5379ec53af9216a679690",
+  "native_binary_sha256": "f62c722bba10d6aef8c51d3904e96eca6d210fbf7e397fa72c61b809433617ce",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "input": {
+    "script": "docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt",
+    "path": "x=420+(i*7)%460, y=300+(i*11)%280; 90 points at a requested 16 ms interval"
+  },
+  "native": {
+    "command": "DISPLAY=:97 WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 /usr/bin/time -v target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "display": "Xephyr :97, 1280x800; isolated from host desktop inputs",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "display_limit": "Xephyr has no DRI3 presentation, so wgpu selected llvmpipe software rendering",
+    "sample_count": 90,
+    "frame_interval_ms": {
+      "median": 164.5575,
+      "p95": 204.321,
+      "maximum": 349.279
+    },
+    "render_encode_ms": {
+      "median": 114.6945,
+      "p95": 147.127,
+      "maximum": 271.986
+    },
+    "command_recording_ms": {
+      "median": 114.4565,
+      "p95": 146.844,
+      "maximum": 271.669
+    },
+    "process_peak_rss_kib": 783944,
+    "wall_seconds": 28.25,
+    "screenshot": {
+      "path": "eframe-native-72k-xephyr-llvmpipe-current-2026-12-04.png",
+      "sha256": "656ead2150158b51f70d4f7da6d042e98083690558620a97305d732916128a03"
+    }
+  },
+  "web": {
+    "command": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/profile-web.mjs http://127.0.0.1:8110 target/eframe-web-profile-hardware-current-2026-12-04",
+    "browser": "Chromium 157.0.8103.38",
+    "wgpu_backend": "Gl",
+    "angle_renderer": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv)",
+    "sample_count": 90,
+    "editor_update_rate_per_second": 14.4777,
+    "editor_update_interval_ms": {
+      "median": 62.0,
+      "p95": 100.4,
+      "maximum": 181.2
+    },
+    "raf_interval_ms": {
+      "median": 16.7,
+      "p95": 100.1,
+      "maximum": 200.0
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": {
+      "after_model_load": 3203805,
+      "after_profile": 3523431
+    },
+    "process_rss": "unavailable in Chromium PID namespace",
+    "gpu_timestamps": "unsupported",
+    "page_errors": [],
+    "console_errors": [],
+    "screenshot": {
+      "path": "eframe-web-72k-hardware-current-2026-12-04.png",
+      "sha256": "9b29d209cc46e82afbb1efe28d348f52acce935da0c3c082615c95029a324097"
+    },
+    "requested_software_gl": true,
+    "software_gl_result": "The requested RYSMO_SOFTWARE_GL=1 did not select SwiftShader; Chromium diagnostics identify the AMD Radeon 610M through ANGLE/Vulkan."
+  },
+  "visual_review": "Both 1280x800 captures show the same pink 72k-face plane, axes and On Edge inference marker. Native capture has no profiling overlay; the browser capture includes the performance overlay.",
+  "comparison_limits": [
+    "The fixture, camera, viewport and 90 input points are identical, but the native nested-X11 run used CPU llvmpipe while Chromium used the AMD Radeon 610M through ANGLE/Vulkan. Frame intervals therefore do not establish native-versus-web hardware performance parity.",
+    "Native process RSS includes the process and renderer; browser memory is the allocated WASM linear buffer and JavaScript heap, with process RSS unavailable. These memory metrics are not directly comparable.",
+    "Native frame_dt is eframe stable_dt; browser editor_update intervals are application diagnostic samples. Both sample editor updates, but host scheduling and presentation stages differ.",
+    "A same-source hardware-native window could not be profiled without mapping a window on the user's display; the earlier Radeon native profile is prior-source evidence."
+  ]
+}

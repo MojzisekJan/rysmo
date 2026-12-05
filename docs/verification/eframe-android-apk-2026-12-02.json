@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_PLATFORM_VERSION=35 ANDROID_BUILD_TOOLS_VERSION=35.0.0 ./scripts/build-android-apk.sh",
+  "result": "passed",
+  "cargo_release_compile_seconds": 132,
+  "artifact": {
+    "path": "target/android-apk/rysmo-debug.apk",
+    "bytes": 13267483,
+    "sha256": "ef929577974a069266b36c96316cbffd2e467c39394d6ec699faf697c42c137b",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "debug_signed": true,
+    "signature_schemes_verified": [
+      "v2",
+      "v3"
+    ]
+  },
+  "native_library": {
+    "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "elf_class": "ELF64",
+    "machine": "AArch64",
+    "type": "shared object"
+  },
+  "limitations": [
+    "adb is unavailable in this environment, so device installation and launch were not verified.",
+    "This is a debug APK; release signing and store packaging are not covered."
+  ]
+}

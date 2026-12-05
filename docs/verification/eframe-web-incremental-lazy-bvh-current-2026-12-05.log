@@ -1,0 +1,14 @@
+    Finished `web-release` profile [optimized] target(s) in 0.66s
+{
+  "profile": "web-release",
+  "elapsed_seconds": 66,
+  "wasm_bytes": 15218671,
+  "wasm_gzip_bytes": 6356742,
+  "runtime_asset_bytes": 22080821,
+  "runtime_asset_gzip_bytes": 7967151,
+  "zip_bytes": 7968517,
+  "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress."
+}

@@ -1,0 +1,42 @@
+{
+  "branch": "codex/eframe-prototype",
+  "command": "cargo run --locked --offline -p rysmo_tools --example perf_pick",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "profile": "dev: debug assertions on; workspace dev optimization settings",
+  "fixture": {
+    "generated_by_example": "crates/rysmo_tools/examples/perf_pick.rs",
+    "instances": 4000,
+    "geometry": "one shared box definition",
+    "viewport": [
+      1600,
+      1000
+    ],
+    "samples": 21,
+    "warmups": 3
+  },
+  "measurements": {
+    "cold_tool_scene_and_pick_ms": {
+      "median": 3.242823,
+      "p95": 3.378805
+    },
+    "warm_pick_ms": {
+      "median": 0.058667,
+      "p95": 0.065023
+    },
+    "pick_after_moving_one_instance_ms": {
+      "median": 1.834673,
+      "p95": 2.407305
+    },
+    "process_peak_rss_kib": 15392,
+    "process_wall_seconds": 1.69,
+    "exit_code": 0
+  },
+  "cache_scope": "Each cold sample resets ToolBox; the editor remains constructed and underlying mesh lookup caches are warm. This is not the very first process pick or a unique-mesh stress case.",
+  "limitations": [
+    "CPU-only tool query; no renderer, GUI, GPU, browser or full frame timing.",
+    "Shared-instance fixture does not establish cold-pick cost for thousands of unique meshes.",
+    "Host CPU contention was not controlled."
+  ],
+  "date": "2026-12-05",
+  "note": "Measured after lazy MeshIndex tree initialization; prior 3.00 ms result is superseded by this current-source run."
+}

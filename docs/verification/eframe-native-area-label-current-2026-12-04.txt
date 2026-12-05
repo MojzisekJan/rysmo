@@ -1,0 +1,29 @@
+open docs/verification/eframe-native-leader-redo-2026-12-04.rysmo
+pause 1000
+click 619 68
+pause 300
+dclick 750 510
+pause 700
+click 588 486
+pause 800
+log area-label-created
+save docs/verification/eframe-native-area-label-created-2026-12-04.rysmo
+pause 800
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 500
+save docs/verification/eframe-native-area-label-undo-2026-12-04.rysmo
+pause 800
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 800
+log area-label-redo
+save docs/verification/eframe-native-area-label-redo-2026-12-04.rysmo
+pause 1500
+shot docs/verification/eframe-native-area-label-current-2026-12-04.png
+pause 500
+exit

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_change": "Built after the document material-glow lookup cache change.",
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_BUILD_JOBS=6 scripts/build-android-apk.sh arm64-v8a",
+  "result": "passed",
+  "cargo_release_compile_seconds": 93,
+  "android_build_tools": "35.0.0",
+  "compile_sdk": 35,
+  "artifact": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13263387,
+    "sha256": "3ec9707e77b90d5d5493ee0e119995cd97ead70e73926657313bf59f3c02011c",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "debug_signed": true,
+    "signature_schemes_verified": [
+      "v2",
+      "v3"
+    ]
+  },
+  "native_library": {
+    "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "bytes": 35348136,
+    "sha256": "b01b4d902ee22be5556994bc7c51c36541a58749bf797f1153820a985bbdb979",
+    "elf_class": "ELF64",
+    "machine": "AArch64",
+    "type": "shared object"
+  },
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "passed; no devices attached"
+  },
+  "limitations": [
+    "This is a debug APK; release signing and store packaging are not covered.",
+    "No Android device or emulator is attached; install, launch, file picking and GPU runtime behavior remain unverified."
+  ],
+  "package_audit": {
+    "apk_sha256_reverified": "3ec9707e77b90d5d5493ee0e119995cd97ead70e73926657313bf59f3c02011c",
+    "native_library_sha256_reverified": "b01b4d902ee22be5556994bc7c51c36541a58749bf797f1153820a985bbdb979",
+    "commands": [
+      "/home/jan/Android/Sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+      "/home/jan/Android/Sdk/build-tools/35.0.0/aapt dump badging target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+      "unzip -l target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+      "readelf -Ws target/aarch64-linux-android/release/librysmo_eframe_android.so"
+    ],
+    "signature_schemes": {
+      "v1": false,
+      "v2": true,
+      "v3": true,
+      "v3_1": false,
+      "v4": false
+    },
+    "certificate_sha256": "1eb5e16ce95a168b5b35c61dc49818c130bc1986a4e024ff364a9ff7c79119f1",
+    "manifest": {
+      "package": "cz.rysmo.editor",
+      "label": "Rysmo",
+      "version_name": "0.1.0",
+      "min_sdk": 26,
+      "target_sdk": 35,
+      "activity": "android.app.NativeActivity",
+      "native_abi": "arm64-v8a",
+      "vulkan_version_feature": "1.1"
+    },
+    "native_activity_entry_point": {
+      "symbol": "android_main",
+      "elf_binding": "GLOBAL",
+      "elf_type": "FUNC"
+    },
+    "device_install_launch": "not verified; no attached Android device or emulator"
+  }
+}

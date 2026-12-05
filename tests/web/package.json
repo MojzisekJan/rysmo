@@ -2,6 +2,6 @@
   "name": "rysmo-web-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test --test-concurrency=1 editor.test.mjs" },
+  "scripts": { "test": "node --test --test-concurrency=1 editor.test.mjs bloom.test.mjs" },
   "devDependencies": { "playwright": "1.62.1" }
 }

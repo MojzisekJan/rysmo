@@ -1,0 +1,6 @@
+# Native eframe Help menu inspection, 1280x800.
+wait 120
+click 334 22       # Help menu
+wait 20
+shot docs/verification/eframe-native-help-menu-exact-current-2026-12-05.png
+exit

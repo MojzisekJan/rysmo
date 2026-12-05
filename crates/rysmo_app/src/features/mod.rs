@@ -34,7 +34,7 @@ pub struct State {
     pub kmz: kmz::State,
     pub model_export: model_export::State,
 }
-pub fn panels(ctx: &bevy_egui::egui::Context, app: &mut crate::state::App3d) {
+pub fn panels(ctx: &egui::Context, app: &mut crate::state::App3d) {
     imports::panel(ctx, app);
     library::panel(ctx, app);
     parametric::panel(ctx, app);
@@ -49,7 +49,7 @@ pub fn panels(ctx: &bevy_egui::egui::Context, app: &mut crate::state::App3d) {
     kmz::panel(ctx, app);
     model_export::panel(ctx, app);
 }
-pub fn remember<R>(app: &mut crate::state::App3d, response: &Option<bevy_egui::egui::InnerResponse<Option<R>>>) {
+pub fn remember<R>(app: &mut crate::state::App3d, response: &Option<egui::InnerResponse<Option<R>>>) {
     if let Some(response) = response {
         let r = response.response.rect;
         app.ui_rects.push((

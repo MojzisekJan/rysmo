@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": {
+    "profile": "web-release",
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15218886,
+    "gzip_bytes": 6357016,
+    "sha256": "4d940ed0efa6f9bd4429a3da53fa19b683395e54b24faa4bce560b0ff1debb54",
+    "build_duration_seconds": 200,
+    "distribution_archive": {
+      "path": "target/eframe-web.zip",
+      "bytes": 7968768,
+      "sha256": "fd12a8e5bc2a34c9383a513789e35d8029a6c117ac3851189353d1c7fcd071e7",
+      "package_verification": "eframe-web-package-bloom-current-2026-12-04.json"
+    }
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "renderer": "SwiftShader WebGL2",
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "suite": {
+    "working_directory": "tests/web",
+    "command": "node --test --test-concurrency=1 editor.test.mjs bloom.test.mjs",
+    "tests": 83,
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 372432.365819,
+    "result_log": "eframe-web-acceptance-bloom-current-2026-12-04.log",
+    "coverage_additions": [
+      "WebGL2 bloom loads and renders an emissive cube without browser errors.",
+      "The 3MF export waits for the editor diagnostics to confirm the completed six-face, twelve-edge Push/Pull result before saving."
+    ]
+  },
+  "limitations": [
+    "The acceptance renderer uses SwiftShader software WebGL2, not a physical GPU.",
+    "Other browser engines and platform runtimes remain unverified."
+  ]
+}

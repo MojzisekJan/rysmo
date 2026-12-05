@@ -1,0 +1,392 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Standalone native renderer measurements and a headless Bevy 0.20 scene comparison on the same software Vulkan adapter; not a full application or hardware GPU comparison.",
+  "environment": {
+    "os": "Ubuntu 24.04",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "profile": "optimized test profile"
+  },
+  "scene": {
+    "triangles": 72000,
+    "resolution": [
+      1280,
+      720
+    ],
+    "mode": "Solid",
+    "lighting": "disabled",
+    "shadows": false,
+    "ambient_occlusion": false,
+    "bloom": false,
+    "geometry_cpu_bytes": 21312000,
+    "warmup_frames": 3,
+    "measured_frames": 21
+  },
+  "results": {
+    "render_and_wait_ms": {
+      "median": 64.717204,
+      "p95": 67.809625
+    },
+    "cpu_encode_and_submit_ms": {
+      "median": 0.387696,
+      "p95": 0.535972
+    },
+    "gpu_timestamp_ms": null,
+    "process_rss_kib": 538560
+  },
+  "command": "WGPU_BACKEND=vulkan CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo test --release --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+  "latest_rerun": {
+    "date": "2026-11-29",
+    "result": "passed; 1 ignored GPU benchmark executed",
+    "warm_render_and_wait_ms": {
+      "median": 64.717204,
+      "p95": 67.809625,
+      "samples": 21
+    },
+    "cpu_encode_ms": {
+      "median": 0.387696,
+      "p95": 0.535972,
+      "samples": 21
+    },
+    "first_frame_render_and_wait_ms": 29985.860524,
+    "first_frame_command_recording_ms": 29985.131717,
+    "renderer_init_ms": 2296.670994,
+    "scene_upload_encode_ms": 24.279733,
+    "geometry_build_ms": 10.901801,
+    "process_rss_kib": 538560,
+    "outer_command_wall_seconds": 64.16,
+    "outer_command_max_rss_kib": 576232
+  },
+  "limitations": [
+    "The llvmpipe software adapter does not expose frame timestamp queries in this run; render_and_wait includes CPU blocking until submitted work completes and is not a pure GPU measurement.",
+    "Process RSS includes the test harness, renderer and software graphics stack; it is not isolated renderer memory or GPU VRAM.",
+    "The flat scene excludes textures, shadows, tools, overlays and the editor UI.",
+    "The paired Bevy result is a separate headless app run, not the same measurement path; it includes Bevy scheduling and remains a software-renderer diagnostic."
+  ],
+  "first_frame_diagnostics": {
+    "purpose": "Isolate the first-frame CPU stall from scene geometry and GPU frame-timing setup.",
+    "timings_ms": {
+      "large_flat_scene_with_frame_timing": {
+        "scene_geometry_enabled": true,
+        "first_frame_render_and_wait": 30676.460208,
+        "first_frame_cpu_encode": 30676.259969,
+        "first_frame_command_recording": 30675.389871,
+        "first_frame_target_setup": 0.571381,
+        "first_frame_frame_setup": 0.122923,
+        "warm_cpu_encode_median": 0.294386,
+        "warm_render_and_wait_median": 51.246962,
+        "process_rss_kib": 572076
+      },
+      "empty_scene_with_frame_timing": {
+        "scene_geometry_enabled": false,
+        "first_frame_render_and_wait": 30358.965887,
+        "first_frame_cpu_encode": 30358.869504,
+        "first_frame_command_recording": 30358.186724,
+        "first_frame_target_setup": 0.458027,
+        "first_frame_frame_setup": 0.074451,
+        "warm_cpu_encode_median": 0.254227,
+        "warm_render_and_wait_median": 11.347108,
+        "process_rss_kib": 550660
+      },
+      "empty_scene_without_frame_timing": {
+        "scene_geometry_enabled": false,
+        "frame_timing_enabled": false,
+        "first_frame_render_and_wait": 28201.705576,
+        "first_frame_cpu_encode": 28201.575459,
+        "first_frame_command_recording": 28201.039347,
+        "first_frame_target_setup": 0.342438,
+        "first_frame_frame_setup": 0.091912,
+        "warm_cpu_encode_median": 0.251014,
+        "warm_render_and_wait_median": 10.652943,
+        "process_rss_kib": 550572
+      }
+    },
+    "commands": [
+      "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+      "RYSMO_RENDERER_EMPTY_SCENE=1 CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+      "RYSMO_RENDERER_NO_FRAME_TIMING=1 RYSMO_RENDERER_EMPTY_SCENE=1 CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1"
+    ],
+    "interpretation": "The software backend stalls on first command recording even without scene geometry or frame timing. This identifies a backend first-use cost, but not its internal driver cause; hardware measurements are required before treating this as a user-facing renderer regression."
+  },
+  "pipeline_selection_experiment": {
+    "date": "2026-11-29",
+    "change": "Skip selecting prepass and material pipelines when the visible scene has no draws in those phases; classify visible chunks by draw phase so empty forward/blended work is avoided. AO fullscreen passes and the GL contact-shadow depth prepass are also skipped when there are no visible opaque or masked draws.",
+    "validation": {
+      "renderer_unit_tests": "60 passed",
+      "manual_gpu_workflow": "passed on llvmpipe Vulkan after correcting brittle monochrome/fog checks in the manual fixture",
+      "cargo_check": "rysmo_eframe, rysmo_eframe_android and rysmo_eframe_web passed",
+      "manual_gpu_workflow_gl": "passed on llvmpipe OpenGL 4.5; contact shadow prepass assertion passed with visible geometry"
+    },
+    "empty_scene_before_ms": {
+      "first_frame_cpu_encode": 36.847,
+      "warm_render_and_wait_median": 10.312
+    },
+    "empty_scene_after_initial_skip_ms": {
+      "first_frame_cpu_encode": 26.935,
+      "warm_render_and_wait_median": 9.5
+    },
+    "full_scene_latest_ms": {
+      "first_frame_cpu_encode": 38.924,
+      "warm_render_and_wait_median": 54.036,
+      "warm_render_and_wait_p95": 62.208,
+      "cpu_encode_median": 0.254,
+      "process_rss_kib": 571608
+    },
+    "interpretation": "The empty-scene first-frame CPU recording time decreased in one llvmpipe run, but repeated first-frame measurements varied substantially (including roughly 30–39 seconds), and warm full-scene render-and-wait also varied. llvmpipe provides no GPU timestamps. This is evidence for avoiding unused pipeline selections, not a reliable user-facing performance claim or a hardware GPU comparison.",
+    "limitations": [
+      "The before/after empty-scene values are individual runs on software Vulkan, not a controlled repeated benchmark.",
+      "The manual headless test uses llvmpipe and takes roughly 40 seconds because first-use pipeline compilation stalls.",
+      "No physical GPU baseline is available; the separate paired Bevy measurement below is a reference, not an interleaved host benchmark.",
+      "The latest empty-scene benchmark leaves ambient occlusion and contact shadows disabled, so it does not measure the latest guards for those features."
+    ],
+    "latest_empty_scene_run": {
+      "features": {
+        "ambient_occlusion": false,
+        "contact_shadows": false
+      },
+      "first_frame_cpu_encode_ms": 35599.038,
+      "first_frame_render_and_wait_ms": 35599.143,
+      "warm_render_and_wait_median_ms": 9.876,
+      "cpu_encode_median_ms": 0.225,
+      "process_rss_kib": 550624,
+      "interpretation": "This run measures the preexisting no-geometry scene path, not the new AO/contact-shadow guards, because both features are disabled by this benchmark fixture. Its first frame is slower than the earlier 26.935 s run, confirming large llvmpipe first-use variance."
+    }
+  },
+  "paired_renderer_and_depth_path_experiment": {
+    "date": "2026-11-29",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "scene": {
+      "triangles": 72000,
+      "resolution": [
+        1280,
+        720
+      ],
+      "projection": "orthographic; XY plane viewed along Z; camera up +Y",
+      "geometry": "flat red grid, unlit/solid, no textures or UI",
+      "covered_pixels": 576000,
+      "background_pixels": 345600
+    },
+    "rysmo_direct_depth_vs_forced_prepass": {
+      "method": "Interleaved in one renderer process: 3 warmups and 21 measured frames per path, alternating direct-depth and forced-prepass paths. The direct path lets the forward pass write depth and skips the G-buffer prepass under eligible unlit Solid settings.",
+      "direct_forward_depth": {
+        "prepass_draws": 0,
+        "warm_render_and_wait_median_ms": 65.973746,
+        "warm_render_and_wait_p95_ms": 67.772542,
+        "cpu_encode_median_ms": 0.388465
+      },
+      "forced_prepass": {
+        "prepass_draws": 1,
+        "warm_render_and_wait_median_ms": 103.510306,
+        "warm_render_and_wait_p95_ms": 105.328869,
+        "cpu_encode_median_ms": 0.404388
+      },
+      "first_render_and_wait_ms": 28513.854406,
+      "renderer_initialization_ms": 2241.48837,
+      "process_rss_kib": 538340,
+      "pixel_comparison": "The benchmark now reads back both paths in the same process and asserts exact RGBA equality. The assertion passed; it also asserts 0 direct-path prepass draws and 1 forced-path prepass draw.",
+      "image_sha256": {
+        "rysmo_direct_and_baseline": "d9adbe0f4a39876f5fcc6b9af0c2b0eb55b707247353986d19b7a4a37eb7e580"
+      }
+    },
+    "bevy_020_headless": {
+      "warm_render_and_wait_median_ms": 35.1129,
+      "warm_render_and_wait_p95_ms": 38.4666,
+      "first_render_and_wait_ms": 25.3455,
+      "process_rss_kib": 372304,
+      "cpu_mesh_build_ms": 1.281,
+      "release_build_and_run_wall_seconds": 235.65,
+      "release_build_peak_rss_kib": 1718920,
+      "image_sha256": "8d85c1710ee14034fa609f6f77d7a3cea37198bb3b0cdea42f0d6306bc18bae8"
+    },
+    "commands": [
+      "WGPU_BACKEND=vulkan CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --release --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+      "WGPU_BACKEND=vulkan cargo run --release --locked --offline -p rysmo_app --example bevy_renderer_benchmark",
+      "WGPU_BACKEND=gl CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture --test-threads=1"
+    ],
+    "opengl_validation": {
+      "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "backend": "OpenGL 4.5 Core Profile, Mesa 25.2.8",
+      "result": "passed",
+      "test": "gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload",
+      "duration_seconds": 47.69
+    },
+    "limitations": [
+      "llvmpipe is a CPU software renderer; render-and-wait includes driver and synchronization overhead and is not a pure GPU timing.",
+      "The Bevy and Rysmo frame times are noisy, independently run measurements; the interleaved direct-versus-prepass Rysmo result is the controlled comparison. Do not infer a general Bevy-versus-Rysmo speed ranking from these figures.",
+      "The scene is deliberately minimal and omits textures, shadows, tools, overlays, UI, and editor workloads. It demonstrates one eligible Solid-mode fast path, not renderer parity.",
+      "RSS includes process, test/example host, and software graphics stack, and is not GPU memory.",
+      "OpenGL validation confirms the multi-mode workflow on llvmpipe, but performance was measured only on Vulkan."
+    ]
+  },
+  "current_cross_host_context": {
+    "eframe_renderer_rerun": {
+      "warm_render_and_wait_median_ms": 64.717204,
+      "warm_render_and_wait_p95_ms": 67.809625,
+      "cpu_encode_median_ms": 0.387696,
+      "process_rss_kib": 538560,
+      "first_frame_render_and_wait_ms": 29985.860524
+    },
+    "bevy_headless_reference_from_same_scene": {
+      "warm_render_and_wait_median_ms": 35.1129,
+      "warm_render_and_wait_p95_ms": 38.4666,
+      "process_rss_kib": 372304,
+      "first_frame_render_and_wait_ms": 25.3455,
+      "evidence": "paired_renderer_and_depth_path_experiment.bevy_020_headless"
+    },
+    "observed_ratio": {
+      "eframe_to_bevy_warm_render_and_wait": 1.84,
+      "eframe_to_bevy_process_rss": 1.45
+    },
+    "interpretation": "The fresh eframe renderer rerun is slower and uses more process RSS than the recorded Bevy headless reference on this llvmpipe fixture. This is a renderer profiling lead, not a general host ranking: the Bevy reference is an independently run app, the software backend is CPU-bound, and RSS includes each host/runtime. Hardware GPU and full-editor measurements remain necessary."
+  },
+  "solid_shader_specialization_attempt": {
+    "change": "Moved PBR-only ORM, emissive, normal-map, sheen-map, and normal-derivative work behind the uniform PBR-mode branch so Solid and flat Monochrome could skip it.",
+    "image_check": "The 1280x720 Solid viewport output was pixel-identical to the saved baseline capture.",
+    "baseline_direct_depth_median_ms": [
+      62.843904,
+      64.717204
+    ],
+    "specialized_direct_depth_median_ms": [
+      68.105126,
+      57.651786
+    ],
+    "specialized_direct_depth_p95_ms": [
+      77.743265,
+      61.393044
+    ],
+    "specialized_process_rss_kib": [
+      562796,
+      564644
+    ],
+    "decision": "Reverted: repeated llvmpipe runs were too variable to show a reliable frame-time improvement, and process RSS was higher. The shader now uses the baseline implementation.",
+    "limitation": "This does not rule out a hardware-GPU benefit; profile on a real adapter before revisiting the specialization."
+  },
+  "corrected_direct_depth_benchmark_2026_12_03": {
+    "date": "2026-12-03",
+    "result": "passed after correcting benchmark settings",
+    "fix": "The benchmark previously left RenderSettings::temporal_antialiasing at its default true value, so its assertion that unlit Solid could skip the G-buffer was invalid. It now explicitly disables temporal AA and MSAA along with accumulation and FXAA.",
+    "command": "WGPU_BACKEND=vulkan CARGO_BUILD_JOBS=6 /usr/bin/time -v -o /tmp/rysmo-eframe-renderer-benchmark-release-2026-12-03.txt cargo test --release --locked --offline -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+    "profile": "release",
+    "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+    "scene": {
+      "triangles": 72000,
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "Solid",
+      "accumulation": false,
+      "fxaa": false,
+      "temporal_antialiasing": false,
+      "msaa": false,
+      "ambient_occlusion": false,
+      "shadows": false,
+      "bloom": false
+    },
+    "direct_forward_depth": {
+      "prepass_draws": 0,
+      "render_and_wait_ms": {
+        "median": 181.969522,
+        "p95": 221.93768,
+        "samples": 21
+      },
+      "cpu_encode_ms": {
+        "median": 0.391049,
+        "p95": 3.975025,
+        "samples": 21
+      }
+    },
+    "forced_gbuffer_prepass": {
+      "prepass_draws": 1,
+      "render_and_wait_ms": {
+        "median": 293.256528,
+        "p95": 385.272972,
+        "samples": 21
+      },
+      "cpu_encode_ms": {
+        "median": 0.451044,
+        "p95": 7.708324,
+        "samples": 21
+      }
+    },
+    "comparison": "Direct forward depth and forced-G-buffer output pixels matched exactly. In this interleaved llvmpipe run the direct path reduced median render-and-wait by 37.9%; this is specific to the software adapter.",
+    "first_frame": {
+      "render_and_wait_ms": 76217.883386,
+      "cpu_encode_ms": 121.290589,
+      "target_setup_ms": 120.540967,
+      "command_recording_ms": 0.517325,
+      "gpu_timestamp_ms": null
+    },
+    "process_rss_kib": 560464,
+    "outer_build_and_test": {
+      "elapsed_seconds": 223.74,
+      "max_rss_kib": 825144,
+      "exit_status": 0
+    },
+    "limitations": [
+      "llvmpipe has no GPU timestamp query in this test, so render-and-wait includes blocking driver work.",
+      "The first-frame result is highly variable and likely affected by driver shader cache state; it is not a clean-cache startup measurement.",
+      "No hardware GPU was tested."
+    ]
+  },
+  "serial_full_gpu_suite_rerun_2026_12_03": {
+    "command": "WGPU_BACKEND=vulkan CARGO_BUILD_JOBS=6 cargo test --release --locked --offline -p rysmo_renderer --test headless -- --ignored --nocapture --test-threads=1",
+    "result": "passed",
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "elapsed_seconds": 448.11,
+    "backend": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+    "tests": [
+      "gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload",
+      "gpu_frame_benchmark_large_flat_scene",
+      "gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host",
+      "gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_modes",
+      "gpu_unpainted_front_face_is_not_overdrawn_by_its_reverse",
+      "msaa_fxaa_and_taa_change_edge_coverage"
+    ],
+    "benchmark_repeat": {
+      "triangles": 72000,
+      "resolution": [
+        1280,
+        720
+      ],
+      "direct_forward_depth": {
+        "prepass_draws": 0,
+        "render_and_wait_ms": {
+          "median": 182.68179,
+          "p95": 232.724665,
+          "samples": 21
+        },
+        "cpu_encode_ms": {
+          "median": 0.405437,
+          "p95": 7.573246,
+          "samples": 21
+        }
+      },
+      "forced_gbuffer_prepass": {
+        "prepass_draws": 1,
+        "render_and_wait_ms": {
+          "median": 278.384706,
+          "p95": 362.571621,
+          "samples": 21
+        },
+        "cpu_encode_ms": {
+          "median": 0.450834,
+          "p95": 9.953553,
+          "samples": 21
+        }
+      },
+      "pixel_comparison": "exact match",
+      "process_rss_kib": 609452,
+      "first_frame_render_and_wait_ms": 54293.405854,
+      "first_frame_cpu_encode_ms": 143.658764,
+      "gpu_timestamp_ms": null
+    }
+  }
+}

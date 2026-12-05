@@ -1,0 +1,556 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "After document material-glow lookup cache; paired exact build hashes are recorded in eframe-current-build-material-cache-2026-12-04.json.",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "vertices": 96000,
+    "viewport": [
+      1280,
+      800
+    ],
+    "input_script": "eframe-native-72k-pointer-current-2026-12-04.txt",
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280; requested 16 ms pause between each sample"
+  },
+  "native": {
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "binary_bytes": 43947576,
+    "binary_path": "/tmp/rysmo-eframe-native-clean-material-2026-12-04/release/rysmo",
+    "display": "Isolated Xephyr :107, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "display_limitation": "Xephyr lacks DRI3 presentation, so Vulkan used CPU llvmpipe.",
+    "frame_interval_ms": {
+      "count": 90,
+      "median": 118.821,
+      "p95": 131.872,
+      "maximum": 216.879
+    },
+    "render_encode_ms": {
+      "count": 90,
+      "median": 106.048,
+      "p95": 115.87,
+      "maximum": 197.646
+    },
+    "command_recording_ms": {
+      "count": 90,
+      "median": 105.961,
+      "p95": 115.795,
+      "maximum": 197.544
+    },
+    "raw_samples": [
+      {
+        "frame_interval_ms": 11.272,
+        "render_encode_ms": 0.324,
+        "command_recording_ms": 0.25
+      },
+      {
+        "frame_interval_ms": 108.118,
+        "render_encode_ms": 97.125,
+        "command_recording_ms": 97.047
+      },
+      {
+        "frame_interval_ms": 120.545,
+        "render_encode_ms": 103.969,
+        "command_recording_ms": 103.896
+      },
+      {
+        "frame_interval_ms": 122.577,
+        "render_encode_ms": 106.048,
+        "command_recording_ms": 105.961
+      },
+      {
+        "frame_interval_ms": 150.688,
+        "render_encode_ms": 138.101,
+        "command_recording_ms": 138.014
+      },
+      {
+        "frame_interval_ms": 120.312,
+        "render_encode_ms": 108.722,
+        "command_recording_ms": 108.564
+      },
+      {
+        "frame_interval_ms": 119.864,
+        "render_encode_ms": 104.662,
+        "command_recording_ms": 104.587
+      },
+      {
+        "frame_interval_ms": 131.872,
+        "render_encode_ms": 116.811,
+        "command_recording_ms": 116.719
+      },
+      {
+        "frame_interval_ms": 111.525,
+        "render_encode_ms": 99.945,
+        "command_recording_ms": 99.842
+      },
+      {
+        "frame_interval_ms": 108.504,
+        "render_encode_ms": 97.156,
+        "command_recording_ms": 97.082
+      },
+      {
+        "frame_interval_ms": 111.149,
+        "render_encode_ms": 99.685,
+        "command_recording_ms": 99.61
+      },
+      {
+        "frame_interval_ms": 110.127,
+        "render_encode_ms": 98.673,
+        "command_recording_ms": 98.604
+      },
+      {
+        "frame_interval_ms": 116.117,
+        "render_encode_ms": 104.06,
+        "command_recording_ms": 103.98
+      },
+      {
+        "frame_interval_ms": 111.846,
+        "render_encode_ms": 99.764,
+        "command_recording_ms": 99.683
+      },
+      {
+        "frame_interval_ms": 109.56,
+        "render_encode_ms": 98.033,
+        "command_recording_ms": 97.963
+      },
+      {
+        "frame_interval_ms": 110.186,
+        "render_encode_ms": 98.565,
+        "command_recording_ms": 98.438
+      },
+      {
+        "frame_interval_ms": 108.76,
+        "render_encode_ms": 97.305,
+        "command_recording_ms": 97.195
+      },
+      {
+        "frame_interval_ms": 111.305,
+        "render_encode_ms": 99.95,
+        "command_recording_ms": 99.881
+      },
+      {
+        "frame_interval_ms": 111.224,
+        "render_encode_ms": 99.706,
+        "command_recording_ms": 99.633
+      },
+      {
+        "frame_interval_ms": 109.871,
+        "render_encode_ms": 98.277,
+        "command_recording_ms": 98.172
+      },
+      {
+        "frame_interval_ms": 117.671,
+        "render_encode_ms": 106.358,
+        "command_recording_ms": 106.27
+      },
+      {
+        "frame_interval_ms": 110.027,
+        "render_encode_ms": 98.459,
+        "command_recording_ms": 98.381
+      },
+      {
+        "frame_interval_ms": 109.993,
+        "render_encode_ms": 98.487,
+        "command_recording_ms": 98.413
+      },
+      {
+        "frame_interval_ms": 111.283,
+        "render_encode_ms": 99.779,
+        "command_recording_ms": 99.707
+      },
+      {
+        "frame_interval_ms": 117.652,
+        "render_encode_ms": 106.223,
+        "command_recording_ms": 106.121
+      },
+      {
+        "frame_interval_ms": 110.959,
+        "render_encode_ms": 99.624,
+        "command_recording_ms": 99.505
+      },
+      {
+        "frame_interval_ms": 111.268,
+        "render_encode_ms": 99.294,
+        "command_recording_ms": 99.191
+      },
+      {
+        "frame_interval_ms": 110.647,
+        "render_encode_ms": 99.38,
+        "command_recording_ms": 99.305
+      },
+      {
+        "frame_interval_ms": 120.884,
+        "render_encode_ms": 109.015,
+        "command_recording_ms": 108.934
+      },
+      {
+        "frame_interval_ms": 108.595,
+        "render_encode_ms": 97.082,
+        "command_recording_ms": 97.005
+      },
+      {
+        "frame_interval_ms": 109.056,
+        "render_encode_ms": 97.578,
+        "command_recording_ms": 97.504
+      },
+      {
+        "frame_interval_ms": 109.898,
+        "render_encode_ms": 97.558,
+        "command_recording_ms": 97.429
+      },
+      {
+        "frame_interval_ms": 110.202,
+        "render_encode_ms": 98.863,
+        "command_recording_ms": 98.737
+      },
+      {
+        "frame_interval_ms": 110.341,
+        "render_encode_ms": 99.216,
+        "command_recording_ms": 99.142
+      },
+      {
+        "frame_interval_ms": 112.819,
+        "render_encode_ms": 99.79,
+        "command_recording_ms": 99.695
+      },
+      {
+        "frame_interval_ms": 118.017,
+        "render_encode_ms": 104.863,
+        "command_recording_ms": 104.782
+      },
+      {
+        "frame_interval_ms": 119.188,
+        "render_encode_ms": 106.983,
+        "command_recording_ms": 106.864
+      },
+      {
+        "frame_interval_ms": 115.72,
+        "render_encode_ms": 103.862,
+        "command_recording_ms": 103.789
+      },
+      {
+        "frame_interval_ms": 112.34,
+        "render_encode_ms": 100.397,
+        "command_recording_ms": 100.303
+      },
+      {
+        "frame_interval_ms": 116.716,
+        "render_encode_ms": 104.337,
+        "command_recording_ms": 104.267
+      },
+      {
+        "frame_interval_ms": 115.559,
+        "render_encode_ms": 103.75,
+        "command_recording_ms": 103.642
+      },
+      {
+        "frame_interval_ms": 115.045,
+        "render_encode_ms": 102.936,
+        "command_recording_ms": 102.864
+      },
+      {
+        "frame_interval_ms": 114.443,
+        "render_encode_ms": 102.197,
+        "command_recording_ms": 102.118
+      },
+      {
+        "frame_interval_ms": 125.535,
+        "render_encode_ms": 113.128,
+        "command_recording_ms": 113.051
+      },
+      {
+        "frame_interval_ms": 117.417,
+        "render_encode_ms": 104.458,
+        "command_recording_ms": 104.364
+      },
+      {
+        "frame_interval_ms": 116.722,
+        "render_encode_ms": 104.828,
+        "command_recording_ms": 104.756
+      },
+      {
+        "frame_interval_ms": 117.56,
+        "render_encode_ms": 105.096,
+        "command_recording_ms": 105.023
+      },
+      {
+        "frame_interval_ms": 117.344,
+        "render_encode_ms": 104.823,
+        "command_recording_ms": 104.75
+      },
+      {
+        "frame_interval_ms": 118.821,
+        "render_encode_ms": 106.769,
+        "command_recording_ms": 106.688
+      },
+      {
+        "frame_interval_ms": 117.46,
+        "render_encode_ms": 104.836,
+        "command_recording_ms": 104.738
+      },
+      {
+        "frame_interval_ms": 116.989,
+        "render_encode_ms": 104.464,
+        "command_recording_ms": 104.368
+      },
+      {
+        "frame_interval_ms": 128.557,
+        "render_encode_ms": 115.87,
+        "command_recording_ms": 115.795
+      },
+      {
+        "frame_interval_ms": 117.857,
+        "render_encode_ms": 105.088,
+        "command_recording_ms": 105.022
+      },
+      {
+        "frame_interval_ms": 118.838,
+        "render_encode_ms": 106.344,
+        "command_recording_ms": 106.212
+      },
+      {
+        "frame_interval_ms": 118.54,
+        "render_encode_ms": 105.293,
+        "command_recording_ms": 105.22
+      },
+      {
+        "frame_interval_ms": 121.215,
+        "render_encode_ms": 107.837,
+        "command_recording_ms": 107.736
+      },
+      {
+        "frame_interval_ms": 216.879,
+        "render_encode_ms": 197.646,
+        "command_recording_ms": 197.544
+      },
+      {
+        "frame_interval_ms": 149.19,
+        "render_encode_ms": 0.553,
+        "command_recording_ms": 0.417
+      },
+      {
+        "frame_interval_ms": 118.173,
+        "render_encode_ms": 105.029,
+        "command_recording_ms": 104.915
+      },
+      {
+        "frame_interval_ms": 118.462,
+        "render_encode_ms": 106.27,
+        "command_recording_ms": 106.195
+      },
+      {
+        "frame_interval_ms": 120.38,
+        "render_encode_ms": 107.948,
+        "command_recording_ms": 107.874
+      },
+      {
+        "frame_interval_ms": 119.965,
+        "render_encode_ms": 107.686,
+        "command_recording_ms": 107.608
+      },
+      {
+        "frame_interval_ms": 119.304,
+        "render_encode_ms": 107.145,
+        "command_recording_ms": 107.029
+      },
+      {
+        "frame_interval_ms": 120.286,
+        "render_encode_ms": 108.139,
+        "command_recording_ms": 108.067
+      },
+      {
+        "frame_interval_ms": 118.846,
+        "render_encode_ms": 106.715,
+        "command_recording_ms": 106.638
+      },
+      {
+        "frame_interval_ms": 126.181,
+        "render_encode_ms": 113.635,
+        "command_recording_ms": 113.519
+      },
+      {
+        "frame_interval_ms": 123.487,
+        "render_encode_ms": 111.393,
+        "command_recording_ms": 111.297
+      },
+      {
+        "frame_interval_ms": 119.394,
+        "render_encode_ms": 107.101,
+        "command_recording_ms": 106.928
+      },
+      {
+        "frame_interval_ms": 123.292,
+        "render_encode_ms": 109.755,
+        "command_recording_ms": 109.647
+      },
+      {
+        "frame_interval_ms": 130.0,
+        "render_encode_ms": 115.556,
+        "command_recording_ms": 115.468
+      },
+      {
+        "frame_interval_ms": 122.737,
+        "render_encode_ms": 110.124,
+        "command_recording_ms": 110.051
+      },
+      {
+        "frame_interval_ms": 120.814,
+        "render_encode_ms": 107.283,
+        "command_recording_ms": 107.21
+      },
+      {
+        "frame_interval_ms": 143.037,
+        "render_encode_ms": 129.298,
+        "command_recording_ms": 129.224
+      },
+      {
+        "frame_interval_ms": 119.449,
+        "render_encode_ms": 107.329,
+        "command_recording_ms": 107.252
+      },
+      {
+        "frame_interval_ms": 122.868,
+        "render_encode_ms": 110.333,
+        "command_recording_ms": 110.259
+      },
+      {
+        "frame_interval_ms": 126.358,
+        "render_encode_ms": 112.818,
+        "command_recording_ms": 112.742
+      },
+      {
+        "frame_interval_ms": 122.417,
+        "render_encode_ms": 109.872,
+        "command_recording_ms": 109.789
+      },
+      {
+        "frame_interval_ms": 119.688,
+        "render_encode_ms": 107.124,
+        "command_recording_ms": 107.023
+      },
+      {
+        "frame_interval_ms": 121.284,
+        "render_encode_ms": 108.986,
+        "command_recording_ms": 108.903
+      },
+      {
+        "frame_interval_ms": 123.666,
+        "render_encode_ms": 110.391,
+        "command_recording_ms": 110.3
+      },
+      {
+        "frame_interval_ms": 121.951,
+        "render_encode_ms": 109.33,
+        "command_recording_ms": 109.218
+      },
+      {
+        "frame_interval_ms": 119.935,
+        "render_encode_ms": 107.396,
+        "command_recording_ms": 107.322
+      },
+      {
+        "frame_interval_ms": 119.651,
+        "render_encode_ms": 107.376,
+        "command_recording_ms": 107.299
+      },
+      {
+        "frame_interval_ms": 120.043,
+        "render_encode_ms": 107.551,
+        "command_recording_ms": 107.458
+      },
+      {
+        "frame_interval_ms": 121.248,
+        "render_encode_ms": 108.767,
+        "command_recording_ms": 108.689
+      },
+      {
+        "frame_interval_ms": 120.706,
+        "render_encode_ms": 108.114,
+        "command_recording_ms": 108.006
+      },
+      {
+        "frame_interval_ms": 121.243,
+        "render_encode_ms": 107.989,
+        "command_recording_ms": 107.895
+      },
+      {
+        "frame_interval_ms": 121.364,
+        "render_encode_ms": 108.349,
+        "command_recording_ms": 108.236
+      },
+      {
+        "frame_interval_ms": 120.145,
+        "render_encode_ms": 107.222,
+        "command_recording_ms": 107.101
+      },
+      {
+        "frame_interval_ms": 120.445,
+        "render_encode_ms": 108.163,
+        "command_recording_ms": 108.088
+      }
+    ],
+    "elapsed_seconds": 18.98,
+    "process_peak_rss_kib": 770796,
+    "screenshot": {
+      "path": "eframe-native-72k-material-cache-current-2026-12-04.png",
+      "sha256": "656ead2150158b51f70d4f7da6d042e98083690558620a97305d732916128a03",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "command": "Xephyr :107 -screen 1280x800 -ac -noreset -host-cursor; then DISPLAY=:107 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=/tmp/rysmo-native-72k-current-exact-material-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-72k-current-exact-material-2026-12-04-preferences.json /tmp/rysmo-eframe-native-clean-material-2026-12-04/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "input_script_source": "verification/eframe-native-72k-pointer-current-2026-12-04.txt"
+  },
+  "web": {
+    "wasm_sha256": "f710c5b6bf9ed2e9e3c2dd0f8a51ed1348dd22aed98f0d1ed070f1f57bf48c6a",
+    "browser": "157.0.8103.38",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "backend": "Gl",
+    "pointer_editor_updates_per_second": 57.680050987890375,
+    "pointer_editor_interval_ms": {
+      "count": 181,
+      "median": 16.600000023841858,
+      "p95": 19.69999998807907,
+      "maximum": 160.40000000596046
+    },
+    "pointer_raf_interval_ms": {
+      "count": 192,
+      "median": 16.699999999999818,
+      "p95": 16.799999999999272,
+      "maximum": 133.39999999999964
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": 4177020,
+    "process_rss": "Unavailable in Chromium PID namespace.",
+    "gpu_timestamps_supported": false,
+    "screenshot": "eframe-web-72k-material-cache-current-2026-12-04.png"
+  },
+  "visual_review": "Both 1280x800 captures render the same pink 72k-face plane, axes and On Edge inference marker; the visible model-colour count in the web profile is 84,747. The browser capture includes its profiling overlay; the native capture does not.",
+  "comparison_limits": [
+    "The native and web artifacts use the exact current paired build hashes, and the fixture, camera, viewport and 90-point input path match.",
+    "Native uses CPU llvmpipe Vulkan; web uses the AMD Radeon 610M through ANGLE OpenGL. Frame timings cannot be compared as equivalent hardware performance.",
+    "Native frame_dt and web editor-update intervals are host-specific scheduling measurements; no GPU timestamps are supported.",
+    "Native RSS and browser WASM allocation/JavaScript heap measure different memory domains; Chromium process RSS was unavailable.",
+    "The browser screenshot includes profiling instrumentation and the native screenshot does not. Pixel-for-pixel image parity was not measured.",
+    "The execution environment has no /dev/dri device nodes, so native physical-GPU timing cannot be collected here; vulkaninfo also cannot connect to DISPLAY=:0."
+  ],
+  "related_reports": [
+    "eframe-current-build-material-cache-2026-12-04.json",
+    "eframe-web-runtime-material-cache-2026-12-04.json"
+  ],
+  "native_hardware_probe": {
+    "date": "2026-12-04",
+    "device_nodes": "/dev/dri is absent in the execution environment",
+    "vulkaninfo_command": "vulkaninfo --summary",
+    "vulkaninfo_result": "failed to create an XCB surface because DISPLAY=:0 is inaccessible",
+    "conclusion": "A native physical-GPU runtime measurement is unavailable in this sandbox; the captured native profile is CPU llvmpipe."
+  }
+}

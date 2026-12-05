@@ -2,9 +2,6 @@
 //! the inference marker and tooltip by the cursor, the context menu, and
 //! on touch screens the Shift and Ctrl toggles.
 
-use bevy::prelude::*;
-use bevy::window::PrimaryWindow;
-use bevy_egui::{EguiContexts, EguiPrimaryContextPass, egui};
 use rysmo_infer::Kind;
 use rysmo_math::DVec2;
 use rysmo_model::Command;
@@ -17,97 +14,11 @@ use crate::menu::{self, glyph as g};
 use crate::panels;
 use crate::state::App3d;
 
-pub fn plugin(app: &mut App) {
-    app.add_systems(EguiPrimaryContextPass, (setup_fonts, panels.in_set(Panels), overlay).chain());
-    // iOS has no window title, and changing `Window` there resets its size to the safe area.
-    #[cfg(not(target_os = "ios"))]
-    app.add_systems(Update, window_title);
-    #[cfg(target_os = "macos")]
-    app.add_systems(Update, crate::features::data_files::poll_picker);
-}
-
-fn setup_fonts(mut contexts: EguiContexts, mut done: Local<bool>) -> Result {
-    if *done {
-        return Ok(());
-    }
-    let ctx = contexts.ctx_mut()?;
-    crate::theme::install(ctx);
-    *done = true;
-    Ok(())
-}
-
-#[cfg_attr(target_os = "ios", allow(dead_code))]
-fn window_title(app: Res<App3d>, mut windows: Query<&mut Window, With<PrimaryWindow>>) {
-    let Ok(mut w) = windows.single_mut() else { return };
-    let title = files::title(app.path.as_deref(), &app.editor);
-    if w.title != title {
-        w.title = title;
-    }
-}
-
 /// The system that lays out the editor's panels and windows.
-#[derive(SystemSet, Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct Panels;
 
-/// Toolbar entries in display order.
-pub(crate) enum Slot {
-    Tool(ToolKind),
-    Action(Action),
-    Extents,
-    Gap,
-}
-
-const LEFT_TOOLS: &[Slot] = &[
-    Slot::Tool(ToolKind::Select),
-    Slot::Tool(ToolKind::Eraser),
-    Slot::Gap,
-    Slot::Tool(ToolKind::Line),
-    Slot::Tool(ToolKind::Freehand),
-    Slot::Tool(ToolKind::Arc),
-    Slot::Tool(ToolKind::Rectangle),
-    Slot::Tool(ToolKind::Circle),
-    Slot::Tool(ToolKind::Polygon),
-    Slot::Gap,
-    Slot::Tool(ToolKind::PushPull),
-    Slot::Tool(ToolKind::Offset),
-    Slot::Tool(ToolKind::FollowMe),
-    Slot::Tool(ToolKind::PaintBucket),
-    Slot::Gap,
-    Slot::Tool(ToolKind::Move),
-    Slot::Tool(ToolKind::Rotate),
-    Slot::Tool(ToolKind::Scale),
-    Slot::Action(Action::MakeComponent),
-];
-const TOP_TOOLS: &[Slot] = &[
-    Slot::Tool(ToolKind::Orbit),
-    Slot::Tool(ToolKind::Pan),
-    Slot::Tool(ToolKind::Zoom),
-    Slot::Tool(ToolKind::ZoomWindow),
-    Slot::Extents,
-    Slot::Tool(ToolKind::PositionCamera),
-    Slot::Tool(ToolKind::LookAround),
-    Slot::Tool(ToolKind::Walk),
-    Slot::Gap,
-    Slot::Tool(ToolKind::RotatedRectangle),
-    Slot::Tool(ToolKind::ThreePointArc),
-    Slot::Tool(ToolKind::CenterArc),
-    Slot::Tool(ToolKind::Pie),
-    Slot::Tool(ToolKind::TapeMeasure),
-    Slot::Tool(ToolKind::Protractor),
-    Slot::Tool(ToolKind::Axes),
-    Slot::Tool(ToolKind::Dimension),
-    Slot::Tool(ToolKind::Text),
-    Slot::Action(Action::Text3d),
-    Slot::Action(Action::SectionPlane),
-    Slot::Gap,
-    Slot::Action(Action::FromContours),
-    Slot::Action(Action::TerrainGrid),
-    Slot::Action(Action::Smoove),
-    Slot::Action(Action::Drape),
-    Slot::Action(Action::Stamp),
-    Slot::Action(Action::AddDetail),
-    Slot::Action(Action::FlipEdge),
-];
+pub(crate) use rysmo_ui::toolbar::{LEFT_TOOLS, Slot, TOP_TOOLS};
 
 /// A shared button implementation keeps selection and hover consistent in both toolbars.
 pub(crate) fn slot_button(ui: &mut egui::Ui, app: &mut App3d, slot: &Slot, icon_size: f32) {
@@ -255,23 +166,17 @@ fn selection_status(ui: &mut egui::Ui, app: &mut App3d) {
 }
 
 // Native Open/Save panels must run on the AppKit thread.
-fn panels(
-    #[cfg(target_os = "macos")] _main_thread: bevy::ecs::system::NonSendMarker,
-    mut contexts: EguiContexts,
-    mut app: ResMut<App3d>,
-    render_view: Res<crate::render_view::RenderView>,
-    preparing: Option<Res<crate::faces::DrawnCache>>,
-) -> Result {
-    let ctx = contexts.ctx_mut()?.clone();
-    let ctx = &ctx;
+
+/// Draw the shared editor chrome with an optional viewport texture below its overlays.
+pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui::TextureId>, preparing: bool) {
     if !crate::theme::fonts_ready(ctx) {
         ctx.request_repaint();
-        return Ok(());
+        return;
     }
-    crate::preferences::begin(ctx, &mut app);
-    if crate::welcome::show(ctx, &mut app) {
-        crate::preferences::end(ctx, &mut app);
-        return Ok(());
+    crate::preferences::begin(ctx, app);
+    if crate::welcome::show(ctx, app) {
+        crate::preferences::end(ctx, app);
+        return;
     }
     let touch = app.touch.enabled;
     // egui panels live in a parent Ui; this one spans the window.
@@ -283,7 +188,7 @@ fn panels(
     let mut rects = Vec::new();
 
     if touch {
-        crate::tablet::chrome(ctx, &mut root, &mut app, &mut rects);
+        crate::tablet::chrome(ctx, &mut root, app, &mut rects);
     } else {
         crate::theme::undock(ctx);
         let top = egui::Panel::top("menu")
@@ -310,9 +215,9 @@ fn panels(
                         {
                             app.show_about = true;
                         }
-                        menus(ui, &mut app);
+                        menus(ui, app);
                     });
-                crate::documents::panel(ui, &mut app);
+                crate::documents::panel(ui, app);
                 ui.add_space(2.);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.x = 6.;
@@ -337,7 +242,7 @@ fn panels(
                                         |ui| {
                                             tool_tray(ui, |ui| {
                                                 for slot in row {
-                                                    slot_button(ui, &mut app, slot, 20.);
+                                                    slot_button(ui, app, slot, 20.);
                                                 }
                                             })
                                         },
@@ -354,12 +259,12 @@ fn panels(
                                 if tray_icon(ui, menu::glyph::MAGNIFYING_GLASS, "Search commands (Shift+S)", 20.)
                                     .clicked()
                                 {
-                                    crate::command_search::open(&mut app);
+                                    crate::command_search::open(app);
                                 }
-                                let panel_open = crate::tablet::sidebar_open(&mut app);
+                                let panel_open = crate::tablet::sidebar_open(app);
                                 let text = if panel_open { "Hide panel" } else { "Show panel" };
                                 if tray_icon(ui, menu::glyph::SIDEBAR_SIMPLE, text, 23.).clicked() {
-                                    crate::tablet::toggle_sidebar(&mut app, ui.ctx());
+                                    crate::tablet::toggle_sidebar(app, ui.ctx());
                                 }
                             });
                         },
@@ -371,15 +276,15 @@ fn panels(
             let tabs = egui::Panel::top("scenes")
                 .show_separator_line(false)
                 .frame(chrome_frame(&root, 10, 4))
-                .show(&mut root, |ui| crate::scene_panel::tabs(ui, &mut app));
+                .show(&mut root, |ui| crate::scene_panel::tabs(ui, app));
             rects.push(tabs.response.rect);
         }
 
-        if app.preferences.tool_panel && crate::tool_panel::has_options(&app) {
+        if app.preferences.tool_panel && crate::tool_panel::has_options(app) {
             let options = egui::Panel::top("tool-options")
                 .show_separator_line(false)
                 .frame(chrome_frame(&root, 10, 4))
-                .show(&mut root, |ui| crate::tool_panel::panel(ui, &mut app));
+                .show(&mut root, |ui| crate::tool_panel::panel(ui, app));
             rects.push(options.response.rect);
         }
         let bottom = egui::Panel::bottom("status").show_separator_line(false).frame(chrome_frame(&root, 10, 5)).show(
@@ -396,7 +301,7 @@ fn panels(
                                 match which {
                                     0 => {
                                         app.touch.shift = !on;
-                                        tool_key(&mut app, Key::Shift(!on));
+                                        tool_key(app, Key::Shift(!on));
                                     }
                                     1 => app.touch.ctrl = !on,
                                     _ => app.touch.alt = !on,
@@ -412,7 +317,7 @@ fn panels(
                 ui.allocate_ui_with_layout(row, egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.set_min_height(30.);
                     let status = app.status();
-                    let (vcb_label, hint) = measurement_label(&app);
+                    let (vcb_label, hint) = measurement_label(app);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let field_width: f32 =
                             if matches!(app.tools.active(), ToolKind::Rectangle | ToolKind::RotatedRectangle) {
@@ -427,19 +332,13 @@ fn panels(
                             .font(egui::TextStyle::Monospace);
                         let r = ui.add(edit);
                         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            apply_vcb(&mut app);
+                            apply_vcb(app);
                         }
                         ui.label(vcb_label);
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            if ui
-                                .add(egui::Button::new(app.tools.active().name()).frame(false))
-                                .on_hover_text("Help for the active tool")
-                                .clicked()
-                            {
-                                crate::help::open_current(&mut app);
-                            }
+                            ui.label(app.tools.active().name());
                             if ui.available_width() > 420. {
-                                selection_status(ui, &mut app);
+                                selection_status(ui, app);
                                 selection_in_row = true;
                             }
                             if app.editor.is_dirty() {
@@ -455,10 +354,10 @@ fn panels(
                                 app.message = None;
                             }
                             #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-                            crate::native_files::indicator(ui, &mut app);
+                            crate::native_files::indicator(ui, app);
                             #[cfg(target_arch = "wasm32")]
-                            crate::web::open_indicator(ui, &mut app);
-                            if preparing.as_ref().is_some_and(|preparing| preparing.busy()) {
+                            crate::web::open_indicator(ui, app);
+                            if preparing {
                                 ui.spinner();
                                 ui.label("Preparing surfaces…");
                             }
@@ -467,7 +366,7 @@ fn panels(
                     });
                 });
                 if !selection_in_row {
-                    ui.horizontal(|ui| selection_status(ui, &mut app));
+                    ui.horizontal(|ui| selection_status(ui, app));
                 }
             },
         );
@@ -481,16 +380,15 @@ fn panels(
             .size_range(palette_width..=palette_width)
             .resizable(false)
             .show(&mut root, |ui| {
-                tool_palette(ui, &mut app, columns);
+                tool_palette(ui, app, columns);
             });
         rects.push(palette.response.rect);
-        crate::tablet::desktop_sidebar(&mut root, &mut app, &mut rects);
+        crate::tablet::desktop_sidebar(&mut root, app, &mut rects);
     }
     let canvas = root.available_rect_before_wrap();
     crate::theme::set_model_area(ctx, canvas);
-    crate::features::photo::canvas(ctx, &mut root, canvas, &mut app);
-    if crate::render::offscreen(&app) {
-        let texture = contexts.add_image(bevy_egui::EguiTextureHandle::Strong(render_view.image.clone()));
+    crate::features::photo::canvas(ctx, &mut root, canvas, app);
+    if let Some(texture) = viewport_texture {
         root.painter().image(
             texture,
             canvas,
@@ -521,14 +419,13 @@ fn panels(
                 });
                 ui.separator();
                 match app.inspector_tab {
-                    1 => panels::entity_info_ui(ui, &mut app),
+                    1 => panels::entity_info_ui(ui, app),
                     _ => {
                         ui.heading("Model");
-                        ui.label(format!(
-                            "{} faces · {} edges",
-                            app.editor.mesh().faces().count(),
-                            app.editor.mesh().edges().count()
-                        ));
+                        match app.model_geometry_counts() {
+                            Ok(counts) => ui.label(format!("{} faces · {} edges", counts.faces, counts.edges)),
+                            Err(error) => ui.label(format!("Model geometry unavailable: {error}")),
+                        };
                         ui.add_space(8.);
                         if ui.button("Tags").clicked() {
                             app.show_tags = true;
@@ -540,7 +437,7 @@ fn panels(
                         if ui.button("Components").clicked() {
                             app.show_components = true;
                         }
-                        crate::component_panel::outliner(ui, &mut app);
+                        crate::component_panel::outliner(ui, app);
                     }
                 }
             });
@@ -562,8 +459,8 @@ fn panels(
         .map(|r| (DVec2::new(r.min.x as f64, r.min.y as f64), DVec2::new(r.max.x as f64, r.max.y as f64)))
         .collect();
 
-    crate::portable_files::panel(ctx, &mut app);
-    crate::texture_view::panel(ctx, &mut app);
+    crate::portable_files::panel(ctx, app);
+    crate::texture_view::panel(ctx, app);
     if let Some(at) = app.context_menu {
         let mut close = false;
         let mut open = true;
@@ -587,11 +484,17 @@ fn panels(
                 ui.strong(if app.editor.selection().is_empty() { "Model" } else { "Selection" });
                 ui.separator();
                 egui::ScrollArea::vertical().max_height((ctx.content_rect().height() - 40.).max(80.)).show(ui, |ui| {
-                    close = actions::menu(ui, &mut app);
+                    close = actions::menu(ui, app);
                 });
             });
         if close || !open {
             app.context_menu = None;
+            // egui gives keyboard focus to a menu item when it is activated.
+            // The browser canvas can remain DOM-focused while egui still reports
+            // keyboard capture, which then drops editor shortcuts such as Save As.
+            if let Some(focused) = ctx.memory(|memory| memory.focused()) {
+                ctx.memory_mut(|memory| memory.surrender_focus(focused));
+            }
         }
         if !ctx.input(|i| i.pointer.any_down()) {
             app.context_menu_armed = true;
@@ -649,49 +552,49 @@ fn panels(
                     });
             });
     }
-    crate::mirror::panel(ctx, &mut app);
-    crate::solid_tools::panel(ctx, &mut app);
-    crate::features::panels(ctx, &mut app);
-    crate::print_check::panel(ctx, &mut app);
-    crate::fillet::panel(ctx, &mut app);
-    crate::divide::panel(ctx, &mut app);
-    crate::path_array::panel(ctx, &mut app);
-    crate::curve_points::panel(ctx, &mut app);
-    crate::similar::panel(ctx, &mut app);
-    crate::solid_check::panel(ctx, &mut app);
-    crate::object_clipboard::panel(ctx, &mut app);
-    panels::materials(ctx, &mut app);
-    panels::tags(ctx, &mut app);
-    panels::settings(ctx, &mut app);
-    crate::help::panel(ctx, &mut app);
-    crate::section_panel::panel(ctx, &mut app);
-    crate::scene_panel::panel(ctx, &mut app);
-    crate::component_panel::panel(ctx, &mut app);
-    crate::component_panel::rename_panel(ctx, &mut app);
+    crate::mirror::panel(ctx, app);
+    crate::solid_tools::panel(ctx, app);
+    crate::features::panels(ctx, app);
+    crate::print_check::panel(ctx, app);
+    crate::fillet::panel(ctx, app);
+    crate::divide::panel(ctx, app);
+    crate::path_array::panel(ctx, app);
+    crate::curve_points::panel(ctx, app);
+    crate::similar::panel(ctx, app);
+    crate::solid_check::panel(ctx, app);
+    crate::object_clipboard::panel(ctx, app);
+    panels::materials(ctx, app);
+    panels::tags(ctx, app);
+    panels::settings(ctx, app);
+    crate::help::panel(ctx, app);
+    crate::section_panel::panel(ctx, app);
+    crate::scene_panel::panel(ctx, app);
+    crate::component_panel::panel(ctx, app);
+    crate::component_panel::rename_panel(ctx, app);
 
-    crate::command_search::panel(ctx, &mut app);
-    panels::resize_confirmation(ctx, &mut app);
-    crate::unsaved::panel(ctx, &mut app);
-    if app.drape.as_ref().is_some_and(|d| !d.valid(&app)) {
+    crate::command_search::panel(ctx, app);
+    panels::resize_confirmation(ctx, app);
+    crate::unsaved::panel(ctx, app);
+    if app.drape.as_ref().is_some_and(|d| !d.valid(app)) {
         app.drape = None;
     }
     if app.stamp.as_ref().is_some_and(|d| !d.valid(&app.editor)) {
         app.stamp = None;
     }
-    if app.detail.as_ref().is_some_and(|d| !d.valid(&app)) {
+    if app.detail.as_ref().is_some_and(|d| !d.valid(app)) {
         app.detail = None;
     }
-    if app.flip.as_ref().is_some_and(|s| !s.valid(&app)) {
+    if app.flip.as_ref().is_some_and(|s| !s.valid(app)) {
         app.flip = None;
     }
-    if app.smoove.as_ref().is_some_and(|d| !d.valid(&app)) {
+    if app.smoove.as_ref().is_some_and(|d| !d.valid(app)) {
         app.smoove = None;
     }
-    if app.terrain.as_ref().is_some_and(|d| !d.valid(&app)) {
+    if app.terrain.as_ref().is_some_and(|d| !d.valid(app)) {
         app.terrain = None;
     }
-    crate::text_tool::panel(ctx, &mut app);
-    crate::text3d_tool::panel(ctx, &mut app);
+    crate::text_tool::panel(ctx, app);
+    crate::text3d_tool::panel(ctx, app);
 
     if let (true, Some((port, token))) = (app.show_mcp, app.mcp.clone()) {
         let mut open = true;
@@ -738,8 +641,7 @@ fn panels(
         });
         app.show_about = open;
     }
-    crate::preferences::end(ctx, &mut app);
-    Ok(())
+    crate::preferences::end(ctx, app);
 }
 
 /// The Measurements box's label and the value it shows before anything is typed.
@@ -1021,37 +923,35 @@ fn c32(c: [f32; 3]) -> egui::Color32 {
     egui::Color32::from_rgb((c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
 }
 
-/// The inference marker and tooltip, and the selection rectangle, drawn over the view.
-fn overlay(mut contexts: EguiContexts, mut app: ResMut<App3d>) -> Result {
-    let ctx = contexts.ctx_mut()?;
+pub fn show_overlay(ctx: &egui::Context, app: &mut App3d) {
     if app.welcome {
-        return Ok(());
+        return;
     }
     // Every panel rectangle is now known, so model handles cannot cover a later dialog.
-    crate::features::parametric::grips(ctx, &mut app);
-    crate::features::component_data::markers(ctx, &app);
+    crate::features::parametric::grips(ctx, app);
+    crate::features::component_data::markers(ctx, app);
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::unique("overlay")));
     let annotations = app.editor.doc().annotation_occurrences(app.editor.context());
     let mut preview = app.tools.preview(&app.editor);
-    app.dimension_text_sizes = draw_dimensions(&painter, &app, &annotations, &preview);
-    app.text_sizes = draw_texts(&painter, &app, &annotations, &preview);
-    crate::text3d_tool::draw(&painter, &app);
-    crate::component_panel::draw(&painter, &app);
-    crate::object_clipboard::draw(&painter, &app);
-    crate::mirror::draw(&painter, &app);
-    crate::solid_tools::draw(&painter, &app);
-    crate::print_check::draw(&painter, &app);
-    crate::fillet::draw(&painter, &app);
-    crate::divide::draw(&painter, &app);
-    crate::path_array::draw(&painter, &app);
-    crate::curve_points::draw(&painter, &app);
-    crate::solid_check::draw(&painter, &app);
-    crate::terrain_tool::draw(&painter, &app);
-    crate::smoove_tool::draw(&painter, &app);
-    crate::flip_tool::draw(&painter, &app);
-    crate::drape_tool::draw(&painter, &app);
-    crate::stamp_tool::draw(&painter, &app);
-    crate::detail_tool::draw(&painter, &app);
+    app.dimension_text_sizes = draw_dimensions(&painter, app, &annotations, &preview);
+    app.text_sizes = draw_texts(&painter, app, &annotations, &preview);
+    crate::text3d_tool::draw(&painter, app);
+    crate::component_panel::draw(&painter, app);
+    crate::object_clipboard::draw(&painter, app);
+    crate::mirror::draw(&painter, app);
+    crate::solid_tools::draw(&painter, app);
+    crate::print_check::draw(&painter, app);
+    crate::fillet::draw(&painter, app);
+    crate::divide::draw(&painter, app);
+    crate::path_array::draw(&painter, app);
+    crate::curve_points::draw(&painter, app);
+    crate::solid_check::draw(&painter, app);
+    crate::terrain_tool::draw(&painter, app);
+    crate::smoove_tool::draw(&painter, app);
+    crate::flip_tool::draw(&painter, app);
+    crate::drape_tool::draw(&painter, app);
+    crate::stamp_tool::draw(&painter, app);
+    crate::detail_tool::draw(&painter, app);
     if let Some(draft) = &app.terrain
         && let Some(inference) = &mut preview.inference
     {
@@ -1106,19 +1006,19 @@ fn overlay(mut contexts: EguiContexts, mut app: ResMut<App3d>) -> Result {
         }
     }
     if preview.dimension.is_some() {
-        return Ok(());
+        return;
     }
-    let Some(inf) = preview.inference else { return Ok(()) };
+    let Some(inf) = preview.inference else { return };
     if app.camera_drag.is_some() || app.touch.orbiting {
-        return Ok(());
+        return;
     }
     // The last hover in the model stays in the preview while the pointer is over a panel or
     // outside the window; touches leave no cursor.
     let over_ui = |c: DVec2| app.over_panel(c) || ctx.is_pointer_over_egui() || ctx.egui_wants_pointer_input();
     if !app.left_down && app.cursor.map_or(!app.touch.enabled, over_ui) {
-        return Ok(());
+        return;
     }
-    let Some(p) = view.project(inf.point) else { return Ok(()) };
+    let Some(p) = view.project(inf.point) else { return };
     let p = pos(p);
     let color = c32(inf.kind.color());
     let stroke = egui::Stroke::new(1.5, egui::Color32::from_gray(30));
@@ -1191,7 +1091,6 @@ fn overlay(mut contexts: EguiContexts, mut app: ResMut<App3d>) -> Result {
         );
         painter.galley(at, galley, egui::Color32::BLACK);
     }
-    Ok(())
 }
 
 fn draw_dimensions(

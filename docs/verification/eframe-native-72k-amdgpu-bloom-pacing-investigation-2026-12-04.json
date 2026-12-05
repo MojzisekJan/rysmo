@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "purpose": "Investigate an anomalous native frame interval after the WebGL bloom change; do not use this as a normal performance result.",
+  "bloom_active_for_fixture": false,
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "vertices": 96000
+  },
+  "native": {
+    "binary": "target/release/rysmo",
+    "binary_bytes": 44947208,
+    "binary_sha256": "8fb460b2a5799a3b2a76321dea4ddb21a27aed2f1fe5860150d8abcf15b1f54d",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "display": "X.Org :0, 1920x1080 desktop; requested window 1280x800 in the controlled short rerun",
+    "full_replay": {
+      "binary_sha256": "63c040032f4c055d3f8ab79690bea63d2b6f900dc3fa039dd1713020094a2b34",
+      "script": "eframe-native-72k-amdgpu-bloom-replay-2026-12-04.txt",
+      "log": "eframe-native-72k-amdgpu-bloom-current-2026-12-04.log",
+      "screenshot": "eframe-native-72k-amdgpu-bloom-current-2026-12-04.png",
+      "sample_count": 91,
+      "stable_dt_ms_median": 1000.223,
+      "stable_dt_ms_p95": 1001.564,
+      "renderer_encode_ms_median": 0.801,
+      "command_recording_ms_median": 0.684,
+      "process_elapsed_seconds": 354.10,
+      "peak_rss_kib": 419100,
+      "exit_code": 0
+    },
+    "controlled_smoke": {
+      "binary_sha256": "8fb460b2a5799a3b2a76321dea4ddb21a27aed2f1fe5860150d8abcf15b1f54d",
+      "script": "eframe-native-72k-amdgpu-pacing-smoke-2026-12-04.txt",
+      "log": "eframe-native-72k-amdgpu-pacing-smoke-final-2026-12-04.log",
+      "environment": [
+        "DISPLAY=:0",
+        "WGPU_BACKEND=vulkan",
+        "WINIT_X11_SCALE_FACTOR=1",
+        "RYSMO_WINDOW_SIZE=1280x800",
+        "RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-2026-12-04/preferences-smoke.json"
+      ],
+      "sample_count": 6,
+      "frame_interval_ms": [1001.216, 998.765, 999.074, 1000.437, 1000.116, 999.193],
+      "frame_interval_ms_median": 999.655,
+      "renderer_encode_ms": [3.182, 3.182, 1.236, 1.207, 1.238, 0.791],
+      "renderer_encode_ms_median": 1.237,
+      "process_elapsed_seconds": 52.99,
+      "process_peak_rss_kib": 407716,
+      "screenshot": "eframe-native-72k-amdgpu-pacing-smoke-2026-12-04.png",
+      "exit_code": 0,
+      "result": "The replay completed; true elapsed frame intervals reproduce the approximately one-second delay, so this is not only the stable_dt prediction."
+    }
+  },
+  "instrumentation_change": "The host profile log now emits frame_interval_ms from egui unstable_dt (actual time since the prior frame) and stable_dt_ms separately (animation timestep, which may use predicted_dt after sleep).",
+  "interpretation": "Both runs selected the physical Radeon and rendered the 72k-face scene. The full replay's old log only preserved stable_dt, while the new short repeat measured actual frame intervals near 1000 ms with renderer encoding near 1.2 ms median. This is an unexplained desktop/event-loop pacing condition and cannot be treated as representative sustained performance. The previous physical-GPU runtime profile remains the reference until this environment-specific behavior is understood.",
+  "comparison_reference": "eframe-native-web-runtime-current-2026-12-04.json",
+  "limitations": [
+    "The previous native reference used an earlier binary/source snapshot and is not an exact-source pair with the current web artifact.",
+    "The app was started on the shared desktop display; no isolated presentation/compositor environment was available during this investigation.",
+    "Renderer encode duration does not include compositor presentation or end-to-end input latency.",
+    "The replay screenshot verifies visible rendering only; it does not explain the frame pacing anomaly."
+  ]
+}

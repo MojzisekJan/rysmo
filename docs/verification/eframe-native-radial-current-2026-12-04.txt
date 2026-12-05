@@ -1,0 +1,36 @@
+open docs/verification/eframe-native-radial-source-2026-12-04.rysmo
+pause 1000
+click 28 258
+pause 300
+click 640 450
+pause 250
+click 720 450
+pause 600
+click 583 68
+pause 300
+click 705 456
+type 0.5
+key Enter
+pause 800
+log radial-created
+save docs/verification/eframe-native-radial-created-2026-12-04.rysmo
+pause 800
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 500
+log radial-undo
+save docs/verification/eframe-native-radial-undo-2026-12-04.rysmo
+pause 800
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 700
+log radial-redo
+save docs/verification/eframe-native-radial-redo-2026-12-04.rysmo
+pause 1500
+shot docs/verification/eframe-native-radial-current-2026-12-04.png
+pause 500
+exit

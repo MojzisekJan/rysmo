@@ -1,6 +1,5 @@
 //! Texture pin interaction in the model viewport, with a guarded edit transaction.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, DVec3, Plane};
 use rysmo_model::{Command, Element, FaceId, InstanceId, TexturePlacement, pin_mapping, texture_axes, uv_at};
 use rysmo_tools::Pointer;
@@ -639,7 +638,7 @@ mod tests {
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             assert!(app.editor.is_dirty());
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
             while app.native_files.busy() {
                 assert!(std::time::Instant::now() < deadline);
                 crate::native_files::poll_app(&mut app);

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "host": "Linux x86_64",
+  "target": "x86_64-pc-windows-gnu",
+  "profile": "portable",
+  "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo",
+  "result": "passed",
+  "elapsed_wall_seconds": 115.29,
+  "maximum_rss_kib": 782688,
+  "artifact": {
+    "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+    "format": "PE32+ x86-64 Windows executable",
+    "bytes": 73380837,
+    "sha256": "a80cd4aa605ffed17fa1c5f6f21c923fb819db721ebd497dd0853098458e8bb4"
+  },
+  "icon": {
+    "source": "crates/rysmo_app/brand/favicon.ico",
+    "source_sha256": "fb4f280743220ed8a14d91cb220fb54b9443fcd0220a042573288a8065ffcab7",
+    "resource_section_bytes": 33792,
+    "resource_ids": {
+      "icon": 3,
+      "group_icon": 14
+    },
+    "icon_representations": 5,
+    "verification": "objdump reports .rsrc, icon resource type ID 3 with five image representations, and group-icon resource type ID 14."
+  },
+  "runtime_imports": {
+    "dlls": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "dwmapi.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "shell32.dll",
+      "user32.dll",
+      "userenv.dll",
+      "uxtheme.dll",
+      "ws2_32.dll",
+      "bcryptprimitives.dll",
+      "kernel32.dll",
+      "combase.dll",
+      "kernel32.dll",
+      "rpcrt4.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "kernel32.dll",
+      "oleaut32.dll",
+      "kernel32.dll",
+      "oleaut32.dll",
+      "combase.dll",
+      "dwmapi.dll",
+      "kernel32.dll",
+      "ole32.dll",
+      "shell32.dll",
+      "user32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "dxgi.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "opengl32.dll",
+      "setupapi.dll",
+      "user32.dll",
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "ntdll.dll"
+    ],
+    "external_mingw_runtime_required": true,
+    "verification": "PE import table inspection; imports are Windows system DLLs only."
+  },
+  "limitations": [
+    "The produced Windows executable was not run on Windows.",
+    "Windows system dialogs, MSVC build/package/signing and installer behavior remain unverified."
+  ]
+}

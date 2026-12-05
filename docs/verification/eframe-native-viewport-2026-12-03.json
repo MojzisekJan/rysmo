@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target RYSMO_EFRAME_VIEWPORT_CAPTURE=/tmp/rysmo-eframe-viewport-current-2026-12-02.png cargo test --locked --offline -p rysmo_eframe --lib viewport_capture::gpu_capture_shared_demo_viewport -- --ignored --exact --nocapture --test-threads=1",
+  "result": "passed",
+  "elapsed_seconds": 58.15,
+  "image": "eframe-native-viewport-2026-12-03.png",
+  "image_bytes": 634057,
+  "image_sha256": "b8912f5e78becd84b3dabb394d61bcab455268e7fbcf52fbc947924b3db9a726",
+  "viewport_pixels": [
+    1280,
+    720
+  ],
+  "scene": "Shared demo model rendered in Solid mode through the extracted renderer; excludes egui application chrome.",
+  "adapter": {
+    "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device_type": "CPU",
+    "backend": "Vulkan",
+    "driver": "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)"
+  },
+  "limitations": [
+    "Software Vulkan capture is not representative of hardware GPU performance.",
+    "This screenshot verifies the renderer viewport, not native window behavior or complete editor UI quality."
+  ]
+}

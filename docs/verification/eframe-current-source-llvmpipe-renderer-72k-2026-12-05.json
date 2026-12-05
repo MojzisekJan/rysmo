@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-05",
+  "scope": "Headless renderer benchmark only; not the native eframe GUI or browser editor.",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "env -u DISPLAY VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json WGPU_BACKEND=vulkan RYSMO_RENDERER_BENCH_OUTPUT=/absolute/path/output.png cargo test --locked --offline --profile portable -p rysmo_renderer --test headless gpu_frame_benchmark_large_flat_scene -- --ignored --nocapture --test-threads=1",
+  "result": {
+    "status": "passed",
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "test_wall_seconds": 36.47
+  },
+  "test_executable": {
+    "path": "target/portable/build/rysmo_renderer/764b0559dde28e4d/out/headless-764b0559dde28e4d",
+    "sha256": "effe944a4cf509aadfe4e52b84b14e5ea73d221b9e2220f826657f847570426b"
+  },
+  "measurements": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "cpu_encode": {
+      "median_ms": 0.402503,
+      "p95_ms": 0.47919,
+      "samples": 21
+    },
+    "first_frame_cpu_encode_ms": 0.857316,
+    "first_frame_cpu_phases_ms": {
+      "command_recording": 0.42163900000000004,
+      "frame_setup": 0.045605999999999994,
+      "prepass_draws": 0,
+      "target_setup": 0.285377
+    },
+    "first_frame_render_and_wait_ms": 30088.872781,
+    "frame_timing_enabled": true,
+    "geometry_build_ms": 11.740244,
+    "gpu_frame": null,
+    "paired_depth_paths": {
+      "direct_forward_depth": {
+        "cpu_encode": {
+          "median_ms": 0.402503,
+          "p95_ms": 0.47919,
+          "samples": 21
+        },
+        "prepass_draws": 0,
+        "warm_render_and_wait": {
+          "median_ms": 57.309332,
+          "p95_ms": 59.735031,
+          "samples": 21
+        }
+      },
+      "forced_prepass": {
+        "cpu_encode": {
+          "median_ms": 0.425202,
+          "p95_ms": 0.5264030000000001,
+          "samples": 21
+        },
+        "prepass_draws": 1,
+        "warm_render_and_wait": {
+          "median_ms": 85.981912,
+          "p95_ms": 90.901757,
+          "samples": 21
+        }
+      }
+    },
+    "process_rss_kib": 613084,
+    "render_and_wait": {
+      "median_ms": 57.309332,
+      "p95_ms": 59.735031,
+      "samples": 21
+    },
+    "renderer_init_ms": 2398.106835,
+    "resolution": [
+      1280,
+      720
+    ],
+    "scene_geometry_enabled": true,
+    "scene_upload_encode_ms": 26.664329000000002,
+    "triangle_cpu_bytes": 21312000,
+    "triangles": 72000,
+    "warmup_render_and_wait": {
+      "median_ms": 56.110974,
+      "p95_ms": 56.110974,
+      "samples": 3
+    }
+  },
+  "artifacts": {
+    "log": {
+      "path": "docs/verification/eframe-current-source-llvmpipe-renderer-72k-2026-12-05.log",
+      "sha256": "c497f1abd53158298448948d846f27567cb8da76a92a573c25ae78ed3f8d054b"
+    },
+    "screenshot": {
+      "path": "docs/verification/eframe-current-source-llvmpipe-renderer-72k-2026-12-05.png",
+      "bytes": 364191,
+      "sha256": "d9adbe0f4a39876f5fcc6b9af0c2b0eb55b707247353986d19b7a4a37eb7e580"
+    }
+  },
+  "limits": [
+    "llvmpipe software Vulkan, not the AMD Radeon 610M used for earlier native/web profiles.",
+    "No X display was available; this test measures renderer work and readback only, not UI cadence or document loading.",
+    "GPU timestamp query is unavailable on this adapter; render_and_wait measures CPU wall time including completion wait.",
+    "The benchmark uses a generated flat grid of 72,000 triangles; it is not the serialized 72,000-face editor fixture."
+  ]
+}

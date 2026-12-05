@@ -1,0 +1,61 @@
+open docs/verification/eframe-native-text-source-2026-12-04.rysmo
+pause 1000
+click 66 219
+pause 300
+click 620 440
+move 820 560
+type 2,1
+key Enter
+pause 800
+save docs/verification/eframe-native-attached-text-face-2026-12-04.rysmo
+pause 700
+click 619 68
+pause 300
+drag 690 495 860 420 8
+pause 400
+type Face leader
+pause 300
+click 588 486
+pause 800
+log leader-created
+save docs/verification/eframe-native-leader-created-2026-12-04.rysmo
+pause 700
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 500
+save docs/verification/eframe-native-leader-undo-2026-12-04.rysmo
+pause 700
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 700
+save docs/verification/eframe-native-leader-redo-2026-12-04.rysmo
+pause 700
+dclick 750 510
+pause 500
+log area-label-dialog
+click 588 486
+pause 800
+log area-label-created
+save docs/verification/eframe-native-area-label-created-2026-12-04.rysmo
+pause 700
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 500
+save docs/verification/eframe-native-area-label-undo-2026-12-04.rysmo
+pause 700
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 700
+save docs/verification/eframe-native-area-label-redo-2026-12-04.rysmo
+pause 1500
+shot docs/verification/eframe-native-attached-text-current-2026-12-04.png
+pause 500
+exit

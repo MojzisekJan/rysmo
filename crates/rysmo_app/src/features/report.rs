@@ -1,6 +1,5 @@
 //! Portable CSV export using the same bounded headless report for all targets.
 use crate::state::App3d;
-use bevy_egui::egui;
 #[derive(Default)]
 pub struct State {
     pub open: bool,

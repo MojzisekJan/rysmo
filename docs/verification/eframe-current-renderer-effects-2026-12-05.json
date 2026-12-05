@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-05",
+  "source_input_snapshot": {
+    "sha256": "d75ea71861fc9d6f2b54946934ab683f0fd74326118e0af52149f77de23795b5",
+    "file_count": 654,
+    "working_tree_dirty": true
+  },
+  "browser_acceptance": {
+    "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+    "browser": "Chromium 157 / ANGLE OpenGL on AMD Radeon 610M",
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 506.08,
+    "wasm_sha256": "8399b62d5c1564e9ab756134ba5f892d01109da41abe8b669e5a46f361b94cd0",
+    "console_or_page_errors": 0,
+    "renderer_settings_screenshot": "eframe-web-renderer-effects-current-2026-12-05.png",
+    "renderer_settings_screenshot_sha256": "1f46ea3c168bf2640dd4460f808f85275b50ff5cf6f5106a79e1d9f5f7017485"
+  },
+  "native_incremental_build": {
+    "command": "cargo build --locked --offline -p rysmo_eframe --bin rysmo --release",
+    "elapsed_seconds": 170.15,
+    "peak_rss_kib": 891048,
+    "binary_bytes": 44871200,
+    "binary_sha256": "7c55d0cdaa7544c8577fa8bbb6a4cee4894a638b68c60070bc11705c216e262b",
+    "log": "Existing target/release build; prior incremental build log was not captured in this turn."
+  },
+  "web_incremental_build": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-web-current-2026-12-05 CARGO_BUILD_JOBS=6 /usr/bin/time -v ./scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 209.19,
+    "wall_seconds": 209.19,
+    "peak_rss_kib": 3380340,
+    "wasm_bytes": 15221216,
+    "wasm_gzip_bytes": 6357429,
+    "wasm_sha256": "8399b62d5c1564e9ab756134ba5f892d01109da41abe8b669e5a46f361b94cd0",
+    "release_zip_bytes": 7970138,
+    "release_zip_sha256": "63f1be9bfd82bdd0be1fd7b759745468e13f987533f93583ae9008a7351f59da",
+    "log": "eframe-current-renderer-effects-2026-12-05.json build report; command stderr from this incremental run was not retained."
+  },
+  "runtime_profile": "Same exact 72k-face/144k-edge fixture profiled in current native and web builds; details in eframe-native-web-runtime-renderer-effects-current-2026-12-05.json.",
+  "platform_limits": "Cross-target and packaged Android/Windows checks are from the prior a5ea69a7 snapshot; this feature snapshot was compiled for Linux and wasm32 and browser tested. No Android device, macOS host or Windows host runtime was available.",
+  "native_clean_build": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-native-effects-current-2026-12-05 CARGO_BUILD_JOBS=4 /usr/bin/time -v cargo build --locked --offline --target-dir /tmp/rysmo-eframe-clean-native-effects-current-2026-12-05 -p rysmo_eframe --bin rysmo --release",
+    "elapsed_seconds": 244.5,
+    "peak_rss_kib": 951168,
+    "binary_bytes": 44871200,
+    "binary_sha256": "7c55d0cdaa7544c8577fa8bbb6a4cee4894a638b68c60070bc11705c216e262b",
+    "log": "eframe-build-native-clean-renderer-effects-current-2026-12-05.log"
+  },
+  "web_clean_build": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-web-effects-current-2026-12-05 CARGO_BUILD_JOBS=6 /usr/bin/time -v ./scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 325.16,
+    "profile_report_elapsed_seconds": 323,
+    "peak_rss_kib": 3378284,
+    "wasm_bytes": 15221216,
+    "wasm_gzip_bytes": 6357429,
+    "wasm_sha256": "8399b62d5c1564e9ab756134ba5f892d01109da41abe8b669e5a46f361b94cd0",
+    "release_zip_bytes": 7970138,
+    "release_zip_sha256": "63f1be9bfd82bdd0be1fd7b759745468e13f987533f93583ae9008a7351f59da",
+    "log": "eframe-build-web-clean-renderer-effects-current-2026-12-05.log",
+    "profile_report": "eframe-build-web-clean-renderer-effects-current-2026-12-05.json"
+  },
+  "reproducibility": {
+    "native_clean_and_incremental_sha256_match": true,
+    "wasm_clean_and_incremental_sha256_match": true,
+    "release_zip_clean_and_incremental_sha256_match": true
+  },
+  "current_source_tests": {
+    "rysmo_model": {
+      "passed": 374,
+      "failed": 0,
+      "ignored": 2
+    },
+    "rysmo_io": {
+      "passed": 144,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rysmo_renderer": {
+      "passed": 60,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rysmo_app": {
+      "passed": 241,
+      "failed": 0,
+      "ignored": 3
+    },
+    "rysmo_eframe": {
+      "passed": 71,
+      "failed": 0,
+      "ignored": 2
+    },
+    "chromium_acceptance": {
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0
+    },
+    "clippy": "cargo clippy --locked --offline -p rysmo_model -p rysmo_app -p rysmo_eframe --all-targets -- -D warnings; passed",
+    "formatting": "cargo fmt --all --check; passed",
+    "diff_check": "git diff --check; passed"
+  }
+}

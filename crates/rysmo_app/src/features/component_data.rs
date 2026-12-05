@@ -1,6 +1,5 @@
 //! Shared component metadata, occurrence overrides and named connection placement.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec3, DrawingAxes};
 use rysmo_model::{
     Command, DefinitionId, Element, InstanceId,

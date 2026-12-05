@@ -1,0 +1,19 @@
+wait 60
+move 620 440
+type r
+key ArrowUp
+click 620 440
+move 820 560
+type 2,1
+key Enter
+wait 20
+key Escape
+wait 6
+log before-discard
+close
+wait 20
+log discard-dialog
+shot /tmp/rysmo-native-close-discard-current-2026-12-05.png
+click 523 468
+wait 12
+log after-discard

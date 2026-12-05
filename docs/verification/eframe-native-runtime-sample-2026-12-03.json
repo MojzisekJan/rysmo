@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "binary": "target/release/rysmo",
+  "binary_sha256": "d82bc1dd4555f8f7242f2f701060c9d76c70cefa10e014751b1935a3383ecee4",
+  "platform": "Linux x86_64",
+  "display": "X11 DISPLAY=:0",
+  "launch": {
+    "command": "target/release/rysmo",
+    "result": "process remained alive until terminated after 10 seconds; no startup error was emitted",
+    "sandboxed_attempt": "winit failed with XOpenDisplayFailed inside the restricted sandbox",
+    "unsandboxed_attempt": "native process stayed alive outside the sandbox",
+    "visual_state": "The desktop screenshot showed the session lock screen, preventing external interaction. The app’s built-in eframe screenshot hook separately captured the rendered editor window; see eframe-native-live-ui-2026-12-03.png."
+  },
+  "memory_sample": {
+    "elapsed_seconds_after_start": 3,
+    "resident_set_kib": 88476,
+    "virtual_size_kib": 731048,
+    "process_state": "Sl",
+    "sampling_command": "ps -p <pid> -o pid=,rss=,vsz=,etime=,stat=",
+    "limitations": [
+      "One process snapshot, not a steady-state or peak measurement.",
+      "The editor window was behind the locked desktop session.",
+      "This process RSS is not directly comparable with browser WASM linear-memory allocation.",
+      "No native frame-time or input-latency measurement was collected."
+    ]
+  },
+  "application_capture": {
+    "command": "RYSMO_DEMO=1 RYSMO_EFRAME_SCREENSHOT=/tmp/rysmo-eframe-native-ui.png timeout 60s target/release/rysmo",
+    "result": "The app screenshot callback saved a 1920x1080 capture from the native eframe window.",
+    "image": "eframe-native-live-ui-2026-12-03.png",
+    "sha256": "71c6630116768bffcbf52c23b8d14db40ba7c6ecc664a79395a91654471bbc69",
+    "limitations": "This verifies one rendered native screen only; the locked desktop prevented pointer and keyboard workflow interaction."
+  }
+}

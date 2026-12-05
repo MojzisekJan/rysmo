@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-23",
+  "branch": "codex/eframe-prototype",
+  "scope": "Read-only viewport, not a complete editor migration",
+  "source_project_modified": false,
+  "checks": {
+    "renderer_unit_tests": 39,
+    "adapter_unit_tests": 3,
+    "strict_native_clippy": "passed",
+    "renderer_rustdoc_warnings_denied": "passed",
+    "manual_headless_gpu": "passed; Material, Solid, Wireframe and selection without geometry upload; 99.23 s",
+    "native": "Textured .rysmo document rendered on AMD Radeon 610M (RADV); automatic screenshot and exit passed",
+    "browser": "Chromium 156 WebGPU: demo, native file upload with texture, orbit, zoom, resize; no page errors. Optimized build smoke test passed; frame counter stable while idle.",
+    "standalone_package": "Passed: cargo package archive extracted outside the workspace; cargo check --locked --offline --lib passed without either editor checkout.",
+    "formatting": "cargo fmt --all --check passed"
+  },
+  "web_build": {
+    "profile": "web-release",
+    "elapsed_seconds": 266,
+    "wasm_bytes": 8446885,
+    "wasm_gzip_bytes": 2661253,
+    "wasm_sha256": "a59827e48e5e6a841e96431aa474d180b2de2b6524e773acb7cf1f4c4ee82096",
+    "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+    "dirty": true,
+    "scope": "Read-only eframe viewport experiment, not the full editor. Local preview output."
+  },
+  "limits": [
+    "No document editing or modelling tools yet",
+    "No WebGL2 fallback",
+    "No saved camera restoration",
+    "Full scene upload on load",
+    "Payload is not comparable to the full editor"
+  ]
+}

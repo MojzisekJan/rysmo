@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "Current dirty source after adding the material-glow lookup cache.",
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+  "working_directory": "tests/web",
+  "browser": "Chromium 157.0.8103.38",
+  "wasm_sha256": "f710c5b6bf9ed2e9e3c2dd0f8a51ed1348dd22aed98f0d1ed070f1f57bf48c6a",
+  "artifact_bytes": 15215703,
+  "tests": 79,
+  "passed": 79,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 385496.008422,
+  "scope": "Full serial eframe web editor acceptance suite including persisted visual face-style checks for textured, shaded, monochrome, hidden line, wireframe and X-ray modes; this is broad browser workflow coverage, not native picker or physical-device acceptance."
+}

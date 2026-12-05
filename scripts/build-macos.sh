@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case "$(uname -m)" in arm64) TARGET=aarch64-apple-darwin;; x86_64) TARGET=x86_64-apple-darwin;; *) exit 2;; esac
 export MACOSX_DEPLOYMENT_TARGET=12.0
-cargo build --locked -p rysmo_app --bin rysmo --target "$TARGET" --profile portable
+cargo build --locked -p rysmo_eframe --bin rysmo --target "$TARGET" --profile portable
 APP=target/packages/macos/Rysmo.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" target/packages/macos/Rysmo.iconset
 cp "target/$TARGET/portable/rysmo" "$APP/Contents/MacOS/"

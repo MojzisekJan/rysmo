@@ -1,0 +1,74 @@
+{
+  "branch": "codex/eframe-prototype",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "profile": "dev: debug assertions on; workspace dev optimization settings",
+  "benchmark": {
+    "command": "cargo run --locked --offline -p rysmo_io --example benchmark_core -- target/persistence-benchmark/shared.rysmo target/persistence-benchmark/unique.rysmo",
+    "samples_per_fixture": 21,
+    "warmups": 3,
+    "scope": "in-memory UTF-8 parse, full validation/index construction and document disposal; no disk I/O, renderer or browser",
+    "results": [
+      {
+        "fixture": "shared.rysmo",
+        "sha256": "9d482805b97bd8ea683d4ff25d1854895594cdd1d9a2b4eef26821f656e1aebd",
+        "bytes": 937172,
+        "occurrences": 12001,
+        "expanded_faces": 72000,
+        "load_median_ms": 12.588,
+        "load_p95_ms": 12.653,
+        "save_median_ms": 8.198,
+        "save_p95_ms": 8.314
+      },
+      {
+        "fixture": "unique.rysmo",
+        "sha256": "e71aa5fd7adf008e12b52e4c83a6dc24275114799cad37d0512362888d1f7a96",
+        "bytes": 17158892,
+        "occurrences": 12001,
+        "expanded_faces": 72000,
+        "load_median_ms": 355.128,
+        "load_p95_ms": 372.409,
+        "save_median_ms": 87.517,
+        "save_p95_ms": 107.372
+      }
+    ]
+  },
+  "single_parse_peak_rss": {
+    "command_template": "/usr/bin/time -v target/debug/examples/benchmark_load --single FIXTURE",
+    "implementation": "benchmark_load --single reads the file text, calls rysmo_io::load once, and reports document counts; no prior document or serialization round-trip is retained",
+    "unique_geometry_fixture": {
+      "sha256": "e71aa5fd7adf008e12b52e4c83a6dc24275114799cad37d0512362888d1f7a96",
+      "bytes": 17158892,
+      "definitions": 12000,
+      "images": 0,
+      "load_ms": 371.898,
+      "process_peak_rss_kib": 120060,
+      "process_wall_seconds": 0.94,
+      "exit_code": 0,
+      "expanded_faces": 72000
+    },
+    "textured_fixture": {
+      "sha256": "38eaff8fd2dc0d051f5c1f2d6f3021016983cc59a4d8eb2aba2ff62732b7c3c0",
+      "bytes": 52173261,
+      "definitions": 12000,
+      "images": 6,
+      "load_ms": 581.691,
+      "process_peak_rss_kib": 179032,
+      "process_wall_seconds": 2.91,
+      "exit_code": 0,
+      "expanded_faces": 72000
+    },
+    "scope_and_limits": [
+      "Each peak-RSS run parsed the fixture once in a fresh process. Peak includes process/runtime overhead and the input UTF-8 buffer; filesystem cache may have been warm.",
+      "The benchmark reports process RSS, not allocator-level allocation counts or GPU memory.",
+      "The 21-sample medians and one-shot parse timings use different harnesses and should not be compared as identical measures.",
+      "The 52.17 MB textured file includes six embedded images; image payload and decoder allocations are included."
+    ]
+  },
+  "comparison": {
+    "prior_same_fixture_candidate_load_median_ms": 389.483,
+    "current_unique_fixture_load_median_ms": 355.128,
+    "change_percent": -8.82,
+    "interpretation": "Current timing is lower, but uncontrolled desktop activity and timing variation mean this is a directional observation rather than a controlled speedup claim."
+  },
+  "date": "2026-12-05"
+}

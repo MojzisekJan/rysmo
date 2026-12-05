@@ -1,6 +1,5 @@
 //! Reference-based selection with an explicit match preview.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{Element, InstanceId, similar::Criterion};
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {

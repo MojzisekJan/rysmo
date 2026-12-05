@@ -1,5 +1,4 @@
 //! A face-plane four-pin editor, independent of the camera perspective.
-use bevy_egui::egui;
 use rysmo_math::DVec2;
 use rysmo_model::{TexturePlacement, pin_mapping};
 

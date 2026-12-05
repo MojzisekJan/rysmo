@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "source_change": "Rechecked the eframe migration source after adding persisted native VSync preference and host-specific preference/recovery storage.",
+  "environment": {
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "1.100.0 (3acc79c0c 2026-11-05)",
+    "target_dir": "target/eframe-cross-target-checks",
+    "build_jobs": 4,
+    "dependencies": "locked and offline"
+  },
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "cargo_seconds": 32.2
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "cargo_seconds": 44.6
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 35.4
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 22.7,
+      "warning": "Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool."
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 22.1,
+      "warning": "Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool."
+    }
+  ],
+  "limits": [
+    "Linux cross-target type checks do not prove native runtime, GPU, system-picker, signing, installer or store-package behavior.",
+    "No connected Android device/emulator or macOS/Windows runtime was available in this check.",
+    "Windows icon-resource embedding still needs validation on a Windows build host."
+  ]
+}

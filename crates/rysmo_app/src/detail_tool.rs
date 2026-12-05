@@ -1,6 +1,5 @@
 //! Add Detail draft: insertion and movement commit together.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, DVec3, Plane, closest_line_ray, closest_on_segment};
 use rysmo_mesh::{FaceId, Mesh, VertexId};
 use rysmo_model::{Command, InstanceId};

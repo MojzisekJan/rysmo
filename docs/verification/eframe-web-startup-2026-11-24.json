@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "scope": "eFrame web-dev startup and rendering smoke check",
+  "build": {
+    "command": "cargo build -p rysmo_eframe_web --target wasm32-unknown-unknown --profile web-dev -j 2 && ./scripts/build-eframe-web.sh web-dev",
+    "elapsed_seconds": 12,
+    "wasm_bytes": 32319810,
+    "wasm_gzip_bytes": 9456169,
+    "wasm_sha256": "1c05f38a68235e4e627a4e1e83b7c145263a99679f4e58bc258f964774f1c50d",
+    "profile": "web-dev"
+  },
+  "runtime": {
+    "browser": "Codex in-app Chromium",
+    "url": "http://127.0.0.1:8127/",
+    "result": "Canvas initialized and rendered editor menus, toolbars, empty viewport axes and status bar after a rebuild.",
+    "workflow_exercised": false
+  },
+  "limits": [
+    "This was a startup/render smoke check only, not a feature parity run.",
+    "Development-profile bundle size is not a release-size measurement.",
+    "The 12 second timing was incremental and is not comparable to a clean Bevy build.",
+    "The in-app browser exposed a canvas image rather than an accessibility tree for editor controls."
+  ]
+}

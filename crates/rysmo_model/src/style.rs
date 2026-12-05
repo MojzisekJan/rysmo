@@ -185,6 +185,10 @@ pub struct Style {
     pub xray_opacity: f32,
     pub lighting: Lighting,
     pub shadows: bool,
+    /// Short screen-space shadows where shaded surfaces meet.
+    pub contact_shadows: bool,
+    /// Screen-space reflections on smooth shaded surfaces.
+    pub screen_space_reflections: bool,
     pub shadow_quality: ShadowQuality,
     /// Multipliers of the default sun and ambient illumination, 0..4.
     pub sun_intensity: f32,
@@ -205,6 +209,8 @@ pub struct Style {
     pub render_scale: f32,
     pub sun: Sun,
     pub ambient_occlusion: bool,
+    /// Emphasize convex and concave edges in shaded views.
+    pub cavity: bool,
     pub tone_mapping: ToneMapping,
     pub anti_aliasing: AntiAliasing,
     pub dimensions: crate::dimensions::DimensionVisibility,
@@ -239,6 +245,8 @@ impl Default for Style {
             xray_opacity: 0.5,
             lighting: Lighting::Flat,
             shadows: false,
+            contact_shadows: false,
+            screen_space_reflections: false,
             shadow_quality: ShadowQuality::High,
             sun_intensity: 1.,
             ambient_intensity: 1.,
@@ -253,6 +261,7 @@ impl Default for Style {
             render_scale: 1.,
             sun: Sun::default(),
             ambient_occlusion: false,
+            cavity: false,
             tone_mapping: ToneMapping::None,
             anti_aliasing: AntiAliasing::Msaa4,
             dimensions: Default::default(),
@@ -282,6 +291,16 @@ mod tests {
         assert_eq!(editor.doc(), &before);
         editor.redo();
         assert_eq!(editor.doc().style, style);
+    }
+
+    #[test]
+    fn older_style_documents_default_new_renderer_effects_to_off() {
+        let style: Style = serde_json::from_value(serde_json::json!({"edges": false})).unwrap();
+        assert!(!style.edges);
+        assert!(!style.cavity);
+        assert!(!style.contact_shadows);
+        assert!(!style.screen_space_reflections);
+        assert_eq!(style, Style { edges: false, ..Default::default() });
     }
     #[test]
     fn equinox_noon_sun_is_due_south_at_ninety_minus_latitude() {

@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-03",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "application": "Rysmo eframe native release",
+  "binary_sha256": "8ecfa64027045728a2f46fcad6fe71a4b176a2b1244b18b9c1e5a15df3bddee2",
+  "platform": "Linux x86_64 / X.Org",
+  "gpu": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+  "backend": "Vulkan",
+  "fixture": "target/eframe-web-textured-face.rysmo",
+  "replay_script": "eframe-native-texture-position-2026-12-03.txt",
+  "command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-texture-position-2026-12-03.txt RYSMO_WINDOW_SIZE=1280x800 target/release/rysmo target/eframe-web-textured-face.rysmo",
+  "result": "passed",
+  "observed_state": {
+    "selected_faces": 1,
+    "faces": 1,
+    "edges": 4,
+    "message": "Texture Position: drag a pin or the face. Enter finishes; Escape cancels.",
+    "renderer_draws": 3,
+    "frame_dt_ms": 16.943,
+    "render_encode_ms": 1.112,
+    "command_recording_ms": 0.909,
+    "elapsed_seconds": 4.6,
+    "dirty_after_replay": false
+  },
+  "checks": [
+    "Selected the textured face in the actual native editor viewport.",
+    "Opened Position Texture using Shift+S command search and confirmed its active editing message.",
+    "Captured the selected face, four colored pins, transform grid and controls in the native window.",
+    "Exited without saving; the input fixture remained unchanged.",
+    "Dragged the face to change its perspective texture placement and confirmed four UV pins were serialized.",
+    "Pressed Undo and verified it removed the UV override while preserving the painted back material."
+  ],
+  "screenshot": "eframe-native-texture-position-2026-12-03.png",
+  "screenshot_pixels": [
+    1920,
+    998
+  ],
+  "screenshot_sha256": "f4d914594773b69d19fad41c5b6124e67485beff8fce9e25c8cd4b16700345f6",
+  "scope_limits": [
+    "The replay harness writes the serialized model snapshot directly; native Save As dialog and background file-worker behavior remain separate checks.",
+    "Frame timings in the interaction log are not a sustained performance benchmark."
+  ],
+  "native_edit_and_undo": {
+    "result": "passed",
+    "replay_script": "eframe-native-texture-position-edit-2026-12-03.txt",
+    "command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-texture-position-edit-2026-12-03.txt RYSMO_WINDOW_SIZE=1280x800 target/release/rysmo docs/verification/eframe-texture-position-fixture-2026-12-03.rysmo",
+    "fixture": "eframe-texture-position-fixture-2026-12-03.rysmo",
+    "fixture_sha256": "ee465f0bd1cb211b130c1fb897a21dc9b4de0dbfed054719ecc6cc8482898ce5",
+    "edited_snapshot": "eframe-native-texture-position-edited-2026-12-03.rysmo",
+    "edited_snapshot_sha256": "a93393c799a9d90862c396d730ed61c94595359953d265df09cbe8e19534a64c",
+    "edited_uv_pins": [
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.3886747582455123,
+        -0.8407398781232156
+      ],
+      [
+        0.0,
+        -0.9999999999999996
+      ]
+    ],
+    "undo_snapshot": "/tmp/rysmo-native-texture-position-undone.rysmo",
+    "undo_checks": {
+      "uv_override": null,
+      "back_material": 11
+    },
+    "visual_artifact": "eframe-native-texture-position-edited-2026-12-03.png",
+    "visual_artifact_sha256": "b4ed6ac6c2ad2edb57bb1ebae9d616a89aff6ca10730eb2a1efb57c51397e8d2",
+    "save_semantics": "The replay harness serialized a project snapshot directly; native Save As dialog and background worker were not exercised in this workflow.",
+    "checks": [
+      "The native eframe tool replay dragged the face and serialized a different perspective pin mapping.",
+      "The serialized edited model was reopened by the native release binary; its screenshot visibly preserves the adjusted texture projection.",
+      "Undo removed the UV override and retained the painted back material."
+    ],
+    "reopen_command": "RYSMO_EFRAME_SCREENSHOT=/tmp/rysmo-native-texture-position-reopened.png RYSMO_WINDOW_SIZE=1280x800 target/release/rysmo docs/verification/eframe-native-texture-position-edited-2026-12-03.rysmo",
+    "reopened_screenshot": "eframe-native-texture-position-reopened-2026-12-03.png",
+    "reopened_screenshot_sha256": "5268bdad2973a8ff77ddb32a92319761a7d76312ba38ef87ac33687047901ce1"
+  }
+}

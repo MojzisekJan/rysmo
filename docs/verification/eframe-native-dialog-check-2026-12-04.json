@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Read-only recheck of whether native system Open/Save As dialogs can be exercised safely in the current desktop session.",
+  "observations": {
+    "display": ":0",
+    "x11_read_only_probe": "passed when run with desktop access; X server responded to xset and xrandr",
+    "screen_saver": "xset reports timeout 0 and no screensaver process was found",
+    "visible_desktop_windows": [
+      "Desktop",
+      "user editor window",
+      "text editor window",
+      "ChatGPT",
+      "Firefox browser",
+      "other user application"
+    ],
+    "xdotool": "not installed",
+    "native_ui_control": "no isolated native UI automation surface is enabled in this environment"
+  },
+  "native_dialog_acceptance": "not run",
+  "decision": "No global keystrokes or clicks were sent because they would target the user's active desktop windows. The previous report of a Cinnamon screensaver lock is no longer current.",
+  "implementation_paths": {
+    "open": "crates/rysmo_app/src/files.rs:201-202 uses rfd::FileDialog::pick_file, then native_files::open",
+    "save_as": "crates/rysmo_app/src/files.rs:214-227 uses rfd::FileDialog::save_file, then native_files::save"
+  },
+  "remaining_validation": [
+    "Open a real .rysmo file through the native picker and verify the displayed document state.",
+    "Save As through the native picker and reopen the resulting file to verify geometry and materials."
+  ]
+}

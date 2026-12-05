@@ -9,7 +9,8 @@ const MAX_COPY_ITEMS: usize = 1_000_000;
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Expansion {
     occurrences: usize,
-    faces: usize,
+    pub(crate) faces: usize,
+    pub(crate) edges: usize,
     vertices: usize,
     depth: usize,
 }
@@ -17,6 +18,7 @@ impl Expansion {
     fn add(&mut self, other: Self, copies: usize) -> Result<(), String> {
         self.occurrences = self.occurrences.saturating_add(other.occurrences.saturating_mul(copies));
         self.faces = self.faces.saturating_add(other.faces.saturating_mul(copies));
+        self.edges = self.edges.saturating_add(other.edges.saturating_mul(copies));
         self.vertices = self.vertices.saturating_add(other.vertices.saturating_mul(copies));
         self.check()
     }
@@ -48,18 +50,18 @@ impl Hierarchy<'_> {
             return Ok(*count);
         }
         self.path.insert(id);
-        let (faces, vertices, children) = if let Some(graph) = self.graph {
+        let (faces, edges, vertices, children) = if let Some(graph) = self.graph {
             let node = graph.get(&id).ok_or("Missing component definition")?;
-            (node.faces, node.vertices, node.children.clone())
+            (node.faces, node.edges, node.vertices, node.children.clone())
         } else {
             let definition = doc.def(id).ok_or("Missing component definition")?;
             let mut children = BTreeMap::new();
             for instance in definition.instances.values() {
                 *children.entry(instance.definition).or_default() += 1;
             }
-            (definition.mesh.face_count(), definition.mesh.vertex_count(), children)
+            (definition.mesh.face_count(), definition.mesh.edge_count(), definition.mesh.vertex_count(), children)
         };
-        let mut counts = Expansion { occurrences: 1, faces, vertices, depth: 1 };
+        let mut counts = Expansion { occurrences: 1, faces, edges, vertices, depth: 1 };
         counts.check()?;
         for (definition, copies) in children {
             let child = self.visit(doc, Some(definition))?;

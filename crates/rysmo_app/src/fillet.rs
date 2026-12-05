@@ -1,6 +1,5 @@
 //! Exact-radius planar corner rounding with a model-space preview.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{Command, EdgeId, Element, InstanceId, parse_length};
 
 pub struct Draft {
@@ -99,14 +98,6 @@ pub fn draw(painter: &egui::Painter, app: &App3d) {
                 egui::Stroke::new(2., egui::Color32::from_rgb(60, 220, 220)),
             );
         }
-    }
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn preview(app: &mut App3d) {
-    begin(app);
-    if let Some(draft) = app.fillet.as_mut() {
-        draft.radius = "500mm".into();
     }
 }
 

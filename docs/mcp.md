@@ -15,9 +15,21 @@ Three ways, all speaking the same JSON-RPC 2.0 messages, one per line:
 | Command | What it is |
 | --- | --- |
 | `rysmo-mcp [model.rysmo]` | Headless server on stdio. Small binary, starts at once. |
-| `rysmo --mcp [model.rysmo]` | The same, from the app binary, without opening a window. |
-| `rysmo --mcp-port 47321` | The app with its window, also serving MCP on `127.0.0.1:47321` (0 picks a free port). The agent's edits appear in the window as they happen and the user can undo them. `RYSMO_MCP_PORT` does the same. Needs the token, see below. |
+| `rysmo --mcp [model.rysmo]` | The same headless server from the primary eframe app binary, without opening a window. |
+| `rysmo --mcp-port 47321` | The eframe app, also serving MCP on `127.0.0.1:47321` (0 picks a free port). The agent's edits appear in the window as they happen and the user can undo them. `RYSMO_MCP_PORT` does the same. Needs the token, see below. |
 | `rysmo-mcp --connect 127.0.0.1:47321 --token TOKEN` | A stdio bridge to that port, for MCP clients that only start stdio servers. It adds the token to every message. `RYSMO_MCP_TOKEN` can give the token instead of `--token`. |
+
+The native Rysmo application accepts both MCP modes:
+
+```sh
+cargo run --locked --profile portable -p rysmo_eframe -- --mcp model.rysmo
+cargo run --locked --profile portable -p rysmo_eframe -- model.rysmo --mcp-port 47321
+```
+
+On Windows, the GUI executable uses the Windows GUI subsystem so launching the
+editor does not open a console window. Use the separately packaged
+`rysmo-mcp.exe [model.rysmo]` for a stdio MCP server; `rysmo.exe --mcp-port PORT`
+continues to run the visible editor with the authenticated TCP bridge.
 
 Build the server with `cargo build --release -p rysmo_mcp`; the binary is
 `target/release/rysmo-mcp`. To add it to Claude Code:

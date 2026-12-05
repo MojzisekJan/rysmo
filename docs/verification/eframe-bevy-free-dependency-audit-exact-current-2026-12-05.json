@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "results": [
+    {
+      "target": "native default",
+      "dependency_tree_lines": 495,
+      "contains_bevy": false,
+      "command": "cargo tree --locked --offline -p rysmo_eframe -e normal"
+    },
+    {
+      "target": "wasm32-unknown-unknown",
+      "dependency_tree_lines": 387,
+      "contains_bevy": false,
+      "command": "cargo tree --locked --offline -p rysmo_eframe -e normal --target wasm32-unknown-unknown"
+    }
+  ],
+  "result": "passed"
+}

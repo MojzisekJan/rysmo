@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "eb99ee7ab0ac9a607ab4f30d0192036bd277fa37950ee441a94a7d1cdcc3548d",
+  "dependency_update": "pin-project-lite 0.2.17 (yanked) to 0.2.19",
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "target_dir": "target/eframe-cross-target-checks",
+    "build_jobs": 4,
+    "dependencies": "locked and offline"
+  },
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "seconds": 4.02
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "seconds": 3.89
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "seconds": 5.36
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "seconds": 4.34,
+      "warning": "Windows icon resources need a Windows SDK or x86_64 MinGW windres."
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "seconds": 4.33,
+      "warning": "Windows icon resources need a Windows SDK or x86_64 MinGW windres."
+    }
+  ],
+  "log": "eframe-platform-cross-check-pin-project-lite-2026-12-05.log",
+  "limitations": [
+    "Cross-target cargo checks establish compilation only, not installation, signing, UI runtime, system dialogs or rendering on those platforms.",
+    "The current host has no Android emulator/device, no Wine runtime, and no macOS runtime host."
+  ]
+}

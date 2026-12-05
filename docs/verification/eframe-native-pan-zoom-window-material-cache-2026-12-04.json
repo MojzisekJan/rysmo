@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Current-source native UI Pan and Zoom Window toolbar gestures.",
+  "native": {
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "display": "Xephyr :113, 1280x800; isolated from host input.",
+    "workflow_script": {
+      "path": "eframe-native-pan-zoom-window-current-2026-12-04.txt",
+      "sha256": "0e986098ae394c56ddc9b75b06363908e2355ff8c2201b05056caa9704d0e3c9"
+    },
+    "start_document": {
+      "path": "eframe-native-camera-start-2026-12-03.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "pan_document": {
+      "path": "eframe-native-pan-camera-current-2026-12-04.rysmo",
+      "sha256": "30659bd6659856d2af25f771dfbb14afd17fcfd17e3145bb1d6cba4537d4e2be",
+      "camera": {
+        "target": [
+          0.41102154,
+          0.838168801,
+          0.725027693
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "zoom_window_document": {
+      "path": "eframe-native-zoom-window-camera-current-2026-12-04.rysmo",
+      "sha256": "c21540a1ad375819e223ec9209f4fa2272f716c61917e8ec98179ddac15382f0",
+      "camera": {
+        "target": [
+          -0.039042294,
+          0.54472864,
+          0.62001477
+        ],
+        "distance": 4.879518072,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "pan_target_delta": [
+      -0.58897846,
+      -0.16183119899999998,
+      0.22502769300000003
+    ],
+    "pan_keeps_distance": true,
+    "zoom_window_changes_distance": true,
+    "screenshot": {
+      "path": "eframe-native-pan-zoom-window-current-2026-12-04.png",
+      "sha256": "dacf0d5bf1943d761afc48a740f4d0c77eb4249a5c1e38bb58be7683cf2476f9",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "exit_code": 0,
+    "elapsed_seconds": 7.65,
+    "process_peak_rss_kib": 489972,
+    "command": "Run the native binary named by native.binary_sha256 with DISPLAY=:113, WGPU_BACKEND=vulkan, WINIT_X11_SCALE_FACTOR=1, RYSMO_WINDOW_SIZE=1280x800, RYSMO_INPUT_SCRIPT=verification/eframe-native-pan-zoom-window-current-2026-12-04.txt and the starting document. Start an isolated server with `Xephyr :113 -screen 1280x800 -ac -noreset -host-cursor`."
+  },
+  "limitations": [
+    "CPU llvmpipe software rendering; this records native input and camera state only, not hardware GPU performance or pixel parity."
+  ]
+}

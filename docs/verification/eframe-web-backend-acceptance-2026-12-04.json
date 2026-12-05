@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": {
+    "wasm_sha256": "eac49c4de565c23ffd02762a23f721f3dffb4f123146d88c492ef99597744bad",
+    "wasm_bytes": 15216032,
+    "wasm_gzip_bytes": 6356581,
+    "runtime_asset_bytes": 22070159,
+    "runtime_asset_gzip_bytes": 7965957,
+    "zip_bytes": 7967323,
+    "elapsed_seconds": 221
+  },
+  "browser_environment": {
+    "chromium": "157.0.8103.38",
+    "gpu": "AMD Radeon 610M through ANGLE OpenGL 4.6 / Mesa 26.2.7",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ]
+  },
+  "backend_profiles": [
+    {
+      "requested_backend": "webgl",
+      "selected_backend": "Gl",
+      "status": "completed",
+      "first_visible_confirmation_upper_bound_ms": 5504,
+      "first_visible_after_model_install_upper_bound_ms": 2657.800000011921,
+      "visible_model_pixels": 84747,
+      "renderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+      "pointer_editor_update_interval_ms": {
+        "count": 120,
+        "median": 62.099999994039536,
+        "p95": 84.69999998807907,
+        "maximum": 130.30000001192093
+      },
+      "pointer_raf_interval_ms": {
+        "count": 123,
+        "median": 50.099999999999454,
+        "p95": 83.30000000000109,
+        "maximum": 266.7000000000007
+      },
+      "wasm_linear_memory_bytes": 413270016,
+      "js_heap_bytes": 3395018,
+      "gpu_timestamps_supported": false,
+      "page_errors": [],
+      "console_errors": [],
+      "console_warnings": []
+    },
+    {
+      "requested_backend": "automatic",
+      "selected_backend": "Gl",
+      "status": "completed",
+      "first_visible_confirmation_upper_bound_ms": 6709,
+      "first_visible_after_model_install_upper_bound_ms": 3107.0999999940395,
+      "visible_model_pixels": 84747,
+      "renderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+      "pointer_editor_update_interval_ms": {
+        "count": 181,
+        "median": 56.599999994039536,
+        "p95": 76.90000000596046,
+        "maximum": 119.89999997615814
+      },
+      "pointer_raf_interval_ms": {
+        "count": 184,
+        "median": 33.29999999999927,
+        "p95": 66.70000000000073,
+        "maximum": 233.30000000000018
+      },
+      "wasm_linear_memory_bytes": 413270016,
+      "js_heap_bytes": 4608483,
+      "gpu_timestamps_supported": false,
+      "page_errors": [],
+      "console_errors": [],
+      "console_warnings": [
+        "No available adapters."
+      ]
+    }
+  ],
+  "webgpu_forced": {
+    "status": "expected_startup_rejection",
+    "requested_backend": "webgpu",
+    "browser_gpu_api_supported": false,
+    "loading_status": "WebGPU is unavailable in this browser. Remove ?webgpu to use automatic backend selection.",
+    "page_errors": [],
+    "console_errors": [],
+    "warning": [
+      "No available adapters."
+    ]
+  },
+  "acceptance": {
+    "playwright_tests": 73,
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 413.282,
+    "targeted_browser_diagnostics_test": "passed"
+  },
+  "limitations": [
+    "Chromium on this machine exposes no WebGPU adapter; automatic mode reports wgpu adapter discovery warning and falls back successfully to WebGL2.",
+    "GPU timestamp queries are unavailable, so browser GPU execution time is not measured.",
+    "WASM linear memory is allocated capacity, not live model memory; JavaScript heap excludes GPU resources.",
+    "Build report identifies a dirty working tree; this artifact is not a pushed or committed release."
+  ],
+  "commands": [
+    "scripts/build-eframe-web.sh web-release",
+    "RYSMO_CHROMIUM=... RYSMO_PLAYWRIGHT=... RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl node scripts/profile-web.mjs http://127.0.0.1:8110 target/eframe-web-profile-webgl-final",
+    "RYSMO_CHROMIUM=... RYSMO_PLAYWRIGHT=... RYSMO_PROFILE_CASES=raw node scripts/profile-web.mjs http://127.0.0.1:8110 target/eframe-web-profile-auto-final",
+    "RYSMO_WEB_DIST=... RYSMO_PLAYWRIGHT_MODULE=... RYSMO_CHROMIUM_EXECUTABLE=... node --test --test-concurrency=1 tests/web/editor.test.mjs"
+  ]
+}

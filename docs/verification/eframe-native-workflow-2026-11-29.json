@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Interactive native eframe workflow replay on the desktop X display.",
+  "build_command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+  "runtime_command": "/usr/bin/time -f \"elapsed_seconds=%e max_rss_kib=%M\" env DISPLAY=:0 RYSMO_INPUT_SCRIPT=/tmp/rysmo-native-smoke.txt /tmp/rysmo-eframe-native-target/release/rysmo /tmp/rysmo-native-project3.rysmo",
+  "script_lines": [
+    "wait 60",
+    "log startup",
+    "move 620 440",
+    "type r",
+    "wait 10",
+    "log rectangle-active",
+    "key ArrowUp",
+    "click 620 440",
+    "move 820 560",
+    "type 2,1",
+    "key Enter",
+    "wait 20",
+    "log rectangle-created",
+    "hold ControlLeft",
+    "key KeyZ",
+    "unhold ControlLeft",
+    "wait 12",
+    "log rectangle-undone",
+    "hold ControlLeft",
+    "key KeyY",
+    "unhold ControlLeft",
+    "wait 12",
+    "log rectangle-redone",
+    "hold ControlLeft",
+    "key KeyS",
+    "unhold ControlLeft",
+    "wait 90",
+    "log saved",
+    "shot /tmp/rysmo-native-after.png",
+    "exit"
+  ],
+  "result": "passed",
+  "observations": {
+    "startup": "Select tool, empty document, no message",
+    "rectangle_activation": "Rectangle became the active tool after the text shortcut event",
+    "creation": "1 face, 4 edges, 4 vertices; undo label Rectangle",
+    "undo": "face and edges returned to zero; document dirty flag returned to false",
+    "redo": "face and edges returned to one face and four edges; document dirty flag true",
+    "save": "Ctrl+S wrote the loaded /tmp project through the native file host; after 90 frames the dirty flag was false and Save status appeared",
+    "exit": "window closed normally after saving; command returned successfully",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO), Vulkan (logged directly from eframe wgpu adapter)"
+  },
+  "graphics_environment": {
+    "x_display": "X.Org display :0, X.Org 21.1.11",
+    "system_gpu_inventory": [
+      "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO), RADV Mesa 25.2.8",
+      "llvmpipe LLVM 20.1.2, Mesa 25.2.8"
+    ],
+    "opengl_renderer": "AMD Radeon 610M (radeonsi, LLVM 20.1.2), OpenGL 4.6",
+    "limitation": "The selected wgpu adapter is not logged by the application; system inventory is not proof of which Vulkan adapter rendered this window."
+  },
+  "screenshot": {
+    "path": "docs/verification/eframe-native-workflow-2026-11-29.png",
+    "width": 1920,
+    "height": 998,
+    "bytes": 1214078
+  },
+  "limits": [
+    "This replay covers startup, Rectangle activation, typed dimensions, create, undo, redo, save, screenshot and exit.",
+    "It does not verify the browser file-system picker or full native file chooser UI."
+  ],
+  "runtime_metrics": {
+    "elapsed_seconds": 4.95,
+    "max_process_rss_kib": 121924,
+    "workflow_milestone_samples": 6,
+    "frame_interval_ms": {
+      "median": 16.585,
+      "p95": 16.70425
+    },
+    "renderer_encode_ms": {
+      "median": 0.841,
+      "p95": 2.93075
+    },
+    "renderer_command_recording_ms": {
+      "median": 0.728,
+      "p95": 2.7495
+    },
+    "sample_values_are": [
+      "startup",
+      "rectangle activation",
+      "rectangle creation",
+      "undo",
+      "redo",
+      "saved"
+    ],
+    "limits": "This is a six-sample scripted empty-model/one-rectangle smoke, not a sustained frame-pacing distribution, complex-model benchmark, or broad application-memory measurement."
+  }
+}

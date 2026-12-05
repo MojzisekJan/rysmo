@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-04",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scenario": "command search activates every editor tool without changing the model",
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_DIST=/home/jan/src/rysmo/target/eframe-web /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='command search activates every editor tool' tests/web/editor.test.mjs",
+  "result": "passed",
+  "duration_ms": 6275,
+  "browser": "Chromium headless, SwiftShader WebGL2",
+  "checks": [
+    "Opened an empty model in the current eframe WASM release.",
+    "For all 31 ToolKind names, invoked Shift+S, searched the exact tool name and pressed Enter.",
+    "Waited for each tool name to appear in the live editor status before continuing.",
+    "Saved and compared the document before and after the full command sequence; the document was unchanged.",
+    "The browser test helper observed no page exceptions or console errors."
+  ],
+  "wasm": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "size_bytes": 15218825,
+    "sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6"
+  },
+  "web_zip": {
+    "path": "target/eframe-web.zip",
+    "size_bytes": 7968750,
+    "sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a"
+  },
+  "screenshot": {
+    "path": "eframe-web-command-search-tools-current-2026-12-04.png",
+    "sha256": "b6cc39330d55e19a7d5b39456276b7ff890c8819e1b74883ca104aab4e6ac4fb"
+  },
+  "limitations": [
+    "This is a targeted browser scenario, not a rerun of the full browser acceptance suite.",
+    "The browser uses SwiftShader software rendering rather than a physical GPU."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native desktop eframe workspace recovery: timed autosave, startup restore, multiple documents, component library, close flush and explicit discard handling.",
+  "storage": {
+    "path": "recovery.json beside the Rysmo preferences file; host private data directory is used when supplied",
+    "format": "Versioned model text documents plus workspace metadata in one atomically replaced JSON file",
+    "worker_threads": "Model JSON serialization, recovery-file encoding, disk write, startup file read and model parsing run on worker threads; immutable document snapshots are cloned from the editor on its UI thread.",
+    "default_interval_minutes": 1,
+    "disable_behavior": "Disabling recovery removes the existing recovery file."
+  },
+  "checks": {
+    "eframe_compile": {
+      "command": "CARGO_BUILD_JOBS=6 cargo check --locked --offline -p rysmo_eframe --lib",
+      "result": "passed"
+    },
+    "focused_native_recovery": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features native_recovery::tests",
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "total": 7
+    },
+    "runtime_restart_workflow": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features native_runtime_autosaves_flushes_before_close_and_restores_on_restart",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "total": 1
+    },
+    "shared_editor": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features",
+      "passed": 226,
+      "failed": 0,
+      "ignored": 3,
+      "total": 229
+    },
+    "eframe_web_compile": {
+      "command": "CARGO_BUILD_JOBS=6 cargo check --locked --offline --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed"
+    },
+    "eframe_host": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+      "passed": 53,
+      "failed": 0,
+      "ignored": 2,
+      "filtered_out": 1,
+      "total": 56,
+      "filtered_reason": "The sandbox denies binding an ephemeral localhost TCP socket; that MCP integration test passed in the prior recorded run with local socket access."
+    }
+  },
+  "crash_relaunch_capture": {
+    "date": "2026-12-03",
+    "result": "passed",
+    "isolation": "RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-recovery-crash/preferences.json; no user preferences or recovery data were used.",
+    "preferences": {
+      "show_welcome": false,
+      "recovery_enabled": true,
+      "recovery_minutes": 1
+    },
+    "create_command": "DISPLAY=:0 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-recovery-crash/preferences.json RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-recovery-crash-create-2026-12-03.txt timeout --signal=KILL --kill-after=2s 82s target/release/rysmo",
+    "crash": "Created a dirty 2 m by 1 m rectangle, left the app idle past the one-minute recovery interval, verified the recovery file, then timeout delivered SIGKILL after 82 seconds.",
+    "snapshot": {
+      "path": "eframe-native-recovery-crash-snapshot-2026-12-03.json",
+      "sha256": "b554d2b55728ce608ae5b47fa60433cc1c169a153c4e85a94a1e3981a432ca2d",
+      "bytes": 1448,
+      "documents": 1,
+      "dirty": true,
+      "geometry": {
+        "vertices": 4,
+        "edges": 4,
+        "faces": 1
+      }
+    },
+    "relaunch_command": "DISPLAY=:0 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-recovery-crash/preferences.json RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-recovery-crash-relaunch-2026-12-03.txt timeout --signal=KILL --kill-after=2s 15s target/release/rysmo",
+    "relaunch_log": "The recovered editor reported dirty=true, faces=1, edges=4, path=None and message 'Restored the workspace from local recovery.'",
+    "binary": {
+      "path": "target/release/rysmo",
+      "bytes": 43957352,
+      "sha256": "ec8986a571b25ded1f12f1018916ec656aac9e9d24051b3d3de6262f4131c7ad"
+    },
+    "graphics": "X.Org display :0, AMD Radeon 610M through Vulkan/RADV.",
+    "screenshot": {
+      "path": "eframe-native-recovery-crash-2026-12-03.png",
+      "sha256": "5b46c175af3a929d556310ce82d2ab20f7b6471810008d12246dd766e8e5290e",
+      "pixels": [1920, 998],
+      "visual_result": "The recovered 2 m by 1 m face is visible with the status message confirming local recovery."
+    },
+    "limits": [
+      "Verified on Linux/X.Org with Vulkan only.",
+      "Android and iOS local recovery remain unsupported."
+    ]
+  },
+  "covered_behaviors": [
+    "The autosave interval writes and the next startup restores the model and its dirty state.",
+    "Recovery preserves the active tab and background tabs.",
+    "A real user-opened model and edits made after startup prevent a late recovery result from replacing them.",
+    "Explicitly discarded model changes and a discarded component library are omitted from recovery.",
+    "The host Runtime autosaves, flushes before close and restores the same model on the next runtime start.",
+    "A real eframe process wrote a timed recovery snapshot, was killed with SIGKILL, and restored the dirty model on a new process; the recovered geometry was visible in a native capture.",
+    "Closing waits for the latest recovery snapshot to finish writing.",
+    "Disabling recovery removes an existing recovery snapshot.",
+    "Recovery enabled state and interval persist across app restart; invalid intervals normalize to one minute."
+  ],
+  "limits": [
+    "Crash-and-relaunch recovery has been captured on Linux/X.Org; other operating systems and Android/iOS remain unverified.",
+    "Native recovery currently targets desktop Linux, Windows and macOS; Android and iOS continue to lack local recovery.",
+    "The editor clones immutable document snapshots on its UI thread before worker-thread serialization. Very large document clone latency still needs measurement.",
+    "Component-library recovery metadata is serialized on the UI thread and still needs a large-library latency check.",
+    "Startup restoration automatically restores the most recent workspace, like browser recovery; there is no recovery-choice dialog."
+  ]
+}

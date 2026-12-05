@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native interactive linear-dimension creation, persistence, undo and redo in the eframe editor.",
+  "native": {
+    "binary": "../../target/release/rysmo",
+    "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "display": "Xephyr :120, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-dimension-current-2026-12-04.txt",
+      "sha256": "b6820410bde665e97484231b2c944207a26e8890b45aa1f16cbd063a419b9e3e"
+    },
+    "source_document": {
+      "path": "eframe-native-dimension-source-2026-12-04.rysmo",
+      "sha256": "52ef597b5c4cc28a6d205a1016e7bf4f6a23815c43d7161483e966e5946e2fac",
+      "vertices": 4,
+      "edges": 5,
+      "faces": 2
+    },
+    "created_document": {
+      "path": "eframe-native-dimension-created-2026-12-04.rysmo",
+      "sha256": "cee435bef882edee41783286151452a57aa1705c26300b2d1646f4464958a557",
+      "dimensions": 1,
+      "measure": "linear, 2 m, associated with endpoint vertices 4 and 3",
+      "offset_m": 0.5,
+      "undo_label": "Dimension"
+    },
+    "undo_document": {
+      "path": "eframe-native-dimension-undo-2026-12-04.rysmo",
+      "sha256": "38c08e2bd8926dfc4748f40282aabb9a1e41d2d75b5b064e830d43366225e96d",
+      "dimensions": 0,
+      "undo_label": null
+    },
+    "redo_document": {
+      "path": "eframe-native-dimension-redo-2026-12-04.rysmo",
+      "sha256": "cee435bef882edee41783286151452a57aa1705c26300b2d1646f4464958a557",
+      "dimensions": 1,
+      "matches_created_document": true
+    },
+    "screenshot": {
+      "path": "eframe-native-dimension-current-2026-12-04.png",
+      "sha256": "e3ec2e731d449a6932233bd77f33b176e372e885c49022d838317e85a4502f8e",
+      "description": "Native viewport shows the square model and the 2 m dimension offset from its measured edge."
+    },
+    "result": "Passed. The actual eframe native window created the annotation from pointer input and typed offset; serialized output preserves endpoint associations, and Undo/Redo remove and restore the dimension."
+  },
+  "limitations": [
+    "The Xephyr server uses software rendering through llvmpipe; this replay validates interaction and visible output, not physical-GPU quality or native/browser pixel parity."
+  ]
+}

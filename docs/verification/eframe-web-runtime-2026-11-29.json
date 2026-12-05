@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": "target/eframe-web from the web-release build documented in eframe-current-build-comparison-2026-11-29.json",
+  "server": "python3 -m http.server 18773 --bind 127.0.0.1 --directory target/eframe-web",
+  "browser": "Codex in-app browser",
+  "viewport_css_pixels": [1280, 720],
+  "canvas_pixels": [1280, 720],
+  "startup": {
+    "demo_route": "http://127.0.0.1:18773/?demo",
+    "status": "ready; demo rendered; Rectangle activated; face drawing undone and redone with Ctrl+Z and Ctrl+Shift+Z"
+  },
+  "result": "passed; browser initialized the eframe app and manual drawing/undo/redo interaction worked",
+  "scope": "Current production eframe browser startup and a manual draw/undo/redo smoke. Full editor acceptance and browser memory/performance remain open; Bevy comparison is not an acceptance gate.",
+  "screenshot": "Visually inspected in the browser during the run; not saved as a repository artifact."
+}

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "target": "x86_64-pc-windows-gnu",
+    "profile": "portable",
+    "build_jobs": 4,
+    "dependencies": "locked and offline",
+    "resource_compiler": "x86_64-w64-mingw32-windres"
+  },
+  "command": "WINDRES=x86_64-w64-mingw32-windres CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo -p rysmo_mcp --bin rysmo-mcp",
+  "result": "passed",
+  "wall_seconds": 263.37,
+  "max_rss_kib": 981224,
+  "artifacts": [
+    {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+      "bytes": 73385183,
+      "sha256": "00600d8151a81ec734b9ddf483a95ec5eac7bf10333df3741953c53513dc5049",
+      "pe_subsystem": "GUI",
+      "embedded_project_icon": true,
+      "resource_directory_present": true,
+      "icon_resources": {
+        "RT_ICON": 5,
+        "RT_GROUP_ICON": 1
+      }
+    },
+    {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo-mcp.exe",
+      "bytes": 31325154,
+      "sha256": "486c95a300a608335d4e78113a462483b3eead87a9dde5e066255f3552f09d8e",
+      "pe_subsystem": "console"
+    }
+  ],
+  "audit": {
+    "editor_imports_system_dlls_only": true,
+    "mcp_imports_system_dlls_only": true,
+    "commands": [
+      "file",
+      "sha256sum",
+      "objdump -x",
+      "objdump -p",
+      "PE resource-directory parser"
+    ]
+  },
+  "log": "eframe-windows-gnu-lazy-bvh-current-2026-12-05.log",
+  "timing_log": "eframe-windows-gnu-lazy-bvh-current-2026-12-05.time",
+  "limitations": [
+    "The executables were cross-built and inspected on Linux; neither was run on Windows.",
+    "Native MSVC linking, signing, system dialogs and installer behavior remain unverified."
+  ]
+}

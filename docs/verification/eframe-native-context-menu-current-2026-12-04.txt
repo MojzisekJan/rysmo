@@ -1,0 +1,17 @@
+open docs/verification/eframe-native-attached-text-face-2026-12-04.rysmo
+pause 1000
+move 700 490
+press right
+release right
+pause 600
+log context-menu-open
+shot docs/verification/eframe-native-context-menu-open-2026-12-04.png
+pause 500
+click 800 358
+pause 800
+log context-menu-zoom-extents
+save docs/verification/eframe-native-context-menu-zoomed-2026-12-04.rysmo
+pause 1000
+shot docs/verification/eframe-native-context-menu-zoom-extents-2026-12-04.png
+pause 500
+exit

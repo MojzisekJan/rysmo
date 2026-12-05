@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native_binary": {
+    "path": "target/release/rysmo",
+    "sha256": "de6d582f3607223dbda75cfe3d1743def8a6bdd493a28fd4753a4c38969a5c89",
+    "bytes": 44947208
+  },
+  "workflow": "3D Text creation, persistence, Undo and Redo on the current native release binary",
+  "display": "Isolated Xephyr :128, 1280x800",
+  "backend": "OpenGL / llvmpipe LLVM 20.1.2",
+  "starting_document": "eframe-3d-text-empty-fixture-2026-12-03.rysmo",
+  "script": "eframe-native-3d-text-current-2026-12-04.txt",
+  "created_document": {
+    "path": "eframe-native-3d-text-created-current-2026-12-04.rysmo",
+    "definitions": 1,
+    "instances": 1,
+    "vertices": 1800,
+    "edges": 2700,
+    "faces": 910
+  },
+  "undo_document": {
+    "path": "eframe-native-3d-text-undone-current-2026-12-04.rysmo",
+    "definitions": 0,
+    "instances": 0,
+    "vertices": 0,
+    "edges": 0,
+    "faces": 0
+  },
+  "redo": {
+    "result": "Profile log after Ctrl+Shift+Z reported one instance and undo label 3D Text, confirming geometry was restored.",
+    "screenshot": "eframe-native-3d-text-current-2026-12-04.png"
+  },
+  "close_behavior": {
+    "dirty_workflow": "After the scripted exit was changed to wait for pending native file/recovery work, the complete dirty-document creation/undo/redo replay terminated normally with exit code 0 in 4.07 seconds.",
+    "saved_project_reopen": "A separate immediate exit replay opened the created .rysmo file and closed successfully with exit code 0 in 2.15 seconds.",
+    "status": "The native creation, persistence, Undo, Redo and scripted shutdown workflow passed. Normal user close confirmation remains covered by the separate native close-guard verification."
+  },
+  "process": {
+    "elapsed_seconds": 4.07,
+    "user_cpu_seconds": 12.91,
+    "peak_rss_kib": 450384,
+    "exit_code": 0
+  },
+  "limitations": [
+    "Xephyr did not expose DRI3, so rendering used CPU llvmpipe rather than the physical Radeon.",
+    "The renderer profile reports stable_dt and actual unstable_dt separately; this older replay report does not include timing samples."
+  ]
+}

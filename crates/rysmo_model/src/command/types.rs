@@ -113,6 +113,8 @@ pub enum Command {
         transform: DMat4,
         reuse_definitions: bool,
     },
+    /// Copies selected text together with any selected geometry, using the active view to
+    /// preserve screen-space placement and remap text anchors.
     CopyWithText {
         elements: Vec<Element>,
         offset: DVec3,
@@ -120,6 +122,8 @@ pub enum Command {
         pivot: DVec3,
         view: rysmo_math::View,
     },
+    /// Moves selected text together with any selected geometry, using the active view to
+    /// preserve screen-space placement and remap text anchors.
     MoveWithText {
         elements: Vec<Element>,
         offset: DVec3,

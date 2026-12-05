@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15219154,
+    "sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804"
+  },
+  "release_package": {
+    "path": "target/eframe-web.zip",
+    "bytes": 7969280,
+    "sha256": "f0652197ca2241dbb8e326a569594b61c36b7ae2fcd31fed3b8d3bde91b73e49",
+    "verification_report": "eframe-final-web-package-exact-current-2026-12-05.json"
+  },
+  "browser": "Chromium 157.0.8103.38",
+  "renderer": {
+    "requested_backend": "ANGLE GL",
+    "adapter": "AMD Radeon 610M / OpenGL 4.6",
+    "adapter_verified_for_same_artifact": "eframe-webgl-adapter-lazy-bvh-current-2026-12-05.json"
+  },
+  "test_command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/home/jan/src/rysmo/target/eframe-web-tests-exact-current-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+  "result": {
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_seconds": 442.453136,
+    "exit_code": 0
+  },
+  "test_harness": {
+    "tests/web/editor.test.mjs": "97be098f1887fdb61541e5d5479b6ce291f56de4fe686cb53b37a560f033a52d",
+    "tests/web/bloom.test.mjs": "b7ff449172875388bd61cdaee905dc22c8892df3f2eddaa71a6e36e27eff3185",
+    "tests/web/browser-launch.mjs": "c1b85fda3bf5d012652814b787590fa1471d671cfb78c7acfd6809f4c2d45a33"
+  },
+  "artifacts": {
+    "screenshots_directory": "target/eframe-web-tests-exact-current-2026-12-05",
+    "file_count": 108,
+    "directory_bytes": 15507002
+  },
+  "limitations": [
+    "Browser process RSS is unavailable in this run; memory observations are recorded separately in eframe-final-source-native-web-runtime-comparison-current-2026-12-05.json.",
+    "This validates Chromium 157 on the local Radeon 610M/ANGLE combination, not other browsers, GPUs or operating systems.",
+    "The full native workflow suite and physical device/platform acceptance remain open.",
+    "No CI was added."
+  ]
+}

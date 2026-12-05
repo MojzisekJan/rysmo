@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "change": "Enable the standalone renderer's bloom postprocess for lit WebGL scenes containing emissive materials.",
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "backend": "SwiftShader WebGL2",
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "artifact": {
+    "profile": "web-dev",
+    "wasm_sha256": "9366ffdfcf08f9dcfbcb457d90d3efd3c93f2626bd59cf4f611c84b56d3b847b",
+    "wasm_bytes": 32416861
+  },
+  "browser_check": {
+    "command": "node tests/web/bloom.test.mjs",
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "duration_ms": 3556.54,
+    "scenario": "Loads a lit cube with an emissive material through the browser file workflow and captures the resulting viewport.",
+    "screenshot": "eframe-webgl-bloom-emissive-2026-12-04.png",
+    "screenshot_sha256": "68cb9ead6153f1eeda2e2fd0518e9196558ff7b8d74e2c645821704bd15e65a2"
+  },
+  "renderer_check": {
+    "command": "WGPU_BACKEND=gl cargo test --locked --offline -p rysmo_renderer --test headless gpu_bloom_spreads_emission_outside_the_surface -- --ignored --nocapture",
+    "result": "passed",
+    "tests": 1,
+    "adapter": "llvmpipe OpenGL 4.5",
+    "duration_seconds": 56.99,
+    "assertion": "Bloom increased lit pixels outside the emissive surface for both opaque and transparent output."
+  },
+  "host_check": {
+    "command": "cargo test --locked --offline -p rysmo_eframe --lib renderer_configuration_tests",
+    "result": "passed",
+    "tests": 4,
+    "assertion": "A WebGL host configuration with a glowing material enables bloom while retaining the atmosphere fallback and temporal antialiasing."
+  },
+  "limitations": [
+    "The browser smoke uses SwiftShader, not a physical WebGL GPU.",
+    "This is an unoptimized development WASM build; release size, full-suite behavior and sustained frame-time impact have not yet been measured."
+  ]
+}

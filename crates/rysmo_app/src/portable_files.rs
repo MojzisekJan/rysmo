@@ -1,6 +1,5 @@
 //! App-private document workspace for native mobile previews, without desktop dialogs.
 use crate::state::App3d;
-use bevy_egui::egui;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -27,7 +26,7 @@ pub struct Dialog {
     payload: Option<Vec<u8>>,
 }
 
-fn file_path(root: &Path, name: &str, extension: &str) -> Result<PathBuf, String> {
+fn workspace_path(root: &Path, name: &str) -> Result<PathBuf, String> {
     if name.chars().any(|c| c.is_control()) {
         return Err("File names cannot contain control characters.".into());
     }
@@ -35,13 +34,27 @@ fn file_path(root: &Path, name: &str, extension: &str) -> Result<PathBuf, String
     if name.is_empty() || name == "." || name == ".." || name.chars().any(|c| c.is_control() || "/\\:".contains(c)) {
         return Err("Enter a file name without folders.".into());
     }
-    let mut path = root.join(name);
-    if path.extension().is_none() {
-        path.set_extension(extension);
-    }
-    if path.extension().and_then(|s| s.to_str()) != Some(extension) {
+    Ok(root.join(name))
+}
+
+fn extension_matches(path: &Path, extension: &str) -> bool {
+    path.extension().and_then(|value| value.to_str()).is_some_and(|value| value.eq_ignore_ascii_case(extension))
+}
+
+fn file_path(root: &Path, name: &str, extension: &str) -> Result<PathBuf, String> {
+    let path = workspace_path(root, name)?;
+    let path = if path.extension().is_none() { path.with_extension(extension) } else { path };
+    if !extension_matches(&path, extension) {
         return Err(format!("Use the .{extension} extension."));
     }
+    if path.is_symlink() {
+        return Err("Symbolic links cannot be used here.".into());
+    }
+    Ok(path)
+}
+
+fn output_file_path(root: &Path, name: &str, extension: &str) -> Result<PathBuf, String> {
+    let path = crate::features::data_files::required_extension(workspace_path(root, name)?, extension);
     if path.is_symlink() {
         return Err("Symbolic links cannot be used here.".into());
     }
@@ -51,7 +64,7 @@ fn file_path(root: &Path, name: &str, extension: &str) -> Result<PathBuf, String
 #[cfg(any(target_os = "android", target_os = "ios"))]
 pub fn begin(app: &mut App3d, operation: Operation) {
     #[cfg(target_os = "android")]
-    let root = bevy::android::ANDROID_APP.get().and_then(|a| a.internal_data_path()).map(|p| p.join("models"));
+    let root = app.platform_data_dir.as_ref().map(|p| p.join("models"));
     #[cfg(target_os = "ios")]
     let root = std::env::var_os("HOME").map(|p| PathBuf::from(p).join("Documents"));
     let Some(root) = root else {
@@ -100,7 +113,11 @@ impl Dialog {
             let bytes = std::fs::read(self.root.join(&self.name)).map_err(|e| e.to_string())?;
             return crate::files::import_texture_bytes(app, &self.name, bytes);
         }
-        let path = file_path(&self.root, &self.name, self.extension())?;
+        let path = if self.operation == Operation::Open {
+            file_path(&self.root, &self.name, self.extension())?
+        } else {
+            output_file_path(&self.root, &self.name, self.extension())?
+        };
         if self.operation == Operation::Open {
             return crate::files::open_path(app, &path).map(|message| app.message = Some(message));
         }
@@ -195,7 +212,7 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
                         } else if dialog.operation == Operation::Texture {
                             ["png", "jpg", "jpeg"].iter().any(|ext| name.to_lowercase().ends_with(&format!(".{ext}")))
                         } else {
-                            name.ends_with(&format!(".{}", dialog.extension()))
+                            extension_matches(Path::new(&name), dialog.extension())
                         }
                     })
                     .collect();
@@ -316,6 +333,84 @@ mod tests {
             assert!(file_path(root, name, "rysmo").is_err(), "{name:?}");
         }
         assert_eq!(file_path(root, "model", "rysmo").unwrap(), root.join("model.rysmo"));
+        assert_eq!(file_path(root, "model.RYSMO", "rysmo").unwrap(), root.join("model.RYSMO"));
+        assert!(extension_matches(Path::new("model.RYSMO"), "rysmo"));
+        assert!(extension_matches(Path::new("bundle.ZIP"), "zip"));
+        assert!(!extension_matches(Path::new("model.obj"), "rysmo"));
         assert!(file_path(root, "model.obj", "rysmo").is_err());
+        assert_eq!(output_file_path(root, "model.txt", "fbx").unwrap(), root.join("model.fbx"));
+        assert_eq!(output_file_path(root, "bundle.ZIP", "zip").unwrap(), root.join("bundle.ZIP"));
+    }
+
+    #[test]
+    fn device_workspace_exports_a_printable_box_as_a_complete_3mf_without_marking_it_saved() {
+        let root = std::env::temp_dir().join(format!(
+            "rysmo-mobile-print-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.editor
+            .apply(rysmo_model::Command::DrawRectangle {
+                corner: rysmo_math::DVec3::ZERO,
+                u: rysmo_math::DVec3::X * 0.02,
+                v: rysmo_math::DVec3::Y * 0.01,
+                facing: None,
+            })
+            .unwrap();
+        let face = app.editor.doc().root.mesh.faces().next().unwrap().0;
+        app.editor.apply(rysmo_model::Command::PushPull { face, distance: 0.005, keep_base: false }).unwrap();
+        assert!(rysmo_io::print::check(app.editor.doc()).is_printable());
+
+        let dialog = Dialog {
+            operation: Operation::ThreeMf,
+            root: root.clone(),
+            name: "Print model".into(),
+            overwrite: false,
+            error: None,
+            payload: None,
+        };
+        dialog.execute(&mut app).unwrap();
+        let bytes = std::fs::read(root.join("Print model.3mf")).unwrap();
+        assert_eq!(u32::from_le_bytes(bytes[..4].try_into().unwrap()), 0x04034b50);
+        let archive = String::from_utf8_lossy(&bytes);
+        assert!(archive.contains("[Content_Types].xml"));
+        assert!(archive.contains("_rels/.rels"));
+        assert!(archive.contains("3D/3dmodel.model"));
+        assert!(archive.contains("<model unit=\"millimeter\""));
+        assert_eq!(archive.matches("<triangle ").count(), 12);
+        assert!(app.editor.is_dirty(), "exporting a print package must not mark the native document saved");
+        assert_eq!(app.message.as_deref(), Some("Saved Print model.3mf in device documents."));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn prepared_model_export_saves_its_complete_zip_payload_without_marking_the_model_saved() {
+        let root = std::env::temp_dir().join(format!(
+            "rysmo-device-export-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.editor.mark_dirty();
+        let payload = b"complete-model-and-texture-archive";
+        let dialog = Dialog {
+            operation: Operation::DataExport("zip"),
+            root: root.clone(),
+            name: "model-fbx.zip".into(),
+            overwrite: false,
+            error: None,
+            payload: Some(payload.to_vec()),
+        };
+
+        dialog.execute(&mut app).unwrap();
+
+        assert_eq!(std::fs::read(root.join("model-fbx.zip")).unwrap(), payload);
+        assert!(app.editor.is_dirty(), "an exchange archive must not mark the editable project as saved");
+        assert!(app.path.is_none());
+        assert_eq!(app.message.as_deref(), Some("Saved model-fbx.zip in device documents."));
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

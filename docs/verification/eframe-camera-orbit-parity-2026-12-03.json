@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Same empty-document camera orbit and wheel-zoom workflow, replayed through eframe on native Vulkan and browser WebGL2.",
+  "browser": {
+    "engine": "Chromium 157 / SwiftShader WebGL2",
+    "viewport_css_pixels": [
+      1280,
+      705
+    ],
+    "pointer_path_pixels": [
+      [
+        640,
+        420
+      ],
+      [
+        760,
+        475
+      ]
+    ],
+    "wheel_event": "Playwright deltaY=-180 at the drag endpoint",
+    "camera_before": {
+      "target": [
+        1,
+        1,
+        0.5
+      ],
+      "distance": 9,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0,
+      "roll": 0
+    },
+    "camera_after": {
+      "target": [
+        1.194590167,
+        0.506911469,
+        0.248903158
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0,
+      "roll": 0
+    },
+    "camera_after_reopen": {
+      "target": [
+        1.194590167,
+        0.506911469,
+        0.248903158
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0,
+      "roll": 0
+    }
+  },
+  "native": {
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "capture_pixels": [
+      1920,
+      998
+    ],
+    "starting_document": "eframe-native-camera-start-2026-12-03.rysmo",
+    "replay_script": "eframe-native-camera-parity-2026-12-03.txt",
+    "pointer_path_points": [
+      [
+        640,
+        380
+      ],
+      [
+        760,
+        435
+      ]
+    ],
+    "wheel_event": "4.5 egui line units at the drag endpoint; native save through Ctrl+S",
+    "camera_before": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "camera_after": {
+      "target": [
+        1.194826559,
+        0.50791308,
+        0.249629999
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "binary_sha256": "04308343988331ab907ed0e173dbd0b4c25f5fda8a14715e8d97828717762d26",
+    "camera_after_reopen": {
+      "target": [
+        1.194826559,
+        0.50791308,
+        0.249629999
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "reopen_verified_exactly": true,
+    "reopen_script": "eframe-native-camera-reopen-2026-12-03.txt",
+    "runtime_command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-camera-parity-2026-12-03.txt target/release/rysmo docs/verification/eframe-native-camera-start-2026-12-03.rysmo",
+    "elapsed_seconds": 5.49,
+    "peak_process_rss_kib": 110288,
+    "binary_bytes": 43678024,
+    "startup_empty_document_camera": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "startup_empty_camera_screenshot": "eframe-native-empty-start-2026-12-03.png",
+    "startup_empty_camera_matches_browser": true
+  },
+  "comparison": {
+    "target_delta_native_minus_browser": [
+      0.000236392,
+      0.001001611,
+      0.000726841
+    ],
+    "distance_delta_native_minus_browser": 0.0,
+    "yaw_delta_native_minus_browser": 0.0,
+    "pitch_delta_native_minus_browser": 0.0,
+    "fov_y_delta_native_minus_browser": 0.0,
+    "parallel_delta_native_minus_browser": 0,
+    "eye_base_z_delta_native_minus_browser": 0.0,
+    "roll_delta_native_minus_browser": 0.0
+  },
+  "artifacts": {
+    "native_screenshot": "eframe-native-camera-parity-2026-12-03.png",
+    "browser_camera_values": "eframe-web-camera-orbit-2026-12-03.json",
+    "native_fixture": "eframe-native-camera-start-2026-12-03.rysmo",
+    "native_script": "eframe-native-camera-parity-2026-12-03.txt",
+    "native_reopen_script": "eframe-native-camera-reopen-2026-12-03.txt",
+    "native_empty_start_screenshot": "eframe-native-empty-start-2026-12-03.png",
+    "browser_screenshot": "eframe-web-camera-orbit-2026-12-03.png"
+  },
+  "limits": [
+    "Native screenshot is physical-pixel sized and its logical viewport was not independently sampled; the browser CSS viewport is 1280\u00d7705.",
+    "Native screenshot is physical-pixel sized and its logical viewport was not independently sampled. Native and browser paths match the toolbar-relative cursor positions; the camera target differs by at most about 0.0011 model units, while yaw, pitch, distance and projection values match exactly.",
+    "This checks camera state and save/reopen, not pixel-equivalent rendering or sustained performance."
+  ]
+}

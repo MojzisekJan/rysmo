@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "wasm_sha256": "f710c5b6bf9ed2e9e3c2dd0f8a51ed1348dd22aed98f0d1ed070f1f57bf48c6a",
+  "browser": "Chromium 157 with SwiftShader WebGL2",
+  "viewport_css_pixels": [
+    1280,
+    800
+  ],
+  "fixture": "Perspective box with a recessed top face, alternating warm/cool face materials, visible topology edges and profiles.",
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs node --test --test-concurrency=1 --test-name-pattern='Face Style ' editor.test.mjs",
+  "focused_result": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "modes": [
+    {
+      "mode": "textured",
+      "screenshot": "eframe-face-style-textured-2026-12-04.png",
+      "bytes": 139008,
+      "sha256": "769bee2d5a7bcde8234272bd028ed63bd78b4ca63a5a2c98e4933d7944ba6a61"
+    },
+    {
+      "mode": "shaded",
+      "screenshot": "eframe-face-style-shaded-2026-12-04.png",
+      "bytes": 129329,
+      "sha256": "3e074bdf234f3cfdd6efe2fa1c1277d617bada0e445f0d1194f8e46e4c96d102"
+    },
+    {
+      "mode": "monochrome",
+      "screenshot": "eframe-face-style-monochrome-2026-12-04.png",
+      "bytes": 149694,
+      "sha256": "0f3af7921b039b4a310a98b756f41809d46c42c03b2e715eed9aefc5688e17b9"
+    },
+    {
+      "mode": "hidden_line",
+      "screenshot": "eframe-face-style-hidden_line-2026-12-04.png",
+      "bytes": 61498,
+      "sha256": "907e5f2bb3e541fa68020d26e6728cbc9f69d839c9c0963766fc48eb2a8d8ac6"
+    },
+    {
+      "mode": "wireframe",
+      "screenshot": "eframe-face-style-wireframe-2026-12-04.png",
+      "bytes": 62649,
+      "sha256": "1b3a22e7ba89d9864167c358539dd9e80d9a7c4d227ee13aa7c6eed79f717760"
+    },
+    {
+      "mode": "x_ray",
+      "screenshot": "eframe-face-style-x_ray-2026-12-04.png",
+      "bytes": 124206,
+      "sha256": "f759720deeded340c184334c5b02c7971f02e1ac591411839ca561c5bd6f81a4"
+    }
+  ],
+  "adjacent_viewport_pixel_difference_over_8": {
+    "textured_vs_shaded": 100729,
+    "shaded_vs_monochrome": 100729,
+    "monochrome_vs_hidden_line": 731600,
+    "hidden_line_vs_wireframe": 3273,
+    "wireframe_vs_x_ray": 732669
+  },
+  "method": "Screenshot pairs were compared in the viewport crop (x=95..1280, y=134..759); count is pixels with any RGB-channel difference greater than 8. This confirms visibly distinct renderer outputs; it is not a pixel-parity comparison against the legacy host.",
+  "limitations": [
+    "SwiftShader WebGL2 only; this does not verify physical GPU quality or native backend output.",
+    "Pixel differences confirm distinct styles, not correctness for every model, material or camera."
+  ]
+}

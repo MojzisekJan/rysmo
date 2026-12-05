@@ -1,0 +1,46 @@
+wait 60
+click 209 22
+move 273 306
+click 510 306
+pause 240
+save /tmp/rysmo-standard-top-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 341
+pause 240
+save /tmp/rysmo-standard-bottom-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 376
+pause 240
+save /tmp/rysmo-standard-front-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 411
+pause 240
+save /tmp/rysmo-standard-back-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 446
+pause 240
+save /tmp/rysmo-standard-left-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 481
+pause 240
+save /tmp/rysmo-standard-right-all-current.rysmo
+pause 500
+click 209 22
+move 273 306
+click 510 516
+pause 240
+save /tmp/rysmo-standard-iso-all-current.rysmo
+pause 500
+shot /tmp/rysmo-standard-all-current.png
+pause 160
+exit

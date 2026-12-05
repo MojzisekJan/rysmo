@@ -1,7 +1,6 @@
 //! The Materials and Tags windows. Both are small floating windows that stay out of
 //! the 3D view's way.
 
-use bevy_egui::egui;
 use rysmo_model::{Command, Element, InstanceId, MaterialId};
 use rysmo_tools::ToolKind;
 
@@ -382,6 +381,17 @@ fn choice<T: Copy + PartialEq>(ui: &mut egui::Ui, label: &str, value: &mut T, op
     });
 }
 
+fn anti_aliasing_choice_label(mode: rysmo_model::AntiAliasing, msaa_supported: bool) -> &'static str {
+    use rysmo_model::AntiAliasing;
+    match (mode, msaa_supported) {
+        (AntiAliasing::Off, _) => "Off",
+        (AntiAliasing::Msaa4, true) => "MSAA 4x",
+        (AntiAliasing::Msaa4, false) => "MSAA 4x (using TAA)",
+        (AntiAliasing::Fxaa, _) => "FXAA",
+        (AntiAliasing::Taa, _) => "TAA",
+    }
+}
+
 pub fn settings(ctx: &egui::Context, app: &mut App3d) {
     use rysmo_model::{EdgeColor, FaceStyle, Style};
     if !app.show_settings {
@@ -415,9 +425,9 @@ pub fn settings(ctx: &egui::Context, app: &mut App3d) {
             ui.horizontal_wrapped(|ui| {
                 for (index, label, keywords) in [
                     (3, "Application", "startup welcome recovery auto-save power sleep files"),
-                    (4, "Controls", "mouse navigation zoom orbit pan keyboard touch shortcuts"),
+                    (4, "Controls", "mouse navigation zoom orbit pan keyboard touch shortcuts accessibility screen reader speech"),
                     (5, "Workspace", "layout inspector windows tool options"),
-                    (0, "Appearance", "renderer lighting shadows quality textures display performance"),
+                    (0, "Appearance", "renderer lighting shadows contact shadows reflections quality textures display performance cavity"),
                     (1, "Model units", "units measurements precision snapping length area volume angle"),
                     (2, "Annotations", "text dimensions labels font"),
                 ] {
@@ -1742,8 +1752,8 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
                     && let Some((_, bytes)) = panorama
                     && let Some(sun) = crate::environment::sun_direction(bytes)
                 {
-                    // The panorama turns with the environment rotation; Bevy is Y up, the model Z up.
-                    let world = bevy::math::Quat::from_rotation_y(style.studio_rotation.to_radians()) * sun;
+                    // The panorama uses Y up; model coordinates use Z up.
+                    let world = glam::Quat::from_rotation_y(style.studio_rotation.to_radians()) * sun;
                     let (x, y, z) = (world.x as f64, -world.z as f64, world.y as f64);
                     style.sun.from_time = false;
                     style.sun.elevation = z.clamp(-1., 1.).asin().to_degrees();
@@ -1808,10 +1818,10 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
             });
             ui.add(crate::widgets::Slider::new(&mut style.sun_intensity, 0. ..=4.).text("Sun intensity"));
             ui.add(crate::widgets::Slider::new(&mut style.ambient_intensity, 0. ..=4.).text("Ambient light"));
-            ui.add_enabled(crate::render::ADVANCED, crate::widgets::Check::new(&mut style.atmosphere, "Atmosphere"))
+            ui.add_enabled(crate::render::ATMOSPHERE, crate::widgets::Check::new(&mut style.atmosphere, "Atmosphere"))
                 .on_hover_text("A sky and haze computed from the sun. The sky colour is not used.");
-            if cfg!(target_arch = "wasm32") {
-                ui.small("Atmosphere requires the desktop renderer.");
+            if !crate::render::ATMOSPHERE {
+                ui.small("Atmosphere is unavailable in this renderer.");
             }
             crate::widgets::section(ui, "Sun position", false, |ui| {
                 crate::widgets::checkbox(ui, &mut style.sun.from_time, "Sun from date and solar time");
@@ -1835,6 +1845,23 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
             crate::render::ADVANCED && style.lighting != Lighting::Flat,
             crate::widgets::Check::new(&mut style.ambient_occlusion, "Ambient occlusion"),
         );
+        crate::widgets::checkbox(ui, &mut style.cavity, "Cavity shading");
+        ui.small("Accentuates creases and rounded transitions in the 3D view.");
+        let shaded_view = style.lighting != Lighting::Flat
+            && matches!(
+                style.faces,
+                rysmo_model::FaceStyle::Textured | rysmo_model::FaceStyle::Shaded | rysmo_model::FaceStyle::Monochrome
+            );
+        ui.add_enabled(
+            shaded_view && style.shadows,
+            crate::widgets::Check::new(&mut style.contact_shadows, "Contact shadows"),
+        )
+        .on_hover_text("Adds short shadows where surfaces meet. Requires shaded faces and sun shadows.");
+        ui.add_enabled(
+            shaded_view,
+            crate::widgets::Check::new(&mut style.screen_space_reflections, "Screen-space reflections"),
+        )
+        .on_hover_text("Reflects nearby geometry on smooth materials in Shaded, Textured or Monochrome views.");
         ui.label("Tone mapping");
         choice(
             ui,
@@ -1855,16 +1882,35 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
             ui.label("Ambient occlusion uses FXAA instead of MSAA.");
         }
         ui.label("Anti-aliasing");
-        let options = [
+        let options_with_msaa = [
             (AntiAliasing::Off, "Off"),
             (AntiAliasing::Msaa4, "MSAA 4x"),
             (AntiAliasing::Fxaa, "FXAA"),
             (AntiAliasing::Taa, "TAA"),
         ];
-        let options = if cfg!(target_arch = "wasm32") { &options[..3] } else { &options[..] };
-        choice(ui, "anti-aliasing", &mut style.anti_aliasing, options);
-        if cfg!(target_arch = "wasm32") {
-            ui.label("Ambient occlusion and TAA require the desktop renderer.");
+        let options_without_msaa =
+            [(AntiAliasing::Off, "Off"), (AntiAliasing::Fxaa, "FXAA"), (AntiAliasing::Taa, "TAA")];
+        let options = if crate::render::MSAA {
+            if crate::render::ADVANCED { &options_with_msaa[..] } else { &options_with_msaa[..3] }
+        } else if crate::render::ADVANCED {
+            &options_without_msaa[..]
+        } else {
+            &options_without_msaa[..2]
+        };
+        let selected = anti_aliasing_choice_label(style.anti_aliasing, crate::render::MSAA);
+        crate::widgets::combo(egui::ComboBox::from_id_salt("anti-aliasing")).selected_text(selected).show_ui(
+            ui,
+            |ui| {
+                for (option, name) in options {
+                    ui.selectable_value(&mut style.anti_aliasing, *option, *name);
+                }
+            },
+        );
+        if style.anti_aliasing == AntiAliasing::Msaa4 && !crate::render::MSAA {
+            ui.label("MSAA is unavailable in this renderer; temporal antialiasing is used when supported.");
+        }
+        if !crate::render::ADVANCED {
+            ui.label("Ambient occlusion and TAA are unavailable in this renderer.");
         }
         ui.label("Texture filtering");
         choice(
@@ -1905,9 +1951,9 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
             ],
         );
         ui.small(if cfg!(target_arch = "wasm32") {
-            "Display textures and the 3D target are capped at 4096 px. Original images remain in the model."
+            "Display textures are capped at 4096 px and the 3D target at 4096 px. Original images remain in the model."
         } else {
-            "Display textures and the 3D target are capped at 8192 px. Original images remain in the model."
+            "Display textures are capped at 8192 px and the 3D target at 4096 px. Original images remain in the model."
         });
     });
     load_environment
@@ -1916,6 +1962,15 @@ fn renderer_controls(ui: &mut egui::Ui, style: &mut rysmo_model::Style, panorama
 #[cfg(test)]
 mod settings_tests {
     use super::*;
+
+    #[test]
+    fn unsupported_msaa_shows_the_web_temporal_fallback_without_losing_the_saved_mode() {
+        use rysmo_model::AntiAliasing;
+        assert_eq!(anti_aliasing_choice_label(AntiAliasing::Msaa4, false), "MSAA 4x (using TAA)");
+        assert_eq!(anti_aliasing_choice_label(AntiAliasing::Msaa4, true), "MSAA 4x");
+        assert_eq!(anti_aliasing_choice_label(AntiAliasing::Fxaa, false), "FXAA");
+    }
+
     #[test]
     fn settings_pages_preserve_project_when_opened_and_register_pointer_bounds() {
         let ctx = egui::Context::default();

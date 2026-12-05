@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Interactive native eframe copy/paste workflow on X.Org, including selection, undo/redo and native save.",
+  "command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-copy-paste-2026-12-03.txt /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' target/release/rysmo /tmp/eframe-copy-paste-start.rysmo",
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 43931416,
+    "sha256": "0e0a5b640d7c06b421c816c726d3836a8795f68e5802c3e1fd37ce89bc0b480a"
+  },
+  "graphics": {
+    "display": "X.Org display :0",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "capture_pixels": [1920, 998]
+  },
+  "result": "passed",
+  "observations": {
+    "startup": "An empty clean document opened in Select.",
+    "rectangle": "Typed 2 m by 1 m input created one face and four edges.",
+    "select_shortcut": "Space switched the active tool from Rectangle to Select.",
+    "selection": "Clicking the face selected one element.",
+    "copy": "Ctrl+C reported Copied objects.",
+    "paste": "Ctrl+V entered placement preview; clicking placed a second face. The model contained 8 vertices, 8 edges and 2 faces.",
+    "undo": "Ctrl+Z restored 4 vertices, 4 edges and 1 face.",
+    "redo": "Ctrl+Y restored 8 vertices, 8 edges and 2 faces.",
+    "save": "Ctrl+S saved the active document and cleared its dirty flag.",
+    "saved_fixture": "eframe-native-copy-paste-result-2026-12-03.rysmo",
+    "saved_fixture_sha256": "47aea70ed4a5f301969f40050caa5ea402febe07151e4d379994d10a3dea9737",
+    "saved_fixture_bytes": 1360,
+    "reopen_check": {
+      "command": "RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-copy-paste-reopen-2026-12-03.txt timeout 30s target/release/rysmo docs/verification/eframe-native-copy-paste-result-2026-12-03.rysmo",
+      "result": "passed",
+      "loaded_geometry": "2 faces, 8 edges and 8 vertices; document clean"
+    },
+    "runtime": {
+      "elapsed_seconds": 7.24,
+      "peak_process_rss_kib": 123496
+    }
+  },
+  "artifacts": {
+    "script": "eframe-native-copy-paste-2026-12-03.txt",
+    "screenshot": "eframe-native-copy-paste-2026-12-03.png",
+    "screenshot_sha256": "77bb7817c5dcd260bee68e9a7a25cb51e43b3b01cbd7740b11aef9419afa4dcd"
+  },
+  "limits": [
+    "This covers a core modeling and clipboard workflow, not all native dialogs, tools, accessibility or platform behaviors.",
+    "The elapsed time and RSS are one scripted smoke run and are not performance distributions.",
+    "The native window was tested on Linux/X.Org with Vulkan; other desktop window managers and operating systems remain unverified."
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": {
+    "os": "Ubuntu 24.04",
+    "cpu": "AMD Ryzen 5 40 with Radeon Graphics; 8 logical CPUs",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "network": "offline",
+    "native_jobs": 4,
+    "web_jobs": 1,
+    "native_profile": "release",
+    "web_profile": "web-release",
+    "target_directories_were_clean": true,
+    "native_and_web_builds_were_sequential": true
+  },
+  "native_clean_builds": {
+    "bevy_reference": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-clean-native /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_app --features bevy-host --bin rysmo-bevy-reference",
+      "result": "passed",
+      "elapsed_seconds": 1502.90,
+      "max_rss_kib": 1556480,
+      "binary": "/tmp/rysmo-bevy-clean-native/release/rysmo-bevy-reference",
+      "binary_bytes": 182244800
+    },
+    "eframe_primary": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-native /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 290.95,
+      "max_rss_kib": 973440,
+      "binary": "/tmp/rysmo-eframe-clean-native/release/rysmo",
+      "binary_bytes": 43644848
+    },
+    "eframe_reduction_percent": {
+      "elapsed_seconds": 80.64,
+      "max_rss": 37.42,
+      "binary_bytes": 76.06
+    }
+  },
+  "web_clean_release_builds": {
+    "bevy_reference": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-clean-web CARGO_BUILD_JOBS=1 RYSMO_WEB_OFFLINE=true /usr/bin/time -f 'command_wall_seconds=%e max_rss_kib=%M' ./scripts/build-web.sh",
+      "result": "passed",
+      "elapsed_seconds": 1654.45,
+      "max_rss_kib": 8847116,
+      "wasm_bytes": 30326038,
+      "wasm_gzip_bytes": 10829205,
+      "runtime_file_count": 21,
+      "runtime_bytes": 37316808,
+      "runtime_gzip9_sum_bytes": 12597673,
+      "runtime_only_zip_bytes": 12599969,
+      "full_zip_bytes_including_source_archive": 23740577,
+      "source_archive_bytes": 11176142
+    },
+    "eframe_primary": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-web CARGO_BUILD_JOBS=1 /usr/bin/time -f 'command_wall_seconds=%e max_rss_kib=%M' ./scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "elapsed_seconds": 614.57,
+      "max_rss_kib": 3374884,
+      "wasm_bytes": 15199914,
+      "wasm_gzip_bytes": 6352182,
+      "runtime_file_count": 12,
+      "runtime_bytes": 22046982,
+      "runtime_gzip9_sum_bytes": 7959181,
+      "runtime_only_zip_bytes": 7960451
+    },
+    "eframe_reduction_percent": {
+      "elapsed_seconds": 62.86,
+      "max_rss": 61.85,
+      "wasm_bytes": 49.87,
+      "wasm_gzip_bytes": 41.34,
+      "runtime_bytes": 40.94,
+      "runtime_gzip9_sum": 36.82,
+      "runtime_only_zip_bytes": 36.82
+    },
+    "package_scope": "The Bevy deploy archive includes an 11.18 MB source archive. Runtime-only ZIP values exclude source.tar.gz and SOURCE.txt for an equivalent asset comparison; the eframe web ZIP contains runtime files only."
+  },
+  "script_repair": {
+    "finding": "The old Trunk HTML still selected the removed bin name rysmo and the build script omitted the required bevy-host feature.",
+    "change": "The reference HTML selects rysmo-bevy-reference and scripts/build-web.sh enables bevy-host.",
+    "validation": "The repaired clean Bevy web release, worker and package all built successfully."
+  },
+  "native_no_source_change_rebuilds": {
+    "bevy_reference": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-clean-native /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_app --features bevy-host --bin rysmo-bevy-reference",
+      "result": "passed; Cargo reported the release target as already finished",
+      "elapsed_seconds": 0.92,
+      "max_rss_kib": 115048
+    },
+    "eframe_primary": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-clean-native /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_eframe --bin rysmo",
+      "result": "passed; Cargo reported the release target as already finished",
+      "elapsed_seconds": 0.56,
+      "max_rss_kib": 86696
+    },
+    "scope": "No-source-change Cargo incremental check only; these values do not measure recompilation after a Rust or shader/UI edit. Rust-change warm build figures remain in eframe-current-build-comparison-2026-11-29.json."
+  },
+  "current_eframe_browser_smoke": {
+    "wasm_sha256": "3b13ce6041242e22d080fd7e8f0744a64ab25ff9a878a7018adf8cebc16b8109",
+    "result": "The exact same eframe WASM hash has a recorded Chromium 1280x720 smoke: demo render, Rectangle activation, Ctrl+Z and Ctrl+Shift+Z verified.",
+    "evidence": "eframe-current-build-comparison-2026-11-29.json"
+  },
+  "runtime_performance_and_memory": {
+    "full_application_native_and_browser_frame_pacing": "not measured on hardware; this environment exposes no desktop display or physical GPU",
+    "software_renderer_reference": "Existing 72,000-triangle llvmpipe Vulkan measurements are in eframe-renderer-frame-benchmark-2026-11-29.json. They are diagnostic only and not a full application comparison.",
+    "large_project_open_save": "Existing shared-app persistence measurements are in eframe-native-large-model-2026-11-29.json. They cover CPU serialization/recovery paths, not complete UI/runtime memory."
+  },
+  "caveats": [
+    "Both hosts were built from the same dirty working tree and Cargo.lock, but only eframe is the active application target.",
+    "The clean native and web figures include build plus final link/optimization/package steps; they do not include Rustup installation or network downloads.",
+    "Bevy release LTO took about 25 minutes for native and 22 minutes for the main web target; timing is host and cache sensitive.",
+    "The web frame/workflow browser smoke is recorded for the exact eframe WASM hash, but equivalent interactive Bevy browser and native GUI checks are not part of this build-size measurement."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "cargo test --locked --offline --profile portable -p rysmo_app -p rysmo_eframe -p rysmo_renderer -q",
+  "results": {
+    "rysmo_app_lib": {
+      "passed": 243,
+      "failed": 0,
+      "ignored": 3
+    },
+    "rysmo_eframe_lib": {
+      "passed": 71,
+      "failed": 0,
+      "ignored": 2
+    },
+    "rysmo_eframe_binary": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rysmo_renderer_lib": {
+      "passed": 62,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rysmo_renderer_headless_gpu": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 8
+    }
+  },
+  "exit_code": 0,
+  "note": "The host MCP integration test requires localhost bind permission. The successful run used the local-only loopback permission.",
+  "quality_checks": [
+    "cargo fmt --all -- --check",
+    "git diff --check",
+    "cargo clippy --locked --offline --profile portable -p rysmo_app -p rysmo_eframe -p rysmo_renderer --all-targets -- -D warnings"
+  ],
+  "limitations": [
+    "Eight renderer image/performance cases are manual GPU tests and remain ignored by the normal suite."
+  ]
+}

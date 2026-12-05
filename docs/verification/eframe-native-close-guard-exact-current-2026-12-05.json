@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44858208,
+    "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e"
+  },
+  "environment": {
+    "host_os": "Linux",
+    "display": "Xephyr :7, 1280x800 nested on Xorg :0",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "cancel_and_save": {
+    "result": "passed",
+    "elapsed_seconds": 29.17,
+    "peak_rss_kib": 536788,
+    "script": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.txt",
+    "log": "eframe-native-close-guard-exact-current-2026-12-05.log",
+    "screenshot": "eframe-native-close-guard-exact-current-2026-12-05.png",
+    "screenshot_sha256": "733523966c63ba264dde7608f43366c67fef294bd3f9f48d1f5701bf78c66f49",
+    "observed": [
+      "dirty model showed the unsaved-changes dialog on close",
+      "Escape closed the prompt and preserved dirty state",
+      "Ctrl+S saved the one-face/four-edge rectangle and cleared dirty state",
+      "window exited normally after save"
+    ],
+    "saved_fixture": {
+      "path": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.rysmo",
+      "bytes": 1014,
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f"
+    }
+  },
+  "discard": {
+    "result": "passed",
+    "elapsed_seconds": 7.07,
+    "peak_rss_kib": 527512,
+    "script": "eframe-native-close-discard-lazy-bvh-current-2026-12-05.txt",
+    "log": "eframe-native-close-discard-exact-current-2026-12-05.log",
+    "screenshot": "eframe-native-close-discard-exact-current-2026-12-05.png",
+    "screenshot_sha256": "460ff80bcf570418f141d9844e8e0c40f0fb9319699c5d13763f8b6e97963e4d",
+    "input_copy": "/tmp/rysmo-native-close-discard-exact-2026-12-05.rysmo",
+    "input_sha256_before_and_after": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+    "process_exit_code": 0,
+    "observations": [
+      "The modified document displayed the unsaved-changes prompt.",
+      "The visible \u201cDon\u2019t Save\u201d button was clicked.",
+      "The process exited normally and the input file SHA-256 remained identical before and after."
+    ]
+  },
+  "limitations": [
+    "Xephyr uses software Vulkan/llvmpipe; physical Radeon rendering performance is measured separately in eframe-final-source-native-web-runtime-comparison-current-2026-12-05.json.",
+    "This covers dirty close, cancel, save and discard on Linux; OS-specific window managers and other platforms remain unverified."
+  ]
+}

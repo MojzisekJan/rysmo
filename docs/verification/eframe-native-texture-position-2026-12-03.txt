@@ -1,0 +1,14 @@
+wait 30
+click 680 390
+wait 5
+hold ShiftLeft
+key KeyS
+unhold ShiftLeft
+type Position Texture
+wait 4
+key Enter
+wait 20
+shot docs/verification/eframe-native-texture-position-2026-12-03.png
+wait 15
+log native-texture-position
+exit

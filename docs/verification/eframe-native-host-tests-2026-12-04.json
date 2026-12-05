@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "command": "cargo test --locked --offline -p rysmo_eframe --lib",
+  "execution": "sandbox escalation permitting the test's ephemeral localhost TCP listener",
+  "result": {
+    "passed": 70,
+    "failed": 0,
+    "ignored": 2,
+    "filtered": 0,
+    "duration_seconds": 0.03
+  },
+  "notable_coverage": [
+    "authenticated TCP MCP edits on the eframe runtime thread",
+    "renderer styles, camera projection, topology edges, hidden geometry, sections and materials",
+    "touch, pointer capture, context menus, previews and selection overlays",
+    "startup framing, scene and bounds caches, and native window title state"
+  ],
+  "ignored_tests": [
+    "manual renderer scene-version microbenchmark",
+    "manual headless GPU viewport capture"
+  ]
+}

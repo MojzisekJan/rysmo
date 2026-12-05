@@ -1,6 +1,6 @@
 # Contributing Rust code
 
-Rysmo requires Rust 1.97.1 or newer, matching Bevy 0.20. It uses Cargo's conventional module layout, and the checked-in
+Rysmo requires Rust 1.97.1 or newer, matching the eframe application and renderer dependencies. It uses Cargo's conventional module layout, and the checked-in
 `rustfmt.toml`. Keep `Cargo.lock` in changes that update dependencies.
 
 Use the [Google Rust Style Guide](https://google.github.io/styleguide/rustguide.html)
@@ -15,8 +15,8 @@ as a review reference, with the following project choices:
   tests that can inject a storage failure.
 - Use named modes for distinct actions. Mark export result types `must_use` so
   silently discarding a completed export produces a compiler warning.
-- Keep core geometry/model/I/O code independent of Bevy. Bevy's prelude is allowed
-  in viewport and ECS modules; avoid wildcard imports elsewhere.
+- Keep core geometry/model/I/O code independent of the eframe host. Keep host and
+  renderer-specific code in their respective crates; avoid wildcard imports.
 - Avoid unrelated formatting or API rewrites while fixing behaviour. Split large
   modules by responsibility when working on them, preserving Undo transactions.
 
@@ -36,9 +36,10 @@ scripts/check-rust.sh --offline
 ```
 
 The script checks formatting, runs workspace Clippy with `-D warnings`, executes
-all eight core library suites, the browser conversion worker, MCP stdio/TCP integration tests and application
-unit tests, and checks the
-browser app with `web-release`. The application suite uses the `portable` profile
+the core library suites, browser conversion worker, MCP stdio/TCP integration
+tests, shared application tests, and eframe host and renderer tests. It checks
+the eframe browser host and worker for `wasm32-unknown-unknown` with `web-release`.
+The application suite uses the `portable` profile
 to limit debug symbols and disk use. It links renderer dependencies but does not
 open a window or create a GPU device; no desktop session is required. Browser
 recovery scheduling is included in that suite. Clippy also checks examples.
@@ -100,7 +101,7 @@ For real browser tests, use Node 24 and pnpm 11.25.0:
 ```sh
 pnpm --dir tests/web install --frozen-lockfile --ignore-scripts
 pnpm --dir tests/web exec playwright install --with-deps chromium
-scripts/build-web.sh
+scripts/build-eframe-web.sh web-release
 pnpm --dir tests/web test
 ```
 

@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "base_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": "Linux x86_64; locked offline dependencies; six Cargo jobs; existing shared target directory; builds run sequentially.",
+  "method": {
+    "incremental_trigger": "Touch the host crate root source without changing contents, then run a release build. This measures a warm host rebuild and relink, not a clean build or a functional edit.",
+    "native_size": "Final native executable file size.",
+    "web_size": "Optimized wasm-bindgen browser runtime package, wasm-opt -Oz, gzip-9 figures and runtime ZIP; no source archive.",
+    "runtime": "Three-second Chromium sample using SwiftShader WebGL2 at 1280x800. Browser WASM linear-memory allocation is not process RSS; results are diagnostic, not hardware GPU measurements."
+  },
+  "native": {
+    "bevy_reference": {
+      "command": "CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_app --features bevy-host --bin rysmo-bevy-reference",
+      "trigger": "Touch crates/rysmo_app/src/bevy_host.rs without changing contents.",
+      "result": "passed",
+      "elapsed_seconds": 499.05,
+      "max_rss_kib": 1682648,
+      "binary_bytes": 182202576,
+      "binary_sha256": "b6a1716aaad88de23de1851077f53f66eabe44ffb03162a894198f710c4d560b"
+    },
+    "eframe": {
+      "command": "CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "trigger": "Touch crates/rysmo_eframe/src/editor_host.rs without changing contents.",
+      "result": "passed",
+      "elapsed_seconds": 106.55,
+      "max_rss_kib": 758368,
+      "binary_bytes": 44015752,
+      "binary_sha256": "955dfb7de49eb450e93db8ea4780c1f2782b7e5ffb1379b439c6aa77debefc4d"
+    },
+    "observed_difference": {
+      "warm_rebuild_time_reduction_percent": 78.65,
+      "peak_build_rss_reduction_percent": 54.93,
+      "executable_size_reduction_percent": 75.84
+    }
+  },
+  "web": {
+    "bevy_reference": {
+      "command": "CARGO_NET_OFFLINE=true CARGO_TARGET_DIR=/home/jan/src/rysmo/target CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' trunk build index-bevy-measurement.html --offline --locked --cargo-profile web-release --dist /tmp/rysmo-bevy-web-dist-2026-12-03",
+      "trigger": "Touch crates/rysmo_app/src/bevy_host.rs without changing contents.",
+      "result": "passed",
+      "elapsed_seconds": 539.9,
+      "max_rss_kib": 8794320,
+      "wasm_bytes": 64296352,
+      "wasm_gzip_bytes": 13671418,
+      "runtime_asset_bytes": 64623647,
+      "runtime_asset_gzip_bytes": 13865330,
+      "runtime_zip_bytes": 13867088,
+      "wasm_sha256": "d0b3384c4779f2364460d674ec363fe5dba7cac5be2874e99f9254a6399532cb"
+    },
+    "eframe": {
+      "command": "CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' scripts/build-eframe-web.sh web-release",
+      "trigger": "Touch crates/rysmo_eframe/src/editor_host.rs without changing contents.",
+      "result": "passed",
+      "elapsed_seconds": 181.28,
+      "build_report_elapsed_seconds": 181,
+      "max_rss_kib": 3373892,
+      "wasm_bytes": 15209731,
+      "wasm_gzip_bytes": 6354937,
+      "runtime_asset_bytes": 22062765,
+      "runtime_asset_gzip_bytes": 7964188,
+      "runtime_zip_bytes": 7965554,
+      "wasm_sha256": "22dce978d1db1ceef9961ab45d5b7fe870e2964c920c70f45d35a00a592eb8d6"
+    },
+    "observed_difference": {
+      "warm_rebuild_time_reduction_percent": 66.42,
+      "peak_build_rss_reduction_percent": 61.64,
+      "wasm_size_reduction_percent": 76.34,
+      "runtime_zip_size_reduction_percent": 42.55
+    }
+  },
+  "runtime_sample": {
+    "bevy_reference": {
+      "startup_seconds": 5.08,
+      "browser_fps": 60.0,
+      "frame_p95_ms": 16.7,
+      "wasm_memory_mib": 40.9,
+      "console_errors": 0
+    },
+    "eframe_prior_build": {
+      "startup_seconds": 4.34,
+      "browser_fps": 59.0,
+      "frame_p95_ms": 16.8,
+      "wasm_memory_mib": 16.1,
+      "console_errors": 0,
+      "limitation": "This smoke sample predates the guide-layer fix below; runtime was not recaptured for the current hash."
+    },
+    "notes": [
+      "Both runtime samples used the same 1280x800 Chromium and SwiftShader setup with the shared demo scene.",
+      "WASM memory is linear memory, not browser process RSS.",
+      "The 61/61 complete acceptance run used an earlier WASM artifact. Three focused scenarios have passed on the latest hash; full acceptance remains unverified."
+    ],
+    "eframe_shader_fix_build_smoke": {
+      "wasm_sha256": "89c85363f7699d2db54acc9f392f2f3d48b65881c99424372ba5ffc0ee5cc37b",
+      "route": "/?demo&diagnostics",
+      "browser": "Codex in-app browser, local HTTP server",
+      "startup": "passed; the shader-corrected WASM initialized, demo rendered, loading screen dismissed",
+      "diagnostics": {
+        "browser_frames_fps": 59.4,
+        "frame_p95_ms": 16.8,
+        "wasm_memory_mib": 16.3,
+        "model_faces": 11,
+        "model_edges": 24,
+        "tool": "Select"
+      },
+      "visual_check": "The shader-corrected artifact displayed the demo canvas and diagnostics without a visible startup or shader failure."
+    },
+    "eframe_latest_build_checks": {
+      "wasm_sha256": "16bb4965bc5e8efed68edbfd623fea600f5816563b741cd186dbc19457ab4424",
+      "passed_individually": [
+        "demo boot and Save As",
+        "live diagnostics",
+        "context menu opens and closes on an empty model"
+      ],
+      "full_acceptance": "not yet completed against this hash",
+      "browser_smoke": {
+        "browser": "Codex in-app browser",
+        "route": "/?demo&diagnostics",
+        "fps": 59.4,
+        "frame_p95_ms": 16.8,
+        "wasm_memory_mib": 16.3,
+        "model_faces": 11,
+        "model_edges": 24,
+        "visual_check": "Current-hash canvas and viewport context menu inspected; no startup or rendering failure observed."
+      }
+    }
+  },
+  "rendering_follow_up": {
+    "issue": "A reverse-Z depth bias in the overlay vertex shader clipped nearby overlay quads in orthographic views; simply clamping the bias also broke hidden-edge occlusion.",
+    "change": "Apply the relative depth bias only for perspective projection when it stays inside the near plane. Compute an orthographic half-pixel bias from the projection depth slope, and skip it if it would cross the near plane.",
+    "verification": "A manual renderer regression verifies a construction guide behind an occluding face remains visible while the same hidden edge stays occluded; it passes on llvmpipe OpenGL and Vulkan in Material and Wireframe. The renderer unit suite passes 60 tests. Native release and optimized web release builds pass. The shader-corrected web artifact 89c85363… had a fresh in-app browser smoke at 59.4 FPS, 16.8 ms p95 and 16.3 MiB WASM memory. The latest artifact 16bb4965… also passes three focused Playwright scenarios; complete browser acceptance on this exact hash remains open.",
+    "remaining": "Current release and focused browser checks pass; complete Playwright acceptance on hash 16bb4965… remains outstanding.",
+    "gpu_probe_details": {
+      "adapter_backends": [
+        "llvmpipe OpenGL 4.5",
+        "llvmpipe Vulkan"
+      ],
+      "old_result": "The unbounded multiplicative bias clipped guides in orthographic rendering; clamping the result to the near plane restored guides but exposed hidden lines.",
+      "current_result": "Projection-specific bias passes the added regression on both backends: guides render through faces and hidden dashed geometry remains occluded.",
+      "test": "cargo test --locked --offline -p rysmo_renderer --test headless gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_modes -- --ignored --nocapture, run once with WGPU_BACKEND=gl and once with WGPU_BACKEND=vulkan."
+    }
+  },
+  "limitations": [
+    "These are warm incremental builds with existing dependencies, not clean builds. Clean eframe measurements are recorded in eframe-current-platform-comparison-2026-12-03.json; an equivalent clean Bevy build was not completed in this run.",
+    "The eframe build includes one guide overlay source fix after the prior runtime screenshot; Bevy host sources were unchanged by that fix.",
+    "Build timings and software-rendered browser frame pacing are machine-specific and do not predict hardware GPU performance.",
+    "This comparison does not establish full feature parity; platform integration and remaining feature gaps are tracked separately in docs/eframe-migration.md.",
+    "The current web artifact hash 16bb4965bc5e8efed68edbfd623fea600f5816563b741cd186dbc19457ab4424 has three focused browser checks; full-suite completion remains unverified. The prior 61/61 run used an earlier artifact hash.",
+    "In this sandbox, the SwiftShader Playwright browser sometimes takes over 120 seconds to initialize the editor; this is substantially slower than the current-hash in-app browser smoke and limits full-suite throughput.",
+    "The current headless SwiftShader run reported only nine editor frames after 30 seconds during a file-open scenario, despite the current artifact running at 59.4 FPS in the in-app browser. Browser acceptance performance is therefore environment-dependent; worker failure has not been established."
+  ],
+  "current_renderer_fix": {
+    "cause": "The overlay shader multiplied reverse-Z clip depth by 1.005 for both projection types. Orthographic depth is linear; in the fixture the point was at clip.z/clip.w=0.9958, so the bias moved it beyond the near clip plane z=w and clipped the line quad. Clamping that bias to the near plane made depth-tested hidden edges appear through faces.",
+    "fix": "Perspective views retain the relative bias only when it remains inside the near clip plane. Orthographic views compute a half-pixel world-space depth offset from the view-projection depth slope and viewport height. Any bias that would cross the near plane is skipped.",
+    "regression_test": "The manual GPU test gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_modes now checks a green construction guide behind a red face, then sends the same behind-face segment through the depth-tested hidden-edge path and asserts no green pixels.",
+    "verification": {
+      "llvmpipe_opengl": "passed; Material guide visible through face; hidden dashed edge remains occluded; Wireframe guide visible.",
+      "llvmpipe_vulkan": "passed; Material guide visible through face; hidden dashed edge remains occluded; Wireframe guide visible.",
+      "renderer_unit_tests": "60 passed; 6 manual GPU tests ignored by the normal suite.",
+      "native_release_build": "passed; 44,016,648-byte ELF; SHA-256 5c3b5dd76032aca5482b081c2774c826ca77a400463aea088647b60b7228bbac.",
+      "web_release_build": {
+        "passed": true,
+        "elapsed_seconds": 199,
+        "wasm_bytes": 15210646,
+        "wasm_gzip_bytes": 6354782,
+        "runtime_asset_bytes": 22063680,
+        "runtime_asset_gzip_bytes": 7964033,
+        "runtime_zip_bytes": 7965399,
+        "wasm_sha256": "16bb4965bc5e8efed68edbfd623fea600f5816563b741cd186dbc19457ab4424"
+      },
+      "current_web_browser_smoke": {
+        "passed": true,
+        "wasm_sha256": "89c85363f7699d2db54acc9f392f2f3d48b65881c99424372ba5ffc0ee5cc37b",
+        "fps": 59.4,
+        "frame_p95_ms": 16.8,
+        "wasm_memory_mib": 16.3,
+        "details": "In-app browser smoke of the shader-corrected artifact; the latest artifact hash 16bb4965… separately passed focused Playwright scenarios."
+      },
+      "current_web_browser_tests": {
+        "wasm_sha256": "16bb4965bc5e8efed68edbfd623fea600f5816563b741cd186dbc19457ab4424",
+        "passed_individually": [
+          "demo boot and Save As",
+          "live diagnostics"
+        ],
+        "context_menu": "Visually confirmed open in the live browser; its isolated Playwright workflow, including Save As, passed once. The full run intermittently timed out waiting for the Save As download. The latest test adds a two-frame focus settle before Save As, but has not yet completed successfully.",
+        "full_suite": "not completed for latest hash; one current-hash run passed demo and diagnostics, while the context-menu Save As check was intermittent. A later run hit the SwiftShader editor-startup timeout before reaching the workflow.",
+        "manual_current_hash_smoke": {
+          "passed": true,
+          "browser": "Codex in-app browser",
+          "fps": 59.4,
+          "frame_p95_ms": 16.8,
+          "wasm_memory_mib": 16.3,
+          "faces": 11,
+          "edges": 24,
+          "context_menu": "Visually opened and inspected."
+        },
+        "latest_headless_open_attempt": {
+          "result": "timed out waiting for the requested filename after 30 seconds",
+          "evidence": "Ctrl+O and the synthetic file input change both fired, but status remained on Untitled with 608 demo triangles and 9 reported frames.",
+          "interpretation": "The app was rendering very slowly under SwiftShader; this does not isolate a worker defect."
+        }
+      }
+    },
+    "remaining": "Current-hash in-app browser rendering and context-menu display are visually verified; demo/save and diagnostics pass focused Playwright checks. A full Playwright run remains incomplete. Under headless SwiftShader, the file-open scenario can remain at nine reported frames for 30 seconds; the full run previously also had an intermittent Save As timeout after the context-menu interaction."
+  }
+}

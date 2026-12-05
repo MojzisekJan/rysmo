@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_application_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "fixture": "fixture.rysmo; same recessed-top box, alternating warm/cool materials, topology edges, profiles, camera and renderer settings across all six captures.",
+  "native_adapter": {
+    "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device_type": "Cpu",
+    "backend": "Vulkan",
+    "driver": "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)"
+  },
+  "capture": "Run from the repository root; Cargo runs the test with crates/rysmo_eframe as its working directory: RYSMO_EFRAME_VIEWPORT_DOCUMENT=../../docs/verification/eframe-native-face-styles-lazy-bvh-current-2026-12-05/fixture.rysmo RYSMO_EFRAME_VIEWPORT_CAPTURE=../../docs/verification/eframe-native-face-styles-lazy-bvh-current-2026-12-05/{mode}.png cargo test -p rysmo_eframe --lib gpu_capture_shared_demo_viewport -- --ignored --exact viewport_capture::gpu_capture_shared_demo_viewport --nocapture",
+  "environment": {
+    "RYSMO_EFRAME_VIEWPORT_DOCUMENT": "../../docs/verification/eframe-native-face-styles-lazy-bvh-current-2026-12-05/fixture.rysmo",
+    "RYSMO_EFRAME_VIEWPORT_CAPTURE": "../../docs/verification/eframe-native-face-styles-lazy-bvh-current-2026-12-05/{mode}.png"
+  },
+  "result": "1 ignored GPU capture test explicitly run; passed, six 1280x720 screenshots written. Test runtime 177.00 s on llvmpipe. Capture uses the production outline width and lighting settings and filters profile edges with the host\u2019s view-dependent silhouette test.",
+  "comparison_limit": "The corresponding web captures were made by Chromium/ANGLE on Radeon 610M at 1280x800. Adapter, backend, viewport and application chrome differ, so use them to verify each named style appears and remains distinguishable, not as a pixel-exact native/web parity claim.",
+  "native_adjacent_differences_gt_8_rgb_channels": [
+    {
+      "left": "textured",
+      "right": "shaded",
+      "different_pixels_gt_8": 134744,
+      "total_pixels": 921600
+    },
+    {
+      "left": "shaded",
+      "right": "monochrome",
+      "different_pixels_gt_8": 134744,
+      "total_pixels": 921600
+    },
+    {
+      "left": "monochrome",
+      "right": "hidden_line",
+      "different_pixels_gt_8": 914781,
+      "total_pixels": 921600
+    },
+    {
+      "left": "hidden_line",
+      "right": "wireframe",
+      "different_pixels_gt_8": 3536,
+      "total_pixels": 921600
+    },
+    {
+      "left": "wireframe",
+      "right": "x_ray",
+      "different_pixels_gt_8": 916277,
+      "total_pixels": 921600
+    }
+  ],
+  "screenshots": [
+    {
+      "mode": "textured",
+      "screenshot": "textured.png",
+      "sha256": "98798f1a2c17a919dafca16b56e66d3319aeb02419064ef7003f15f9f9633429",
+      "bytes": 653224,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "mode": "shaded",
+      "screenshot": "shaded.png",
+      "sha256": "88b942f64163734f77aadeb23505f9a9c0b756cd63d35616e4b22c8f70859e25",
+      "bytes": 650690,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "mode": "monochrome",
+      "screenshot": "monochrome.png",
+      "sha256": "aff2e6c6a62a95d3ba9d0faf44f6558d67c52c76ab8243611f9c59910fd7a35f",
+      "bytes": 655494,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "mode": "hidden_line",
+      "screenshot": "hidden_line.png",
+      "sha256": "70cfb99de48eba0941ac362b57ace021ae916ddad78724aa98cfc29457f7101d",
+      "bytes": 34937,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "mode": "wireframe",
+      "screenshot": "wireframe.png",
+      "sha256": "7221227e1520ff3bdb2cbd0087b754d07c91cb3bf5e10e74dcbfba0113aa6220",
+      "bytes": 38918,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "mode": "x_ray",
+      "screenshot": "x_ray.png",
+      "sha256": "7de28f43416bf9b26cf6b13b5891a9e2691292b8dce47689a74726a4ad976bdb",
+      "bytes": 658418,
+      "size": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "web_comparison_report": "../eframe-face-styles-lazy-bvh-current-2026-12-05.json",
+  "capture_harness_source_snapshot_sha256": "27a2994997e879a59bb1f90f4445eb6716cda167b01a913f8721eb0bf0955eb9",
+  "runtime_application_build_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "source_note": "Only the cfg(test) manual viewport-capture helper changed for this evidence; the app/runtime source and previously measured native/web artifacts remain at the recorded d1833caf snapshot.",
+  "fixture_sha256": "6ebdca6f34f4c42a7a58a3f82d399953db29d3f977da7d2781c126ff63b7e6a5"
+}

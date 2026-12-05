@@ -6,8 +6,6 @@ use std::sync::{
     mpsc,
 };
 
-use bevy::prelude::*;
-use bevy_egui::egui;
 use rysmo_math::OrbitCamera;
 use rysmo_model::{Document, Editor, SavePoint};
 
@@ -269,13 +267,6 @@ fn complete(app: &mut App3d, completed: Completed) {
     }
 }
 
-pub fn poll(mut app: ResMut<App3d>) {
-    // Idle frames must not mark the application resource changed just for polling.
-    if !app.documents.sessions(&app).any(|(_, session)| session.native_files.busy()) {
-        return;
-    }
-    poll_app(&mut app);
-}
 pub(crate) fn poll_app(app: &mut App3d) {
     let mut completed = Vec::new();
     if let Some(event) = app.native_files.take() {
@@ -349,7 +340,7 @@ mod tests {
             .unwrap();
     }
     fn wait(app: &mut App3d) {
-        let deadline = Instant::now() + Duration::from_secs(10);
+        let deadline = Instant::now() + Duration::from_secs(30);
         while app.documents.sessions(app).any(|(_, session)| session.native_files.busy()) {
             assert!(Instant::now() < deadline, "file task did not complete");
             poll_app(app);
@@ -375,6 +366,57 @@ mod tests {
         assert!(!app.editor.is_dirty());
         assert!(app.editor.redo());
         assert!(app.editor.is_dirty());
+    }
+
+    #[test]
+    fn worker_save_open_round_trip_preserves_geometry_materials_scene_and_camera() {
+        let directory = Directory::new();
+        let mut source = app();
+        source
+            .editor
+            .apply(Command::DrawRectangle { corner: DVec3::ZERO, u: DVec3::X * 3., v: DVec3::Y * 2., facing: None })
+            .unwrap();
+        let base = source.editor.mesh().faces().next().unwrap().0;
+        source.editor.apply(Command::PushPull { face: base, distance: 1.25, keep_base: false }).unwrap();
+        let face = source.editor.mesh().faces().next().unwrap().0;
+        let material = source
+            .editor
+            .apply(Command::AddMaterial { name: "Round-trip paint".into(), color: [0.2, 0.4, 0.8, 1.], texture: None })
+            .unwrap()
+            .material
+            .unwrap();
+        source.editor.apply(Command::Paint { faces: vec![face], material: Some(material), back: false }).unwrap();
+        source.camera.target = DVec3::new(1.5, 1., 0.625);
+        source.camera.distance = 12.5;
+        source.camera.yaw = 0.7;
+        source.camera.pitch = 0.4;
+        source.camera.parallel = true;
+        let scene =
+            rysmo_model::scenes::Scene::capture(source.editor.doc(), source.camera, "Native worker round trip".into());
+        source.editor.apply(Command::AddScene { scene }).unwrap();
+
+        save(&mut source, directory.model());
+        wait(&mut source);
+        let saved = read(&directory.model());
+        assert_eq!(saved.root.mesh.face_count(), 6);
+        assert_eq!(saved.materials.get(&material).unwrap().name, "Round-trip paint");
+        assert_eq!(saved.scenes.len(), 1);
+        assert_eq!(saved.scenes[0].name, "Native worker round trip");
+        let saved_camera = saved.camera.unwrap();
+        assert_eq!(saved_camera.target, source.camera.target);
+        assert_eq!(saved_camera.distance, source.camera.distance);
+        assert_eq!(saved_camera.yaw, source.camera.yaw);
+        assert_eq!(saved_camera.pitch, source.camera.pitch);
+        assert_eq!(saved_camera.parallel, source.camera.parallel);
+        assert!((saved_camera.fov_y - source.camera.fov_y).abs() < 1e-8);
+
+        let mut restored = app();
+        open(&mut restored, directory.model());
+        wait(&mut restored);
+        assert_eq!(restored.editor.doc(), &saved);
+        assert_eq!(restored.camera, saved_camera);
+        assert_eq!(restored.path, Some(directory.model()));
+        assert!(!restored.editor.is_dirty());
     }
 
     #[test]

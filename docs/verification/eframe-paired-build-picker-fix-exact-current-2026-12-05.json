@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "clean_seconds": 250.03,
+    "incremental_seconds": 146.88,
+    "clean_peak_rss_kib": 949804,
+    "incremental_peak_rss_kib": 769112,
+    "binary_bytes": 44865400,
+    "clean_sha256": "429bad7d89d69c304288fa15835925ef2e2e845c2a415075e46f23e66508e5d0",
+    "incremental_sha256": "429bad7d89d69c304288fa15835925ef2e2e845c2a415075e46f23e66508e5d0",
+    "same_binary_hash": true,
+    "hash_method": "Incremental output was hashed, then cargo clean --release and a second clean build of the same source produced the same hash. The initial paired clean build took 280.84 s; the reported 250.03 s is the reproducibility clean run."
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "profile": "web-release with wasm-bindgen, wasm-opt -Oz and deterministic ZIP packaging",
+    "pipeline_clean_seconds": 285.62,
+    "pipeline_incremental_seconds": 189.48,
+    "clean_peak_rss_kib": 3382792,
+    "incremental_peak_rss_kib": 3378336,
+    "wasm_bytes": 15227121,
+    "wasm_gzip_bytes": 6359338,
+    "wasm_sha256_clean": "59de8d2ea3558830291bd986c267874dc5b56d73ecc98a8bd7b762b14f13633e",
+    "wasm_sha256_incremental": "59de8d2ea3558830291bd986c267874dc5b56d73ecc98a8bd7b762b14f13633e",
+    "same_wasm_hash": true,
+    "zip_bytes_clean": 7972124,
+    "zip_bytes_incremental": 7972124,
+    "zip_sha256_clean": "05498c0644744b874581a2290958a9a4dc1b6082193583a91d8b7ca4bc2eb3fc",
+    "zip_sha256_incremental": "05498c0644744b874581a2290958a9a4dc1b6082193583a91d8b7ca4bc2eb3fc",
+    "same_zip_hash": true
+  },
+  "incremental_trigger": "Touched crates/rysmo_app/src/features/data_files.rs without changing its bytes after each clean build.",
+  "logs": [
+    "eframe-native-file-picker-build-clean-2026-12-05.log",
+    "eframe-native-file-picker-build-incremental-2026-12-05.log",
+    "eframe-native-file-picker-build-clean-proof-2026-12-05.log",
+    "eframe-web-picker-build-clean-2026-12-05.log",
+    "eframe-web-picker-build-incremental-2026-12-05.log"
+  ],
+  "web_package_validation": "eframe-web-package-picker-fix-exact-current-2026-12-05.json",
+  "tests": {
+    "data_files_unit_tests": "2 passed, 0 failed",
+    "clippy": "cargo clippy --locked --offline --profile portable -p rysmo_app --lib -- -D warnings passed",
+    "formatting": "cargo fmt --all -- --check passed",
+    "diff_check": "git diff --check passed"
+  },
+  "runtime_visual_reference": {
+    "source_snapshot": "e259c53445addf3be6f02b718b23f2ad22e77d604b6f15260014d9a4bab33645",
+    "report": "eframe-native-web-runtime-platform-exact-current-2026-12-05.json",
+    "visual_comparison": "eframe-native-web-visual-comparison-platform-exact-current-2026-12-05.json",
+    "scope_note": "The only Rust behavior change since this renderer run is native save-path extension normalization; current-source picker behavior is recorded separately."
+  }
+}

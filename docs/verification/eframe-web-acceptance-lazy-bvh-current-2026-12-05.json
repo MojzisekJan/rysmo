@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+    "method": "scripts/hash-eframe-build-inputs.py: SHA-256 over sorted relative paths and file bytes, separated by NUL bytes"
+  },
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+    "bytes": 15218671
+  },
+  "browser": "Chromium 157.0.8103.38",
+  "renderer": {
+    "requested_webgl_backend": "angle-gl",
+    "actual_renderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "adapter_probe": "eframe-webgl-adapter-lazy-bvh-current-2026-12-05.json"
+  },
+  "test_command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/home/jan/src/rysmo/target/eframe-web-tests-lazy-bvh-current-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+  "result": {
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_seconds": 507.364092,
+    "process_peak_rss_kib": null,
+    "exit_code": 0
+  },
+  "test_harness": {
+    "editor_test_sha256": "13c86e43056fe237bae0f8b4522189af4685c6dd83ac9f3375f61341b216a287",
+    "bloom_test_sha256": "b7ff449172875388bd61cdaee905dc22c8892df3f2eddaa71a6e36e27eff3185",
+    "launcher_sha256": "c1b85fda3bf5d012652814b787590fa1471d671cfb78c7acfd6809f4c2d45a33"
+  },
+  "artifacts": {
+    "screenshots_directory": "target/eframe-web-tests-lazy-bvh-current-2026-12-05",
+    "screenshot_count": 107,
+    "directory_bytes": 15514964
+  },
+  "release_package": {
+    "path": "target/eframe-web.zip",
+    "sha256": "20421dc443e681bf08d820b0423c4f8dbfde40d6f6f9178ca43616d164c9e9ea",
+    "bytes": 7968517,
+    "verification_report": "eframe-web-package-picking-lazy-bvh-current-2026-12-05.json"
+  },
+  "limitations": [
+    "Browser process peak RSS was not captured.",
+    "No CI was added.",
+    "The full suite requested ANGLE GL; a separate startup probe on the exact same WASM confirmed the AMD Radeon 610M/OpenGL adapter. The probe report is linked above."
+  ]
+}

@@ -1,0 +1,49 @@
+wait 60
+log start
+type r
+wait 8
+click 620 440
+move 820 560
+type 2,1
+key Enter
+wait 20
+log rectangle
+key Space
+wait 8
+log select-active
+click 720 500
+wait 8
+log selected
+hold ControlLeft
+key KeyC
+unhold ControlLeft
+wait 8
+log copied
+hold ControlLeft
+key KeyV
+unhold ControlLeft
+wait 8
+log paste-preview
+move 900 450
+click 900 450
+wait 20
+log pasted
+shot docs/verification/eframe-native-copy-paste-2026-12-03.png
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+wait 12
+log undone
+hold ControlLeft
+key KeyY
+unhold ControlLeft
+wait 12
+log redone
+hold ControlLeft
+key KeyS
+unhold ControlLeft
+wait 90
+log saved
+save /tmp/eframe-copy-paste-result.rysmo
+pause 100
+exit

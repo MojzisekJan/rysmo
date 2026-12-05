@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Test a numerically better-conditioned atmosphere shell intersection and compare llvmpipe Vulkan/OpenGL output.",
+  "change": "The sky shader now expresses Earth-shell radii in Earth-radius units and factors radius differences instead of subtracting nearly equal squared radii around 4e13 m². This avoids unnecessary precision loss near tangent rays.",
+  "vulkan": {
+    "command": "WGPU_BACKEND=vulkan RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-vulkan cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "result": "passed",
+    "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+    "elapsed_seconds": 42.48,
+    "atmospheric_center_rgb": [119, 153, 185],
+    "image": "eframe-atmospheric-sky-normalized-vulkan-2026-12-03.png",
+    "sha256": "212816fd37ed2d89501bdaed259edc429b4f868a54002778090058cdbacda153"
+  },
+  "opengl": {
+    "command": "WGPU_BACKEND=gl RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-gl cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "result": "passed",
+    "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+    "elapsed_seconds": 58.81,
+    "atmospheric_center_rgb": [81, 116, 154],
+    "image": "eframe-atmospheric-sky-normalized-gl-2026-12-03.png",
+    "sha256": "15c9bc18dee8002b104ed0dfdd674508a4f7ff4f713689f5f31e9f6e847780ee"
+  },
+  "comparison": {
+    "resolution": [192, 192],
+    "mean_absolute_rgb_error_0_255": 1.1349193431712963,
+    "maximum_channel_error": 94,
+    "pixels_with_any_channel_error_over_3": 1630,
+    "center_abs_rgb_difference": [38, 37, 31],
+    "difference_distribution": "All pixels with a channel error over 3 lie between rows 75 and 119 around the horizon; the rest of the sky remains close.",
+    "result": "The normalized intersection math is conditioned better, but this experiment did not materially reduce the visible Vulkan/OpenGL atmosphere difference. Keep the stability change; do not claim cross-backend visual parity."
+  },
+  "limits": [
+    "Both adapters are software-rendered llvmpipe; physical GPU driver parity remains untested.",
+    "The source of the remaining horizon discrepancy likely lies in view-ray integration/precision, but that is not proven by this experiment."
+  ]
+}

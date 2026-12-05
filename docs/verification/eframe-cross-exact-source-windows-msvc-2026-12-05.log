@@ -1,0 +1,6 @@
+    Checking rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+warning: rysmo_eframe@0.1.0: Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool.
+    Checking rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 6.54s

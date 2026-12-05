@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "wasm": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15227121,
+    "sha256": "59de8d2ea3558830291bd986c267874dc5b56d73ecc98a8bd7b762b14f13633e"
+  },
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "bytes": 15070967,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "viewport_css_pixels": [
+      1280,
+      800
+    ]
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "headless": true,
+    "webgl_backend": "Gl",
+    "display_type": "ANGLE_SWIFTSHADER",
+    "requested_renderer": "ANGLE SwiftShader",
+    "webgpu_supported": false
+  },
+  "results": {
+    "status": "completed",
+    "model_open_ms": 818,
+    "first_visible_after_model_install_upper_bound_ms": 3719,
+    "pointer_editor_updates_per_second": 55.64101724849825,
+    "pointer_editor_interval_ms": {
+      "count": 170,
+      "median": 16.80000001192093,
+      "p95": 33,
+      "maximum": 67.90000003576279
+    },
+    "pointer_request_animation_frame_interval_ms": {
+      "count": 172,
+      "median": 16.69999999999891,
+      "p95": 33.29999999999927,
+      "maximum": 316.59999999999945
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": 3245140,
+    "browser_process_rss": "Unavailable (sandbox process namespace reports zero)",
+    "gpu_timer_queries_supported": false,
+    "page_errors": [],
+    "console_errors": [],
+    "console_warnings": [
+      "No available adapters."
+    ]
+  },
+  "evidence": {
+    "raw_telemetry": "eframe-web-72k-runtime-picker-fix-exact-current-2026-12-05.json",
+    "screenshots": [
+      {
+        "path": "eframe-web-72k-runtime-picker-fix-exact-current-2026-12-05-first.png",
+        "sha256": "7504d51a3898d902ee215344a753e794f5d9d3c0db0a6d2f881b853373bca178"
+      },
+      {
+        "path": "eframe-web-72k-runtime-picker-fix-exact-current-2026-12-05-final.png",
+        "sha256": "f95963add382ab4de72105e8dc4bd044686089adf160ad6c352fef4dc38bee88"
+      }
+    ]
+  },
+  "limitations": [
+    "Headless software rendering is not comparable to the Radeon 610M native Vulkan/browser hardware pair.",
+    "This captures the exact current WASM and fixture but uses a native dialog suffix fix that does not alter renderer code.",
+    "Browser process RSS is unavailable; WASM memory is allocated linear-memory capacity, not live object memory.",
+    "The browser reports no WebGPU adapter under this headless software configuration; this run exercises the supported WebGL fallback."
+  ]
+}

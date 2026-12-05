@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "e259c53445addf3be6f02b718b23f2ad22e77d604b6f15260014d9a4bab33645",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "binary": {
+    "path": "/tmp/rysmo-eframe-platform-clean-native-2026-12-05/release/rysmo",
+    "bytes": 44859912,
+    "sha256": "0862a4f9afed1409c3012386e72b1acea0d74e5bd3515c34a8675efb76170a51",
+    "build_report": "eframe-paired-build-comparison-platform-exact-current-2026-12-05.json"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "display": "Isolated Xephyr :97, 1280x800",
+    "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "file_dialog": "GTK via xdg-desktop-portal"
+  },
+  "open_cancel": {
+    "command": "DISPLAY=:97 WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=/tmp/rysmo-current-picker-cancel.txt timeout 90s /tmp/rysmo-eframe-platform-clean-native-2026-12-05/release/rysmo /tmp/rysmo-current-native-roundtrip.rysmo",
+    "input_script_sha256": "6ff0abe9ce442c3e9c5508962fcea40e4def498a07d55d4fd18a82b5508a6ff0",
+    "result": "passed",
+    "dialog_action": "Escape sent to the focused GTK portal dialog on host display :0",
+    "process_exit_code": 0,
+    "post_cancel_state": "The application resumed its input script; the active document remained /tmp/rysmo-current-native-roundtrip.rysmo and was clean."
+  },
+  "open_selection": {
+    "command": "DISPLAY=:97 WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=/tmp/rysmo-current-picker-open.txt timeout 90s /tmp/rysmo-eframe-platform-clean-native-2026-12-05/release/rysmo /tmp/rysmo-current-native-roundtrip.rysmo",
+    "input_script_sha256": "5f2874c1e091f80e6277cb3d9d61ebdf2cc2d45467f8521efd7ec8b438d20b00",
+    "result": "passed",
+    "selection": "Entered the existing fixture's exact /tmp path in the GTK portal location entry and opened it.",
+    "process_exit_code": 0,
+    "application_confirmation": "Opened /tmp/rysmo-current-native-roundtrip.rysmo.",
+    "document_state": "7 faces, 16 edges; clean"
+  },
+  "save_as": {
+    "command": "DISPLAY=:97 WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=/tmp/rysmo-current-picker-save-as.txt timeout 90s /tmp/rysmo-eframe-platform-clean-native-2026-12-05/release/rysmo /tmp/rysmo-current-native-roundtrip.rysmo",
+    "input_script_sha256": "ce7f94ad8bd13d23ebfd07f00f5efc353393bec08f71c3ba9626d9fa390f1d9e",
+    "result": "passed",
+    "process_exit_code": 0,
+    "prefilled_name": {
+      "result": "passed",
+      "saved_path": "$HOME/rysmo-current-native-roundtrip.rysmo",
+      "process_exit_code": 0,
+      "bytes": 1014,
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+      "application_confirmation": "Saved $HOME/rysmo-current-native-roundtrip.rysmo.",
+      "suffix_count": 1
+    },
+    "typed_name": {
+      "result": "passed",
+      "input": "rysmo-current-picker-typed.rysmo",
+      "saved_path": "$HOME/rysmo-current-picker-typed.rysmo",
+      "process_exit_code": 0,
+      "bytes": 1014,
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+      "suffix_count": 1
+    },
+    "location_entry_edge_case": "Entering the full /tmp path including .rysmo in GTK's Ctrl+L location entry saved a file with a repeated .rysmo suffix. The ordinary Save As name field and prefilled filename each saved exactly one suffix. The location-entry behavior remains an observed GTK workflow edge case.",
+    "cleanup": "All uniquely named test outputs were hash-checked and removed."
+  },
+  "scope": "This verifies current Linux GTK Open selection/cancel and ordinary Save As naming. Save As folder navigation, the Ctrl+L full-path suffix edge case, physical Windows/macOS dialogs, and native packaging/runtime on other platforms remain open."
+}

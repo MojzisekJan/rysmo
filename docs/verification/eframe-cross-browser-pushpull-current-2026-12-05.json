@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-05",
+  "wasm": {
+    "sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "bytes": 15218286
+  },
+  "scene": {
+    "units": "metres",
+    "rectangle_dimensions": [2, 1],
+    "push_pull_distance": 1,
+    "final_faces": 6,
+    "final_edges": 12,
+    "final_renderer_triangles": 24
+  },
+  "chromium": {
+    "version": "Chromium 157.0.8103.38",
+    "backend": "SwiftShader WebGL2",
+    "viewport": [1280, 800],
+    "acceptance": "PushPull turns a drawn rectangle into a closed box: 1 passed, 0 failed",
+    "command": "RYSMO_WEBGL_BACKEND=swiftshader RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='PushPull turns a drawn rectangle into a closed box' tests/web/editor.test.mjs",
+    "screenshot": "eframe-chromium-pushpull-current-2026-12-05.png",
+    "screenshot_sha256": "5b50ee9932361271f23e6b1d6067157c083cf9cd35e17558a348cd2f1bf4a3e3"
+  },
+  "firefox": {
+    "version": "Mozilla Firefox 159.0",
+    "backend": "Gl (headless SWGL; see Firefox log)",
+    "viewport": [1280, 800],
+    "workflow": "Metres welcome template, dimensioned Rectangle, Push/Pull, Undo, Redo, Zoom Extents",
+    "result": "passed; one face/four edges after Rectangle, six faces/twelve edges after Push/Pull, Undo restored the rectangle, Redo restored the solid",
+    "report": "eframe-firefox-web-smoke-current-2026-12-05/report.json",
+    "screenshot": "eframe-firefox-web-smoke-current-2026-12-05/firefox-box.png",
+    "screenshot_sha256": "92d051d613157206021317aef341960b43f7f99250452df37fbd7f6b97f4b7b0",
+    "log": "eframe-firefox-web-smoke-current-2026-12-05/firefox.log"
+  },
+  "visual_review": {
+    "result": "Both screenshots visibly show the same six-face box with shaded faces and dark topology edges. This is a qualitative comparison, not pixel parity: the Chromium test has a document tab row while the Firefox welcome-template path does not.",
+    "limitation": "Firefox logs SWGL framebuffer mapping and WebGL depth-texture filtering warnings. This headless smoke does not establish physical-GPU quality or full Firefox editor acceptance."
+  }
+}

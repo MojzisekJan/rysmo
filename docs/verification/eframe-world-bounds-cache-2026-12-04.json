@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "change": "Cache whole-document world bounds by document generation and content revision, avoiding repeated definition_bounds traversal, BTreeSet allocation, and unit conversion on rendered frames.",
+  "cache_regressions": {
+    "tests": [
+      "bounds_are_reused_until_document_version_changes",
+      "an_empty_document_bounds_result_is_cached_too",
+      "showing_hidden_geometry_invalidates_cached_empty_bounds"
+    ],
+    "result": "passed (3/3)"
+  },
+  "web_release_build": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-clean-final-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 327.97,
+      "cargo_profile_seconds": 326,
+      "max_rss_kib": 3375024,
+      "wasm_bytes": 15215512,
+      "wasm_gzip_bytes": 6356201,
+      "distribution_zip_bytes": 7966943,
+      "wasm_sha256": "ea875537061c81e7ca3929b23b49cb25c378b42da841236e7dbaa89ba5bbc995"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-bounds-clean-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 180.05,
+      "max_rss_kib": 3375668,
+      "wasm_bytes": 15215512,
+      "wasm_gzip_bytes": 6356201,
+      "distribution_zip_bytes": 7966943,
+      "wasm_sha256": "ea875537061c81e7ca3929b23b49cb25c378b42da841236e7dbaa89ba5bbc995"
+    }
+  },
+  "comparison_protocol": {
+    "fixture": "72,000 faces / 144,000 edges, 1280x800 CSS viewport",
+    "fixture_sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "browser": "Chromium 157.0.8103.38",
+    "adapter": "AMD Radeon 610M via Mesa radeonsi through ANGLE OpenGL",
+    "profiling": "same scripts/profile-web.mjs raw case and target/web-profile-probe staging pipeline; one before-cache run and two after-cache runs"
+  },
+  "before": {
+    "wasm_sha256": "67118889800eb4e94f4a1cabbed5ac7493e8257566fdc6f6809861648fe9b72e",
+    "pointer_editor_updates_per_second": 26.33559066974459,
+    "pointer_editor_interval_ms": {
+      "count": 182,
+      "median": 57.099999994039536,
+      "p95": 83,
+      "maximum": 108.59999999403954
+    },
+    "pointer_raf_interval_ms": {
+      "count": 189,
+      "median": 33.30000000000109,
+      "p95": 66.8,
+      "maximum": 150
+    },
+    "steady_raf_interval_ms": {
+      "count": 466,
+      "median": 16.700000000000728,
+      "p95": 66.7,
+      "maximum": 3216.5
+    },
+    "visible_model_coloured_pixels": 84747,
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": 4524237,
+    "renderer_backend": "Gl",
+    "page_errors": [],
+    "console_errors": []
+  },
+  "after": {
+    "wasm_sha256": "ea875537061c81e7ca3929b23b49cb25c378b42da841236e7dbaa89ba5bbc995",
+    "pointer_editor_updates_per_second": 56.01120224089332,
+    "pointer_editor_interval_ms": {
+      "count": 168,
+      "median": 16.900000005960464,
+      "p95": 33,
+      "maximum": 83.19999998807907
+    },
+    "pointer_raf_interval_ms": {
+      "count": 171,
+      "median": 16.699999999999818,
+      "p95": 33.30000000000018,
+      "maximum": 216.70000000000073
+    },
+    "steady_raf_interval_ms": {
+      "count": 326,
+      "median": 16.699999999999818,
+      "p95": 33.29999999999998,
+      "maximum": 2616.6
+    },
+    "visible_model_coloured_pixels": 84747,
+    "first_visible_confirmation_upper_bound_ms": 5269.0999999940395,
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": 3918739,
+    "renderer_backend": "Gl",
+    "page_errors": [],
+    "console_errors": [],
+    "screenshot": "eframe-web-72k-bounds-cache-final-2026-12-04.png"
+  },
+  "observed_change": {
+    "final_pointer_editor_update_rate_ratio": 2.1268253650844176,
+    "final_pointer_editor_update_rate_change_percent": 112.68253650844176,
+    "final_pointer_editor_interval_p95_reduction_percent": 60.24096385542168,
+    "observed_after_rate_range_per_second": [
+      56.01120224089332,
+      57.76860815743533
+    ],
+    "visible_model_pixels_unchanged": true
+  },
+  "limitations": [
+    "Each source version was profiled once; background load and run-to-run variance are not quantified.",
+    "Editor update cadence and requestAnimationFrame cadence are host scheduling metrics, not GPU frame-time measurements.",
+    "WASM allocation and JavaScript heap do not represent total browser or GPU memory; process RSS and GPU timestamps were unavailable.",
+    "The build timing is incremental, not a clean build."
+  ],
+  "native_release_build": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-clean-final-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 326.04,
+      "max_rss_kib": 957456,
+      "binary_bytes": 43947248,
+      "binary_sha256": "f29e6b7bc136e87f402e24d998c8d3a555a7e1c10090225049cb6bd525467908"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-bounds-clean-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 115.03,
+      "max_rss_kib": 755592,
+      "binary_bytes": 43947248,
+      "binary_sha256": "f29e6b7bc136e87f402e24d998c8d3a555a7e1c10090225049cb6bd525467908"
+    }
+  },
+  "web_acceptance": {
+    "record": "eframe-web-acceptance-bounds-cache-2026-12-04.json",
+    "tests": 73,
+    "passed": 73,
+    "failed": 0,
+    "wasm_sha256": "ea875537061c81e7ca3929b23b49cb25c378b42da841236e7dbaa89ba5bbc995"
+  },
+  "source_snapshot": "Native and web artifacts use the same current dirty source contents, Cargo.lock, Rust toolchain, hardware and release settings. Clean native/web builds used separate empty target directories. Incremental builds after the test-only bounds-invalidation regression change use separate warmed target directories. Clean and incremental hashes match for both targets.",
+  "build_comparison": {
+    "native_incremental_speedup_over_clean": 2.834391028427367,
+    "web_incremental_speedup_over_clean": 1.82154956956401,
+    "artifact_hashes_match_between_clean_and_incremental": true,
+    "download_artifacts": {
+      "linux_native_binary_bytes": 43947248,
+      "web_distribution_zip_bytes": 7966943,
+      "optimized_wasm_bytes": 15215512,
+      "optimized_wasm_gzip_bytes": 6356201
+    }
+  },
+  "native_eframe_tests": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp",
+    "passed": 66,
+    "failed": 0,
+    "ignored": 2,
+    "filtered": 1
+  },
+  "clippy": {
+    "native_command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo clippy --locked --offline -p rysmo_eframe -p rysmo_renderer --all-targets -- -D warnings",
+    "native_result": "passed",
+    "wasm_command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo clippy --locked --offline -p rysmo_eframe --target wasm32-unknown-unknown --all-targets -- -D warnings",
+    "wasm_result": "passed"
+  },
+  "confirmatory_after_run": {
+    "wasm_sha256": "652071103c2d8d62646bc7b056c1d7e96b813df169b3397bfa7d3a2bbedd66c4",
+    "pointer_editor_updates_per_second": 57.76860815743533,
+    "pointer_editor_interval_ms": {
+      "median": 16.599999994039536,
+      "p95": 19.600000023841858
+    },
+    "visible_model_coloured_pixels": 84747,
+    "note": "Same production cache behavior, before the final test-only source line change."
+  }
+}

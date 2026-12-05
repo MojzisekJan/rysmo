@@ -5,48 +5,40 @@
 //! token, prints it and shows it under Window > MCP server; every request must carry it
 //! in `params._meta["rysmo/token"]`. An MCP client that only speaks stdio connects
 //! through `rysmo-mcp --connect 127.0.0.1:PORT --token TOKEN`, which adds it. The
-//! socket threads check the token and pass lines; the requests run on Bevy's main
-//! thread, between frames, so the agent's edits are ordinary undo steps the user sees at
-//! once.
+//! socket threads check the token and pass lines; the requests run on the editor's main
+//! thread, between frames, so agent edits are ordinary undoable document changes.
 
-use std::sync::Mutex;
-use std::sync::mpsc;
-
-use bevy::prelude::*;
 use rysmo_mcp::{Request, Session};
+use std::sync::{Mutex, mpsc};
 
 use crate::state::App3d;
 
-#[derive(Resource)]
-struct LiveMcp {
+pub struct LiveMcp {
     requests: Mutex<mpsc::Receiver<Request>>,
     /// The protocol revision a legacy client agreed in `initialize`.
     legacy: Option<String>,
 }
 
 /// Where the server listens and the token requests must carry, for the Window menu.
-#[derive(Resource, Clone)]
+#[derive(Clone)]
+
 pub struct McpInfo {
     pub port: u16,
     pub token: String,
 }
 
-/// Starts listening on `127.0.0.1:port` with a fresh token and adds the system that
-/// answers requests. Returns the port and the token.
-pub fn start(app: &mut App, port: u16) -> std::io::Result<McpInfo> {
+/// Starts listening on `127.0.0.1:port` with a fresh token.
+pub fn listen(port: u16) -> std::io::Result<(McpInfo, LiveMcp)> {
     let token = rysmo_mcp::new_token();
     let (port, rx) = rysmo_mcp::listen(port, token.clone())?;
     let info = McpInfo { port, token };
-    app.insert_resource(LiveMcp { requests: Mutex::new(rx), legacy: None })
-        .insert_resource(info.clone())
-        .add_systems(Update, serve);
-    Ok(info)
+    Ok((info, LiveMcp { requests: Mutex::new(rx), legacy: None }))
 }
 
-fn serve(mut app: ResMut<App3d>, mut live: ResMut<LiveMcp>) {
+pub fn poll(app: &mut App3d, live: &mut LiveMcp) {
     // MCP file writes are synchronous. Keep them behind already queued desktop
     // saves so an older worker snapshot cannot overwrite a newer MCP save.
-    if crate::native_files::saving(&app) {
+    if crate::native_files::saving(app) {
         return;
     }
     let pending: Vec<Request> = live.requests.lock().map(|rx| rx.try_iter().collect()).unwrap_or_default();
@@ -90,15 +82,13 @@ mod tests {
                 reply,
             ))
             .unwrap();
-        let mut app = App::new();
-        app.insert_resource(state).insert_resource(LiveMcp { requests: Mutex::new(requests), legacy: None });
-        app.add_systems(Update, serve);
-        app.update();
+        let mut live = LiveMcp { requests: Mutex::new(requests), legacy: None };
+        poll(&mut state, &mut live);
         assert!(matches!(response.try_recv(), Err(mpsc::TryRecvError::Empty)));
-        app.add_systems(Update, crate::native_files::poll.before(serve));
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
-            app.update();
+            crate::native_files::poll_app(&mut state);
+            poll(&mut state, &mut live);
             if let Ok(Some(reply)) = response.try_recv() {
                 let reply: serde_json::Value = serde_json::from_str(&reply).unwrap();
                 assert_ne!(reply["result"]["isError"], true);
@@ -109,7 +99,7 @@ mod tests {
         }
         let saved = rysmo_io::load(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(saved.root.mesh.edge_count(), 1);
-        assert!(!app.world().resource::<App3d>().editor.is_dirty());
+        assert!(!state.editor.is_dirty());
         std::fs::remove_dir_all(directory).unwrap();
     }
 }

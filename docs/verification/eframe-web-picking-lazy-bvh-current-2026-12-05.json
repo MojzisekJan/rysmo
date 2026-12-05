@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+    "method": "scripts/hash-eframe-build-inputs.py: SHA-256 over sorted relative paths and file bytes, separated by NUL bytes"
+  },
+  "web_build": {
+    "command": "scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 397,
+    "wasm_bytes": 15218671,
+    "wasm_gzip_bytes": 6356742,
+    "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+    "zip_bytes": 7968517,
+    "zip_sha256": "20421dc443e681bf08d820b0423c4f8dbfde40d6f6f9178ca43616d164c9e9ea"
+  },
+  "browser_acceptance": {
+    "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/home/jan/src/rysmo/docs/verification/eframe-web-picking-lazy-bvh-current-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Line inference snaps clicks near existing endpoints|Viewport face selection targets Delete and is undoable|PushPull turns a drawn rectangle into a closed box' tests/web/editor.test.mjs",
+    "requested_webgl_backend": "angle-gl",
+    "result": {"tests": 3, "passed": 3, "failed": 0, "skipped": 0, "duration_ms": 12432},
+    "scenarios": [
+      "Line inference snaps clicks near existing endpoints",
+      "Viewport face selection targets Delete and is undoable",
+      "PushPull turns a drawn rectangle into a closed box"
+    ],
+    "page_errors": 0,
+    "console_errors": 0,
+    "screenshots": [
+      {
+        "path": "eframe-web-picking-lazy-bvh-current-2026-12-05/Line-inference-snaps-clicks-near-existing-endpoints.png",
+        "sha256": "a133c47e1d08084c4932bb727b7eed00317e329fc81d7cbdc9fc135a6f907464"
+      },
+      {
+        "path": "eframe-web-picking-lazy-bvh-current-2026-12-05/Viewport-face-selection-targets-Delete-and-is-undoable.png",
+        "sha256": "b72c444a29fbcd27bb8e80a27ee7e3aeaa4fcbb62524fdb415f2410a93701aed"
+      },
+      {
+        "path": "eframe-web-picking-lazy-bvh-current-2026-12-05/PushPull-turns-a-drawn-rectangle-into-a-closed-box.png",
+        "sha256": "f440dc2dbdc6f21bc5583c4b10dea98be5ffad0205dc20e078481c847b0e6430"
+      }
+    ]
+  },
+  "package_verification": "eframe-web-package-picking-lazy-bvh-current-2026-12-05.json",
+  "limitations": [
+    "This is targeted browser acceptance for picking and geometry workflows, not a rerun of the full 84-scenario suite after the source change.",
+    "The browser launch requested angle-gl; this run report did not collect the actual GL renderer string.",
+    "The release artifact was rebuilt from a dirty working tree; the complete input snapshot hash above identifies it."
+  ]
+}

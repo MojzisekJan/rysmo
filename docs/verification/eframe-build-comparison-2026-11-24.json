@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-24",
+  "status": "Preliminary build and payload comparison; not parity acceptance",
+  "source": {
+    "branch": "codex/eframe-prototype",
+    "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+    "working_tree_dirty": true,
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "host": "x86_64-unknown-linux-gnu; Linux 7.0.0-42-generic; AMD Ryzen 5 40 with Radeon Graphics; 8 logical CPUs; 13 GiB RAM",
+    "offline": true
+  },
+  "method": {
+    "native_profile": "release (workspace thin LTO)",
+    "native_parallel_jobs": 4,
+    "native_clean_targets": [
+      "/tmp/rysmo-bevy-native-target",
+      "/tmp/rysmo-eframe-native-target"
+    ],
+    "web_profile": "web-release (opt-level z, fat LTO, one codegen unit)",
+    "web_parallel_jobs": 1,
+    "web_optimization": "Bevy Trunk wasm-opt -Oz; eframe wasm-bindgen followed by the same cached wasm-opt -Oz",
+    "web_clean_targets": [
+      "/tmp/rysmo-bevy-web-target",
+      "/tmp/rysmo-eframe-web-target"
+    ],
+    "incremental_trigger": "Touched crates/rysmo_app/src/ui.rs without changing its contents, then reran each build against its retained target directory.",
+    "rss_note": "Maximum RSS values are GNU time reports for the waited command; they do not measure aggregate concurrent rustc subprocess memory or runtime memory."
+  },
+  "native": {
+    "bevy": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-native-target cargo build --locked --offline --release -j 4 -p rysmo_app --features bevy-host --bin rysmo",
+      "clean_wall_seconds": 862.94,
+      "clean_command_max_rss_bytes": 1680900096,
+      "binary": "target/release/rysmo",
+      "binary_bytes": 182190392,
+      "source_rebuild_wall_seconds": 461.1,
+      "source_rebuild_command_max_rss_bytes": 1536122880
+    },
+    "eframe": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo build --locked --offline --release -j 4 -p rysmo_eframe --example rysmo-eframe",
+      "clean_wall_seconds": 322.46,
+      "clean_command_max_rss_bytes": 999440384,
+      "binary": "target/release/examples/rysmo-eframe",
+      "binary_bytes": 43021016,
+      "source_rebuild_wall_seconds": 139.8,
+      "source_rebuild_command_max_rss_bytes": 696561664
+    }
+  },
+  "web": {
+    "bevy": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-web-target CARGO_BUILD_JOBS=1 RYSMO_WEB_OFFLINE=true ./scripts/build-web.sh",
+      "clean_wall_seconds": 1485.16,
+      "clean_rust_wasm_seconds": 1128,
+      "clean_command_max_rss_bytes": 8970772480,
+      "source_rebuild_wall_seconds": 432.28,
+      "source_rebuild_rust_wasm_seconds": 312,
+      "source_rebuild_command_max_rss_bytes": 8990212096,
+      "wasm_bytes": 30317533,
+      "wasm_gzip_bytes": 10828665,
+      "runtime_asset_files": 21,
+      "runtime_asset_bytes": 37305113,
+      "runtime_asset_gzip_bytes": 12595877,
+      "download_accounting": "Runtime assets are listed in crates/rysmo_app/dist/build-info.json; source.tar.gz is excluded. Gzip size is the sum of per-file gzip -9 equivalents. The distributable ZIP additionally includes source and is not compared with eframe's runtime-only ZIP."
+    },
+    "eframe": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target CARGO_BUILD_JOBS=1 ./scripts/build-eframe-web.sh web-release",
+      "clean_wall_seconds": 566.49,
+      "clean_rust_wasm_seconds": 484,
+      "clean_command_max_rss_bytes": 3449786368,
+      "source_rebuild_wall_seconds": 210.42,
+      "source_rebuild_rust_wasm_seconds": 130,
+      "source_rebuild_command_max_rss_bytes": 3448795136,
+      "wasm_bytes": 15181686,
+      "wasm_gzip_bytes": 6344159,
+      "runtime_asset_files": 12,
+      "runtime_asset_bytes": 22028801,
+      "runtime_asset_gzip_bytes": 7951177,
+      "runtime_zip_bytes": 7952447
+    }
+  },
+  "derived_eframe_reductions_percent": {
+    "native_binary": 76.4,
+    "native_clean_build_wall_time": 62.6,
+    "native_source_rebuild_wall_time": 69.8,
+    "web_wasm_raw": 49.9,
+    "web_wasm_gzip": 41.4,
+    "web_runtime_payload_raw": 40.9,
+    "web_runtime_payload_gzip": 36.9,
+    "web_clean_build_wall_time": 61.9,
+    "web_source_rebuild_wall_time": 51.4
+  },
+  "not_measured": [
+    "Steady-state and interaction frame-time distributions on the same GPU and scene",
+    "Runtime idle CPU/GPU and resident memory",
+    "Cold launch and first-usable-frame latency",
+    "Large-project open, save and editing latency",
+    "Equivalent Bevy/eframe screenshots for lighting, materials, transparency, sections, shadows, annotations and UI",
+    "Native GUI workflow replay: no accessible display server is available in this environment"
+  ],
+  "interpretation": "The eframe build is materially smaller and faster under the recorded conditions. This is not a like-for-like product acceptance result: the eframe migration still lacks documented feature and rendering parity, and runtime performance has not been compared."
+}

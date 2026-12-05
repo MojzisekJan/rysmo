@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15218671,
+    "sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40"
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "requested_backend": "ANGLE OpenGL",
+    "actual_adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "actual_adapter_evidence": "eframe-webgl-adapter-lazy-bvh-current-2026-12-05.json"
+  },
+  "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/tmp/rysmo-eframe-touch-current-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern='First touch activates and remembers the tablet workspace|second touch on tablet UI cancels viewport pinch navigation' tests/web/editor.test.mjs",
+  "result": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 12909.626246,
+    "exit_code": 0
+  },
+  "scenarios": [
+    {
+      "name": "First touch activates and remembers the tablet workspace",
+      "result": "passed",
+      "screenshot": "eframe-web-touch-first-lazy-bvh-current-2026-12-05.png",
+      "checks": [
+        "First touch enables the tablet layout before interaction.",
+        "The touch-layout preference is persisted and restored."
+      ]
+    },
+    {
+      "name": "second touch on tablet UI cancels viewport pinch navigation",
+      "result": "passed",
+      "screenshot": "eframe-web-touch-ui-cancel-lazy-bvh-current-2026-12-05.png",
+      "checks": [
+        "An active touch orbit starts in the viewport.",
+        "A second touch on the tablet header cancels the gesture.",
+        "Moving the UI touch does not change camera yaw or distance."
+      ]
+    }
+  ],
+  "test_harness_sha256": "13c86e43056fe237bae0f8b4522189af4685c6dd83ac9f3375f61341b216a287",
+  "limitations": [
+    "Chromium CDP touch injection is emulation; physical Android and iPad touch, pen input and browser OS behavior remain unverified.",
+    "The browser process used the physical Radeon adapter, but this test validates touch interaction rather than rendering performance."
+  ]
+}

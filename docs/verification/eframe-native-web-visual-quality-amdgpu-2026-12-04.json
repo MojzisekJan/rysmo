@@ -1,0 +1,73 @@
+{
+  "method": "Pillow RGB per-pixel comparison; no registration, resampling, or colour correction",
+  "dimensions": [
+    1280,
+    800
+  ],
+  "renderers": {
+    "native": {
+      "backend": "Vulkan",
+      "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)"
+    },
+    "web": {
+      "backend": "WebGL2 / ANGLE OpenGL",
+      "adapter": "AMD Radeon 610M (radeonsi raphael_mendocino ACO)"
+    }
+  },
+  "inputs": {
+    "native": {
+      "path": "docs/verification/eframe-native-72k-amdgpu-current-2026-12-04.png",
+      "sha256": "49107fd6a8c3cf99f155307d9a9137d7b8521fa138ebd7233df3941b5833fa20"
+    },
+    "web": {
+      "path": "docs/verification/eframe-web-72k-geometry-counts-final-2026-12-04.png",
+      "sha256": "81dc11da5e1243ac7db8582356bdf92d41aaa468aa073d898b496d3b859aa37c"
+    }
+  },
+  "regions": {
+    "whole": {
+      "pixels": 1024000,
+      "mean_absolute_channel_error": 7.338529,
+      "exact_pixel_fraction": 0.940985,
+      "pixel_fraction_with_all_channels_within_8": 0.947726
+    },
+    "toolbar": {
+      "pixels": 120320,
+      "mean_absolute_channel_error": 0.002748,
+      "exact_pixel_fraction": 0.992778,
+      "pixel_fraction_with_all_channels_within_8": 1.0
+    },
+    "viewport": {
+      "pixels": 789210,
+      "mean_absolute_channel_error": 7.530554,
+      "exact_pixel_fraction": 0.939023,
+      "pixel_fraction_with_all_channels_within_8": 0.945662
+    },
+    "scene_core": {
+      "pixels": 234000,
+      "mean_absolute_channel_error": 0.679289,
+      "exact_pixel_fraction": 0.972658,
+      "pixel_fraction_with_all_channels_within_8": 0.993372
+    },
+    "status": {
+      "pixels": 51200,
+      "mean_absolute_channel_error": 30.682715,
+      "exact_pixel_fraction": 0.785859,
+      "pixel_fraction_with_all_channels_within_8": 0.79209
+    }
+  },
+  "magenta_model_silhouette": {
+    "region": "viewport",
+    "mask": "R > 1.35*G and B > 1.25*G and R > 60",
+    "native_surface_pixels": 84193,
+    "web_surface_pixels": 82833,
+    "intersection_pixels": 82822,
+    "intersection_over_union": 0.983587
+  },
+  "limitations": [
+    "The web capture includes a browser performance overlay and restore notification; the native status bar differs, so whole-image error is not a pure renderer comparison.",
+    "The scene-core rectangle avoids the diagnostic overlay, but the metric remains sensitive to cursor and inference-tooltip pixels.",
+    "The magenta silhouette metric compares thresholded occupancy only; it does not assess shading, text, or input behavior.",
+    "The captures use different graphics APIs/backends, even when they share the same physical GPU."
+  ]
+}

@@ -1,0 +1,5 @@
+wait 60
+log cli-startup
+shot /tmp/rysmo-native-cli-startup-current-2026-12-05.png
+wait 10
+exit

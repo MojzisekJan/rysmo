@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "build": {
+    "profile": "web-release",
+    "wasm_bytes": 15200936,
+    "wasm_gzip_bytes": 6352484,
+    "runtime_asset_bytes": 22053970,
+    "runtime_asset_gzip_bytes": 7961735,
+    "zip_bytes": 7963101,
+    "wasm_sha256": "18eee462961e7c8c9b66e834c02f14421cc845d740be3dbebe3e1cb576da44f4",
+    "clean_build_elapsed_seconds": 548,
+    "report": "target/eframe-web/build-report.json"
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "backend": "SwiftShader WebGL2",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ]
+  },
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+  "working_directory": "tests/web",
+  "elapsed_seconds": 163.465,
+  "result": "passed",
+  "test_count": 14,
+  "browser_page_errors": [],
+  "tests": [
+    {
+      "name": "demo boots and saves a valid model",
+      "result": "passed",
+      "elapsed_seconds": 2.02,
+      "checks": [
+        "Canvas initialized at 1280×800",
+        "File > Save As emitted a .rysmo download",
+        "Captured Save As Blob parsed as a Rysmo document containing faces"
+      ]
+    },
+    {
+      "name": "open draw undo redo save and reopen preserve actual geometry",
+      "result": "passed",
+      "elapsed_seconds": 2.85,
+      "checks": [
+        "Opened an empty .rysmo document through the HTML file chooser",
+        "Drew a 2×1 rectangle and checked its one face, four edges, four vertices and edge lengths",
+        "Undo and redo restored the expected dirty/clean states",
+        "Save As output reopened through the file chooser and preserved vertices, edges and faces"
+      ]
+    },
+    {
+      "name": "viewport orbit and zoom are saved and restored with the document",
+      "result": "passed",
+      "elapsed_seconds": 3.04,
+      "checks": [
+        "Middle-button drag orbited the eframe browser viewport",
+        "Mouse wheel changed the camera distance",
+        "Save As persisted the changed camera in the Rysmo document",
+        "Reopening the saved file restored the identical camera values"
+      ]
+    },
+    {
+      "name": "copy and paste duplicate geometry and remain undoable",
+      "result": "passed",
+      "elapsed_seconds": 2.86,
+      "checks": [
+        "Selected the rectangle with Ctrl+A and copied it with Ctrl+C",
+        "Placed the Ctrl+V preview as a second rectangle",
+        "Save As contained two faces, eight edges and eight vertices",
+        "Ctrl+Z restored one face and four edges"
+      ]
+    },
+    {
+      "name": "canceling the beforeunload warning keeps a dirty model open",
+      "result": "passed",
+      "elapsed_seconds": 2.54,
+      "checks": [
+        "Created an unsaved line and initiated navigation away",
+        "Observed a beforeunload dialog and dismissed it",
+        "Confirmed navigation was canceled, the model remained dirty, and Save As retained its edge"
+      ]
+    },
+    {
+      "name": "OBJ import worker opens a new document with geometry",
+      "result": "passed",
+      "elapsed_seconds": 3.23,
+      "checks": [
+        "Selected a triangle OBJ through File > Import using the browser file chooser",
+        "Worker parsed the OBJ and displayed an import preview with one occurrence and one face",
+        "Opened the import as a new document and saved it as .rysmo",
+        "Saved document contained exactly three vertices, three edges and one face"
+      ]
+    },
+    {
+      "name": "OBJ import can be placed into the current document and undone",
+      "result": "passed",
+      "elapsed_seconds": 3.71,
+      "checks": [
+        "Imported an OBJ triangle into the existing demo model through the web worker",
+        "Placement added one component definition and one instance, with three vertices, edges and one face",
+        "Ctrl+Z restored the prior geometry and removed the imported definition and instance"
+      ]
+    },
+    {
+      "name": "OBJ export downloads geometry that the browser importer can reopen",
+      "result": "passed",
+      "elapsed_seconds": 3.9,
+      "checks": [
+        "File > Export > Wavefront OBJ downloaded OBJ and MTL companions",
+        "OBJ contained vertices and face records and MTL contained material records",
+        "Imported the exported OBJ through the browser worker and placed it into the active model",
+        "Saved document contained additional vertices, edges, faces, a definition and an instance"
+      ]
+    },
+    {
+      "name": "glTF export downloads a valid binary glTF document",
+      "result": "passed",
+      "elapsed_seconds": 2.21,
+      "checks": [
+        "Command search exported Untitled.glb",
+        "Validated GLB magic, version 2, declared total size and JSON chunk",
+        "Parsed glTF metadata and confirmed at least one exported mesh"
+      ]
+    },
+    {
+      "name": "drawing export downloads vector SVG and PDF files",
+      "result": "passed",
+      "elapsed_seconds": 2.81,
+      "checks": [
+        "File > Export drawing opened the drawing setup dialog",
+        "SVG download contained a valid SVG root and vector path elements",
+        "PDF download began with a PDF 1.x header and contained a page object"
+      ]
+    },
+    {
+      "name": "drawing sheets export all PDF pages and selected SVG",
+      "result": "passed",
+      "elapsed_seconds": 3.77,
+      "checks": [
+        "Opened a saved document with two valid paper-space sheet layouts",
+        "Export all sheets PDF downloaded a PDF 1.x document with exactly two pages",
+        "Export selected SVG downloaded the named sheet with vector path elements"
+      ]
+    },
+    {
+      "name": "dirty tab close can be canceled or discarded",
+      "result": "passed",
+      "elapsed_seconds": 3.27,
+      "checks": [
+        "Closed a dirty active document tab and observed the in-app Save changes dialog",
+        "Cancel kept the same document active and dirty",
+        "A second close followed by Don't Save removed the tab and restored the prior document"
+      ]
+    },
+    {
+      "name": "dirty document survives reload through IndexedDB recovery",
+      "result": "passed",
+      "elapsed_seconds": 63.26,
+      "elapsed_explanation": "The default browser recovery interval is one minute; the test waits for IndexedDB to confirm both the active document and workspace snapshot before reloading.",
+      "checks": [
+        "Drew one edge and waited for the active document and recovery snapshot to commit",
+        "Reloaded the page and confirmed the dirty model was restored",
+        "Captured and parsed the recovered document through Save As"
+      ]
+    },
+    {
+      "name": "browser diagnostics expose live frames, WASM memory and a profile download",
+      "result": "passed",
+      "elapsed_seconds": 7.775,
+      "checks": [
+        "Opened an empty document through the HTML file chooser",
+        "Confirmed browser frame cadence, eframe canvas size and allocated WASM memory in ?diagnostics",
+        "Downloaded and parsed the profiling JSON with model-installed and editor-update milestones"
+      ]
+    }
+  ],
+  "test_harness_change": "Playwright tests capture the exact Blob passed to URL.createObjectURL while asserting successful downloads. The .rysmo open helper selects fixture files deterministically; import tests wait for asynchronous previews and scroll the dialog to expose its actions.",
+  "limits": [
+    "File System Access API was disabled to exercise the HTML file-input and download fallback; native picker and write-in-place remain unverified.",
+    "The browser beforeunload guard passed; native OS close-event delivery and its desktop modal remain unverified.",
+    "Uses SwiftShader software WebGL2 for acceptance tests, not a hardware GPU or native desktop rendering path.",
+    "Covers fourteen core web scenarios, not full feature parity or all import/export formats."
+  ],
+  "runtime_profile": {
+    "case": "flat",
+    "model_instances": 1200,
+    "model_faces": 7200,
+    "result": "completed",
+    "first_visible_after_model_install_ms": 1298.3,
+    "wasm_allocated_capacity_mib_after_edit": 98.9,
+    "javascript_heap_mib": 3.6,
+    "pointer_phase_editor_updates_per_second": 30.9,
+    "pointer_phase_editor_update_interval_p95_ms": 51.3,
+    "browser_animation_frame_interval_p95_ms": 50.0,
+    "editing_cadence_per_second": 13.8,
+    "editing_interval_p95_ms": 262.1,
+    "verified_move_edits": 4,
+    "verified_undo_depth": 4,
+    "gpu_timer_queries": "unavailable",
+    "browser_process_rss": "unavailable: Flatpak PID namespace returned zero for Chromium process RSS",
+    "browser": "Chromium 157 on AMD Radeon 610M through ANGLE OpenGL 4.6",
+    "wasm_sha256": "18eee462961e7c8c9b66e834c02f14421cc845d740be3dbebe3e1cb576da44f4"
+  }
+}

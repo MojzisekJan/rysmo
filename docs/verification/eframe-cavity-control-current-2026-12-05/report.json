@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "source_application_snapshot_sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+  "fixture": "Same recessed-top box, camera, materials, face style (Shaded), renderer settings and native software adapter; only Style.cavity differs.",
+  "adapter": {
+    "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device_type": "Cpu",
+    "backend": "Vulkan",
+    "driver": "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)"
+  },
+  "capture_command": "RYSMO_EFRAME_VIEWPORT_DOCUMENT=/absolute/path/to/fixture.rysmo RYSMO_EFRAME_VIEWPORT_FACE_STYLE=shaded RYSMO_EFRAME_VIEWPORT_CAPTURE=/absolute/path/output.png cargo test -p rysmo_eframe --lib gpu_capture_shared_demo_viewport -- --ignored --exact viewport_capture::gpu_capture_shared_demo_viewport --nocapture",
+  "capture_test": "Both images were captured by the same current test binary; each run passed one ignored GPU capture test.",
+  "setting_path": "File > Settings > Appearance > Image quality > Cavity shading",
+  "pixel_comparison": {
+    "size": [
+      1280,
+      720
+    ],
+    "changed_pixels_gt_2": 979,
+    "total_pixels": 921600,
+    "maximum_channel_delta": 39,
+    "mean_absolute_channel_delta": 0.014466507523148148,
+    "no_resampling_or_color_correction": true
+  },
+  "screenshots": [
+    {
+      "state": "off",
+      "path": "shaded-cavity-off.png",
+      "sha256": "88b942f64163734f77aadeb23505f9a9c0b756cd63d35616e4b22c8f70859e25"
+    },
+    {
+      "state": "on",
+      "path": "shaded-cavity-on.png",
+      "sha256": "4d6ad94b07e65f10f00d92554f4bfc8d1842c6e1afbe0cb532a2555eee53aa62"
+    }
+  ],
+  "scope_limit": "The optimized WebAssembly builds successfully, but the web UI was not launched in a browser in this environment. Native renderer capture verifies visual effect; browser visual confirmation is outstanding.",
+  "builds": {
+    "native": {
+      "command": "/usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe",
+      "cache_state": "Incremental from existing release artifacts; not a clean build.",
+      "elapsed_seconds": 156.72,
+      "max_rss_kib": 891956,
+      "bytes": 44872352,
+      "sha256": "bfc34b7dd1cf8691651822ea0cf691debc7352f14502c7eacd4c85b1beb9209a"
+    },
+    "web": {
+      "command": "/usr/bin/time -v ./scripts/build-eframe-web.sh web-release",
+      "cache_state": "Incremental from existing web-release artifacts; includes wasm-bindgen, wasm-opt -Oz and ZIP packaging; not a clean build.",
+      "elapsed_seconds": 227.53,
+      "max_rss_kib": 3381032,
+      "wasm_bytes": 15219353,
+      "wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7",
+      "wasm_gzip_bytes": 6357018,
+      "runtime_asset_bytes": 22081967,
+      "runtime_asset_gzip_bytes": 7967616,
+      "zip_bytes": 7968982,
+      "zip_sha256": "99d2a68beed60a0d8993b0aa25def57cab19909cb616eb9d4e0b5a46ab6092ba"
+    }
+  },
+  "size_delta_vs_previous_d1833caf_snapshot": {
+    "native_bytes": 8112,
+    "web_wasm_bytes": 682,
+    "web_zip_bytes": 465,
+    "note": "Earlier paired native/web build comparison used runtime source snapshot d1833caf; this incremental update adds the opt-in cavity setting and help/UI text. Clean same-snapshot paired build timings still need refreshing."
+  }
+}

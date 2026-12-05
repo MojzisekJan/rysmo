@@ -37,9 +37,6 @@ The demo scene's sky (`crates/rysmo_io/examples/assets/sky/`) is "Autumn Field
 (Pure Sky)" (https://polyhaven.com/a/autumn_field_puresky) by Sergej Majboroda with sky
 edits by Jarod Guest, from Poly Haven, dedicated to the public domain under CC0 1.0.
 
-`vendor/bevy_pbr` is bevy_pbr 0.20.0 (MIT OR Apache-2.0, licence files included) with
-the change described in `vendor/README.md`.
-
 SKP interchange uses [Skpwright 0.6.1](https://github.com/hew3d/skpwright),
 by Kurt Granroth, under GPL-3.0-only. Its license is included in
 [docs/licenses/skpwright-GPL-3.0.txt](docs/licenses/skpwright-GPL-3.0.txt).
@@ -49,3 +46,10 @@ links and checksums in `crates/rysmo_io/tests/fixtures/skp/README.md`.
 FBX export uses [fbxcel 0.9.0](https://github.com/lo48576/fbxcel), copyright
 (C) 2018-2019 YOSHIOKA Takuma, under its MIT license option. The license is included
 in [docs/licenses/fbxcel-MIT.txt](docs/licenses/fbxcel-MIT.txt).
+
+## Extracted renderer experiment
+
+`crates/rysmo_renderer` contains a renderer snapshot adapted from Heron Brush.
+Its source provenance, author notices and LUT attribution are recorded in that
+package’s SOURCE.json, NOTICE.md and assets/README.md. The source project is not
+required to build or run this package.

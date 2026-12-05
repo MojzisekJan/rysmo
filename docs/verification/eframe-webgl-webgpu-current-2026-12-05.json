@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05",
+  "source_input_snapshot_sha256": "e074eb4c770b57cc9490d65aa832f9dfc27ead8ec68e7bc4b3906cc3d8805da7",
+  "fixture": {
+    "faces": 72000,
+    "edges": 144000,
+    "viewport_px": [
+      1280,
+      800
+    ],
+    "adapter": "AMD Radeon 610M / RADV 26.2.7"
+  },
+  "profiles": {
+    "webgpu": {
+      "status": "completed",
+      "renderer_backend": "BrowserWebGpu",
+      "model_coloured_pixels": 84741,
+      "editor_updates_per_second": 57.96362941538965,
+      "editor_update_p95_ms": 21.399999976158142,
+      "browser_raf_p95_ms": 16.800000000000182,
+      "wasm_linear_memory_bytes": 409141248,
+      "javascript_heap_bytes": 4368325,
+      "page_errors": 0,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "chromium_args": [
+        "--no-sandbox",
+        "--enable-precise-memory-info",
+        "--enable-gpu",
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan",
+        "--use-angle=vulkan"
+      ]
+    },
+    "webgl": {
+      "status": "completed",
+      "renderer_backend": "Gl",
+      "model_coloured_pixels": 84747,
+      "editor_updates_per_second": 57.93964090178616,
+      "editor_update_p95_ms": 21.099999964237213,
+      "browser_raf_p95_ms": 16.799999999999272,
+      "wasm_linear_memory_bytes": 415170560,
+      "javascript_heap_bytes": 4453990,
+      "page_errors": 0,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "chromium_args": [
+        "--no-sandbox",
+        "--enable-precise-memory-info",
+        "--enable-gpu",
+        "--use-angle=gl"
+      ]
+    }
+  },
+  "viewport_comparison": "eframe-webgl-webgpu-viewport-compare-current-2026-12-05.json",
+  "method": "Single manual raw-scene run per backend; screenshot excludes the browser diagnostics corner by cropping to 940x690. WebGL and WebGPU use the same local build, camera and fixture. Timings are browser editor-update cadence and requestAnimationFrame cadence, not GPU execution time. WASM and JS memory exclude GPU memory."
+}

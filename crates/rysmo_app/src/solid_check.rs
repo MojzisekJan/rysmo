@@ -1,6 +1,5 @@
 //! Per-mesh diagnostics across a bounded component hierarchy, with explicit repairs.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::DMat4;
 use rysmo_model::{
     Command, DefinitionId, Element, InstanceId,

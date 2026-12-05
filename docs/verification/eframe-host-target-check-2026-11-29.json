@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo check --locked --offline -p rysmo_eframe --example rysmo-eframe",
+    "result": "passed",
+    "elapsed_seconds": 6.0
+  },
+  "web": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-wasm-target cargo check --locked --offline --target wasm32-unknown-unknown -p rysmo_eframe_web -p rysmo_worker",
+    "result": "passed",
+    "elapsed_seconds": 150,
+    "targets": ["wasm32-unknown-unknown"],
+    "includes": ["eframe web app", "shared editor", "renderer", "worker"]
+  },
+  "eframe_host_unit_tests": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --lib",
+    "result": "passed",
+    "passed": 39,
+    "failed": 0,
+    "ignored": 0,
+    "scope": "Renderer adapter, projection, editor host interaction, touch layout, overlay caching and input-script unit tests; not a full workflow parity suite."
+  },
+  "dependency_boundary": {
+    "command": "cargo tree --locked --offline -p rysmo_eframe --edges normal",
+    "bevy_in_normal_dependency_graph": false,
+    "renderer_runtime_dependencies": ["bytemuck", "half", "web-time", "wgpu"]
+  },
+    "scope": "Compile-time target checks and recorded release/browser validations; not complete interactive acceptance of every tool or native OS window event.",
+  "latest_primary_eframe_validation": {
+    "date": "2026-11-29",
+    "working_tree": "dirty eframe-primary migration worktree; production source revision 559841f63a3566b2395010e3c5ff932e681f9cb2 plus local edits",
+    "native_release": {
+      "command": "cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "target_dir": "/tmp/rysmo-eframe-native-target",
+      "result": "passed"
+    },
+    "eframe_host_tests": {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib",
+      "target_dir": "/tmp/rysmo-eframe-native-target",
+      "result": "passed",
+      "passed": 48,
+      "failed": 0,
+      "ignored": 2
+    },
+    "shared_app_tests_without_bevy": {
+      "command": "cargo test --locked --offline -p rysmo_app --lib --no-default-features",
+      "target_dir": "/tmp/rysmo-eframe-native-target",
+      "result": "passed",
+      "passed": 216,
+      "failed": 0,
+      "ignored": 3
+    },
+    "current_production_web_smoke": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target CARGO_BUILD_JOBS=1 ./scripts/build-eframe-web.sh web-release",
+      "result": "passed; Chromium rendered the demo at 1280x720; Rectangle activation and Ctrl+Z/Ctrl+Shift+Z undo/redo were visually verified",
+      "bundle_sha256": "3b13ce6041242e22d080fd7e8f0744a64ab25ff9a878a7018adf8cebc16b8109"
+    },
+    "native_renderer_capture": {
+      "command": "RYSMO_EFRAME_VIEWPORT_CAPTURE=/tmp/rysmo-eframe-final-viewport.png cargo test --locked --offline -p rysmo_eframe --lib viewport_capture::gpu_capture_shared_demo_viewport -- --ignored --exact --nocapture --test-threads=1",
+      "result": "passed; rendered the shared demo viewport at 1280x720 on llvmpipe Vulkan",
+      "scope": "Standalone renderer viewport capture, without native eframe window chrome; software GPU only."
+    },
+    "cross_target_checks": [
+      {
+        "target": "aarch64-linux-android",
+        "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+        "result": "passed"
+      },
+      {
+        "target": "aarch64-linux-android",
+        "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_PLATFORM_VERSION=35 ANDROID_BUILD_TOOLS_VERSION=35.0.0 ./scripts/build-android-apk.sh",
+        "result": "passed",
+        "apk": "target/android-apk/rysmo-debug.apk",
+        "apk_bytes": 13267483,
+        "apk_sha256": "acc58859c0aca2f4e68e3a063a98b875cc9a172ab13176e06e4d1b86884fa424",
+        "signing": "apksigner verified v2 and v3 signatures",
+        "alignment": "zipalign -c -p 4 passed",
+        "manifest": "cz.rysmo.editor; min SDK 26; target SDK 35; android.app.NativeActivity; loads librysmo_eframe_android.so",
+        "native_library": {
+          "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+          "bytes": 35367400,
+          "elf_type": "AArch64 shared object (DYN)",
+          "entrypoints": ["GLOBAL DEFAULT android_main", "GLOBAL DEFAULT ANativeActivity_onCreate"]
+        },
+        "limitations": "APK packaging and signatures are verified; adb could not start its local daemon under the restricted environment, so install and device launch were not tested."
+      },
+      {
+        "target": "x86_64-pc-windows-gnu",
+        "command": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+        "target_dir": "/tmp/rysmo-eframe-target-checks",
+        "result": "passed"
+      },
+      {
+        "target": "aarch64-apple-darwin",
+        "command": "cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+        "target_dir": "/tmp/rysmo-eframe-target-checks",
+        "result": "passed"
+      },
+      {
+        "target": "aarch64-apple-ios",
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-target-checks cargo check --offline --target aarch64-apple-ios -p rysmo_mobile",
+        "target_dir": "/tmp/rysmo-eframe-target-checks",
+        "result": "passed"
+      }
+    ],
+    "scope": "Current build and unit-test evidence; not complete interactive acceptance of every tool, native OS window events, hardware GPU drivers, mobile installation or full document workflow."
+  },
+  "limitations": [
+    "No usable native display was available for an interactive native GUI comparison.",
+    "The browser editing smoke test and its file-picker limitation are recorded in eframe-web-workflow-2026-11-29.json."
+  ],
+  "followup_same_source_checks": {
+    "shared_app_tests_without_bevy": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --no-default-features -p rysmo_app --lib",
+      "result": "passed",
+      "passed": 216,
+      "failed": 0,
+      "ignored": 3,
+      "elapsed_seconds": 3.1,
+      "includes": ["egui host keyboard behavior", "Ctrl modifier ordering", "shared editor workflows"]
+    },
+    "shared_native_close_guard": {
+      "test": "rysmo_app::host::tests::edits_after_a_clean_close_decision_reopen_the_guard",
+      "result": "passed in the shared app test suite",
+      "parity": "Bevy and eframe both route close requests through unsaved::request and unsaved::ready_to_close, then flush preferences before native exit",
+      "scope": "Shared close-decision logic; this does not exercise OS window-close delivery on a native display"
+    },
+    "bevy_native_compile": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo check --locked --offline -p rysmo_app --features bevy-host --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 267,
+      "scope": "Linux native Bevy host and shared application after the shared input changes"
+    },
+    "eframe_host_unit_tests": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --lib",
+      "result": "passed",
+      "passed": 43,
+      "failed": 0,
+      "ignored": 1,
+      "scope": "Reran after shared input changes; one manual GPU capture remains ignored"
+    },
+    "eframe_cli_stdio_mcp": {
+      "command": "printf JSON-RPC initialize and describe_model requests | CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo run --locked --offline -p rysmo_eframe --example rysmo-eframe -- --mcp testdata/export-materials.rysmo",
+      "result": "passed; the process started without a window, completed the MCP handshake and returned the loaded fixture model",
+      "observed_model": {"faces": 2, "edges": 8, "materials": 2},
+      "shared_with_bevy": "rysmo_app::host::run_mcp_stdio now provides the loader and stdio service to both hosts"
+    },
+    "eframe_cli_and_window_tests": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --example rysmo-eframe",
+      "result": "passed",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "covers": ["MCP argument handling", "window-size parsing", "Bevy-compatible screenshot size defaults"]
+    }
+  }
+}

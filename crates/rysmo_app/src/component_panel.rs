@@ -1,6 +1,5 @@
 //! In-model component browser, insertion preview, and hierarchy navigation.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DMat4, DVec2, DVec3};
 use rysmo_model::{Command, DefinitionId, Element, InstanceId};
 use rysmo_tools::{Pointer, ToolKind};

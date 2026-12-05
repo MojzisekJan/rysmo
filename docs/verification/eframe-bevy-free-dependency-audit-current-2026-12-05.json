@@ -1,0 +1,32 @@
+{
+  "checked_at_utc": "2026-12-05T03:24:39Z",
+  "branch": "codex/eframe-prototype",
+  "dependency_resolution": "locked, offline, normal dependencies",
+  "targets": [
+    {
+      "package": "rysmo_eframe",
+      "target": "host",
+      "command": "cargo tree --locked --offline -p rysmo_eframe -e normal",
+      "dependency_nodes": 495,
+      "bevy_present": false,
+      "result": "passed"
+    },
+    {
+      "package": "rysmo_eframe",
+      "target": "wasm32-unknown-unknown",
+      "command": "cargo tree --locked --offline -p rysmo_eframe --target wasm32-unknown-unknown -e normal",
+      "dependency_nodes": 387,
+      "bevy_present": false,
+      "result": "passed"
+    }
+  ],
+  "legacy_reference": {
+    "command": "cargo tree --locked --offline -p rysmo_app --features bevy-host -i bevy",
+    "resolved": "bevy v0.20.0 -> rysmo_app v0.1.0",
+    "enabled_only_when_requested": true
+  },
+  "limitations": [
+    "This audits Cargo normal dependency graphs; it does not remove legacy Bevy source modules or their entries from Cargo.lock.",
+    "It does not measure final linked binary contents; current native/web artifact sizes and hashes are tracked in the paired build report."
+  ]
+}

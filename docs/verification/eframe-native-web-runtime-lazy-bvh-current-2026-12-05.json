@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+    "method": "scripts/hash-eframe-build-inputs.py"
+  },
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "bytes": 15070967,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000
+  },
+  "native": {
+    "binary": "target/release/rysmo",
+    "binary_bytes": 44864240,
+    "binary_sha256": "3f99b19021111331b58ae488f2d31cdb67ad72c46003b5ff27cd9c1bee78dae8",
+    "backend": "Vulkan",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "display": "X.Org :0",
+    "pointer_samples": 90,
+    "frame_interval_ms": {
+      "median": 1.984,
+      "p95_nearest_rank": 3.186
+    },
+    "renderer_encode_ms": {
+      "median": 0.5095,
+      "p95_nearest_rank": 1.024
+    },
+    "process_wall_seconds": 11.71,
+    "process_peak_rss_kib": 415476,
+    "exit_code": 0,
+    "runtime_log": "eframe-native-72k-runtime-lazy-bvh-current-2026-12-05.log",
+    "runtime_time_report": "eframe-native-72k-runtime-lazy-bvh-current-2026-12-05.time",
+    "build_log": "eframe-native-build-lazy-bvh-current-2026-12-05.log",
+    "build_time_report": "eframe-native-build-lazy-bvh-current-2026-12-05.time",
+    "screenshot": "eframe-native-72k-runtime-lazy-bvh-current-2026-12-05.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "web": {
+    "wasm": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "wasm_bytes": 15218671,
+    "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+    "browser": "Chromium 157.0.8103.38",
+    "backend": "Gl",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "driver": "Mesa 26.2.7",
+    "model_open_ms": 539.7,
+    "first_visible_after_model_install_upper_bound_ms": 2022.5,
+    "pointer_editor_updates_per_second": 57.788704,
+    "pointer_editor_interval_ms": {
+      "median": 16.6,
+      "p95": 19.9,
+      "maximum": 151.3
+    },
+    "pointer_request_animation_frame_interval_ms": {
+      "median": 16.7,
+      "p95": 16.8,
+      "maximum": 149.9
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 4312077,
+    "browser_process_rss": "Unavailable (CDP process namespace reports zero)",
+    "gpu_timers": "Unsupported",
+    "runtime_errors": {
+      "page": [],
+      "console": [],
+      "warnings": []
+    },
+    "profile": "eframe-web-72k-runtime-lazy-bvh-current-2026-12-05.json",
+    "profile_results": "eframe-web-72k-runtime-lazy-bvh-current-2026-12-05-results.json",
+    "screenshot": "eframe-web-72k-runtime-lazy-bvh-current-2026-12-05.png",
+    "screenshot_sha256": "31c52128da1ca517dc34b7d2a5df81e5645f6827c3f0f993452a62dc96c89541"
+  },
+  "visual_comparison": {
+    "report": "eframe-native-web-visual-comparison-lazy-bvh-current-2026-12-05.json",
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "scene_core_within_8_all_channels_fraction": 0.999329,
+    "toolbar_exact_pixel_fraction": 0.992778,
+    "model_silhouette_intersection_over_union": 0.999807,
+    "input_native_screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077",
+    "input_web_screenshot_sha256": "31c52128da1ca517dc34b7d2a5df81e5645f6827c3f0f993452a62dc96c89541"
+  },
+  "limitations": [
+    "The native Vulkan and browser ANGLE/OpenGL paths use the same physical adapter but different graphics APIs and drivers.",
+    "Native frame intervals include display pacing; browser editor update cadence and requestAnimationFrame intervals are different measures.",
+    "Native RSS and allocated browser WASM/JS memory are different metrics; browser process RSS and GPU timing queries were unavailable.",
+    "Pointer replay measures cursor motion over a static large model, not geometry editing or every interaction.",
+    "The visual comparison's overall screenshot contains different browser/native overlays and status UI; scene-core and silhouette metrics are more representative."
+  ]
+}

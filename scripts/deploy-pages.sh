@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Publish site/, the manual built from the in-app help and the web build (crates/rysmo_app/dist, see build-web.sh) to the gh-pages branch.
+# Publish the site, manual and production eframe web build to the gh-pages branch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-dist=crates/rysmo_app/dist
-[[ -f $dist/index.html ]] || { echo "No web build in $dist; run scripts/build-web.sh first." >&2; exit 1; }
+scripts/build-eframe-web.sh web-release
+dist=target/eframe-web
+[[ -f $dist/index.html ]] || { echo "The eframe web build did not produce $dist/index.html." >&2; exit 1; }
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 cp site/index.html site/site.css site/theme.js "$out/"

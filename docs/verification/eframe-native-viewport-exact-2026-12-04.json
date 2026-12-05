@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Headless native render of the shared editor demo using the production eframe renderer-settings conversion.",
+  "command": "RYSMO_EFRAME_VIEWPORT_CAPTURE=/home/jan/src/rysmo/docs/verification/eframe-native-viewport-exact-2026-12-04.png cargo test -p rysmo_eframe viewport_capture::gpu_capture_shared_demo_viewport -- --ignored --nocapture",
+  "result": "passed",
+  "adapter": {
+    "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu"
+  },
+  "image": {
+    "path": "eframe-native-viewport-exact-2026-12-04.png",
+    "sha256": "58687b97212408c274f8073a376fd36c16bb1e4b1a0c1e5aab012d4f447cd8c8",
+    "width": 1280,
+    "height": 720,
+    "format": "PNG RGBA"
+  },
+  "settings_source": "crates/rysmo_eframe/src/editor_host.rs::renderer_configuration",
+  "coverage": [
+    "shared demo scene conversion and upload",
+    "native production style-to-renderer settings conversion",
+    "Vulkan renderer image output"
+  ],
+  "limitations": [
+    "software adapter rather than physical GPU",
+    "headless renderer capture rather than native window and interactive UI acceptance",
+    "does not establish native/web pixel parity or hardware-driver rendering quality"
+  ]
+}

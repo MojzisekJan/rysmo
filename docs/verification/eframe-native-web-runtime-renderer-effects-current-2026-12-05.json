@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_input_snapshot_sha256": "d75ea71861fc9d6f2b54946934ab683f0fd74326118e0af52149f77de23795b5",
+  "source_file_count": 654,
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "bytes": 15070967,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "native": {
+    "binary": "target/release/rysmo",
+    "bytes": 44871200,
+    "sha256": "7c55d0cdaa7544c8577fa8bbb6a4cee4894a638b68c60070bc11705c216e262b",
+    "backend": "Vulkan",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "pointer_samples": 90,
+    "frame_interval": {
+      "samples": 90,
+      "median_ms": 2.0069999999999997,
+      "p95_nearest_rank_ms": 3.168
+    },
+    "renderer_encode": {
+      "samples": 90,
+      "median_ms": 0.528,
+      "p95_nearest_rank_ms": 1.103
+    },
+    "process_wall_seconds": 5.17,
+    "process_peak_rss_kib": 412784,
+    "exit_code": 0,
+    "log": "eframe-native-72k-renderer-effects-current-2026-12-05.log",
+    "replay": "eframe-native-72k-renderer-effects-current-2026-12-05.txt",
+    "screenshot": "eframe-native-72k-renderer-effects-current-2026-12-05.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "web": {
+    "wasm": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15221216,
+    "sha256": "8399b62d5c1564e9ab756134ba5f892d01109da41abe8b669e5a46f361b94cd0",
+    "browser": "Chromium 157 / ANGLE OpenGL",
+    "adapter": "AMD Radeon 610M (radeonsi raphael_mendocino ACO)",
+    "driver": "Mesa 26.2.7",
+    "runs": [
+      {
+        "report": "eframe-web-72k-renderer-effects-current-2026-12-05.json",
+        "editor_updates_per_second": 57.37508964927834,
+        "editor_interval_ms": {
+          "count": 168,
+          "median": 17.099999964237213,
+          "p95": 28.19999998807907,
+          "maximum": 76.69999998807907
+        },
+        "raf_interval_ms": {
+          "count": 171,
+          "median": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "maximum": 233.19999999999982
+        },
+        "model_open_ms": 636.6,
+        "first_visible_after_install_upper_bound_ms": 2613.699999988079,
+        "wasm_linear_memory_allocated_bytes": 413270016,
+        "javascript_heap_used_bytes": 4152094
+      },
+      {
+        "report": "eframe-web-72k-renderer-effects-repeat-current-2026-12-05.json",
+        "editor_updates_per_second": 57.64053840063341,
+        "editor_interval_ms": {
+          "count": 182,
+          "median": 16.69999998807907,
+          "p95": 19.899999976158142,
+          "maximum": 166
+        },
+        "raf_interval_ms": {
+          "count": 194,
+          "median": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "maximum": 149.9999999999991
+        },
+        "model_open_ms": 507,
+        "first_visible_after_install_upper_bound_ms": 3633.099999964237,
+        "wasm_linear_memory_allocated_bytes": 413270016,
+        "javascript_heap_used_bytes": 4696154
+      }
+    ],
+    "gpu_timing_queries": "unsupported",
+    "browser_process_rss": "unavailable",
+    "runtime_errors": {
+      "first_run": {
+        "page": [],
+        "console": []
+      },
+      "repeat": {
+        "page": [],
+        "console": []
+      }
+    },
+    "screenshots": [
+      "eframe-web-72k-renderer-effects-current-2026-12-05.png"
+    ]
+  },
+  "visual_comparison": {
+    "report": "eframe-renderer-effects-visual-current-2026-12-05.json",
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "scene_core_fraction_within_8_all_channels": 0.999329,
+    "toolbar_exact_pixel_fraction": 0.992778,
+    "model_silhouette_intersection_over_union": 0.999807
+  },
+  "limits": [
+    "Native frame interval and browser update cadence are separate measures.",
+    "Native process RSS and browser WASM linear-memory/JS-heap figures are different measures; browser process RSS and GPU timing are unavailable.",
+    "First-visible times are upper bounds that include polling and screenshot confirmation.",
+    "Vulkan/RADV and WebGL/ANGLE differ despite sharing the Radeon 610M.",
+    "The web capture includes diagnostics and a restore notification; the native status bar differs. Scene-core and silhouette metrics are more representative than whole-image error."
+  ]
+}

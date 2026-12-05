@@ -1,0 +1,17 @@
+wait 60
+click 209 22
+move 273 306
+click 510 306
+pause 300
+log top-view
+save /tmp/rysmo-standard-view-top-current.rysmo
+pause 350
+click 209 22
+click 270 342
+pause 300
+log previous-view
+save /tmp/rysmo-standard-view-previous-current.rysmo
+pause 600
+shot /tmp/rysmo-standard-view-previous-current.png
+pause 160
+exit

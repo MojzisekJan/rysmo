@@ -8,36 +8,13 @@
 //! Touch: see `rysmo_tools::gesture`. A one-finger drag orbits with Select and
 //! Orbit and drives the tool otherwise, or always while an on-screen modifier is on.
 
-use bevy::input::ButtonState;
-use bevy::input::keyboard::{Key as LogicalKey, KeyboardInput};
-use bevy::input::mouse::MouseScrollUnit;
-use bevy::input::touch::{TouchInput, TouchPhase};
-use bevy::prelude::*;
-use bevy::window::{PrimaryWindow, WindowEvent};
-use bevy_egui::input::EguiWantsInput;
 use rysmo_math::DVec2;
 use rysmo_model::{Command, Element};
-use rysmo_tools::gesture::{Gesture, Phase};
+use rysmo_tools::gesture::Gesture;
 use rysmo_tools::{Key, Pointer, ToolKind};
 
-use crate::files;
-use crate::state::{App3d, CameraDrag};
-
-pub fn plugin(app: &mut App) {
-    app.add_systems(Update, (track_window, keyboard, mouse, touch, walk_tick).chain());
-}
-
-fn dv(v: Vec2) -> DVec2 {
-    DVec2::new(v.x as f64, v.y as f64)
-}
-
-fn track_window(mut app: ResMut<App3d>, windows: Query<&Window, With<PrimaryWindow>>) {
-    let Ok(w) = windows.single() else { return };
-    app.viewport = DVec2::new(w.width() as f64, w.height() as f64);
-    if w.cursor_position().is_none() {
-        app.cursor = None;
-    }
-}
+use crate::state::App3d;
+use crate::state::CameraDrag;
 
 /// Sends a pointer event to the active tool.
 pub fn tool_pointer(app: &mut App3d, at: DVec2, ev: Pointer) {
@@ -453,7 +430,7 @@ pub fn select_all(app: &mut App3d) {
     app.editor.select_all();
 }
 
-fn shortcut(c: char) -> Option<ToolKind> {
+pub fn shortcut(c: char) -> Option<ToolKind> {
     Some(match c.to_ascii_lowercase() {
         ' ' => ToolKind::Select,
         'e' => ToolKind::Eraser,
@@ -476,127 +453,8 @@ fn shortcut(c: char) -> Option<ToolKind> {
 }
 
 // Native Open/Save panels must run on the AppKit thread.
-fn keyboard(
-    #[cfg(target_os = "macos")] _main_thread: bevy::ecs::system::NonSendMarker,
-    mut app: ResMut<App3d>,
-    keys: Res<ButtonInput<KeyCode>>,
-    mut typed: MessageReader<KeyboardInput>,
-    wants: Res<EguiWantsInput>,
-) {
-    if app.unsaved.active() || app.welcome {
-        typed.clear();
-        return;
-    }
-    let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
-    let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::SuperLeft, KeyCode::SuperRight]);
-    let alt = keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight]);
-    let was_shift = app.held.shift;
-    app.held.shift = shift;
-    app.held.ctrl = ctrl;
-    app.held.alt = alt;
-    if keys.just_pressed(KeyCode::F1) {
-        crate::help::open_current(&mut app);
-        typed.clear();
-        return;
-    }
-    if wants.wants_any_keyboard_input() {
-        if app.command_search.open && was_shift && !shift {
-            app.tools.release_shift_lock();
-        }
-        typed.clear();
-        return;
-    }
-    // A complete chord can arrive between two frames. Reconstruct the modifier
-    // state at each key press rather than sampling only the final held state.
-    let events = typed.read().cloned().collect::<Vec<_>>();
-    if queued_shortcuts(&mut app, &keys, &events) {
-        if app.command_search.open && was_shift && !shift {
-            app.tools.release_shift_lock();
-        }
-        return;
-    }
-    if shift != was_shift {
-        tool_key(&mut app, Key::Shift(shift));
-    }
-    if keys.any_just_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]) {
-        app.ctrl_toggle = !app.ctrl_toggle;
-    }
-    if ctrl {
-        return;
-    }
-    for (code, key) in [
-        (KeyCode::ArrowRight, Key::Right),
-        (KeyCode::ArrowLeft, Key::Left),
-        (KeyCode::ArrowUp, Key::Up),
-        (KeyCode::ArrowDown, Key::Down),
-    ] {
-        if keys.just_pressed(code) {
-            tool_key(&mut app, key);
-        }
-    }
-    if keys.just_pressed(KeyCode::Escape) {
-        if app.vcb.is_empty() {
-            tool_key(&mut app, Key::Escape);
-            app.context_menu = None;
-        }
-        app.vcb.clear();
-        app.message = None;
-    }
-    // Enter is applied in order with typed characters: "2,1" and Enter can share a frame.
-    let typed_enter = events.iter().any(|ev| ev.state == ButtonState::Pressed && ev.logical_key == LogicalKey::Enter);
-    if !typed_enter && (keys.just_pressed(KeyCode::Enter) || keys.just_pressed(KeyCode::NumpadEnter)) {
-        enter(&mut app);
-    }
-    // Each press counts, in order with the typed characters; several can arrive in one frame.
-    if events.is_empty() && keys.just_pressed(KeyCode::Backspace) {
-        app.vcb.pop();
-    }
-    if keys.just_pressed(KeyCode::Delete) && app.vcb.is_empty() {
-        erase_selection(&mut app);
-    }
-    for ev in &events {
-        if ev.state != ButtonState::Pressed {
-            continue;
-        }
-        let text = match &ev.logical_key {
-            LogicalKey::Character(s) => s.to_string(),
-            LogicalKey::Space => " ".to_string(),
-            LogicalKey::Backspace => {
-                app.vcb.pop();
-                continue;
-            }
-            LogicalKey::Enter => {
-                enter(&mut app);
-                continue;
-            }
-            _ => continue,
-        };
-        for c in text.chars() {
-            if app.vcb.is_empty() {
-                if c == 'z' && shift || c == 'Z' {
-                    app.zoom_extents();
-                    continue;
-                }
-                if c.eq_ignore_ascii_case(&'g') {
-                    crate::actions::run(&mut app, crate::actions::Action::MakeComponent);
-                    continue;
-                }
-                if let Some(t) = shortcut(c) {
-                    app.set_tool(t);
-                    continue;
-                }
-                if c == ' ' {
-                    continue;
-                }
-            }
-            if !c.is_control() {
-                app.vcb.push(c);
-            }
-        }
-    }
-}
 
-fn enter(app: &mut App3d) {
+pub fn enter(app: &mut App3d) {
     if app.paste_place.is_some() {
         crate::object_clipboard::finish(app);
     } else if app.texture_session.is_some() {
@@ -606,146 +464,30 @@ fn enter(app: &mut App3d) {
     }
 }
 
-/// Letter shortcuts follow the active layout (e.g. Czech QWERTZ), not the
-/// physical US key position. Preserve the key-code fallback for layouts without
-/// Latin letters and for synthetic inputs without text.
-fn shortcut_letter(event: &KeyboardInput) -> Option<char> {
-    if let LogicalKey::Character(text) = &event.logical_key {
-        let mut chars = text.chars();
-        if let Some(letter) = chars.next().filter(char::is_ascii_alphabetic)
-            && chars.next().is_none()
-        {
-            return Some(letter.to_ascii_lowercase());
-        }
-    }
-    match event.key_code {
-        KeyCode::KeyA => Some('a'),
-        KeyCode::KeyC => Some('c'),
-        KeyCode::KeyD => Some('d'),
-        KeyCode::KeyN => Some('n'),
-        KeyCode::KeyO => Some('o'),
-        KeyCode::KeyS => Some('s'),
-        KeyCode::KeyV => Some('v'),
-        KeyCode::KeyW => Some('w'),
-        KeyCode::KeyX => Some('x'),
-        KeyCode::KeyY => Some('y'),
-        KeyCode::KeyZ => Some('z'),
-        _ => None,
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointerButton {
+    Left,
+    Middle,
+    Right,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum ViewportEvent {
+    Move(DVec2),
+    Leave,
+    Wheel(f64),
+    Button { button: PointerButton, pressed: bool },
 }
 
-/// Replay keyboard modifiers from the state before this frame. Reversing the
-/// received transitions from ButtonInput's final state avoids stale modifiers
-/// after focus loss and supports left/right Control and Command independently.
-fn queued_shortcuts(app: &mut App3d, keys: &ButtonInput<KeyCode>, events: &[KeyboardInput]) -> bool {
-    // Programmatic/headless inputs may expose ButtonInput without raw messages.
-    let synthetic;
-    let events = if events.is_empty() {
-        synthetic = keys
-            .get_just_pressed()
-            .filter(|code| {
-                !matches!(
-                    code,
-                    KeyCode::ControlLeft
-                        | KeyCode::ControlRight
-                        | KeyCode::SuperLeft
-                        | KeyCode::SuperRight
-                        | KeyCode::ShiftLeft
-                        | KeyCode::ShiftRight
-                        | KeyCode::AltLeft
-                        | KeyCode::AltRight
-                )
-            })
-            .map(|code| KeyboardInput {
-                key_code: *code,
-                logical_key: LogicalKey::Character("".into()),
-                state: ButtonState::Pressed,
-                text: None,
-                repeat: false,
-                window: Entity::PLACEHOLDER,
-            })
-            .collect::<Vec<_>>();
-        &synthetic
-    } else {
-        events
-    };
-    let mut state = keys.clone();
-    for event in events.iter().rev() {
-        match event.state {
-            ButtonState::Released => state.press(event.key_code),
-            ButtonState::Pressed if !event.repeat => state.release(event.key_code),
-            _ => {}
-        }
-    }
-    let mut handled = false;
-    for event in events {
-        match event.state {
-            ButtonState::Pressed => state.press(event.key_code),
-            ButtonState::Released => state.release(event.key_code),
-        }
-        if event.state != ButtonState::Pressed || event.repeat {
-            continue;
-        }
-        let ctrl =
-            state.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::SuperLeft, KeyCode::SuperRight]);
-        let shift = state.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
-        let alt = state.any_pressed([KeyCode::AltLeft, KeyCode::AltRight]);
-        if alt {
-            continue;
-        }
-        let letter = shortcut_letter(event);
-        if !ctrl && shift && app.vcb.is_empty() && letter == Some('s') {
-            crate::command_search::open(app);
-            handled = true;
-            continue;
-        }
-        if !ctrl {
-            continue;
-        }
-        match letter {
-            Some('c') => crate::object_clipboard::copy(app, false),
-            Some('x') => crate::object_clipboard::copy(app, true),
-            Some('v') => crate::object_clipboard::paste(app, shift),
-            Some('d') => crate::object_clipboard::duplicate(app),
-            Some('w') if shift => app.set_tool(ToolKind::ZoomWindow),
-            Some('z') => {
-                if shift {
-                    redo(app)
-                } else {
-                    undo(app)
-                }
-            }
-            Some('y') => redo(app),
-            Some('a') => select_all(app),
-            Some('s') => files::save(app, shift),
-            Some('o') => crate::unsaved::request(app, crate::unsaved::Action::Open),
-            Some('n') => crate::unsaved::request(app, crate::unsaved::Action::New),
-            _ => continue,
-        }
-        handled = true;
-    }
-    handled
-}
-
-/// Mouse input, read as one ordered stream so that a click lands where it happened
-/// even when a slow frame has several moves and clicks queued up.
-fn mouse(
-    mut app: ResMut<App3d>,
-    mut events: MessageReader<WindowEvent>,
-    wants: Res<EguiWantsInput>,
-    time: Res<Time<Real>>,
-) {
+/// Ordered input shared by desktop and browser hosts. Coordinates are window points.
+pub fn mouse_events(app: &mut App3d, events: impl IntoIterator<Item = ViewportEvent>, ui_busy: bool, time: f64) {
     if app.unsaved.active() || app.welcome {
-        events.clear();
         return;
     }
-    let ui_busy = wants.wants_any_pointer_input();
-    for ev in events.read() {
+    for ev in events {
         let over_ui =
             |app: &App3d, p: DVec2| (ui_busy || app.over_panel(p)) && app.camera_drag.is_none() && !app.left_down;
         match ev {
-            WindowEvent::CursorMoved(m) => {
-                let p = dv(m.position);
+            ViewportEvent::Move(p) => {
                 let delta = app.cursor.map(|l| p - l).unwrap_or_default() * app.preferences.orbit_sensitivity;
                 app.cursor = Some(p);
                 if let Some(drag) = app.camera_drag {
@@ -766,22 +508,18 @@ fn mouse(
                             app.zoom_drag(delta, shift);
                         }
                     }
-                } else if !over_ui(&app, p) {
-                    tool_pointer(&mut app, p, Pointer::Move);
+                } else if !over_ui(app, p) {
+                    tool_pointer(app, p, Pointer::Move);
                 }
             }
-            WindowEvent::CursorLeft(_) => app.cursor = None,
-            WindowEvent::MouseWheel(w) => {
+            ViewportEvent::Leave => app.cursor = None,
+            ViewportEvent::Wheel(lines) => {
                 let Some(p) = app.cursor else { continue };
-                if over_ui(&app, p) {
+                if over_ui(app, p) {
                     continue;
                 }
-                let lines = match w.unit {
-                    MouseScrollUnit::Line => w.y as f64,
-                    MouseScrollUnit::Pixel => w.y as f64 / 40.0,
-                };
                 let viewport = app.canvas_size();
-                let now = time.elapsed_secs_f64();
+                let now = time;
                 if app.last_wheel_time.is_none_or(|last| now - last > 0.4) {
                     app.remember_view();
                 }
@@ -791,21 +529,20 @@ fn mouse(
                     lines * app.preferences.zoom_sensitivity * if app.preferences.reverse_zoom { -1. } else { 1. };
                 app.camera.zoom_at(0.85f64.powf(lines), p - origin, viewport);
             }
-            WindowEvent::MouseButtonInput(b) => {
-                if b.state == ButtonState::Released && b.button == MouseButton::Left {
+            ViewportEvent::Button { button, pressed } => {
+                if !pressed && button == PointerButton::Left {
                     app.walking = None;
                 }
                 let Some(p) = app.cursor else {
-                    if b.state == ButtonState::Released {
+                    if !pressed {
                         app.camera_drag = None;
                         app.left_down = false;
                     }
                     continue;
                 };
-                let pressed = b.state == ButtonState::Pressed;
-                match (b.button, pressed) {
-                    (MouseButton::Middle, true) if !over_ui(&app, p) => {
-                        crate::texture_view::pause_drag(&mut app);
+                match (button, pressed) {
+                    (PointerButton::Middle, true) if !over_ui(app, p) => {
+                        crate::texture_view::pause_drag(app);
                         app.zoom_window = None;
                         app.remember_view();
                         app.orbit_pivot = Some(app.pick_orbit_pivot(p));
@@ -815,12 +552,12 @@ fn mouse(
                             CameraDrag::Middle
                         });
                     }
-                    (MouseButton::Middle, false) => app.camera_drag = None,
-                    (MouseButton::Right, true) if !over_ui(&app, p) => open_context(&mut app, p),
-                    (MouseButton::Left, true) if app.context_menu.is_some() && !over_ui(&app, p) => {
+                    (PointerButton::Middle, false) => app.camera_drag = None,
+                    (PointerButton::Right, true) if !over_ui(app, p) => open_context(app, p),
+                    (PointerButton::Left, true) if app.context_menu.is_some() && !over_ui(app, p) => {
                         app.context_menu = None;
                     }
-                    (MouseButton::Left, true) if !over_ui(&app, p) => {
+                    (PointerButton::Left, true) if !over_ui(app, p) => {
                         app.context_menu = None;
                         if matches!(
                             app.tools.active(),
@@ -837,31 +574,30 @@ fn mouse(
                             ToolKind::Pan => app.camera_drag = Some(CameraDrag::Pan),
                             ToolKind::Zoom => app.camera_drag = Some(CameraDrag::Zoom),
                             _ => {
-                                let now = time.elapsed_secs_f64();
+                                let now = time;
                                 let clicks = match app.last_click {
                                     Some((t, q, n)) if now - t < 0.4 && q.distance(p) < 6.0 => (n + 1).min(3),
                                     _ => 1,
                                 };
                                 app.last_click = Some((now, p, clicks));
                                 app.left_down = true;
-                                tool_pointer(&mut app, p, Pointer::Move);
-                                tool_pointer(&mut app, p, Pointer::Down { clicks });
+                                tool_pointer(app, p, Pointer::Move);
+                                tool_pointer(app, p, Pointer::Down { clicks });
                             }
                         }
                     }
-                    (MouseButton::Left, false) => {
+                    (PointerButton::Left, false) => {
                         if app.camera_drag.is_some() {
                             app.camera_drag = None;
                         }
                         if app.left_down {
                             app.left_down = false;
-                            tool_pointer(&mut app, p, Pointer::Up);
+                            tool_pointer(app, p, Pointer::Up);
                         }
                     }
                     _ => {}
                 }
             }
-            _ => {}
         }
     }
     // A menu or dialog can close over the model without a pointer move; refresh the hover
@@ -871,60 +607,11 @@ fn mouse(
         && app.camera_drag.is_none()
         && !(ui_busy || app.over_panel(p))
     {
-        tool_pointer(&mut app, p, Pointer::Move);
+        tool_pointer(app, p, Pointer::Move);
     }
 }
 
-fn touch(
-    mut app: ResMut<App3d>,
-    mut touches: MessageReader<TouchInput>,
-    wants: Res<EguiWantsInput>,
-    time: Res<Time<Real>>,
-    mut ignore: Local<bool>,
-) {
-    if app.unsaved.active() || app.welcome {
-        touches.clear();
-        return;
-    }
-    let now = time.elapsed_secs_f64();
-    let mut gestures = Vec::new();
-    for t in touches.read() {
-        app.touch.enabled = true;
-        let phase = match t.phase {
-            TouchPhase::Started => Phase::Start,
-            TouchPhase::Moved => Phase::Move,
-            TouchPhase::Ended => Phase::End,
-            TouchPhase::Canceled => Phase::Cancel,
-        };
-        // A touch that starts on a panel belongs to egui until every finger lifts.
-        if phase == Phase::Start && !app.touch.gestures.active() {
-            *ignore = wants.is_pointer_over_area() || app.over_panel(dv(t.position));
-        }
-        if *ignore {
-            if matches!(phase, Phase::End | Phase::Cancel) {
-                app.touch.gestures.touch(t.id, phase, dv(t.position), now);
-                if !app.touch.gestures.active() {
-                    *ignore = false;
-                }
-            } else {
-                app.touch.gestures.touch(t.id, phase, dv(t.position), now);
-            }
-            continue;
-        }
-        gestures.extend(app.touch.gestures.touch(t.id, phase, dv(t.position), now));
-    }
-    if !*ignore {
-        gestures.extend(app.touch.gestures.update(now));
-    }
-    for g in gestures {
-        handle_gesture(&mut app, g);
-    }
-    if !app.touch.gestures.active() {
-        app.touch.navigation_started = false;
-    }
-}
-
-fn handle_gesture(app: &mut App3d, g: Gesture) {
+pub fn handle_gesture(app: &mut App3d, g: Gesture) {
     let tool = app.tools.active();
     let viewport = app.canvas_size();
     match g {
@@ -1003,8 +690,8 @@ fn handle_gesture(app: &mut App3d, g: Gesture) {
     }
 }
 
-/// Walking continues while the pointer is held away from the starting crosshair.
-fn walk_tick(mut app: ResMut<App3d>, time: Res<Time>) {
+/// Advance collision-aware walking while its pointer gesture is active.
+pub fn walk(app: &mut App3d, delta_seconds: f64) {
     if app.tools.active() != ToolKind::Walk || app.camera_drag.is_some() {
         return;
     }
@@ -1022,254 +709,11 @@ fn walk_tick(mut app: ResMut<App3d>, time: Res<Time>) {
     let right = forward.cross(rysmo_math::DVec3::Z);
     let vertical = if mods.shift { rysmo_math::DVec3::Z } else { forward };
     let speed = if mods.ctrl { 6.0 } else { 1.5 };
-    let delta = (right * input.x - vertical * input.y) * speed * time.delta_secs_f64().min(0.1);
+    let delta = (right * input.x - vertical * input.y) * speed * delta_seconds.min(0.1);
     let mut camera = app.camera;
     app.editor.doc().walk_camera(&mut camera, delta, mods.alt, mods.shift);
     app.camera = camera;
     app.eye_height = camera.eye().z - camera.eye_base_z;
-}
-
-#[cfg(test)]
-mod search_shortcut_tests {
-    use super::*;
-    use rysmo_math::DVec3;
-    #[test]
-    fn shift_s_opens_search_without_locking_the_line_or_stealing_segment_input() {
-        for measurements in ["", "24"] {
-            let mut model = App3d::new(rysmo_model::Editor::new());
-            model.set_tool(ToolKind::Line);
-            let start = model.local_view().project(DVec3::ZERO).unwrap();
-            model.with_ctx(start, |tools, editor, ctx| tools.pointer(editor, ctx, Pointer::Down { clicks: 1 }));
-            let along = model.local_view().project(DVec3::X * 2.).unwrap();
-            model.cursor = Some(along);
-            model.with_ctx(along, |tools, editor, ctx| tools.pointer(editor, ctx, Pointer::Move));
-            model.vcb = measurements.into();
-            let before = model.editor.doc().clone();
-            let mut test = bevy::prelude::App::new();
-            test.insert_resource(model)
-                .init_resource::<ButtonInput<KeyCode>>()
-                .init_resource::<EguiWantsInput>()
-                .add_message::<KeyboardInput>()
-                .add_systems(bevy::prelude::Update, keyboard);
-            let mut keys = test.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-            keys.press(KeyCode::ShiftLeft);
-            keys.press(KeyCode::KeyS);
-            test.update();
-            let mut model = test.world_mut().resource_mut::<App3d>();
-            assert_eq!(model.command_search.open, measurements.is_empty());
-            assert_eq!(model.vcb, measurements);
-            assert_eq!(model.editor.doc(), &before);
-            if measurements.is_empty() {
-                let point = model.local_view().project(DVec3::new(2., 1., 0.)).unwrap();
-                model.with_ctx(point, |tools, editor, ctx| tools.pointer(editor, ctx, Pointer::Move));
-                let inferred = model.tools.preview(&model.editor).inference.unwrap().point;
-                assert!(inferred.y > 0.8, "search must not leave an X-axis lock: {inferred:?}");
-            }
-        }
-    }
-}
-
-#[cfg(test)]
-mod queued_keyboard_tests {
-    use super::*;
-    use rysmo_math::DVec3;
-    fn rig() -> App {
-        let mut editor = rysmo_model::Editor::new();
-        let out = editor
-            .apply(Command::DrawRectangle { corner: DVec3::ZERO, u: DVec3::X, v: DVec3::Y, facing: None })
-            .unwrap();
-        let group = editor.apply(Command::MakeGroup { elements: out.created }).unwrap().created;
-        editor.set_selection(group);
-        let mut app = App::new();
-        app.insert_resource(App3d::new(editor))
-            .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<EguiWantsInput>()
-            .add_message::<KeyboardInput>()
-            .add_systems(Update, keyboard);
-        app
-    }
-    fn events(app: &mut App, sequence: &[(KeyCode, bool)]) {
-        layout_events(app, sequence, &[]);
-    }
-    fn layout_events(app: &mut App, sequence: &[(KeyCode, bool)], layout: &[(KeyCode, &str)]) {
-        for &(code, pressed) in sequence {
-            let mut logical_key = match code {
-                KeyCode::ControlLeft | KeyCode::ControlRight => LogicalKey::Control,
-                KeyCode::ShiftLeft | KeyCode::ShiftRight => LogicalKey::Shift,
-                KeyCode::SuperLeft | KeyCode::SuperRight => LogicalKey::Super,
-                KeyCode::Backspace => LogicalKey::Backspace,
-                KeyCode::Enter => LogicalKey::Enter,
-                _ => LogicalKey::Character(
-                    match code {
-                        KeyCode::Digit1 => "1",
-                        KeyCode::Digit2 => "2",
-                        KeyCode::Digit3 => "3",
-                        KeyCode::Digit4 => "4",
-                        KeyCode::KeyC => "c",
-                        KeyCode::KeyD => "d",
-                        KeyCode::KeyS => "s",
-                        KeyCode::KeyZ => "z",
-                        KeyCode::KeyY => "y",
-                        _ => "r",
-                    }
-                    .into(),
-                ),
-            };
-            if let Some((_, text)) = layout.iter().find(|(physical, _)| *physical == code) {
-                logical_key = LogicalKey::Character((*text).into());
-            }
-            if pressed {
-                app.world_mut().resource_mut::<ButtonInput<KeyCode>>().press(code);
-            } else {
-                app.world_mut().resource_mut::<ButtonInput<KeyCode>>().release(code);
-            }
-            app.world_mut().write_message(KeyboardInput {
-                key_code: code,
-                logical_key,
-                state: if pressed { ButtonState::Pressed } else { ButtonState::Released },
-                text: None,
-                repeat: false,
-                window: Entity::PLACEHOLDER,
-            });
-        }
-        app.update();
-        app.world_mut().resource_mut::<ButtonInput<KeyCode>>().clear();
-    }
-    fn chord(app: &mut App, modifier: KeyCode, key: KeyCode) {
-        events(app, &[(modifier, true), (key, true), (key, false), (modifier, false)]);
-    }
-    #[test]
-    fn shortcut_letters_preserve_non_latin_and_synthetic_fallbacks() {
-        let mut event = KeyboardInput {
-            key_code: KeyCode::KeyZ,
-            logical_key: LogicalKey::Character("y".into()),
-            state: ButtonState::Pressed,
-            text: None,
-            repeat: false,
-            window: Entity::PLACEHOLDER,
-        };
-        assert_eq!(shortcut_letter(&event), Some('y'));
-        event.logical_key = LogicalKey::Character("a".into());
-        assert_eq!(shortcut_letter(&event), Some('a'));
-        for text in ["", "я"] {
-            event.logical_key = LogicalKey::Character(text.into());
-            assert_eq!(shortcut_letter(&event), Some('z'));
-        }
-    }
-
-    #[test]
-    fn undo_redo_follow_qwertz_letters_for_control_and_command() {
-        for modifier in [KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::SuperLeft, KeyCode::SuperRight] {
-            let mut app = rig();
-            let before = app.world().resource::<App3d>().editor.doc().clone();
-            let layout = [(KeyCode::KeyY, "z"), (KeyCode::KeyZ, "y")];
-            layout_events(
-                &mut app,
-                &[(modifier, true), (KeyCode::KeyY, true), (KeyCode::KeyY, false), (modifier, false)],
-                &layout,
-            );
-            assert_ne!(app.world().resource::<App3d>().editor.doc(), &before);
-            layout_events(
-                &mut app,
-                &[(modifier, true), (KeyCode::KeyZ, true), (KeyCode::KeyZ, false), (modifier, false)],
-                &layout,
-            );
-            assert_eq!(app.world().resource::<App3d>().editor.doc(), &before);
-            layout_events(
-                &mut app,
-                &[(modifier, true), (KeyCode::KeyY, true), (KeyCode::KeyY, false), (modifier, false)],
-                &layout,
-            );
-            layout_events(
-                &mut app,
-                &[
-                    (modifier, true),
-                    (KeyCode::ShiftLeft, true),
-                    (KeyCode::KeyY, true),
-                    (KeyCode::KeyY, false),
-                    (KeyCode::ShiftLeft, false),
-                    (modifier, false),
-                ],
-                &[(KeyCode::KeyY, "Z")],
-            );
-            assert_eq!(app.world().resource::<App3d>().editor.doc(), &before);
-        }
-    }
-
-    #[test]
-    fn every_backspace_in_one_frame_deletes_in_typing_order() {
-        let mut app = rig();
-        let mut sequence = Vec::new();
-        for code in
-            [KeyCode::Digit1, KeyCode::Digit2, KeyCode::Digit3, KeyCode::Backspace, KeyCode::Backspace, KeyCode::Digit4]
-        {
-            sequence.extend([(code, true), (code, false)]);
-        }
-        events(&mut app, &sequence);
-        assert_eq!(app.world().resource::<App3d>().vcb, "14");
-    }
-    #[test]
-    fn enter_in_one_frame_applies_only_the_characters_typed_before_it() {
-        let mut app = rig();
-        let mut sequence = Vec::new();
-        for code in [KeyCode::Digit2, KeyCode::Enter, KeyCode::Digit3] {
-            sequence.extend([(code, true), (code, false)]);
-        }
-        events(&mut app, &sequence);
-        assert_eq!(app.world().resource::<App3d>().vcb, "3");
-    }
-    #[test]
-    fn complete_copy_and_duplicate_chords_in_one_frame_do_not_activate_tools() {
-        let mut app = rig();
-        chord(&mut app, KeyCode::ControlLeft, KeyCode::KeyC);
-        assert!(app.world().resource::<App3d>().object_clipboard.is_some());
-        assert_eq!(app.world().resource::<App3d>().tools.active(), ToolKind::Select);
-        let before = app.world().resource::<App3d>().editor.doc().clone();
-        chord(&mut app, KeyCode::SuperLeft, KeyCode::KeyD);
-        assert!(app.world().resource::<App3d>().paste_place.is_some());
-        crate::object_clipboard::finish(app.world_mut().resource_mut::<App3d>().into_inner());
-        assert_eq!(app.world().resource::<App3d>().editor.active().instances.len(), 2);
-        chord(&mut app, KeyCode::ControlRight, KeyCode::KeyZ);
-        assert_eq!(app.world().resource::<App3d>().editor.doc(), &before);
-    }
-    #[test]
-    fn fast_shift_search_and_redo_keep_their_modifiers() {
-        let mut app = rig();
-        let state = app.world_mut().resource_mut::<App3d>().into_inner();
-        state.editor.apply(Command::Move { elements: state.editor.selected(), offset: DVec3::X }).unwrap();
-        let moved = state.editor.doc().clone();
-        assert!(state.editor.undo());
-        events(
-            &mut app,
-            &[
-                (KeyCode::ControlLeft, true),
-                (KeyCode::ShiftLeft, true),
-                (KeyCode::KeyZ, true),
-                (KeyCode::KeyZ, false),
-                (KeyCode::ShiftLeft, false),
-                (KeyCode::ControlLeft, false),
-            ],
-        );
-        assert_eq!(app.world().resource::<App3d>().editor.doc(), &moved);
-        chord(&mut app, KeyCode::ShiftLeft, KeyCode::KeyS);
-        assert!(app.world().resource::<App3d>().command_search.open);
-        assert_eq!(app.world().resource::<App3d>().tools.active(), ToolKind::Select);
-    }
-    #[test]
-    fn modifier_pressed_after_a_character_does_not_retroactively_make_a_shortcut() {
-        let mut app = rig();
-        events(
-            &mut app,
-            &[
-                (KeyCode::KeyC, true),
-                (KeyCode::KeyC, false),
-                (KeyCode::ControlLeft, true),
-                (KeyCode::ControlLeft, false),
-            ],
-        );
-        assert!(app.world().resource::<App3d>().object_clipboard.is_none());
-        assert_eq!(app.world().resource::<App3d>().tools.active(), ToolKind::Circle);
-    }
 }
 
 /// Right-click preserves an existing multi-selection when its target is already selected.
@@ -1312,5 +756,278 @@ mod context_tests {
         open_context(&mut app, at);
         assert_eq!(app.editor.selection().len(), 2);
         assert_eq!(&before, app.editor.doc());
+    }
+}
+
+/// Keyboard events from egui hosts, preserving event order and each chord's modifiers.
+pub fn egui_keyboard(app: &mut App3d, events: &[egui::Event], held: egui::Modifiers, wants_keyboard: bool) {
+    let was = app.held;
+    app.held = rysmo_tools::Modifiers { shift: held.shift, ctrl: held.command || held.ctrl, alt: held.alt };
+    if app.unsaved.active() || app.welcome {
+        return;
+    }
+    if events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::F1, pressed: true, .. })) {
+        crate::help::open_current(app);
+    }
+    let save_as = egui_save_shortcut(events);
+    if let Some(save_as) = save_as {
+        // Saving is global in desktop editors, including immediately after a
+        // menu command leaves an egui widget holding keyboard focus.
+        crate::files::save(app, save_as);
+    }
+    if wants_keyboard {
+        if app.command_search.open && was.shift && !held.shift {
+            app.tools.release_shift_lock();
+        }
+        return;
+    }
+    let command_shortcut = egui_command_shortcut(events);
+    if was.shift != held.shift {
+        tool_key(app, Key::Shift(held.shift));
+    }
+    for event in events {
+        match event {
+            egui::Event::Copy => crate::object_clipboard::copy(app, false),
+            egui::Event::Cut => crate::object_clipboard::copy(app, true),
+            egui::Event::Paste(_) => crate::object_clipboard::paste(app, held.shift),
+            egui::Event::Key { key, pressed: true, modifiers, repeat, .. } => {
+                if save_as.is_some() && *key == egui::Key::S && !modifiers.alt && !repeat {
+                    continue;
+                }
+                if modifiers.command && !modifiers.alt && !repeat {
+                    // Some hosts send both a key and a semantic clipboard event.
+                    if events.iter().any(|event| {
+                        matches!(
+                            (key, event),
+                            (egui::Key::C, egui::Event::Copy)
+                                | (egui::Key::X, egui::Event::Cut)
+                                | (egui::Key::V, egui::Event::Paste(_))
+                        )
+                    }) {
+                        continue;
+                    }
+                    match key {
+                        egui::Key::C => crate::object_clipboard::copy(app, false),
+                        egui::Key::X => crate::object_clipboard::copy(app, true),
+                        egui::Key::V => crate::object_clipboard::paste(app, modifiers.shift),
+                        egui::Key::D => crate::object_clipboard::duplicate(app),
+                        egui::Key::Z if modifiers.shift => redo(app),
+                        egui::Key::Z => undo(app),
+                        egui::Key::Y => redo(app),
+                        egui::Key::A => select_all(app),
+                        egui::Key::S => crate::files::save(app, modifiers.shift),
+                        egui::Key::O => crate::unsaved::request(app, crate::unsaved::Action::Open),
+                        egui::Key::N => crate::unsaved::request(app, crate::unsaved::Action::New),
+                        egui::Key::W if modifiers.shift => app.set_tool(ToolKind::ZoomWindow),
+                        _ => {}
+                    }
+                    continue;
+                }
+                if modifiers.command || modifiers.alt {
+                    continue;
+                }
+                match key {
+                    egui::Key::S if modifiers.shift && app.vcb.is_empty() => crate::command_search::open(app),
+                    egui::Key::Escape => {
+                        if app.vcb.is_empty() {
+                            tool_key(app, Key::Escape);
+                            app.context_menu = None;
+                        }
+                        app.vcb.clear();
+                        app.message = None;
+                    }
+                    egui::Key::Enter => enter(app),
+                    egui::Key::Backspace => {
+                        app.vcb.pop();
+                    }
+                    egui::Key::Delete if app.vcb.is_empty() => erase_selection(app),
+                    egui::Key::ArrowRight => tool_key(app, Key::Right),
+                    egui::Key::ArrowLeft => tool_key(app, Key::Left),
+                    egui::Key::ArrowUp => tool_key(app, Key::Up),
+                    egui::Key::ArrowDown => tool_key(app, Key::Down),
+                    _ => {}
+                }
+            }
+            egui::Event::Text(text) if !held.command && !held.alt => {
+                for c in text.chars().filter(|c| !c.is_control()) {
+                    if app.vcb.is_empty() {
+                        if c == 'S' {
+                            continue;
+                        } // Shift+S opens command search above.
+                        if c == 'Z' {
+                            app.zoom_extents();
+                            continue;
+                        }
+                        if c.eq_ignore_ascii_case(&'g') {
+                            crate::actions::run(app, crate::actions::Action::MakeComponent);
+                            continue;
+                        }
+                        if let Some(kind) = shortcut(c) {
+                            app.set_tool(kind);
+                            continue;
+                        }
+                        if c == ' ' {
+                            continue;
+                        }
+                    }
+                    app.vcb.push(c);
+                }
+            }
+            _ => {}
+        }
+    }
+    // Handle command shortcuts before toggling the modelling modifier so Ctrl+Z,
+    // Ctrl+S, and similar commands cannot arm copy mode.
+    if !was.ctrl && app.held.ctrl && !command_shortcut && !app.unsaved.active() && !app.welcome {
+        app.ctrl_toggle = !app.ctrl_toggle;
+    }
+}
+
+fn egui_command_shortcut(events: &[egui::Event]) -> bool {
+    if egui_save_shortcut(events).is_some() {
+        return true;
+    }
+    events.iter().any(|event| match event {
+        egui::Event::Copy | egui::Event::Cut | egui::Event::Paste(_) => true,
+        egui::Event::Key { key, pressed: true, modifiers, repeat: false, .. }
+            if modifiers.command && !modifiers.alt =>
+        {
+            matches!(
+                key,
+                egui::Key::C
+                    | egui::Key::X
+                    | egui::Key::V
+                    | egui::Key::D
+                    | egui::Key::Z
+                    | egui::Key::Y
+                    | egui::Key::A
+                    | egui::Key::S
+                    | egui::Key::O
+                    | egui::Key::N
+            ) || (*key == egui::Key::W && modifiers.shift)
+        }
+        _ => false,
+    })
+}
+
+fn egui_save_shortcut(events: &[egui::Event]) -> Option<bool> {
+    events.iter().find_map(|event| match event {
+        egui::Event::Key { key: egui::Key::S, pressed: true, modifiers, repeat: false, .. }
+            if (modifiers.command || modifiers.ctrl) && !modifiers.alt =>
+        {
+            Some(modifiers.shift)
+        }
+        _ => None,
+    })
+}
+
+#[cfg(test)]
+mod egui_host_tests {
+    use super::*;
+
+    #[test]
+    fn advertised_tool_shortcuts_route_to_the_matching_tool() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.welcome = false;
+        for tool in ToolKind::ALL {
+            match tool.shortcut() {
+                "Space" => {
+                    egui_keyboard(&mut app, &[egui::Event::Text(" ".into())], egui::Modifiers::NONE, false);
+                }
+                shortcut_text if shortcut_text.len() == 1 => {
+                    let key = shortcut_text.chars().next().unwrap().to_ascii_lowercase();
+                    egui_keyboard(&mut app, &[egui::Event::Text(key.to_string())], egui::Modifiers::NONE, false);
+                }
+                "Ctrl+Shift+W" => {
+                    let command = egui::Modifiers { ctrl: true, command: true, shift: true, ..Default::default() };
+                    egui_keyboard(&mut app, &[press(egui::Key::W, command)], command, false);
+                }
+                "" => continue,
+                other => panic!("unhandled shortcut label {other:?} for {tool:?}"),
+            }
+            assert_eq!(app.tools.active(), tool, "shortcut {} for {tool:?}", tool.shortcut());
+        }
+    }
+
+    fn press(key: egui::Key, modifiers: egui::Modifiers) -> egui::Event {
+        egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }
+    }
+    #[test]
+    fn queued_command_chords_work_after_modifiers_are_released() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.welcome = false;
+        app.editor
+            .apply(Command::DrawRectangle {
+                corner: rysmo_math::DVec3::ZERO,
+                u: rysmo_math::DVec3::X,
+                v: rysmo_math::DVec3::Y,
+                facing: None,
+            })
+            .unwrap();
+        let doc = app.editor.doc().clone();
+        let command = egui::Modifiers { command: true, ctrl: true, ..Default::default() };
+        egui_keyboard(&mut app, &[press(egui::Key::Z, command)], egui::Modifiers::NONE, false);
+        assert_ne!(app.editor.doc(), &doc);
+        egui_keyboard(&mut app, &[press(egui::Key::Y, command)], egui::Modifiers::NONE, false);
+        assert_eq!(app.editor.doc(), &doc);
+        egui_keyboard(&mut app, &[press(egui::Key::A, command)], egui::Modifiers::NONE, false);
+        assert!(!app.editor.selection().is_empty());
+        egui_keyboard(&mut app, &[press(egui::Key::C, command)], egui::Modifiers::NONE, false);
+        assert!(app.object_clipboard.is_some());
+        // Native egui emits semantic clipboard events instead of key presses;
+        // browser hosts can emit both. Cutting must preserve the first snapshot.
+        egui_keyboard(&mut app, &[press(egui::Key::X, command), egui::Event::Cut], egui::Modifiers::NONE, false);
+        assert!(app.object_clipboard.is_some());
+        assert_ne!(app.editor.doc(), &doc);
+        egui_keyboard(&mut app, &[press(egui::Key::Z, command)], egui::Modifiers::NONE, false);
+        assert_eq!(app.editor.doc(), &doc);
+    }
+    #[test]
+    fn text_focus_prevents_editor_shortcuts() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.welcome = false;
+        egui_keyboard(&mut app, &[egui::Event::Text("r".into())], egui::Modifiers::NONE, true);
+        assert_eq!(app.tools.active(), ToolKind::Select);
+        egui_keyboard(&mut app, &[egui::Event::Text("r".into())], egui::Modifiers::NONE, false);
+        assert_eq!(app.tools.active(), ToolKind::Rectangle);
+        egui_keyboard(&mut app, &[egui::Event::Text("2,1".into())], egui::Modifiers::NONE, false);
+        assert_eq!(app.vcb, "2,1");
+    }
+
+    #[test]
+    fn save_shortcut_remains_global_while_an_egui_text_widget_has_focus() {
+        let command = egui::Modifiers { command: true, ctrl: true, ..Default::default() };
+        let save = [press(egui::Key::S, command)];
+        let save_as = [press(egui::Key::S, egui::Modifiers { shift: true, ..command })];
+        let control_only = [press(egui::Key::S, egui::Modifiers { ctrl: true, ..Default::default() })];
+        let alt_save = [press(egui::Key::S, egui::Modifiers { alt: true, ..command })];
+
+        assert_eq!(egui_save_shortcut(&save), Some(false));
+        assert_eq!(egui_save_shortcut(&save_as), Some(true));
+        assert_eq!(egui_save_shortcut(&control_only), Some(false));
+        assert_eq!(egui_save_shortcut(&alt_save), None);
+    }
+
+    #[test]
+    fn standalone_ctrl_toggles_modelling_modifier_but_command_shortcuts_do_not() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.welcome = false;
+        egui_keyboard(&mut app, &[], egui::Modifiers { ctrl: true, command: true, ..Default::default() }, false);
+        assert!(app.ctrl_toggle, "a standalone Ctrl press enables the model modifier");
+
+        app.ctrl_toggle = false;
+        let command = egui::Modifiers { ctrl: true, command: true, ..Default::default() };
+        egui_keyboard(&mut app, &[press(egui::Key::Z, command)], command, false);
+        assert!(!app.ctrl_toggle, "Ctrl+Z must not arm the modelling modifier");
+    }
+
+    #[test]
+    fn ctrl_pressed_while_text_input_has_focus_does_not_toggle_modelling_modifier() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.welcome = false;
+        let command = egui::Modifiers { ctrl: true, command: true, ..Default::default() };
+        egui_keyboard(&mut app, &[], command, true);
+        assert!(app.held.ctrl, "modifier state remains available to the host");
+        assert!(!app.ctrl_toggle, "focused text input keeps Ctrl away from modelling mode");
     }
 }

@@ -1,12 +1,19 @@
 # Architecture
 
-Rysmo is a stack of crates. Everything that decides what the model is and how it
-changes lives in plain Rust crates with no UI dependency and is tested without a window.
-Only the top crate knows about Bevy and egui.
+Rysmo is a stack of crates. Model, geometry, tools and file formats stay in plain
+Rust crates and are tested without a window. The primary editor host is eframe;
+it presents the shared `rysmo_app` state through egui and renders the viewport with
+the reusable `rysmo_renderer` wgpu crate. The Bevy host remains an optional legacy
+target, not a release host.
 
 ```
-rysmo_mobile   Android and iOS entry points
-rysmo_app      Bevy + bevy_egui: window, rendering, input, panels, file dialogs
+rysmo_eframe   primary desktop app and shared native host
+rysmo_eframe_web   browser host (WebGPU with WebGL2 fallback)
+rysmo_eframe_android   Android NativeActivity cdylib
+rysmo_renderer reusable wgpu renderer
+rysmo_ui       shared egui styling and widgets
+rysmo_app      shared editor state, tools, panels, file and platform services
+rysmo_mobile   eframe iOS launcher
   rysmo_mcp    MCP server on the same editor
   rysmo_tools  tools as state machines, VCB parser, touch gestures
     rysmo_infer  inference engine
@@ -17,7 +24,7 @@ rysmo_app      Bevy + bevy_egui: window, rendering, input, panels, file dialogs
           rysmo_math   tolerances, planes, rays, polygons, orbit camera
 ```
 
-Bevy API changes between releases therefore touch only `rysmo_app`.
+Host-specific window and GPU code stays outside the model, geometry and tool crates.
 
 ## The mesh
 
@@ -88,6 +95,11 @@ new faces their facing (from the mapped normal, so mirror images stay right), ma
 and edge flags. Copy arrays, radial arrays, explode and make unique all use it.
 `extract` moves geometry out of a mesh into a new one, with fresh ids; Make Group and
 Make Component use it.
+
+Text annotations need the active view during Move and Copy so screen-space labels
+retain their pixel placement and geometry references can be remapped. The editor uses
+`MoveWithText` and `CopyWithText` for those operations; viewless `Move` and `Copy`
+reject text selections with an actionable error.
 
 ### Edge flags, Offset and Follow Me
 
@@ -172,26 +184,19 @@ what to draw as a `Preview` (lines, the inference, highlighted faces and edges, 
 selection box). Because the tools only see the `Editor` and a `View`, the tests drive
 them with a synthetic camera and projected points.
 
-The core owns the camera (`rysmo_math::OrbitCamera`) and the app copies it to Bevy each
-frame, so what the tools measure against is exactly what is drawn.
+The core owns the camera (`rysmo_math::OrbitCamera`) and the eframe host maps it to
+the renderer each frame, so what the tools measure against is what is drawn.
 
 ## The app
 
-`rysmo_app` has one resource, `App3d`, with the editor, the toolbox, the camera and UI
-state. Systems:
-
-- `input`: window size, keyboard (shortcuts and the VCB), mouse read as an ordered
-  `WindowEvent` stream (so a click is handled where it happened even when frames are
-  slow), touch through `rysmo_tools::gesture`;
-- `viewport`: the camera; two unlit face meshes (opaque, and blended for see-through
-  materials) rebuilt from the occurrence list when the editor's revision or the
-  highlights change, with everything outside the edited group faded; edges, guides,
-  bounding boxes of selected groups and tool previews as gizmos;
-- `render`: the sun and its shadows, ambient light, ambient occlusion, tone mapping
-  and anti-aliasing from the model's style, with Bevy's own features;
-- `ui`, `actions`, `panels`: menu bar, toolbar, status bar with the VCB, inference
-  marker and tooltip, Scale's grips, the context menu, the Materials and Tags windows,
-  touch modifier toggles.
+`rysmo_app::EditorApp` holds the document editor, tool state, camera and UI state.
+`rysmo_eframe::App` adapts it to egui input and the standalone renderer: it converts
+the current edit context into retained scene objects, uploads only changed geometry
+and materials, and sends tool previews, selection, guides and section cuts as overlay
+streams. `rysmo_ui` supplies shared menus, toolbars, panels, dialogs and widgets.
+`Runtime` handles native file jobs, browser persistence, recovery and desktop MCP
+without requiring a Bevy schedule. The optional legacy Bevy host uses the same
+editor state and commands but is not needed to build or run the primary app.
 
 Tools that need their own pointer handling and dialogs (text, 3D text, terrain, Smoove,
 Add Detail, Flip Edge) keep a draft in the app tied to the editing context and the
@@ -205,24 +210,27 @@ arguments are plain ids, since ids are unique in the document. Read-only tools r
 `describe_model` data or the `.rysmo` text, so an agent sees the same ids the file
 has.
 
-It runs in three ways: the `rysmo-mcp` binary on stdio (no Bevy in it), the app
-binary with `--mcp` (the same, no window), and the app with `--mcp-port`, where socket
-threads pass lines to a Bevy system that runs them against the window's editor on the
-main thread. Because commands are the only way to change a document, there is one code
-path to test and every front end gets the same sticky behaviour and undo.
+It runs in three ways: the `rysmo-mcp` binary on stdio, the eframe binary with
+`--mcp` (headless stdio), and the eframe app with `--mcp-port`, where socket threads
+pass lines to a host-thread service that runs them against the window's editor.
+Because commands are the only way to change a document, there is one code path to
+test and every front end gets the same sticky behaviour and undo.
 
 ## Web build
 
-The same `rysmo_app` crate builds for `wasm32-unknown-unknown` with trunk; see
-docs/web.md. Bevy draws with WebGL2 there; ambient occlusion and temporal
-anti-aliasing fall back to none and FXAA. The core crates use no threads, files or
-clocks. Files open through a file input and
-save as downloads (`web.rs`); the MCP server and its TCP port are desktop only.
+`rysmo_eframe_web` builds the eframe host for `wasm32-unknown-unknown` with Trunk;
+see `docs/web.md`. The wgpu renderer uses WebGPU when available and a WebGL2 path
+otherwise. Browser files use the shared file input/download fallback and recovery
+uses IndexedDB. Live TCP MCP is desktop only.
 
 ## Android and iOS
 
-`rysmo_mobile` is the entry point: a NativeActivity for Android and a C function an
-iOS host app calls. Input is written for touch from the start.
+`rysmo_eframe_android` is the Android host crate and builds a NativeActivity
+`cdylib` for arm64-v8a or x86_64. `scripts/build-android.sh` packages it into a
+locally signed debug APK; installation and device run still need validation.
+`rysmo_mobile` exports the iOS C entry point and starts eframe on winit's UIKit event
+loop. The arm64 iOS target type-checks on Linux; an Xcode app bundle, signing and
+device launch still require macOS.
 
 ## Curves
 
@@ -287,11 +295,10 @@ Editing and drawing avoid visiting the whole model once per element.
 - A copied closed shell that lands clear of everything is placed directly, and a move
   of geometry attached to nothing else that lands clear only sets positions. Anything
   that touches takes the full path of intersecting and finding faces.
-- The viewport keeps triangles per definition in chunks of a face id range and edge
-  lists per definition, reusing what `Mesh::changed_since` leaves untouched. The screen
-  is split into pieces, each with its own Bevy meshes, and a piece is rebuilt when its
-  signature changes. Style and material changes redraw all pieces. Selected and hovered
-  faces are a separate blended mesh, so a click does not rebuild the model.
+- The eframe scene adapter retains effective source meshes and smooth normals by
+  definition identity, and the renderer keeps unchanged object buffers on the GPU.
+  A content edit rebuilds occurrence transforms, clipping and overlays; selection
+  updates a separate face-highlight cache without rebuilding document geometry.
 - `Mesh::view` gives trees, faces at a vertex and edges of a curve without any edit having
   to report what it did. It holds a snapshot of the element maps, compares the mesh with
   it through `BlockMap::changed_since` and adds small trees for the difference, so the

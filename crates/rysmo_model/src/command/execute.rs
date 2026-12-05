@@ -34,7 +34,7 @@ impl Command {
             _ => false,
         };
         if text_transform {
-            return invalid("transforming selected text is not implemented yet");
+            return invalid("moving or copying text requires an editor view; use MoveWithText or CopyWithText");
         }
         let mut out = Outcome { changed: true, ..Default::default() };
         let new_faces = |doc: &Document, before: &Mesh| -> Vec<Element> {

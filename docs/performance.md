@@ -942,3 +942,46 @@ strict I/O/worker Clippy and static asset validation. Offline macOS build-tool c
 discovery was corrected and exercised by the successful full web build.
 
 [Measurements, checks and limitations](verification/web-release-performance-2026-11-20.json).
+
+
+## Current eframe native parser and picking baselines, 2026-12-05
+
+The optimized development-profile native parser was measured again against the
+existing 72,000-face persistence fixtures. The 17.16 MB independent-definition
+project loaded in 355.13 ms median / 372.41 ms p95 over 21 samples and saved in
+87.52 / 107.37 ms. The 0.94 MB shared-definition project loaded in 12.59 /
+12.65 ms. A one-shot load-only harness measured 120,060 KiB peak process RSS for
+the 17.16 MB geometry fixture (12,000 definitions) and 179,032 KiB for a 52.17 MB
+textured fixture with six images. RSS includes process/runtime overhead and the
+input text buffer; the filesystem cache may have been warm. It is not allocator
+profiling. The image count and peak are consistent with the parser's borrowed
+`Cow` path; a unit regression asserts that image base64 text borrows the input.
+The parser
+decodes the bytes into final shared image storage without retaining an encoded
+copy in each typed record.
+
+The current native inference example measures a 3.24 ms median / 3.38 ms p95 cold
+tool-scene query over 4,000 instances sharing one box, 0.059 / 0.065 ms for
+repeated picks, and 1.83 / 2.41 ms after moving one instance. Each cold sample
+resets the tool scene, while the constructed editor's underlying mesh lookup
+caches remain warm. This is CPU-only, not a GUI frame result.
+
+A separate 4,000-independent-box stress benchmark exposed eager construction of a
+full edge/face BVH for every mesh. `MeshIndex` now computes placement bounds first
+and lazily creates per-mesh trees only when a query reaches that mesh. In sequential
+before/after runs, first-pick time fell from 17.91/18.90 ms median/p95 to
+12.70/14.58 ms; warm picks remained about 0.06 ms. Process peak RSS fell from
+51,112 to 41,712 KiB. These are one-host observations, not a cross-device
+guarantee. Models with more or more complex unique meshes remain unmeasured.
+
+The exact commands, fixture hashes and scope notes are in
+`verification/eframe-native-parser-load-current-2026-12-05.json`,
+`verification/eframe-native-picking-current-2026-12-05.json` and
+`verification/eframe-native-picking-unique-current-2026-12-05.json`. Reproduce the
+one-shot parser memory check with `cargo build --locked --offline -p rysmo_io
+--example benchmark_load`, then `/usr/bin/time -v
+target/debug/examples/benchmark_load --single PATH_TO_FIXTURE`. Reproduce the
+unique-mesh stress case with `cargo run --locked --offline -p rysmo_tools
+--example perf_pick_unique`; `/usr/bin/time -v` around the command records peak RSS.
+The environment denies perf-event sampling, so no function-level CPU profile is
+available for this run.

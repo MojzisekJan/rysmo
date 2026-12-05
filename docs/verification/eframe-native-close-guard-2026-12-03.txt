@@ -1,0 +1,24 @@
+wait 60
+move 620 440
+type r
+key ArrowUp
+click 620 440
+move 820 560
+type 2,1
+key Enter
+wait 20
+key Escape
+log before-close
+close
+wait 20
+log close-dialog
+shot /tmp/rysmo-native-close-dialog.png
+key Escape
+wait 6
+log close-cancelled
+hold ControlLeft
+key KeyS
+unhold ControlLeft
+wait 90
+log document-saved
+exit

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "change": "Native selected-format suffix normalization now collapses duplicate trailing extensions added by a platform dialog, such as model.rysmo.rysmo. It preserves the first suffix's case and leaves a distinct preceding extension intact.",
+  "regressions": {
+    "command": "CARGO_HOME=/tmp/rysmo-cargo-home cargo test --locked --offline --profile portable -p rysmo_app --lib features::data_files::tests -- --test-threads=1",
+    "passed": 2,
+    "failed": 0,
+    "covered": [
+      "model.rysmo.rysmo normalizes to model.rysmo",
+      "model.RYSMO.rysmo normalizes to model.RYSMO",
+      "model.rysmo.txt normalizes to model.rysmo",
+      "scene.dae.dae normalizes to scene.dae",
+      "model.txt.rysmo remains unchanged"
+    ]
+  },
+  "quality_checks": {
+    "clippy": "cargo clippy --locked --offline --profile portable -p rysmo_app --lib -- -D warnings passed",
+    "formatting": "cargo fmt --all -- --check passed",
+    "whitespace": "git diff --check passed"
+  },
+  "build": {
+    "report": "eframe-paired-build-picker-fix-exact-current-2026-12-05.json",
+    "native_binary_sha256": "429bad7d89d69c304288fa15835925ef2e2e845c2a415075e46f23e66508e5d0",
+    "web_wasm_sha256": "59de8d2ea3558830291bd986c267874dc5b56d73ecc98a8bd7b762b14f13633e",
+    "web_package_validation": "eframe-web-package-picker-fix-exact-current-2026-12-05.json"
+  },
+  "interactive_picker": {
+    "current_source_result": "passed for Linux GTK/Zenity fallback on isolated Xephyr :97, 1280x800",
+    "binary_sha256": "429bad7d89d69c304288fa15835925ef2e2e845c2a415075e46f23e66508e5d0",
+    "dialog_backend": "RFD Zenity fallback, selected by giving the test process an unavailable private DBus session address; dialog and app both ran on Xephyr :97, no host desktop input was sent.",
+    "open_cancel": {
+      "result": "passed",
+      "app_input_script_sha256": "6ff0abe9ce442c3e9c5508962fcea40e4def498a07d55d4fd18a82b5508a6ff0",
+      "external_input": "XTest Escape on DISPLAY=:97",
+      "process_exit_code": 0,
+      "application_state": "Script resumed with the original fixture open and clean."
+    },
+    "open_selection": {
+      "result": "passed",
+      "app_input_script_sha256": "5f2874c1e091f80e6277cb3d9d61ebdf2cc2d45467f8521efd7ec8b438d20b00",
+      "external_input": "XTest Ctrl+L, type /tmp/rysmo-current-native-roundtrip.rysmo using Xephyr US keysyms slash/period/minus, press Return",
+      "process_exit_code": 0,
+      "application_confirmation": "Opened /tmp/rysmo-current-native-roundtrip.rysmo.",
+      "document_state": "7 faces, 16 edges; clean"
+    },
+    "save_as": {
+      "result": "passed",
+      "app_input_script_sha256": "ce7f94ad8bd13d23ebfd07f00f5efc353393bec08f71c3ba9626d9fa390f1d9e",
+      "external_input": "XTest Ctrl+L, type /tmp/rysmo-current-picker-fixed.rysmo using Xephyr US keysyms slash/period/minus, press Return",
+      "process_exit_code": 0,
+      "saved_path": "/tmp/rysmo-current-picker-fixed.rysmo",
+      "bytes": 1014,
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+      "application_confirmation": "Saved /tmp/rysmo-current-picker-fixed.rysmo.",
+      "suffix_count": 1,
+      "cleanup": "Hash verified; temporary model removed."
+    },
+    "remaining": "The active desktop XDG portal path was not tested on the current source, and system dialogs on Windows/macOS remain open.",
+    "xephyr_command": "DISPLAY=:0 Xephyr :97 -screen 1280x800 -nolisten tcp -noreset",
+    "app_command_template": "DISPLAY=:97 DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/rysmo-no-session-bus WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=/tmp/<case-input-script>.txt timeout 90s /tmp/rysmo-eframe-picker-native-target/release/rysmo /tmp/rysmo-current-native-roundtrip.rysmo"
+  }
+}

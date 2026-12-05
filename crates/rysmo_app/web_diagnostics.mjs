@@ -41,6 +41,7 @@ if (new URLSearchParams(location.search).has("diagnostics")) {
       longTasksSupported: typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask"),
       samples: profile?.samples ?? [], milestones: profile?.milestones ?? [], droppedSamples: profile?.dropped ?? 0,
       wasmBytes: memory?.buffer.byteLength ?? null, editor: panel.dataset.editor ?? null,
+      rendererBackend: document.getElementById("rysmo-canvas")?.dataset.wgpuBackend ?? null,
     };
   }
   view.addEventListener("click", () => {
@@ -76,14 +77,16 @@ if (new URLSearchParams(location.search).has("diagnostics")) {
   });
   document.addEventListener("visibilitychange", () => { last = 0; since = 0; frames = []; });
   function frame(now) {
-    if (!document.hidden && !document.getElementById("loading")) {
+    const loading = document.getElementById("loading") || document.getElementById("loading-status");
+    const ready = !loading || loading.hidden || Boolean(loading.dataset.model);
+    if (!document.hidden && ready) {
       if (last) frames.push(now - last);
       if (!since) since = now;
       if (now - since >= 2000 && frames.length) {
         const sorted = [...frames].sort((a, b) => a - b);
-        const canvas = document.getElementById("rysmo");
+        const canvas = document.getElementById("rysmo") || document.getElementById("rysmo-canvas");
         const editorStale = panel.dataset.editorUpdated && Date.now() - Number(panel.dataset.editorUpdated) > 3500;
-        panel.textContent = `Browser frames: ${(1000 * frames.length / frames.reduce((a,b)=>a+b,0)).toFixed(1)} FPS\nFrame p95: ${sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))].toFixed(1)} ms\nCanvas: ${canvas.width} × ${canvas.height}${memory ? `\nWASM memory: ${(memory.buffer.byteLength / 1048576).toFixed(1)} MiB allocated` : ""}${panel.dataset.editor ? `\n${panel.dataset.editor}${editorStale ? "\nEditor update report: stale" : ""}` : ""}`;
+        panel.textContent = `Browser frames: ${(1000 * frames.length / frames.reduce((a,b)=>a+b,0)).toFixed(1)} FPS\nFrame p95: ${sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))].toFixed(1)} ms\nCanvas: ${canvas.width} × ${canvas.height}\nRenderer: ${canvas.dataset.wgpuBackend || "starting"}${memory ? `\nWASM memory: ${(memory.buffer.byteLength / 1048576).toFixed(1)} MiB allocated` : ""}${panel.dataset.editor ? `\n${panel.dataset.editor}${editorStale ? "\nEditor update report: stale" : ""}` : ""}`;
         frames = []; since = now;
       }
       last = now;

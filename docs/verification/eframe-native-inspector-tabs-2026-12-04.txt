@@ -1,0 +1,15 @@
+# Native eframe Inspector tabs and selection, 1280x800.
+wait 120
+click 277 22       # Window menu
+wait 10
+click 321 357      # Inspector toggle
+wait 30
+click 995 202      # Model tab
+wait 20
+shot docs/verification/eframe-native-inspector-model-2026-12-04.png
+click 500 400      # Select a visible component face
+wait 20
+click 1065 202    # Properties tab
+wait 25
+shot docs/verification/eframe-native-inspector-properties-2026-12-04.png
+exit

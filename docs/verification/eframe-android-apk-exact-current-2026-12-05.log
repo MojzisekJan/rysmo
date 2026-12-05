@@ -1,0 +1,20 @@
+    Building arm64-v8a (aarch64-linux-android)
+    Finished `release` profile [optimized] target(s) in 0.83s
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+package: name='cz.rysmo.editor' versionCode='1' versionName='0.1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+application-label:'Rysmo'
+application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png'
+application: label='Rysmo' icon='res/mipmap-xxxhdpi-v4/ic_launcher.png'
+application-debuggable
+launchable-activity: name='android.app.NativeActivity'  label='' icon=''
+6ee68ea241024490ab78f2d9b4f35960b2e5ce28f6fc943766d5d5e8f925ad0a  /home/jan/src/rysmo/target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk
+Built /home/jan/src/rysmo/target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk

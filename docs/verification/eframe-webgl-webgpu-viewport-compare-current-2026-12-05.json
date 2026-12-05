@@ -1,0 +1,34 @@
+{
+  "method": "Pillow RGB per-pixel comparison; no registration, resampling or colour correction",
+  "dimensions": [
+    940,
+    690
+  ],
+  "adapter": "Radeon 610M / RADV 26.2.7",
+  "renderers": {
+    "left": "WebGL",
+    "right": "WebGPU"
+  },
+  "inputs": {
+    "left": {
+      "path": "eframe-webgl-large-scene-current-2026-12-05.png",
+      "sha256": "8aaed49eac9ad8b79b9c2088560ad14cfc9f2be7c2eae5a21ae39b02bd32e71b"
+    },
+    "right": {
+      "path": "eframe-webgpu-large-scene-viewport-current-2026-12-05.png",
+      "sha256": "7a870f7e8299c813421f9264a61a4203431f9dc6690506c1b1cb898c8e19461f"
+    }
+  },
+  "metrics": {
+    "pixel_count": 648600,
+    "mean_absolute_channel_error": 0.009140713,
+    "max_channel_error": 184,
+    "identical_pixel_fraction": 0.990212766,
+    "within_one_level_pixel_fraction": 0.999300031,
+    "pixels_differing": 6348
+  },
+  "limitations": [
+    "This compares viewport-only output from one software adapter, not editor UI, interaction, performance or physical-GPU quality.",
+    "A small pixel difference can still be visually important; inspect the source captures alongside these aggregate metrics."
+  ]
+}

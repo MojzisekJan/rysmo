@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "viewport": [
+      1280,
+      800
+    ]
+  },
+  "native": {
+    "binary_path": "/tmp/rysmo-eframe-current-pair-2026-12-05/native/target/release/rysmo",
+    "binary_sha256": "48a8110d5336a05d67fb9429c2a8fe6c0f16ea835c4161a42ecc814326919982",
+    "binary_bytes": 44863392,
+    "backend": "Vulkan",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "display": "X.Org :0",
+    "vsync": false,
+    "pointer_samples": 90,
+    "frame_interval": {
+      "samples": 90,
+      "median_ms": 2.152,
+      "p95_nearest_rank_ms": 3.708,
+      "minimum_ms": 1.705,
+      "maximum_ms": 4.209
+    },
+    "renderer_encode": {
+      "samples": 90,
+      "median_ms": 0.5455,
+      "p95_nearest_rank_ms": 1.008,
+      "minimum_ms": 0.383,
+      "maximum_ms": 1.486
+    },
+    "command_recording": {
+      "samples": 90,
+      "median_ms": 0.464,
+      "p95_nearest_rank_ms": 0.925,
+      "minimum_ms": 0.319,
+      "maximum_ms": 1.39
+    },
+    "process_wall_seconds": 5.41,
+    "process_peak_rss_kib": 412528,
+    "exit_code": 0,
+    "replay_script": "verification/eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.txt",
+    "log": "verification/eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.log",
+    "time_report": "verification/eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.time",
+    "screenshot": "verification/eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077",
+    "actual_replay_script_sha256": "5e8c81b1cc0d1563694ec90646ef44031315742342373f04b9c870451254ee0c",
+    "published_replay_script_sha256": "3500e8b398cdf8d1fec767c4d6fcda22c172b51fe8c97e2ea15031c735396f94",
+    "published_replay_note": "The published replay has identical wait, pause and 90 sample inputs. Its only difference from the actual invocation script is the shot output path, changed to the checked-in screenshot location."
+  },
+  "web": {
+    "wasm_path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "wasm_bytes": 15218286,
+    "browser": "157.0.8103.38",
+    "backend": "Gl",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "driver": "26.2.7",
+    "model_open_ms": 627.9,
+    "first_visible_confirmation_upper_bound_ms": 4279.699999988079,
+    "first_visible_after_model_install_upper_bound_ms": 1963.699999988079,
+    "visible_model_pixels": 84747,
+    "pointer_editor_updates_per_second": 57.71,
+    "pointer_editor_interval_ms": {
+      "median": 16.7,
+      "p95": 20.4,
+      "maximum": 152
+    },
+    "request_animation_frame_interval_ms": {
+      "median": 16.7,
+      "p95": 16.7
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 4219765,
+    "browser_process_rss": "Unavailable (CDP returned zero in process namespace)",
+    "runtime_errors": {
+      "page": [],
+      "console": [],
+      "warnings": []
+    },
+    "profile_report": "verification/eframe-web-72k-runtime-current-hardware-radeon-2026-12-05.json",
+    "profile_results": "verification/eframe-web-72k-runtime-current-hardware-radeon-2026-12-05-results.json",
+    "screenshot": "verification/eframe-web-72k-runtime-current-hardware-radeon-2026-12-05.png",
+    "screenshot_sha256": "31c52128da1ca517dc34b7d2a5df81e5645f6827c3f0f993452a62dc96c89541"
+  },
+  "visual_comparison": {
+    "report": "verification/eframe-native-web-visual-comparison-current-radeon-2026-12-05.json",
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "scene_core_pixels_with_all_channels_within_8": 0.999329,
+    "toolbar_exact_pixel_fraction": 0.992778,
+    "model_silhouette_intersection_over_union": 0.999807,
+    "limitations": [
+      "The web capture includes a browser performance overlay and restore notification; the native status bar differs, so whole-image error is not a pure renderer comparison.",
+      "The scene-core rectangle avoids the diagnostic overlay, but the metric remains sensitive to cursor and inference-tooltip pixels.",
+      "The magenta silhouette metric compares thresholded occupancy only; it does not assess shading, text, or input behavior.",
+      "The captures use different graphics APIs/backends, even when they share the same physical GPU."
+    ]
+  },
+  "reproduction": {
+    "native": "DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-runtime-current-pin-project-lite-2026-12-05.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-runtime-current-2026-12-05/preferences.json /tmp/rysmo-eframe-current-pair-2026-12-05/native/target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "web": "Serve target/web-profile-probe on localhost; run RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_EDITS=0 RYSMO_PROFILE_BACKEND=webgl node scripts/profile-web.mjs http://127.0.0.1:8132 target/eframe-web-profile-hardware-current-2026-12-05"
+  },
+  "interpretation_and_limits": [
+    "Both runs use the exact same 72k-face fixture and 1280x800 viewport, and the current native build and web artifact were built from source snapshot 2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf.",
+    "The browser uses ANGLE/OpenGL and Mesa 26.2.7 on the same Radeon 610M device; native uses Vulkan/RADV. API and driver paths differ.",
+    "Native renderer encode time excludes GPU execution and display scanout. Web editor cadence is requestAnimationFrame-driven, so the two timing series are not identical measures.",
+    "Native peak process RSS includes the process and its mapped resources. Browser memory is reported as allocated WASM linear memory and JS heap; browser RSS is unavailable, so these numbers are not directly comparable.",
+    "The browser screenshot includes the diagnostics overlay and restore toast; the visual comparator excludes neither globally. The scene-core and model-silhouette measures are more informative than whole-image error.",
+    "Pointer replay measures cursor motion over a static large model, not geometry editing. It does not cover every interaction or device.",
+    "WebGPU timing queries were not available in the WebGL browser profile."
+  ]
+}

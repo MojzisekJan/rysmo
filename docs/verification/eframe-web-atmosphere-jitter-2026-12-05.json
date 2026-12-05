@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "experiment": "Stratified per-pixel view-ray sample jitter for atmospheric sky integration.",
+  "browser": "Chromium / SwiftShader WebGL2",
+  "viewport": [1280, 800],
+  "build": {
+    "command": "CARGO_BUILD_JOBS=1 scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 215,
+    "wasm_bytes": 15219600,
+    "wasm_sha256": "e4dd58f963e6dc97941a55b3564e810482d9307ae321080cabacacf4966f6b32",
+    "zip_bytes": 7969194
+  },
+  "browser_test": {
+    "command": "node --test --test-concurrency=1 --test-name-pattern='Atmosphere is unavailable in eframe WebGL renderer' tests/web/editor.test.mjs",
+    "result": "passed; loaded a saved native project with Atmosphere enabled and rendered without page or console errors",
+    "diagnostic_fps": 14.8,
+    "diagnostic_frame_p95_ms": 66.6
+  },
+  "image_measurement": {
+    "crop_xyxy": [120, 140, 480, 280],
+    "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+    "high_frequency_mae": 1.804,
+    "pixels_over_4": 4826,
+    "pixels_sampled": 50400,
+    "image": {
+      "path": "eframe-web-atmosphere-jitter-2026-12-05.png",
+      "sha256": "0a4217f8573208a9a24e6a6761968766ce74b38e8ed434dc1d7f51327a6f8417"
+    }
+  },
+  "comparison": {
+    "uniform_12_sample_high_frequency_mae": 2.5483,
+    "uniform_12_sample_pixels_over_4": 6699,
+    "fallback_high_frequency_mae": 0.1942,
+    "fallback_pixels_over_4": 0
+  },
+  "decision": "Reject. Jitter reduced the band metric by about 29%, but conspicuous artifacts remained and SwiftShader performance fell to 14.8 FPS. Restore the verified smooth browser fallback; native atmosphere remains enabled.",
+  "limitations": [
+    "This experiment uses SwiftShader software rendering, not a physical GPU driver.",
+    "The browser run covers the targeted atmosphere workflow only, not the full editor acceptance suite."
+  ]
+}

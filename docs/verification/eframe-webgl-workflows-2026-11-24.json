@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "status": "Partial browser workflow verification; not migration acceptance",
+  "environment": {
+    "browser": "Codex in-app Chromium",
+    "backend": "WebGL2 via wgpu fallback; browser reported no WebGPU adapter",
+    "viewport_pixels": [
+      1280,
+      720
+    ],
+    "fixture": "export-materials.rysmo"
+  },
+  "workflow": {
+    "restore": "Loaded the textured fixture and confirmed 8 triangles",
+    "rectangle": "Created a rectangle; triangle count changed from 8 to 12 and dirty became true",
+    "undo": "Ctrl+Z restored 8 triangles and dirty=false",
+    "redo": "Ctrl+Y restored 12 triangles and dirty=true",
+    "cleanup": "A final Ctrl+Z restored the fixture to 8 triangles and dirty=false",
+    "selection": "Selected a face; the blue outline and '1 selected' status appeared without marking the document dirty",
+    "save_reopen": "With File System Access pickers unavailable, drew a rectangle in a new document (4 triangles, dirty=true), used File > Save (download fallback), observed Untitled.rysmo and dirty=false, then used File > New > Open Recent > Untitled.rysmo and restored the same 4 triangles with dirty=false"
+  },
+  "checks": {
+    "renderer_native_compile": "cargo check -p rysmo_renderer --lib passed",
+    "web_host_compile": "cargo check -p rysmo_eframe_web --target wasm32-unknown-unknown passed",
+    "format": "cargo fmt --all -- --check passed",
+    "diff_whitespace": "git diff --check passed",
+    "contact_shadow_gl": "WGPU_BACKEND=gl manual headless multi-mode renderer check passed on llvmpipe OpenGL 4.5; separate GL contact prepass drew and cached geometry",
+    "contact_shadow_vulkan": "WGPU_BACKEND=vulkan manual headless multi-mode renderer check passed with contact shadows enabled",
+    "post_change_browser_smoke": "Rebuilt web-dev bundle (32,320,331 bytes wasm; 9,456,064 gzip) and confirmed the empty editor initialized and rendered in Chromium after the contact-depth target change"
+  },
+  "not_covered": [
+    "Native File System Access API picker/write-in-place path and opening the downloaded file through a browser file picker",
+    "Other modelling tools and application workflows",
+    "WebGL2 drivers other than SwiftShader",
+    "Cross-host visual comparison against Bevy",
+    "Contact-shadow screenshot comparison in Chromium/SwiftShader and on hardware WebGL drivers"
+  ],
+  "working_tree": "dirty; checks ran against the current codex/eframe-prototype source, including uncommitted migration changes"
+}

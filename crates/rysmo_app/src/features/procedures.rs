@@ -1,6 +1,5 @@
 //! Input-preserving arrays, profile sweeps and Boolean components.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{
     Command, DefinitionId, Element,
     clipboard::Clipboard,

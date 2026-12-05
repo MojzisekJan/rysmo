@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "scope": "Share the authenticated live MCP bridge between Bevy and native eframe hosts",
+  "implementation": {
+    "request_service": "Host-independent listener, token verification in rysmo_mcp, and editor-thread request polling in rysmo_app::host::Runtime",
+    "bevy": "Uses a thin Resource and Update-system adapter around the shared request service",
+    "eframe": "Native desktop starts the same service with --mcp-port PORT or RYSMO_MCP_PORT and shows the shared Window > MCP server dialog",
+    "other_targets": "Web, Android and iOS do not compile or start the TCP listener",
+    "save_order": "MCP save requests wait for already queued desktop saves before synchronously writing the newer editor state"
+  },
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_app --no-default-features --features live-mcp live_mcp::tests::mcp_save_waits_for_the_older_desktop_save_and_keeps_the_newer_model",
+      "result": "passed; one test, with Bevy disabled"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_eframe --all-targets",
+      "result": "37 passed"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo check --locked --offline --profile portable -p rysmo_app --bin rysmo",
+      "result": "passed; Bevy host and its MCP Resource/system adapter compile"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_app live_mcp::tests::mcp_save_waits_for_the_older_desktop_save_and_keeps_the_newer_model",
+      "result": "passed; one test, with Bevy enabled"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --profile web-release --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed; desktop-only MCP socket module is excluded"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target ./scripts/build-eframe-web.sh web-dev",
+      "result": "passed in 50s; wasm 32,363,174 bytes (9,463,185 gzip); runtime assets 39,691,388 bytes (11,357,210 gzip)",
+      "wasm_sha256": "2d8edfef4a063cb9b83a123803700ca3a0ba552c7b98bdbaf9c4bf03abe2c10a"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_eframe --all-targets",
+      "result": "37 library tests and 2 CLI argument tests passed"
+    }
+  ],
+  "limits": [
+    "No live TCP client/server round trip was run because sandbox socket binding is denied.",
+    "The browser bundle build does not exercise an interactive browser session."
+  ]
+}

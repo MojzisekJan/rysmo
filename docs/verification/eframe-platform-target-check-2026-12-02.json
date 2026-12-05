@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "target_directory": "target/eframe-cross-target-checks",
+  "commands": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "elapsed_seconds": 149
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "elapsed_seconds": 91
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 81
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 63
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 103
+    }
+  ],
+  "package_build": {
+    "artifact": "target/android-apk/rysmo-debug.apk",
+    "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_PLATFORM_VERSION=35 ANDROID_BUILD_TOOLS_VERSION=35.0.0 ./scripts/build-android-apk.sh",
+    "result": "passed",
+    "cargo_release_compile_seconds": 132,
+    "bytes": 13267483,
+    "sha256": "ef929577974a069266b36c96316cbffd2e467c39394d6ec699faf697c42c137b",
+    "package": "cz.rysmo.editor",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "signatures_verified": [
+      "v2",
+      "v3"
+    ],
+    "zipalign_verified": true
+  },
+  "limitations": [
+    "Compile checks do not prove native window behavior or GPU rendering on the target operating systems.",
+    "Android APK packaging and signatures are verified, but device install and launch are not verified.",
+    "iOS packaging, signing and simulator/device launch remain unverified.",
+    "Windows MSI packaging and macOS signed app packaging remain unverified."
+  ],
+  "warnings": [
+    "Cargo reports the existing unused workspace.package.repository field.",
+    "Windows cross checks warn that icon resources are embedded only when building on a native Windows host."
+  ]
+}

@@ -18,4 +18,5 @@ cargo test --lib -p rysmo_math -p rysmo_mesh -p rysmo_model -p rysmo_infer \
 cargo test -p rysmo_mcp --test stdio --test live "${cargo_options[@]}"
 # The portable profile avoids multi-gigabyte debug symbols in the linked app suite.
 cargo test --lib -p rysmo_app --profile portable "${cargo_options[@]}"
-cargo check -p rysmo_app -p rysmo_worker --target wasm32-unknown-unknown --profile web-release "${cargo_options[@]}"
+cargo test --lib -p rysmo_eframe -p rysmo_renderer --profile portable "${cargo_options[@]}"
+cargo check -p rysmo_eframe_web -p rysmo_worker --target wasm32-unknown-unknown --profile web-release "${cargo_options[@]}"

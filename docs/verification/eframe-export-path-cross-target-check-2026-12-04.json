@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Cross-target compile the prepared-export suffix fix in native desktop, Android and iOS paths.",
+  "input_sha256": {
+    "Cargo.toml": "e65ce960ad8515e0b667b0c8d572121490214d129274a9314e3891908fcb6803",
+    "Cargo.lock": "08038ffdde91527e1be560f838c940ed683ed051cc83c92fd314f9c4cb95be14",
+    "crates/rysmo_app/Cargo.toml": "73e0c7b94350c359f3264b53f0b59ee5e4ffaca2efe3d01e9a439da08577b908",
+    "crates/rysmo_app/src/features/data_files.rs": "07fd82584c4265c32a95b788cda6c9ce04342e2e11c7f5e8a7f1ea55a0e8ad1b",
+    "crates/rysmo_app/src/files.rs": "b99302e49836bcf2e8b238826ce62483c2cfd9f25712336900a7b167a785237b",
+    "crates/rysmo_app/src/portable_files.rs": "d2fd7100e18e81831d5e9883e8935d6abef9c7ce3fe976a9cf0368fe8a02720d",
+    "crates/rysmo_eframe_android/Cargo.toml": "33b02e671cc2e252ba33e0920b15a0f018962cf3b5d6999e1541e9431f57427b",
+    "crates/rysmo_mobile/Cargo.toml": "18a4ca703853a9160770c2756107bd070a5764d96e4f3909279876854406c3ff"
+  },
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "elapsed_seconds": 1.74
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "elapsed_seconds": 2.65
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 2.19
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 2.12,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 2.1,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    }
+  ],
+  "limits": [
+    "Checks compile target-specific crates and dependencies; they do not prove app packaging, signing, install, system document-picker integration, or runtime on physical/emulated devices.",
+    "Windows icon-resource embedding still needs validation on a Windows build host."
+  ]
+}

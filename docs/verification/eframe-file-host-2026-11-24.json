@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-24",
+  "scope": "Native eframe host integration for model Open and Save",
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --no-default-features -p rysmo_app host::tests::native_host_runtime_completes_open_and_save_jobs -- --nocapture",
+      "result": "passed; host Runtime::tick completed asynchronous Open and Save, and the saved model reloaded with the expected geometry"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --no-default-features -p rysmo_app --lib",
+      "result": "214 passed, 3 ignored"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_eframe --all-targets",
+      "result": "37 library tests and 2 CLI argument tests passed"
+    }
+  ],
+  "limits": [
+    "No interactive native file-picker or browser File System Access API workflow was run in this check.",
+    "The existing shared file-worker tests cover failure, cancellation, multiple tabs, concurrent edits, ordering, and dirty-state guards; this host test specifically verifies eframe polling integration."
+  ]
+}

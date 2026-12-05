@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "working_tree_dirty": true,
+  "native": {
+    "command": "/usr/bin/time -v env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-paired-runtime-current-2026-12-04/preferences-vsync-off.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "binary_sha256": "d84f48da96fce02ec63f3d76db106e110ed674c6e7718f1a29c0408e4683843b",
+    "binary_bytes": 44862936,
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "vsync": false,
+    "fixture_sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "fixture_faces": 72000,
+    "fixture_edges": 144000,
+    "fixture_vertices": 96000,
+    "pointer_samples": 90,
+    "frame_interval_ms": {
+      "median": 10.577,
+      "p95_nearest_rank": 12.651,
+      "min": 2.275,
+      "max": 13.117
+    },
+    "renderer_encode_ms": {
+      "median": 0.5155,
+      "p95_nearest_rank": 0.947,
+      "min": 0.385,
+      "max": 1.617
+    },
+    "command_recording_ms": {
+      "median": 0.4295,
+      "p95_nearest_rank": 0.842,
+      "min": 0.328,
+      "max": 1.397
+    },
+    "elapsed_wall_seconds": 5.11,
+    "maximum_rss_kib": 415236,
+    "exit_status": 0,
+    "raw_log": "eframe-native-72k-vsync-off-current-2026-12-04.log",
+    "raw_log_sha256": "34b0ff1eec6acc9df53e4914480b2d9531d1f6c376fa6b50250614d07dff559c",
+    "screenshot": "eframe-native-72k-vsync-off-current-2026-12-04.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "finding": "Default VSync-off removed the prior approximately 1-second presentation interval on the Radeon 610M desktop. The same build with VSync enabled reproduced approximately 1-second frame intervals; users can select VSync in File > Settings > Startup & power.",
+  "limitations": [
+    "One physical Linux GPU/display stack only.",
+    "VSync-on pacing issue is specific to the tested display/driver combination and may not generalize.",
+    "This is a sustained pointer replay over a static 72k-face model; it does not represent every editor workflow."
+  ]
+}

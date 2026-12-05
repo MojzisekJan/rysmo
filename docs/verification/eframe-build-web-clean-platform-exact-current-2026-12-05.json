@@ -1,0 +1,13 @@
+{
+  "profile": "web-release",
+  "elapsed_seconds": 399,
+  "wasm_bytes": 15226423,
+  "wasm_gzip_bytes": 6359146,
+  "runtime_asset_bytes": 22091760,
+  "runtime_asset_gzip_bytes": 7970566,
+  "zip_bytes": 7971932,
+  "wasm_sha256": "c41fa218210c211e675ac9e77c1b9ba58b640e529faa50b602cf2627f4eb0050",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress."
+}

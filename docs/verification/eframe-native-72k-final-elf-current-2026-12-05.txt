@@ -1,0 +1,186 @@
+wait 120
+log large-model-loaded
+pause 16
+sample 420 300 pointer-001
+pause 16
+sample 427 311 pointer-002
+pause 16
+sample 434 322 pointer-003
+pause 16
+sample 441 333 pointer-004
+pause 16
+sample 448 344 pointer-005
+pause 16
+sample 455 355 pointer-006
+pause 16
+sample 462 366 pointer-007
+pause 16
+sample 469 377 pointer-008
+pause 16
+sample 476 388 pointer-009
+pause 16
+sample 483 399 pointer-010
+pause 16
+sample 490 410 pointer-011
+pause 16
+sample 497 421 pointer-012
+pause 16
+sample 504 432 pointer-013
+pause 16
+sample 511 443 pointer-014
+pause 16
+sample 518 454 pointer-015
+pause 16
+sample 525 465 pointer-016
+pause 16
+sample 532 476 pointer-017
+pause 16
+sample 539 487 pointer-018
+pause 16
+sample 546 498 pointer-019
+pause 16
+sample 553 509 pointer-020
+pause 16
+sample 560 520 pointer-021
+pause 16
+sample 567 531 pointer-022
+pause 16
+sample 574 542 pointer-023
+pause 16
+sample 581 553 pointer-024
+pause 16
+sample 588 564 pointer-025
+pause 16
+sample 595 575 pointer-026
+pause 16
+sample 602 306 pointer-027
+pause 16
+sample 609 317 pointer-028
+pause 16
+sample 616 328 pointer-029
+pause 16
+sample 623 339 pointer-030
+pause 16
+sample 630 350 pointer-031
+pause 16
+sample 637 361 pointer-032
+pause 16
+sample 644 372 pointer-033
+pause 16
+sample 651 383 pointer-034
+pause 16
+sample 658 394 pointer-035
+pause 16
+sample 665 405 pointer-036
+pause 16
+sample 672 416 pointer-037
+pause 16
+sample 679 427 pointer-038
+pause 16
+sample 686 438 pointer-039
+pause 16
+sample 693 449 pointer-040
+pause 16
+sample 700 460 pointer-041
+pause 16
+sample 707 471 pointer-042
+pause 16
+sample 714 482 pointer-043
+pause 16
+sample 721 493 pointer-044
+pause 16
+sample 728 504 pointer-045
+pause 16
+sample 735 515 pointer-046
+pause 16
+sample 742 526 pointer-047
+pause 16
+sample 749 537 pointer-048
+pause 16
+sample 756 548 pointer-049
+pause 16
+sample 763 559 pointer-050
+pause 16
+sample 770 570 pointer-051
+pause 16
+sample 777 301 pointer-052
+pause 16
+sample 784 312 pointer-053
+pause 16
+sample 791 323 pointer-054
+pause 16
+sample 798 334 pointer-055
+pause 16
+sample 805 345 pointer-056
+pause 16
+sample 812 356 pointer-057
+pause 16
+sample 819 367 pointer-058
+pause 16
+sample 826 378 pointer-059
+pause 16
+sample 833 389 pointer-060
+pause 16
+sample 840 400 pointer-061
+pause 16
+sample 847 411 pointer-062
+pause 16
+sample 854 422 pointer-063
+pause 16
+sample 861 433 pointer-064
+pause 16
+sample 868 444 pointer-065
+pause 16
+sample 875 455 pointer-066
+pause 16
+sample 422 466 pointer-067
+pause 16
+sample 429 477 pointer-068
+pause 16
+sample 436 488 pointer-069
+pause 16
+sample 443 499 pointer-070
+pause 16
+sample 450 510 pointer-071
+pause 16
+sample 457 521 pointer-072
+pause 16
+sample 464 532 pointer-073
+pause 16
+sample 471 543 pointer-074
+pause 16
+sample 478 554 pointer-075
+pause 16
+sample 485 565 pointer-076
+pause 16
+sample 492 576 pointer-077
+pause 16
+sample 499 307 pointer-078
+pause 16
+sample 506 318 pointer-079
+pause 16
+sample 513 329 pointer-080
+pause 16
+sample 520 340 pointer-081
+pause 16
+sample 527 351 pointer-082
+pause 16
+sample 534 362 pointer-083
+pause 16
+sample 541 373 pointer-084
+pause 16
+sample 548 384 pointer-085
+pause 16
+sample 555 395 pointer-086
+pause 16
+sample 562 406 pointer-087
+pause 16
+sample 569 417 pointer-088
+pause 16
+sample 576 428 pointer-089
+pause 16
+sample 583 439 pointer-090
+pause 16
+shot docs/verification/eframe-native-72k-final-elf-current-2026-12-05.png
+pause 160
+exit

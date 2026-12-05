@@ -1609,6 +1609,23 @@ mod tests {
         }
     }
     #[test]
+    fn viewless_move_and_copy_reject_text_with_an_actionable_error() {
+        let mut editor = Editor::new();
+        let id = editor
+            .apply(Command::AddText { text: note(TextPlacement::Screen { position: DVec2::ZERO }) })
+            .unwrap()
+            .texts[0];
+        let before = editor.doc().clone();
+        let move_result = editor.apply(Command::Move { elements: vec![Element::Text(id)], offset: DVec3::X });
+        assert!(move_result.unwrap_err().to_string().contains("use MoveWithText or CopyWithText"));
+        assert_eq!(editor.doc(), &before);
+
+        let copy_result =
+            editor.apply(Command::Copy { elements: vec![Element::Text(id)], offset: DVec3::X, copies: 1 });
+        assert!(copy_result.unwrap_err().to_string().contains("use MoveWithText or CopyWithText"));
+        assert_eq!(editor.doc(), &before);
+    }
+    #[test]
     fn screen_text_move_is_serializable_atomic_and_zero_move_is_not_history() {
         let mut editor = Editor::new();
         let text = note(TextPlacement::Screen { position: DVec2::new(0.2, 0.3) });

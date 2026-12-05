@@ -1,0 +1,10 @@
+wait 60
+log startup
+type r
+wait 8
+click 620 440
+move 820 560
+type 2000,1000
+key Enter
+wait 20
+log dirty-model

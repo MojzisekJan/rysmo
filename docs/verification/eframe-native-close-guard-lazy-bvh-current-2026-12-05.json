@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "scope": "Current-source native eframe dirty-document close, cancellation and save workflow on an isolated X.Org-compatible Xephyr display.",
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44864240,
+    "sha256": "3f99b19021111331b58ae488f2d31cdb67ad72c46003b5ff27cd9c1bee78dae8"
+  },
+  "runtime": {
+    "display": ":1, Xephyr 1280x800",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "result": "passed",
+    "exit_code": 0,
+    "elapsed_seconds": 7.26,
+    "peak_process_rss_kib": 504884
+  },
+  "observations": {
+    "before_close": {
+      "dirty": true,
+      "unsaved_dialog_active": false,
+      "faces": 1,
+      "edges": 4
+    },
+    "native_close_request": {
+      "dirty": true,
+      "unsaved_dialog_active": true,
+      "close_ready": false
+    },
+    "escape_cancel": {
+      "dirty": true,
+      "unsaved_dialog_active": false,
+      "close_ready": false
+    },
+    "ctrl_s": {
+      "dirty": false,
+      "unsaved_dialog_active": false,
+      "message": "Saved /tmp/rysmo-native-close-current-2026-12-05.rysmo."
+    },
+    "process_exit": "Window closed normally after save"
+  },
+  "saved_model": {
+    "path": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.rysmo",
+    "bytes": 1014,
+    "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+    "format_version": 20,
+    "vertices": 4,
+    "edges": 4,
+    "faces": 1
+  },
+  "artifacts": {
+    "script": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.txt",
+    "close_dialog_screenshot": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.png",
+    "fixture": "eframe-native-close-guard-lazy-bvh-current-2026-12-05.rysmo"
+  },
+  "limitations": [
+    "Xephyr used CPU llvmpipe; this is interaction evidence, not physical-GPU quality evidence.",
+    "Close requests were generated through eframe native input replay on X.Org; other window managers and operating systems remain platform-specific.",
+    "Save was confirmed with Ctrl+S after canceling the close dialog; the separate Don\u2019t Save button was clicked directly and verified to leave the on-disk fixture byte-identical."
+  ],
+  "discard_button_runtime": {
+    "result": "passed",
+    "dirty_before_close": true,
+    "dialog_displayed": true,
+    "action": "Clicked the visible Don\u2019t Save button at the dialog center on the isolated 1280x800 display.",
+    "process_exit_code": 0,
+    "input_fixture_sha256": "18ddf9abb1fc823f8f3b5b8acad4c274380a17adbb19e84884e707a902eff7c1",
+    "fixture_sha256_after_discard": "18ddf9abb1fc823f8f3b5b8acad4c274380a17adbb19e84884e707a902eff7c1",
+    "screenshot": "eframe-native-close-discard-lazy-bvh-current-2026-12-05.png",
+    "script": "eframe-native-close-discard-lazy-bvh-current-2026-12-05.txt"
+  }
+}

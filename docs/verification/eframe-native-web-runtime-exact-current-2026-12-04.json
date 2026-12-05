@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native_binary_sha256": "64c004ea0f19632a68d22730d7047bf3adc5b5d2dc0441ba722ff55f0ebbd745",
+  "wasm_sha256": "690d9ef856b3b56716177ccc806dc46fec300c10765a156bcd14e08b37624b1e",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "instances": 0,
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280, with a 16 ms scheduled pause between points"
+  },
+  "web": {
+    "status": "completed",
+    "command": "RYSMO_CHROMIUM=... RYSMO_PLAYWRIGHT=... RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl node scripts/profile-web.mjs http://127.0.0.1:8110 target/web-profile-current-2026-12-04",
+    "browser": "157.0.8103.38",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "backend": "Gl",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "first_visible_confirmation_upper_bound_ms": 6281.300000011921,
+    "visible_model_pixels": 84747,
+    "pointer_editor_updates_per_second": 29.49039941667342,
+    "pointer_editor_interval_ms": {
+      "count": 182,
+      "median": 54.19999998807907,
+      "p95": 64.30000001192093,
+      "maximum": 98.19999998807907
+    },
+    "pointer_raf_interval_ms": {
+      "count": 189,
+      "median": 16.799999999999272,
+      "p95": 50.100000000000364,
+      "maximum": 150
+    },
+    "sustained_raf_interval_ms": {
+      "count": 383,
+      "median": 16.700000000000728,
+      "p95": 50.099999999998545,
+      "maximum": 2566.5999999999995
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 3568228,
+    "gpu_timestamps_supported": false,
+    "chromium_process_memory": "Unavailable from this execution context; CDP returned zero for process RSS.",
+    "page_errors": [],
+    "console_errors": [],
+    "screenshot": "eframe-web-72k-current-exact-web-2026-12-04.png",
+    "screenshot_sha256": "646ea40bf8652d90583324d65cfa9acaba47a86bfefdbdd925efe8ae100794fa",
+    "commands": {
+      "stage": "python3 scripts/stage-web-profile.py --dist target/eframe-web",
+      "server": "python3 -m http.server 8110 --bind 127.0.0.1 --directory target/web-profile-probe",
+      "profile": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/profile-web.mjs http://127.0.0.1:8110 target/web-profile-current-2026-12-04"
+    }
+  },
+  "native_current_source_attempt": {
+    "command": "mkdir -p /tmp/rysmo-native-profile-current-2026-12-04 && timeout 120s /usr/bin/time -v -o /tmp/rysmo-native-profile-current-2026-12-04/time.txt env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-current-2026-12-04/preferences.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "script_sha256": "5e8c81b1cc0d1563694ec90646ef44031315742342373f04b9c870451254ee0c",
+    "result": "Timed out after 120 seconds before screenshot or frame samples; X11 display :0 was not reachable from this execution context. No global pointer or keyboard input was sent.",
+    "exit_code": 124
+  },
+  "escalated_native_x11_follow_up": {
+    "date": "2026-12-04",
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "display_access": "DISPLAY=:0 xdpyinfo succeeded under the same execution context.",
+    "command": "timeout 90s /usr/bin/time -v env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-hardware-profile-current-2026-12-04/preferences.json /tmp/rysmo-eframe-native-clean-material-2026-12-04/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "result": "Timed out before the input script reached its first sample or screenshot. The process connected to X11 and opened /dev/dri/renderD128, but no runtime measurements were collected. No global pointer or keyboard events were sent.",
+    "startup_trace": "A 12-second strace on a clean-document launch confirmed X11 connection, window-create/map requests and Radeon DRM synchronization; it did not include the profile script and did not verify an on-screen capture.",
+    "status": "inconclusive; the software-rendered Xephyr profile remains the only exact-current native 72k sample."
+  },
+  "previous_native_reference": {
+    "source_status": "Prior source snapshot before the behavior-preserving renderer-settings extraction; not a same-source pair.",
+    "binary_sha256": "09b6893140faccdd42e5c448bb9b1757e8d3fa23212042b37634fa8cf8494a70",
+    "backend": "Vulkan / AMD Radeon 610M RADV",
+    "frame_interval_ms": {
+      "median": 39.6495,
+      "p95": 47.934
+    },
+    "renderer_encode_ms": {
+      "median": 1.2265,
+      "p95": 2.11
+    },
+    "process_peak_rss_kib": 410376,
+    "report": "eframe-native-web-runtime-current-2026-12-04.json"
+  },
+  "comparison_limits": [
+    "The current web profile and previous native profile are not an exact-source runtime pair; do not infer a direct performance or memory ratio.",
+    "WebGL2/ANGLE and native Vulkan/RADV are different graphics backends.",
+    "Browser input intervals and renderer/native frame intervals measure different stages; GPU timestamps and comparable browser RSS are unavailable.",
+    "The browser screenshot includes the profiling panel and its instrumentation overhead."
+  ]
+}

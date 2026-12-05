@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Current-source native camera orbit, wheel zoom, save, close/reopen and document round-trip on the eframe host.",
+  "native": {
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "display": "Isolated Xephyr :108 at 1280x800; no input sent to the host desktop.",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "display_limit": "Xephyr does not provide DRI3, so this is a CPU software-rendered native UI check.",
+    "starting_document": {
+      "path": "eframe-native-camera-start-2026-12-03.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "workflow_script": {
+      "path": "eframe-native-camera-parity-current-2026-12-04.txt",
+      "sha256": "e9d540f5f82f45271efe5fc2aa26148da4ec824440698997e0122673d5694d76"
+    },
+    "reopen_script": {
+      "path": "eframe-native-camera-reopen-current-2026-12-04.txt",
+      "sha256": "98bc3f771c9ae2573273361ea23938ea0b7a80c49ac8332e7954945c118d928a"
+    },
+    "gesture": {
+      "orbit": "Middle-button drag from (640,380) to (760,435)",
+      "wheel": "4.5 egui line units at drag endpoint",
+      "save": "Ctrl+S, then save current document and reopen it in a second process"
+    },
+    "camera_before": {
+      "target": [
+        1.268600595,
+        0.82049969,
+        0.476465232
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "camera_after_navigation": {
+      "target": [
+        1.268600595,
+        0.82049969,
+        0.476465232
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "camera_after_reopen": {
+      "target": [
+        1.268600595,
+        0.82049969,
+        0.476465232
+      ],
+      "distance": 4.331393846,
+      "yaw": -2.06,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "camera_roundtrip_exact": true,
+    "document_roundtrip_byte_identical": true,
+    "saved_document": {
+      "path": "eframe-native-camera-saved-material-cache-2026-12-04.rysmo",
+      "sha256": "3e6ecb4286679c42c23d31045936e70e45c63ddd5537fdb7bd2121d43447978f",
+      "bytes": 734
+    },
+    "screenshot": {
+      "path": "eframe-native-camera-parity-current-2026-12-04.png",
+      "sha256": "0e4122b7d657ad2c94284159c9d0daa9e810829ba454a5d664ef23845f44b6e7",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "process_peak_rss_kib": 487068,
+    "command": "Xephyr :108 -screen 1280x800 -ac -noreset -host-cursor; then set DISPLAY=:108, WGPU_BACKEND=vulkan, WINIT_X11_SCALE_FACTOR=1, RYSMO_WINDOW_SIZE=1280x800, RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-camera-prefs.json and run the binary named by native.binary_sha256 with RYSMO_INPUT_SCRIPT=verification/eframe-native-camera-parity-current-2026-12-04.txt and the starting document; repeat with RYSMO_INPUT_SCRIPT=verification/eframe-native-camera-reopen-2026-12-03.txt and the saved document."
+  },
+  "comparison_notes": [
+    "The native saved and reopened .rysmo files are byte-identical, including the complete camera state.",
+    "This replay verifies native orbit, wheel zoom and persistence. It is not a same-viewport native/web camera pose comparison; the previously recorded web replay used a different viewport height.",
+    "The screenshot is an empty-model view with the changed axes and On Ground inference marker; it is a UI/camera sanity capture, not a physical-GPU quality check."
+  ],
+  "related_reports": [
+    "eframe-camera-orbit-parity-2026-12-03.json",
+    "eframe-current-build-material-cache-2026-12-04.json"
+  ]
+}

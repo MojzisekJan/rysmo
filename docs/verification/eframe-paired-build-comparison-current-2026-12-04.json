@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 653,
+    "sha256": "72fbef339700a4190e91dd664a49c766a0ca437a7dccb27df60c8367200229df",
+    "method": "scripts/hash-eframe-build-inputs.py; sorted relative paths and file bytes separated by NUL",
+    "pairing": "Native and web builds used the same source snapshot and Cargo.lock. No source changes were made between clean and incremental measurements."
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "1.100.0 (3acc79c0c 2026-11-05)",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "native_target": "x86_64-unknown-linux-gnu",
+    "web_target": "wasm32-unknown-unknown",
+    "release_profiles": {
+      "native": "release",
+      "web": "web-release"
+    }
+  },
+  "native": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-native-2026-12-04 CARGO_BUILD_JOBS=6 cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 203.51,
+      "max_rss_kib": 951040,
+      "binary_bytes": 44948064,
+      "binary_sha256": "de6d582f3607223dbda75cfe3d1743def8a6bdd493a28fd4753a4c38969a5c89",
+      "log": "eframe-native-clean-current-2026-12-04.log"
+    },
+    "incremental": {
+      "wall_seconds": 0.53,
+      "max_rss_kib": 86508,
+      "binary_bytes": 44948064,
+      "binary_sha256": "de6d582f3607223dbda75cfe3d1743def8a6bdd493a28fd4753a4c38969a5c89",
+      "log": "eframe-native-incremental-current-2026-12-04.log"
+    }
+  },
+  "web": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-web-2026-12-04 CARGO_BUILD_JOBS=6 scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 263.48,
+      "cargo_profile_seconds": 199,
+      "max_rss_kib": 3381616,
+      "wasm_bytes": 15218886,
+      "wasm_gzip_bytes": 6357015,
+      "runtime_asset_bytes": 22081036,
+      "runtime_asset_gzip_bytes": 7967401,
+      "zip_bytes": 7968767,
+      "wasm_sha256": "0bab237026b6f633034baba6944cd6048fe1fe3b2509128fcb47423cd61fc942",
+      "zip_sha256": "69c1f72822dae4322597d025202eefac584552fedc730756b18a9f57590bb1f7",
+      "log": "eframe-web-clean-current-2026-12-04.log"
+    },
+    "incremental": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-current-web-2026-12-04 CARGO_BUILD_JOBS=6 scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 63.5,
+      "cargo_profile_seconds": 0.47,
+      "max_rss_kib": 966720,
+      "wasm_bytes": 15218886,
+      "wasm_gzip_bytes": 6357015,
+      "runtime_asset_bytes": 22081036,
+      "runtime_asset_gzip_bytes": 7967401,
+      "zip_bytes": 7968767,
+      "wasm_sha256": "0bab237026b6f633034baba6944cd6048fe1fe3b2509128fcb47423cd61fc942",
+      "zip_sha256": "69c1f72822dae4322597d025202eefac584552fedc730756b18a9f57590bb1f7",
+      "log": "eframe-web-incremental-current-2026-12-04.log"
+    },
+    "packaging_note": "The web script includes wasm-opt -Oz and ZIP packaging. Those steps dominate incremental wall time; cargo profile time is reported separately."
+  },
+  "limitations": [
+    "Binary and ZIP sizes are artifacts for this Linux host/build configuration; they are not direct estimates for other operating systems.",
+    "Web acceptance remains in progress; this report measures build outputs and does not claim migration parity."
+  ]
+}

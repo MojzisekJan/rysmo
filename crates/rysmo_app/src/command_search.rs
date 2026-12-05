@@ -3,7 +3,6 @@ use crate::{
     actions::{self, Action},
     state::App3d,
 };
-use bevy_egui::egui;
 use rysmo_tools::ToolKind;
 
 #[derive(Default)]
@@ -453,10 +452,19 @@ mod tests {
     fn covers_tools_and_shared_actions_and_rechecks_selection_before_execution() {
         let mut app = App3d::new(Editor::new());
         for tool in ToolKind::ALL {
-            assert!(entries(&app).iter().any(|e| e.command == Command::Tool(tool) && matches(e, tool.name())));
+            let tool_entries: Vec<_> =
+                entries(&app).into_iter().filter(|entry| entry.command == Command::Tool(tool)).collect();
+            assert_eq!(tool_entries.len(), 1, "{tool:?} must appear exactly once");
+            assert!(matches(&tool_entries[0], tool.name()));
         }
-        for (action, _) in actions::available(&app) {
-            assert!(entries(&app).iter().any(|e| e.command == Command::Action(action)));
+        let search_entries = entries(&app);
+        for action in Action::ALL {
+            assert_eq!(
+                search_entries.iter().filter(|entry| entry.command == Command::Action(*action)).count(),
+                1,
+                "{} must appear exactly once in command search",
+                action.label()
+            );
         }
         let elements = app
             .editor
@@ -476,6 +484,52 @@ mod tests {
         assert!(!app.command_search.open);
         assert_eq!(app.tools.active(), ToolKind::TapeMeasure);
         assert_eq!(app.editor.doc(), &before);
+    }
+
+    #[test]
+    fn covers_every_file_command_and_editor_panel_exactly_once() {
+        let app = App3d::new(Editor::new());
+        let entries = entries(&app);
+        for file in [
+            File::New,
+            File::Open,
+            File::Save,
+            File::SaveAs,
+            File::Obj,
+            File::Glb,
+            File::Dae,
+            File::Kmz,
+            File::ThreeDs,
+            File::Fbx,
+            File::Skp,
+            File::Dxf,
+            File::Stl,
+            File::ThreeMf,
+            File::Report,
+            File::Sheets,
+            File::CloseTab,
+        ] {
+            let matches: Vec<_> = entries.iter().filter(|entry| entry.command == Command::File(file)).collect();
+            assert_eq!(matches.len(), 1, "{file:?} must appear exactly once");
+            assert_eq!(matches[0].category, "File");
+            assert!(!matches[0].label.is_empty());
+        }
+        for (panel, label) in [
+            (Panel::Settings, "Settings"),
+            (Panel::Inspector, "Inspector"),
+            (Panel::Materials, "Materials"),
+            (Panel::Tags, "Tags"),
+            (Panel::Components, "Components"),
+            (Panel::Scenes, "Scenes"),
+            (Panel::Sections, "Section Planes"),
+            (Panel::Help, "Editor Help"),
+            (Panel::About, "About Rysmo"),
+        ] {
+            let matches: Vec<_> = entries.iter().filter(|entry| entry.command == Command::Panel(panel)).collect();
+            assert_eq!(matches.len(), 1, "{panel:?} must appear exactly once");
+            assert_eq!(matches[0].category, "Window");
+            assert_eq!(matches[0].label, label);
+        }
     }
 
     #[test]

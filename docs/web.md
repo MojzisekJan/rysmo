@@ -1,39 +1,38 @@
 # Web build
 
-Rysmo runs in the browser as WebAssembly, drawing with WebGL2, which every current
-browser has (Firefox and Chromium on Linux included, where WebGPU is often missing).
+Rysmo's production browser editor runs as WebAssembly through eframe and the shared
+wgpu renderer. It supports WebGPU and WebGL2 for browsers without WebGPU.
 
 ## Building
 
-You need the `wasm32-unknown-unknown` target and [trunk](https://trunkrs.dev) 0.21:
+You need the `wasm32-unknown-unknown` target, the `wasm-bindgen` CLI matching
+`Cargo.lock`, and `wasm-opt` (or the corresponding tools in Trunk's cache):
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install trunk
-scripts/build-web.sh           # renderer, conversion worker, and deployable package
-python3 scripts/serve-web.py --port 8080
+scripts/build-eframe-web.sh web-release
+python3 scripts/serve-web.py target/eframe-web --port 8080
 ```
 
-Trunk fetches the `wasm-bindgen` command matching the `wasm-bindgen` crate in
-`Cargo.lock`, and `wasm-opt`, into its cache. `index.html` asks for `wasm-opt -Oz`.
+`wasm-bindgen` and `wasm-opt` can be installed through Trunk's managed cache; the
+build script reuses the matching cached tools.
 
-The page is `crates/rysmo_app/index.html` with `loader.mjs`, trunk's initializer. The
-build is the same `rysmo_app` crate with `target_arch = "wasm32"`:
+The page source is `crates/rysmo_eframe_web/index.html`; the build script assembles
+the eframe app and conversion worker into `target/eframe-web`:
 
-- Bevy gets the `web` and `webgl2` features instead of `multi_threaded`, `x11` and
-  `wayland` (see the target sections in `crates/rysmo_app/Cargo.toml`).
+- `rysmo_eframe` uses eframe and wgpu with both WebGPU and WebGL2 enabled.
+- The shared `rysmo_app` crate is built without its optional Bevy reference host.
 - `.cargo/config.toml` sets `getrandom_backend="wasm_js"` for the wasm target, and the
   app turns on getrandom's `wasm_js` feature, so getrandom 0.3 reads
   `crypto.getRandomValues`.
-- The window is the page's `<canvas id="rysmo">`, sized to the page.
+- The window is the page's `<canvas id="rysmo-canvas">`, sized to the page.
 - The MCP server, the TCP port and the native file dialogs are left out.
 
 Add `?demo` to the address to open the demo model.
 
-Use `scripts/build-web.sh` from the repository root for both local testing and
-publication. Running Trunk alone builds the viewport but omits the conversion
-worker and its versioned entry point. The script also needs the `wasm-bindgen`
-CLI matching Cargo.lock; it reuses the copy downloaded by Trunk.
+Use `scripts/build-eframe-web.sh web-release` from the repository root for local
+testing and publication. The deploy script invokes it before creating the Pages
+artifact. The build also needs the `wasm-bindgen` CLI matching Cargo.lock.
 
 Model import and SKP export execute in a separate `rysmo_worker` WASM instance.
 No cross-origin isolation headers or shared memory are required. Closing the
@@ -64,14 +63,11 @@ Ctrl+Z (or Cmd+Z on macOS) undoes the last edit; Ctrl+Y or Ctrl+Shift+Z
 can use Control; its Windows key normally acts as Command. Text inputs retain
 their own editing shortcuts while focused.
 
-## Loading screen
+## Startup
 
-Before downloading anything the page checks that the browser has WebGL2 and says so if
-not. While the wasm file downloads, a bar shows the megabytes so far (from trunk's
-initializer). When the download is done it says "Starting...", then "Preparing the 3D
-view..." while the renderer compiles its shaders; the app removes the loading screen itself
-after its first frames are drawn. Firefox on macOS links the main material shader slowly,
-so this step can take several seconds there.
+The page shows "Starting Rysmo…" while the browser downloads the module and starts
+eframe. The renderer then initializes its GPU resources; the first completed frames
+hide the startup status. Startup failures are shown in the page status area.
 
 ## Files and storage
 
@@ -103,8 +99,8 @@ the Rust half is `web.rs`.
 
 ## Size
 
-Historical baseline before the renderer additions. Current sizes are recorded by
-`scripts/build-web.sh` in `target/web/build-report.json`. Trunk builds with the `web-release` profile
+Current sizes are recorded by `scripts/build-eframe-web.sh` in
+`target/eframe-web/build-report.json`. It builds with the `web-release` profile
 (`opt-level = "z"`, fat LTO, one codegen unit; see the workspace `Cargo.toml`) and runs
 `wasm-opt -Oz`.
 
@@ -114,11 +110,14 @@ optimization; the final package report records the resulting download size.
 
 | File | Raw | gzip -9 | brotli 11 |
 | --- | --- | --- | --- |
-| `rysmo-*_bg.wasm` | 25.7 MB | 8.5 MB | 6.1 MB |
-| `rysmo-*.js` | 115 kB | 16 kB | |
+| Asset | Raw | gzip -9 |
+| --- | ---: | ---: |
+| eframe editor Wasm | 15.20 MB | 6.35 MB |
+| Complete runtime ZIP | 7.96 MB | — |
 
-With the plain release profile the wasm was 49 MB after wasm-opt. Most of the size is
-Bevy's renderer and its shaders; the core crates are a small part. Serve it compressed:
+These values are for the 2026-11-29 web-release bundle and are refreshed in
+`target/eframe-web/build-report.json`. Most of the payload is the renderer and its
+shaders. Serve the bundle with compression enabled:
 browsers download the brotli or gzip size.
 
 Trunk's own progress total is the size before wasm-opt, so `loader.mjs` asks the server
@@ -160,8 +159,8 @@ touch.
 
 ## Not done
 
-- WebGPU: Bevy would need its `webgpu` feature, which replaces WebGL2 in the same
-  build; serving two builds and choosing at load time is possible but not set up.
+- WebGPU and WebGL2 are both enabled in the eframe bundle. Adapter selection is
+  handled by wgpu; hardware browser-driver coverage remains open.
 - Touch is the same code as on the desktop; it has not been tried on a phone or a tablet
   in the browser.
 - Drag-and-drop of files onto the page. The editor's internal object clipboard is

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_NET_OFFLINE=true scripts/build-android-apk.sh arm64-v8a",
+  "build": {
+    "result": "passed",
+    "elapsed_seconds": 120.78,
+    "peak_rss_kib": 840356,
+    "log": "eframe-android-apk-exact-source-2026-12-05.log",
+    "time": "eframe-android-apk-exact-source-2026-12-05.time"
+  },
+  "apk": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13324827,
+    "sha256": "7ccbc64d91362304edfbef75d69e5b5b45f0870448eb9cad94f016e2f2874d7f",
+    "package": "cz.rysmo.editor",
+    "label": "Rysmo",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "signatures": {
+      "v2": "verified",
+      "v3": "verified"
+    },
+    "launcher_icon": "res/mipmap-xxxhdpi-v4/ic_launcher.png",
+    "uncompressed_native_library_bytes": 35511856,
+    "native_library_sha256": "40dc975ee36ed2e0f1fa35c2ab6e501e0f9b4d190f47f54d91eecb2caf976d7d",
+    "embedded_native_library_sha256": "40dc975ee36ed2e0f1fa35c2ab6e501e0f9b4d190f47f54d91eecb2caf976d7d"
+  },
+  "limitations": [
+    "APK is a signed debug build.",
+    "No Android device or emulator is attached; install, launch, picker, input, rendering and recovery have not been tested on-device."
+  ]
+}

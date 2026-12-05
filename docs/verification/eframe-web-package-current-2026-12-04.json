@@ -1,0 +1,25 @@
+{
+  "result": "passed",
+  "distribution": "/home/jan/src/rysmo/target/eframe-web",
+  "archive": "/home/jan/src/rysmo/target/eframe-web.zip",
+  "archive_bytes": 7968750,
+  "archive_sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a",
+  "archive_members": 13,
+  "staged_members_match_archive": true,
+  "zip_integrity_and_paths": "passed",
+  "required_license_and_renderer_notices": "present",
+  "verified_local_runtime_references": [
+    "rysmo_eframe_web.js",
+    "rysmo_eframe_web_bg.wasm",
+    "snippets/rysmo_app-0350a70e4d910bc5/src/web_files.js",
+    "snippets/rysmo_app-0350a70e4d910bc5/src/web_worker.js",
+    "web_diagnostics.mjs",
+    "worker/rysmo_worker.js",
+    "worker/rysmo_worker_bg.wasm",
+    "worker/worker.mjs"
+  ],
+  "main_wasm_sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6",
+  "worker_wasm_sha256": "7eb366b27ff3fa7ea0d88956dd074a5d20439d1c6918f88ae0a08a1422ce0e54",
+  "wasm_magic": "passed",
+  "browser_startup": "not exercised; requires a local HTTP server"
+}

@@ -1,0 +1,257 @@
+{
+  "date": "2026-11-23",
+  "branch": "codex/eframe-prototype",
+  "status": "In progress; not parity acceptance",
+  "implementation": [
+    "Runs existing EditorApp and egui chrome with Bevy disabled",
+    "Uses shared pointer, keyboard, camera and application command handlers",
+    "Uses shared annotation and application-tool overlays",
+    "Native background file service and revalidated close guards",
+    "Browser persistence runtime and conversion worker included in build",
+    "eframe forwards raw touch events through the shared gesture recognizer, including multi-touch undo/redo, pinch/pan, long press and UI hit exclusion",
+    "eframe maps saved HDR/PNG/JPEG panoramas and Bevy-compatible Neutral/Warm studio maps into the renderer; saved panoramas use revision-based decode caching",
+    "Immutable environment equality uses the stable content fingerprint instead of comparing panorama pixel vectors on each frame",
+    "Renderer controls expose eframe-supported ambient occlusion and TAA; unsupported MSAA is hidden and falls back with a UI notice"
+  ],
+  "checks": {
+    "shared_application_tests": {
+      "passed": 212,
+      "ignored": 3,
+      "command": "cargo test --locked --offline --profile portable -p rysmo_app --no-default-features --lib"
+    },
+    "bevy_host_regression_compile": "cargo check --locked --offline --profile portable -p rysmo_app --lib passed",
+    "browser_compile": "Wasm target check and web-dev bundle passed",
+    "native_runtime": "Textured model with original menus, toolbars, branding and status bar rendered and inspected",
+    "browser_runtime": {
+      "browser": "Chromium 156, WebGPU",
+      "file_open": "File-input fallback with File System Access picker disabled by test, actual conversion worker executed",
+      "editing": "Rectangle increased triangles 12 to 14; Ctrl+Z returned to 12; Ctrl+Y restored 14; dirty flag true",
+      "page_errors": [],
+      "focus_timing": "The final workflow passed after waiting 250 ms after canvas focus. Immediate automated Ctrl+O after click timed out intermittently; fast focus/shortcut behavior remains an acceptance item."
+    },
+    "normal_dependency_tree": "cargo tree -p rysmo_eframe --edges normal contains no Bevy packages",
+    "clipboard_keyboard_tests": "Both egui host input tests passed, including semantic Cut deduplication and text-field focus",
+    "eframe_touch_tests": "3 host tests passed: touch drag orbits, two-finger pinch zooms, two-finger tap invokes undo once, and touches begun over UI do not navigate the viewport",
+    "shared_application_tests_after_touch_host": "212 passed, 3 ignored, 0 failed with Bevy disabled, including host-private preferences directory load/save",
+    "latest_native_compile": "cargo check --locked --offline -p rysmo_eframe --all-targets passed",
+    "latest_renderer_settings_compile": {
+      "commands": [
+        "cargo check --locked --offline -p rysmo_eframe --all-targets",
+        "cargo check --locked --offline -p rysmo_eframe_web --target wasm32-unknown-unknown"
+      ],
+      "result": "Both passed after connecting saved panoramas, Neutral/Warm studio lighting, fingerprint-based environment equality and renderer-specific image-quality controls",
+      "scope": "Compile checks only; studio and saved panorama lighting still need side-by-side visual review"
+    },
+    "latest_platform_matrix_compile": {
+      "targets": [
+        "Linux x86_64",
+        "wasm32-unknown-unknown",
+        "aarch64-apple-darwin",
+        "aarch64-apple-ios",
+        "x86_64-pc-windows-gnu",
+        "aarch64-linux-android"
+      ],
+      "result": "All cargo check commands passed; Android check used NDK 27.2.12479018 API 35 clang tools.",
+      "scope": "Cross-target type checks only except the previously linked Android GameActivity ELF; no Apple/Windows/mobile runtime or packaging"
+    },
+    "renderer_studio_environment_update": {
+      "implementation": "Neutral and Warm analytic studio sources are converted into cached 256x128 linear-light panoramas; the retained renderer derives its own diffuse and specular environment filters.",
+      "performance": "EnvironmentImage settings equality compares dimensions and a content fingerprint instead of scanning panorama pixels each frame.",
+      "validation": "Linux, WebAssembly, macOS, iOS, Windows GNU, Android and Bevy host cargo checks passed after the change.",
+      "visual_parity": "Still unverified because neither available browser GPU nor a native X display can render the application in this session."
+    },
+    "native_screenshot_attempt_after_color_fix": {
+      "command": "RYSMO_EFRAME_SCREENSHOT=/tmp/rysmo-eframe-linear-color.png cargo run --locked --offline --profile portable -p rysmo_eframe --example rysmo-eframe -- /tmp/rysmo-eframe-parity.rysmo",
+      "result": "The example compiled, then exited before opening because XOpenDisplayFailed; this session cannot capture a native app screenshot."
+    },
+    "android_arm64_compile_and_link": {
+      "target": "aarch64-linux-android",
+      "toolchain": "Rust 1.100.0 with Android NDK 27.2.12479018, API 35 clang/clang++ and llvm-ar",
+      "check": "cargo check --locked --offline -p rysmo_eframe_android --target aarch64-linux-android passed",
+      "build": "cargo build --locked --offline -p rysmo_eframe_android --bin rysmo --target aarch64-linux-android passed",
+      "artifact": "target/aarch64-linux-android/debug/rysmo",
+      "artifact_format": "ELF 64-bit ARM aarch64 PIE, Android /system/bin/linker64",
+      "android_main_symbol": "Verified in the ELF dynamic symbol table with llvm-readelf",
+      "unstripped_debug_size_bytes": 697353400,
+      "runtime_validation": "Not installed or launched on an Android device; packaging and device integration remain open"
+    },
+    "ios_arm64_compile_check": {
+      "target": "aarch64-apple-ios",
+      "command": "cargo check --locked --offline -p rysmo_eframe --example rysmo-eframe --target aarch64-apple-ios",
+      "result": "Passed after enabling objc2-foundation's NSEnumerator feature required by egui-winit safe-area iteration",
+      "scope": "Type check only; Linux cannot link an iOS app or validate it on a device"
+    },
+    "windows_x86_64_gnu_compile_check": {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "cargo check --locked --offline -p rysmo_eframe --example rysmo-eframe --target x86_64-pc-windows-gnu",
+      "result": "Passed on Linux",
+      "scope": "Type check only; Windows runtime and packaging are unverified"
+    },
+    "macos_arm64_compile_check": {
+      "target": "aarch64-apple-darwin",
+      "command": "cargo check --locked --offline -p rysmo_eframe --example rysmo-eframe --target aarch64-apple-darwin",
+      "result": "Passed on Linux after moving shared titlebar requests out of the Bevy-only window plugin",
+      "scope": "Type check only; macOS linking, appearance, window dragging and zoom behavior remain unverified"
+    }
+  },
+  "renderer_update_2026_11_23": {
+    "same_model_visual_comparison": {
+      "fixture": "Saved Rysmo demo opened by both hosts: /tmp/rysmo-eframe-parity.rysmo",
+      "bevy_screenshot": "/tmp/rysmo-bevy-same.png",
+      "eframe_screenshot": "/tmp/rysmo-eframe-flat-parity.png",
+      "result": "Camera, viewport layout and axis directions/dotted negative axes visually align after matching the host axis construction. Renderer colors do not yet match: eframe background is lighter/bluer and a red solid face is darker.",
+      "sample_pixels_rgb": {
+        "sky_near_top_right": {"eframe": [222, 229, 235], "bevy": [210, 216, 222]},
+        "top_face": {"eframe": [224, 217, 204], "bevy": [222, 220, 213]},
+        "red_face": {"eframe": [91, 9, 2], "bevy": [139, 63, 47]}
+      },
+      "status": "Open: identify and match Bevy color pipeline/flat-material shading, then compare multiple camera and style presets"
+    },
+    "native_compile": "cargo check --locked --offline -p rysmo_eframe --all-targets passed",
+    "renderer_compile": "cargo check --locked --offline -p rysmo_renderer --tests passed",
+    "web_dev_build": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 11,
+      "wasm_bytes": 27527042,
+      "wasm_gzip_bytes": 8062607,
+      "scope": "Local preview, debug information retained; not a release-size comparison"
+    },
+    "web_dev_build_after_fog_ground": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 18,
+      "wasm_bytes": 27535632,
+      "wasm_gzip_bytes": 8064888,
+      "scope": "Incremental local preview build; not comparable to the full Bevy web editor"
+    },
+    "web_dev_build_after_atmosphere": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 14,
+      "wasm_bytes": 27539880,
+      "wasm_gzip_bytes": 8066510,
+      "scope": "Incremental local preview build; not comparable to the full Bevy web editor"
+    },
+    "web_dev_build_after_atmosphere_followup": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 19,
+      "wasm_bytes": 27539936,
+      "wasm_gzip_bytes": 8066553,
+      "scope": "Incremental preview after renderer API cleanup; not comparable to the full Bevy web editor"
+    },
+    "web_dev_build_after_ground_shadows": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 9,
+      "wasm_bytes": 27540592,
+      "wasm_gzip_bytes": 8066911,
+      "scope": "Incremental preview after adding ground shadow reception; not comparable to the full Bevy web editor"
+    },
+    "web_dev_build_after_viewport_parity": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 14,
+      "wasm_bytes": 27543837,
+      "wasm_gzip_bytes": 8069412,
+      "scope": "Incremental local preview; not a release-size comparison"
+    },
+    "web_dev_build_after_touch_gestures": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 13,
+      "wasm_bytes": 27570022,
+      "wasm_gzip_bytes": 8080942,
+      "scope": "Incremental local preview after shared touch routing; not a release-size comparison"
+    },
+    "web_dev_build_after_platform_storage_host": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 32,
+      "wasm_bytes": 27570445,
+      "wasm_gzip_bytes": 8080657,
+      "scope": "Local preview after shared host storage changes; not a release-size comparison"
+    },
+    "web_dev_build_after_linear_colors": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 17,
+      "wasm_bytes": 27580449,
+      "wasm_gzip_bytes": 8085803,
+      "wasm_sha256": "307171f31dbc34af3c5a60ac3e013eea76f2568f1ad39c96c5517ea1146c483c",
+      "scope": "Incremental debug preview, not a release-size comparison"
+    },
+    "web_dev_build_after_eframe_cleanup": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 40,
+      "wasm_bytes": 27580449,
+      "wasm_gzip_bytes": 8085804,
+      "wasm_sha256": "cfb101cf22d2cfc09865b9be29b670f38561533127c41674948e5c9d424c5b7d",
+      "scope": "Current local debug preview; not a clean build, release build or comparison against Bevy"
+    },
+    "web_dev_build_after_studio_environments": {
+      "command": "./scripts/build-eframe-web.sh web-dev",
+      "elapsed_seconds": 32,
+      "wasm_bytes": 27581432,
+      "wasm_gzip_bytes": 8086713,
+      "wasm_sha256": "74d38b9f6d0414de3971c866492ad795386056d2d5a79a5775e2dc792da0db79",
+      "scope": "Incremental local debug preview, not a clean/release build or equivalent Bevy comparison"
+    },
+    "in_app_browser_after_linear_colors": {
+      "result": "The page and WASM loaded, but this browser reports no suitable graphics adapter; it cannot render or capture a WebGPU screenshot.",
+      "scope": "Native and browser visual color parity remain unverified in this environment"
+    },
+    "manual_headless_gpu": {
+      "command": "cargo test --locked --offline -p rysmo_renderer --test headless -- --ignored --nocapture",
+      "adapter": "llvmpipe Vulkan software adapter",
+      "result": "passed in 43.89 seconds on llvmpipe; Material, Solid, Wireframe, HiddenLine, XRay and lit Monochrome in perspective and parallel projection; Monochrome back face, visible fog attenuation, ground background, and atmosphere sky in perspective and orthographic views checked",
+      "hidden_line_assertions": "Background-colored face interior, dark depth-tested edges, in perspective and parallel projection",
+      "xray_assertions": "Face tint preserved and background contribution raised the opaque material's green channel at the sampled center pixel",
+      "ground_shadow_assertion": "Image comparison with shadows enabled and disabled found more than 8 changed blue-ground pixels outside the red model on llvmpipe Vulkan"
+    },
+    "renderer_mapping": [
+      "HiddenLine: background-colored face fill, opaque depth occlusion and visible topology edges",
+      "XRay: textured transparent faces, configured opacity and no depth occlusion",
+      "Monochrome: front/back default colors, Flat and lit shading, no material texture conversion",
+      "Section cuts: occurrence-scoped nested planes clip faces and topology; section boundaries, plane glyphs and configured hatching are included",
+      "Fog: Bevy-compatible squared visibility falloff, distance in model metres and sky/background fog colour",
+      "Ground: infinite background-plane intersection at Z = -3 renderer units; receives cascaded sun shadows using the same lookup and filtering as model surfaces, without affecting scene bounds",
+      "Atmosphere: 12-step single-scattering planetary sky with Rayleigh and Mie terms; no LUT or multiple-scattering/aerial-view solution (approximation, not Bevy parity)",
+      "Profiles: camera-dependent silhouette edges",
+      "EdgeColor: black, material tint and world-axis colors",
+      "show_hidden_geometry controls hidden topology-edge display"
+    ],
+    "renderer_color_contract_update": {
+      "change": "Triangle and corner colors are documented as linear-light; the scene shader no longer applies a second sRGB-to-linear power conversion to them.",
+      "gpu_shader_validation": "Manual llvmpipe Vulkan headless renderer check passed after the shader change (42.45 seconds).",
+      "visual_parity": "Not rechecked: this run has no accessible X display for the eframe window. The previous red-face and sky pixel comparison remains the latest application screenshot evidence."
+    },
+    "fog_ground_browser_attempt": {
+      "browser": "Codex in-app Chromium",
+      "result": "WASM bundle served and loaded, but the browser exposed no WebGPU adapter. This environment cannot validate the new shader effects in a browser; native llvmpipe GPU assertions pass."
+    },
+    "browser_runtime_after_renderer_update": {
+      "browser": "Chromium 1248 with WebGPU/Vulkan",
+      "active_face_style": "hidden_line (read from browser status data attribute)",
+      "render": "Screenshot visually confirmed background-colored faces and depth-hidden topology edges",
+      "editing": "Rectangle increased triangles 12 to 14; Ctrl+Z returned to 12; Ctrl+Y restored 14; dirty flag true",
+      "page_errors": []
+    },
+    "xray_browser_runtime": {
+      "browser": "Chromium 1248 with WebGPU/Vulkan",
+      "active_face_style": "xray",
+      "xray_opacity": 0.35,
+      "render": "Screenshot showed textured translucent faces, back topology edges and axes through the model",
+      "editing": "Rectangle, undo and redo passed; dirty flag true",
+      "page_errors": []
+    },
+    "monochrome_browser_runtime": {
+      "browser": "Chromium 1248 with WebGPU/Vulkan",
+      "active_face_style": "monochrome",
+      "render": "Screenshot showed texture-free light default-color faces; GPU test separately confirms front and blue-gray back face colors",
+      "editing": "Rectangle, undo and redo passed; dirty flag true",
+      "page_errors": []
+    }
+  },
+  "remaining": [
+    "Full advanced workflow and file round-trip acceptance",
+    "Screenshot comparison of eframe Neutral/Warm studio lighting against Bevy",
+    "Bevy atmosphere LUT, multiple scattering and aerial-view matching",
+    "Side-by-side visual inspection of edge colors and Profiles",
+    "Touch, tablet, MCP and platform integration validation",
+    "WebGL2 compatibility",
+    "Equivalent native/web build and runtime comparisons"
+  ]
+}

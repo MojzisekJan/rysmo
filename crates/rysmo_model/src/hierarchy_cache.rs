@@ -7,6 +7,7 @@ type Owner = Option<DefinitionId>;
 #[derive(Clone, Default)]
 pub(crate) struct Node {
     pub faces: usize,
+    pub edges: usize,
     pub vertices: usize,
     pub children: BTreeMap<DefinitionId, usize>,
 }
@@ -20,6 +21,7 @@ impl Signature {
     fn new(definition: &Arc<Definition>) -> Self {
         let mut node = Node {
             faces: definition.mesh.face_count(),
+            edges: definition.mesh.edge_count(),
             vertices: definition.mesh.vertex_count(),
             ..Default::default()
         };
@@ -32,9 +34,11 @@ impl Signature {
         if self.source.as_ptr() == Arc::as_ptr(definition) {
             return false;
         }
-        let mut changed =
-            self.node.faces != definition.mesh.face_count() || self.node.vertices != definition.mesh.vertex_count();
+        let mut changed = self.node.faces != definition.mesh.face_count()
+            || self.node.edges != definition.mesh.edge_count()
+            || self.node.vertices != definition.mesh.vertex_count();
         self.node.faces = definition.mesh.face_count();
+        self.node.edges = definition.mesh.edge_count();
         self.node.vertices = definition.mesh.vertex_count();
         for id in definition.instances.changed_since_by(&self.instances, |a, b| a.definition == b.definition) {
             let old = self.instances.get(&id).map(|i| i.definition);
@@ -105,6 +109,13 @@ fn ancestors(graph: &Graph, changed: &BTreeSet<Owner>) -> BTreeSet<Owner> {
     affected
 }
 impl Cache {
+    pub(crate) fn geometry_counts(&self, doc: &Document) -> Result<(usize, usize), String> {
+        self.validate(doc)?;
+        let snapshot = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let root = snapshot.memo.get(&None).ok_or("Missing model geometry summary")?;
+        Ok((root.faces, root.edges))
+    }
+
     pub(crate) fn with_graph<R>(&self, doc: &Document, use_graph: impl FnOnce(&Graph) -> R) -> Result<R, String> {
         self.validate(doc)?;
         let snapshot = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);

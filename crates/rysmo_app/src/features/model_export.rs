@@ -1,6 +1,5 @@
 //! Shared background preparation and stale-result guards for model exports.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::bundle::Download;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -211,6 +210,48 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_workers_prepare_valid_3ds_and_fbx_without_mutating_the_document() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.editor
+            .apply(rysmo_model::Command::DrawRectangle {
+                corner: rysmo_math::DVec3::ZERO,
+                u: rysmo_math::DVec3::X,
+                v: rysmo_math::DVec3::Y,
+                facing: None,
+            })
+            .unwrap();
+        let document = app.editor.doc().clone();
+        let revision = app.editor.content_revision();
+        let undo_depth = app.editor.undo_depth();
+        let path = app.path.clone();
+        assert!(app.editor.is_dirty());
+
+        for (format, signature) in
+            [(Format::ThreeDs, &b"\x4d\x4d"[..]), (Format::Fbx, &b"Kaydara FBX Binary  \0\x1a\0"[..])]
+        {
+            let mut state = State { format, ..Default::default() };
+            state.prepare(&app);
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while state.busy() && std::time::Instant::now() < deadline {
+                state.poll();
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+            state.poll();
+            assert!(!state.busy(), "{format:?} export worker should complete");
+            let prepared = state.prepared.as_ref().expect("successful export should be prepared");
+            assert_eq!(prepared.stamp, stamp(&app, format));
+            assert!(!prepared.result.packaged, "the fixture has no textures to package");
+            assert!(prepared.result.bytes.starts_with(signature), "{format:?} binary signature");
+            assert_eq!(app.editor.doc(), &document);
+            assert_eq!(app.editor.content_revision(), revision);
+            assert_eq!(app.editor.undo_depth(), undo_depth);
+            assert!(app.editor.is_dirty(), "export must not mark the editable project saved");
+            assert_eq!(app.path, path);
+        }
+    }
+
     #[test]
     fn stale_results_and_cancelled_exports_do_not_change_the_native_document() {
         let mut app = App3d::new(rysmo_model::Editor::new());

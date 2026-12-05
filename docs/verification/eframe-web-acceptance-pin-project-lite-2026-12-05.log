@@ -1,0 +1,113 @@
+✔ demo boots and saves a valid model (3290.709601ms)
+✔ command search activates every editor tool without changing the model (7027.56276ms)
+✔ command search makes a group and Undo/Redo restore its document transaction (4020.827417ms)
+✔ Face Style textured renders and persists on the same model (2911.424874ms)
+✔ Face Style shaded renders and persists on the same model (2975.906396ms)
+✔ Face Style monochrome renders and persists on the same model (2913.047843ms)
+✔ Face Style hidden_line renders and persists on the same model (2849.591159ms)
+✔ Face Style wireframe renders and persists on the same model (2857.854856ms)
+✔ Face Style x_ray renders and persists on the same model (2823.445108ms)
+✔ viewport context menu opens and exposes model actions (2864.820933ms)
+✔ browser diagnostics expose live frames, WASM memory and a profile download (9806.645546ms)
+✔ Settings applies and undoes renderer quality presets (3897.929634ms)
+✔ F1 opens searchable editor help without editing the model (3380.156435ms)
+✔ Atmosphere is unavailable in eframe WebGL renderer (4656.467851ms)
+✔ Appearance settings preserve topology edge display through undo (5417.741809ms)
+✔ Inspector visibility persists across a browser reload (3881.533597ms)
+✔ First touch activates and remembers the tablet workspace (3488.740915ms)
+✔ second touch on tablet UI cancels viewport pinch navigation (3033.163325ms)
+✔ open draw undo redo save and reopen preserve actual geometry (3469.006413ms)
+✔ New document preserves the prior model in a separate tab (3976.268497ms)
+✔ Make Component moves selected geometry into a reusable definition (2718.253705ms)
+✔ From Scratch creates an editable terrain grid in one undo step (3757.306701ms)
+✔ Outliner hides and shows an instance and offers rename (4190.835113ms)
+✔ Dimensions creates an associated edge measurement and remains undoable (4257.754333ms)
+✔ Dimensions creates an associated diameter from a circular edge (4990.945777ms)
+✔ Text creates screen annotations and remains undoable (10507.242823ms)
+✔ 3D Text creates editable geometry and remains undoable (7995.971926ms)
+✔ Text attaches a leader annotation to a face and remains undoable (9535.415912ms)
+✔ Text double-click creates an area label attached to a face (9773.678584ms)
+✔ PushPull turns a drawn rectangle into a closed box (5959.971727ms)
+✔ PushPull through a face cuts a hole through a closed solid (4207.383169ms)
+✔ Follow Me sweeps a selected profile along an edge path (4084.720527ms)
+✔ Offset expands a face outline and remains undoable (4832.349363ms)
+✔ Offset duplicates a preselected edge chain (4355.980997ms)
+✔ Move translates the selected geometry by an exact distance (5396.927487ms)
+✔ Rotate turns selected geometry by an exact angle (24471.841972ms)
+✔ Scale doubles the selected rectangle dimensions (24389.413611ms)
+✔ Eraser removes a picked edge and remains undoable (11549.90466ms)
+✔ Viewport face selection targets Delete and is undoable (12876.790081ms)
+✔ Line inference snaps clicks near existing endpoints (8097.262364ms)
+✔ Window and crossing selection follow drag direction (11380.015594ms)
+✔ Selection modifier clicks add, toggle and remove geometry (13863.550053ms)
+✔ Double-click selects a connected surface and its boundary (5223.926962ms)
+✔ Reverse Faces flips the selected face winding without changing topology (4214.891531ms)
+✔ Orient Faces repairs a closed shell from a reference face (3785.387178ms)
+✔ Circle keeps its analytic curve and segment count through undo and redo (4433.253579ms)
+✔ Freehand drag persists an editable polyline and undoes in one step (4062.912433ms)
+✔ Polygon creates a closed analytic profile with its configured segments (3785.584359ms)
+✔ Rotated Rectangle creates one planar four-edge face (3999.181553ms)
+✔ Three Point Arc retains its analytic sweep through browser input (4018.687744ms)
+✔ Tape Measure creates a construction guide without model edges (3427.677556ms)
+✔ Axes tool updates the drawing frame and Undo restores the prior axes (4141.768098ms)
+✔ Protractor can commit an angled guide from its three point workflow (4080.141246ms)
+✔ Center Arc creates a curved edge with an editable sweep (3877.565119ms)
+✔ Pie creates an analytic sector face and undoes as one operation (3916.757994ms)
+✔ Arc keeps its analytic sweep through interactive placement and undo/redo (3535.779976ms)
+✔ viewport orbit and zoom are saved and restored with the document (3640.79611ms)
+✔ Camera menu toggles parallel projection and stores the camera mode (3790.953281ms)
+✔ Camera tools position, look, walk, pan and zoom the viewport (5493.624249ms)
+✔ Scenes restore their saved camera view (4835.502778ms)
+✔ copy and paste duplicate geometry and remain undoable (3798.134513ms)
+✔ Paint Bucket assigns an in-model material and Undo restores the face (4656.968073ms)
+✔ PNG texture import, positioning, painting and Undo remain editable (5514.86601ms)
+✔ canceling the beforeunload warning keeps a dirty model open (3153.945588ms)
+✔ OBJ import worker opens a new document with geometry (4271.510598ms)
+✔ DXF import worker opens editable linework in a new document (4416.357414ms)
+✔ GLB import worker opens editable mesh geometry in a new document (4377.910775ms)
+✔ OBJ import can be placed into the current document and undone (4570.872316ms)
+✔ OBJ export downloads geometry that the browser importer can reopen (4564.914719ms)
+✔ SKP export downloads a file that the browser importer can reopen (7322.501126ms)
+✔ 3DS export prepares and downloads a valid binary model (4095.628585ms)
+✔ FBX export prepares and downloads a valid binary scene (4073.333126ms)
+✔ KMZ export packages its geographic scene and COLLADA model (4895.700202ms)
+✔ STL export warns about open surfaces and can export them anyway (4089.940551ms)
+✔ 3MF exports a printable PushPull box as a complete millimetre package (4429.284408ms)
+✔ COLLADA export downloads a valid metre-based scene (2756.666956ms)
+✔ DXF export downloads metre-based 3D face geometry (2950.257015ms)
+✔ glTF export downloads a valid binary glTF document (2905.471402ms)
+✔ drawing export downloads vector SVG and PDF files (3481.513312ms)
+✔ drawing sheets export all PDF pages and selected SVG (4380.650514ms)
+✔ dirty tab close can be canceled or discarded (4026.051264ms)
+✔ dirty document survives reload through IndexedDB recovery (64322.488666ms)
+ℹ tests 82
+ℹ suites 0
+ℹ pass 82
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 501014.963923
+	Command being timed: "/home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs"
+	User time (seconds): 27.35
+	System time (seconds): 7.83
+	Percent of CPU this job got: 7%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:21.27
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 327092
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 984
+	Minor (reclaiming a frame) page faults: 853685
+	Voluntary context switches: 49200
+	Involuntary context switches: 9287
+	Swaps: 0
+	File system inputs: 164944
+	File system outputs: 33160
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

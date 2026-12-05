@@ -1,0 +1,30 @@
+open docs/verification/eframe-native-dimension-source-2026-12-04.rysmo
+pause 800
+click 583 107
+pause 300
+click 589 347
+pause 200
+click 785 347
+type 0.5
+key Enter
+pause 800
+log dimension-created
+save docs/verification/eframe-native-dimension-created-2026-12-04.rysmo
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 400
+log dimension-undo
+save docs/verification/eframe-native-dimension-undo-2026-12-04.rysmo
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 700
+log dimension-redo
+save docs/verification/eframe-native-dimension-redo-2026-12-04.rysmo
+pause 1200
+shot docs/verification/eframe-native-dimension-current-2026-12-04.png
+pause 500
+exit

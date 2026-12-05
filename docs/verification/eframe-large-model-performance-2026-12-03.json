@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "purpose": "Record the eframe browser renderer optimization for large editable models and a representative textured model.",
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "renderer": "AMD Radeon 610M through ANGLE OpenGL 4.6",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "gpu_timer_queries": "unsupported",
+    "process_rss": "unavailable in the sandbox; browser process entries report zero",
+    "javascript_errors": 0,
+    "console_errors": 0
+  },
+  "method": "Manual localhost Chromium profiles used the same large raw model and browser machine. First-visible timing is the measured interval from model-installed to the first screenshot confirmation and includes polling/capture. WASM memory is allocated linear-memory capacity, not live bytes. Pointer editor cadence is separate from requestAnimationFrame cadence.",
+  "raw_large_model": {
+    "fixture": "72,000-face raw topology model",
+    "baseline": {
+      "wasm_sha256": "18eee462961e7c8c9b66e834c02f14421cc845d740be3dbebe3e1cb576da44f4",
+      "model_installed_to_surfaces_uploaded_ms": 109851.0,
+      "first_visible_upper_bound_ms": 111943.2,
+      "wasm_allocated_bytes": 459407360,
+      "pointer_editor_updates_per_second": 8.56,
+      "pointer_editor_interval_p95_ms": 148.2,
+      "raf_interval_p95_ms": 150.0,
+      "profile": "target/eframe-web-profile-textured-raw-2026-12-03/results.json"
+    },
+    "optimized": {
+      "wasm_sha256": "52d6e83317ffb92b151a09dc11058dff208648c9017b3c7138b58f7eb4d5de6e",
+      "model_installed_to_surfaces_uploaded_ms": 1615.2,
+      "first_visible_upper_bound_ms": 2471.4,
+      "wasm_allocated_bytes": 413073408,
+      "javascript_heap_bytes": 3996027,
+      "pointer_editor_updates_per_second": 17.54,
+      "pointer_editor_interval_p95_ms": 61.6,
+      "raf_interval_p95_ms": 66.7,
+      "profile": "target/eframe-web-profile-raw-optimized-edges-off-2026-12-03/results.json"
+    },
+    "changes": [
+      "Use direct face-ID lookup instead of a full face search for each incident face.",
+      "Reuse one MeshView per active definition for edge-to-face queries.",
+      "Skip topology-edge and profile conversion when the active document style disables those overlays, while retaining wireframe and hidden-geometry rendering."
+    ]
+  },
+  "textured_model": {
+    "fixture": "7,200-face textured model",
+    "profile": "target/eframe-web-profile-textured-final-2026-12-03/results.json",
+    "model_installed_to_surfaces_uploaded_ms": 635.9,
+    "first_visible_upper_bound_ms": 1620.3,
+    "wasm_allocated_bytes": 39780352,
+    "javascript_heap_bytes": 3206603,
+    "pointer_editor_updates_per_second": 32.08,
+    "pointer_editor_interval_p95_ms": 52.1,
+    "raf_interval_p95_ms": 99.9,
+    "move_edits_verified": 4,
+    "undo_depth": 4
+  },
+  "limits": [
+    "The large-model timing improvement is specific to the measured browser, driver, model and current display style; GPU timer queries were unavailable.",
+    "No physical browser-process RSS could be read from this sandbox.",
+    "First-visible values are upper bounds that include screenshot polling and capture.",
+    "The model profile does not validate every document style, edge overlay setting or import source."
+  ],
+  "native_interactive_profile": {
+    "date": "2026-12-03",
+    "application": "Current eframe native release",
+    "binary_sha256": "8ecfa64027045728a2f46fcad6fe71a4b176a2b1244b18b9c1e5a15df3bddee2",
+    "fixture": {
+      "path": "target/perf-large.rysmo",
+      "bytes": 18287042,
+      "sha256": "8689a067028e4abca5d23cf5392fa8e21ee6f30a35166c4a6c6a45c9ce134ef3",
+      "faces": 72000,
+      "edges": 144000,
+      "vertices": 96000,
+      "instances": 12000,
+      "definitions": 12000,
+      "generator": "scripts/generate-eframe-large-model-fixture.py",
+      "generator_command": "python3 scripts/generate-eframe-large-model-fixture.py --output target/perf-large.rysmo",
+      "generator_verified_sha256": "8689a067028e4abca5d23cf5392fa8e21ee6f30a35166c4a6c6a45c9ce134ef3"
+    },
+    "platform": "Linux x86_64 / X.Org",
+    "gpu": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "window_requested_logical_pixels": [
+      1280,
+      800
+    ],
+    "capture_physical_pixels": [
+      1920,
+      998
+    ],
+    "command": "/usr/bin/time -v -o /tmp/rysmo-native-72k-runtime-time.txt env RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-profile-2026-12-03.txt RYSMO_WINDOW_SIZE=1280x800 target/release/rysmo target/perf-large.rysmo",
+    "result": "passed",
+    "runtime": {
+      "elapsed_seconds": 14.81,
+      "user_cpu_seconds": 11.95,
+      "system_cpu_seconds": 0.73,
+      "peak_process_rss_kib": 550420,
+      "peak_process_rss_bytes": 563630080
+    },
+    "interaction": {
+      "pointer_samples": 90,
+      "frame_interval_ms": {
+        "minimum": 16.995,
+        "median": 31.057,
+        "p95": 36.03,
+        "maximum": 41.396
+      },
+      "renderer_encode_ms": {
+        "median": 4.5045,
+        "p95": 5.286
+      },
+      "first_loaded_sample_frame_interval_ms": 16.76,
+      "instances_drawn": 12000,
+      "steady_draws": 1,
+      "steady_prepass_draws": 0
+    },
+    "artifacts": {
+      "input_script": "eframe-native-72k-pointer-profile-2026-12-03.txt",
+      "screenshot": "eframe-native-72k-pointer-profile-2026-12-03.png",
+      "screenshot_sha256": "8286aa6530901326ff489232379507ff093891d745f508d0fadcd42de9b1a305"
+    },
+    "limits": [
+      "The Cinnamon desktop was locked; scripted egui events and renderer captures worked, but compositor cadence may differ from an unlocked interactive session.",
+      "Frame intervals are application-side pacing, not GPU timestamps or a continuous physical-input latency measurement.",
+      "The fixture is an instanced 72,000-face model; this should not be generalized to equally sized raw topology or texture-heavy files."
+    ],
+    "idle_window": {
+      "duration_seconds": 10,
+      "cpu_seconds": 0.17,
+      "cpu_percent_of_one_core": 1.7,
+      "rss_start_kib": 527648,
+      "rss_end_kib": 527692,
+      "sampling": "Linux /proc PID stat and status, after 3 seconds of startup, during an input-script pause on the same loaded fixture.",
+      "limitations": [
+        "Cinnamon desktop was locked; CPU result is process-only and excludes GPU utilization.",
+        "Single ten-second interval; no idle GPU watts or long-duration memory trend."
+      ]
+    }
+  },
+  "comparison_note": "The matching web raw-topology profile and this native instanced-model profile use separate 72,000-face fixtures / different formats of scene complexity; compare only as separate runtime samples, not a direct platform ranking."
+}

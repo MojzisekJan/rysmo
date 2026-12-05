@@ -1,0 +1,48 @@
+{
+  "checked_at_utc": "2026-12-05T09:33:16.144Z",
+  "wasm": {
+    "bytes": 15219154,
+    "sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804"
+  },
+  "fixture": {
+    "path": "/home/jan/src/rysmo/docs/verification/eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+    "sha256": "8297f7d7e7a2ea4ba02ecb327683381e4c93c3f70557945e26790670752a7b9d",
+    "faces": 7,
+    "edges": 16
+  },
+  "launch_backend_request": "angle-gl",
+  "url": "http://127.0.0.1:46789/index.html?demo&diagnostics",
+  "stage": "fixture-rendered",
+  "browser": "157.0.8103.38",
+  "state": {
+    "status": "ready · 40 triangles · 18 frames",
+    "dataset": {
+      "model": "eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+      "tool": "Select",
+      "faceStyle": "textured",
+      "dirty": "false",
+      "cameraYaw": "-0.9",
+      "cameraDistance": "4",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "editor": "Model: 7 faces / 16 edges\nTool: Select\nHistory: undo 0 / redo false / dirty false",
+    "rendererBackend": "Gl",
+    "glRenderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "actual_gl_renderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+  "page_errors": [],
+  "console_errors": [],
+  "screenshot": "/home/jan/src/rysmo/docs/verification/eframe-host-removal-chromium-smoke-current-2026-12-05/chromium-fixture.png",
+  "screenshot_sha256": "8681872208a73467aeff8f2342b857ecf8745a92f29c46898c8a6dc7bbfddad2",
+  "status": "passed"
+}

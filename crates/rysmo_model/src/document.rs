@@ -251,6 +251,13 @@ pub struct Occurrence {
     pub material: Option<MaterialId>,
 }
 
+/// Expanded face and edge totals for the full model, including repeated instances.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GeometryCounts {
+    pub faces: usize,
+    pub edges: usize,
+}
+
 impl Document {
     pub fn format_length(&self, metres: f64) -> String {
         let mut text = crate::format_length_with_precision(metres, self.units, self.length_precision);
@@ -429,6 +436,13 @@ impl Document {
             .chain(self.definitions.values())
             .map(|d| d.instances.values().filter(|i| i.definition == def).count())
             .sum()
+    }
+
+    /// Face and edge totals across root geometry and every nested instance.
+    /// Hidden instances are included because they remain part of the saved model.
+    pub fn geometry_counts(&self) -> Result<GeometryCounts, String> {
+        let (faces, edges) = self.hierarchy_cache.geometry_counts(self)?;
+        Ok(GeometryCounts { faces, edges })
     }
 
     /// Whether `def` contains (directly or deeper) an instance of `target`, or is it.

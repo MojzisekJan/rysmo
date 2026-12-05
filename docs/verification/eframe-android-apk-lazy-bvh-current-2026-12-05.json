@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_PLATFORM_VERSION=35 CARGO_BUILD_JOBS=4 scripts/build-android-apk.sh arm64-v8a",
+  "result": "passed",
+  "release_compile_seconds": 225,
+  "build_tools": "Android SDK build-tools 35.0.0, compile SDK 35, NDK 27.2.12479018",
+  "artifact": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "963a4cc1f28d990e5ed714822aa526ea2b9f71de4322c16c53aa7b95dd6e9f9a",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "debug_signed": true,
+    "signature_schemes_verified": ["v2","v3"],
+    "certificate_sha256": "1eb5e16ce95a168b5b35c61dc49818c130bc1986a4e024ff364a9ff7c79119f1"
+  },
+  "native_library": {
+    "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "bytes": 35519728,
+    "sha256": "b868bd4463fad096747ec73c24e997b73eeb4fb69dcebd29a1b3168a0f4b7590",
+    "elf_class": "ELF64",
+    "machine": "AArch64",
+    "type": "shared object",
+    "android_main_exported": true
+  },
+  "package_audit": {
+    "manifest_label": "Rysmo",
+    "archive_members": 7,
+    "packaged_native_library_bytes": 35519728,
+    "signature_v2": true,
+    "signature_v3": true,
+    "commands": ["apksigner verify --verbose --print-certs","aapt2 dump badging","unzip -l","readelf -h","readelf -Ws","unzip -p ... | sha256sum"]
+  },
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "ADB daemon started with host access; no devices or emulators attached. The restricted sandbox itself cannot open ADB's localhost listener."
+  },
+  "build_log": "eframe-android-apk-lazy-bvh-current-2026-12-05.log",
+  "limitations": [
+    "This is a debug APK; release signing and store packaging are not covered.",
+    "Install, launch, file picking and GPU runtime behavior remain unverified without an attached device/emulator."
+  ]
+}

@@ -1,6 +1,5 @@
 //! Exact coordinate editing of grouped polylines with a read-only preview.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::DVec3;
 use rysmo_mesh::CurveId;
 use rysmo_model::{Command, Element, InstanceId, VertexId, parse_length};

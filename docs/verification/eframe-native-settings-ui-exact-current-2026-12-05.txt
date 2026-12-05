@@ -1,0 +1,20 @@
+# Linux native eframe UI replay; open grid-flat-100.rysmo first.
+wait 120
+click 53 22       # File menu
+wait 10
+click 100 427     # Settings...
+wait 30
+shot /tmp/eframe-settings-open.png
+click 602 344      # Quality renderer preset
+wait 15
+shot /tmp/eframe-settings-quality.png
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+wait 15
+shot /tmp/eframe-settings-undo.png
+wheel 800 630 -8  # Scroll Appearance settings to lower controls
+wait 30
+shot /tmp/eframe-settings-scrolled.png
+pause 300
+exit

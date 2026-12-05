@@ -1,0 +1,5 @@
+    Checking rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 9.43s

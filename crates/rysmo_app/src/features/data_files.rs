@@ -128,7 +128,7 @@ pub type DataPicker =
     std::sync::Mutex<std::pin::Pin<Box<dyn std::future::Future<Output = Option<rfd::FileHandle>> + Send>>>;
 
 #[cfg(target_os = "macos")]
-pub fn poll_picker(_main_thread: bevy::ecs::system::NonSendMarker, mut app: bevy::prelude::ResMut<App3d>) {
+pub(crate) fn poll_picker_app(app: &mut App3d) {
     if let Some(purpose) = app.features.data_pick_request.take() {
         let dialog = rfd::AsyncFileDialog::new().add_filter("Import", purpose.extensions());
         app.features.data_picker = Some((purpose, std::sync::Mutex::new(Box::pin(dialog.pick_file()))));
@@ -141,7 +141,7 @@ pub fn poll_picker(_main_thread: bevy::ecs::system::NonSendMarker, mut app: bevy
         let purpose = *purpose;
         app.features.data_picker = None;
         if let Some(file) = file {
-            receive_path(&mut app, purpose, file.path());
+            receive_path(app, purpose, file.path());
         }
     }
 }
@@ -165,6 +165,31 @@ pub fn safe_name(name: &str) -> String {
     let value = value.trim().trim_matches('.');
     if value.is_empty() { "asset".into() } else { value.into() }
 }
+
+pub(crate) fn required_extension(mut path: std::path::PathBuf, extension: &str) -> std::path::PathBuf {
+    let matches_extension =
+        |value: &std::ffi::OsStr| value.to_str().is_some_and(|value| value.eq_ignore_ascii_case(extension));
+
+    if !path.extension().is_some_and(matches_extension) {
+        path.set_extension(extension);
+    }
+
+    // Some native dialogs append the selected filter extension even when the
+    // returned filename already has it (for example `model.rysmo.rysmo`).
+    while path.extension().is_some_and(matches_extension)
+        && path
+            .file_stem()
+            .map(std::path::Path::new)
+            .and_then(std::path::Path::extension)
+            .is_some_and(matches_extension)
+    {
+        let file_name = path.file_stem().unwrap_or_default().to_os_string();
+        path.set_file_name(file_name);
+    }
+
+    path
+}
+
 pub fn save(app: &mut App3d, name: &str, extension: &'static str, bytes: &[u8], mime: &str) -> bool {
     let name = format!("{}.{extension}", safe_name(name));
     #[cfg(target_arch = "wasm32")]
@@ -176,14 +201,11 @@ pub fn save(app: &mut App3d, name: &str, extension: &'static str, bytes: &[u8], 
     #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
     {
         let _ = mime;
-        let Some(mut path) =
-            rfd::FileDialog::new().set_file_name(&name).add_filter(extension, &[extension]).save_file()
+        let Some(path) = rfd::FileDialog::new().set_file_name(&name).add_filter(extension, &[extension]).save_file()
         else {
             return false;
         };
-        if path.extension().is_none() {
-            path.set_extension(extension);
-        }
+        let path = required_extension(path, extension);
         match rysmo_io::atomic::write(&path, bytes) {
             Ok(()) => {
                 app.message = Some(format!("Saved {}.", path.display()));
@@ -200,5 +222,37 @@ pub fn save(app: &mut App3d, name: &str, extension: &'static str, bytes: &[u8], 
         let _ = mime;
         crate::portable_files::save_data(app, name, extension, bytes.to_vec());
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::required_extension;
+    use std::path::PathBuf;
+
+    #[test]
+    fn export_dialog_paths_always_use_the_selected_extension() {
+        for (selected, extension, expected) in [
+            ("model", "skp", "model.skp"),
+            ("model.txt", "kmz", "model.kmz"),
+            ("model.FBX", "fbx", "model.FBX"),
+            ("scene.3ds", "zip", "scene.zip"),
+            ("bundle.", "zip", "bundle.zip"),
+        ] {
+            assert_eq!(required_extension(PathBuf::from(selected), extension), PathBuf::from(expected));
+        }
+    }
+
+    #[test]
+    fn native_dialog_duplicate_filter_suffix_is_collapsed_once() {
+        for (selected, extension, expected) in [
+            ("model.rysmo.rysmo", "rysmo", "model.rysmo"),
+            ("model.RYSMO.rysmo", "rysmo", "model.RYSMO"),
+            ("model.rysmo.txt", "rysmo", "model.rysmo"),
+            ("scene.dae.dae", "dae", "scene.dae"),
+            ("model.txt.rysmo", "rysmo", "model.txt.rysmo"),
+        ] {
+            assert_eq!(required_extension(PathBuf::from(selected), extension), PathBuf::from(expected));
+        }
     }
 }

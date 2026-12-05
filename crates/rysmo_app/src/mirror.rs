@@ -1,6 +1,5 @@
 //! Non-destructive mirror setup with a live wire preview.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DMat4, DVec2, DVec3, Plane, Ray};
 use rysmo_model::{Command, Element, InstanceId, clipboard::Clipboard};
 
@@ -441,23 +440,6 @@ pub fn draw(painter: &egui::Painter, app: &App3d) {
     }
     let source = world.inverse() * draft.snapshot.source_transform;
     visit(&draft.snapshot.document.root, &draft.snapshot.document, reflection * source, 0, &mut line);
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn preview_offset(app: &mut App3d) {
-    if let Some(draft) = app.mirror.as_mut() {
-        draft.offset = 1.6;
-        draft.copy = true;
-    }
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn preview_face(app: &mut App3d) {
-    if let Some(draft) = app.mirror.as_mut() {
-        let frame = Frame::from_surface(DVec3::new(5., -1., 0.), DVec3::new(0.8, 0., 0.6), draft.centre).unwrap();
-        draft.set_custom(frame);
-        draft.copy = true;
-    }
 }
 
 #[cfg(test)]

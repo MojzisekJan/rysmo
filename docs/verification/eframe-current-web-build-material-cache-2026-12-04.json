@@ -1,0 +1,19 @@
+{
+  "profile": "web-release",
+  "elapsed_seconds": 172,
+  "wasm_bytes": 15215703,
+  "wasm_gzip_bytes": 6356407,
+  "runtime_asset_bytes": 22069830,
+  "runtime_asset_gzip_bytes": 7965783,
+  "zip_bytes": 7967149,
+  "wasm_sha256": "f710c5b6bf9ed2e9e3c2dd0f8a51ed1348dd22aed98f0d1ed070f1f57bf48c6a",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress.",
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot": "Current dirty source after adding the material-glow lookup cache.",
+  "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-bounds-clean-2026-12-04 CARGO_BUILD_JOBS=6 scripts/build-eframe-web.sh web-release",
+  "working_directory": ".",
+  "limitations": "Incremental build; no clean build timing or peak RSS measurement for this source snapshot."
+}

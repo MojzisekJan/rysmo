@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "host": "Linux x86_64",
+  "target": "x86_64-pc-windows-gnu",
+  "profile": "portable",
+  "dependencies": "Cargo.lock, offline",
+  "gui_build": {
+    "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo",
+    "result": "passed",
+    "elapsed_wall_seconds": 3.51,
+    "maximum_rss_kib": 256124,
+    "artifact": {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+      "format": "PE32+ x86-64 Windows GUI executable",
+      "bytes": 73381034,
+      "sha256": "3cf35a945c74f52042123c07477ea090a16b0c72ed23e21edf4c20d722bfec90",
+      "subsystem": "Windows GUI (PE subsystem 2)"
+    },
+    "icon": {
+      "source": "crates/rysmo_app/brand/favicon.ico",
+      "sha256": "fb4f280743220ed8a14d91cb220fb54b9443fcd0220a042573288a8065ffcab7",
+      "resource_section_bytes": 33792,
+      "resource_types": {
+        "icon_id_3_representations": 5,
+        "group_icon_id_14": 1
+      },
+      "verification": "MinGW objdump identifies RT_ICON resource type 3 with five image representations and RT_GROUP_ICON type 14."
+    },
+    "runtime_imports": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "dwmapi.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "shell32.dll",
+      "user32.dll",
+      "userenv.dll",
+      "uxtheme.dll",
+      "ws2_32.dll",
+      "bcryptprimitives.dll",
+      "combase.dll",
+      "rpcrt4.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "oleaut32.dll",
+      "dxgi.dll",
+      "gdi32.dll",
+      "opengl32.dll",
+      "setupapi.dll",
+      "KERNEL32.dll",
+      "msvcrt.dll"
+    ]
+  },
+  "stdio_mcp_build": {
+    "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_mcp --bin rysmo-mcp",
+    "result": "passed",
+    "elapsed_wall_seconds": 84.87,
+    "maximum_rss_kib": 886280,
+    "artifact": {
+      "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo-mcp.exe",
+      "format": "PE32+ x86-64 Windows console executable",
+      "bytes": 31330340,
+      "sha256": "839a7968dcd68c7661a1b479465ee54eda5e53c21a55380982a496589b604b64",
+      "subsystem": "Windows CUI (PE subsystem 3)"
+    },
+    "runtime_imports": [
+      "bcryptprimitives.dll",
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "ntdll.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "USERENV.dll",
+      "WS2_32.dll"
+    ]
+  },
+  "msvc_check": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo passed; full MSVC linking remains untested.",
+  "gnu_check": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo passed.",
+  "design": "The editor uses the Windows GUI subsystem to avoid opening a console. Stdio MCP is provided by the separately built console rysmo-mcp.exe; the GUI still supports --mcp-port.",
+  "limitations": [
+    "Neither executable has been run on Windows.",
+    "Windows system dialogs, MSVC link/package/signing and installer behavior remain unverified.",
+    "The builds reused cached Cargo artifacts and are not clean-build measurements.",
+    "The Windows SDK resource compiler is unavailable on the Linux MSVC check host; the GNU-linked GUI executable successfully includes the icon via windres."
+  ]
+}

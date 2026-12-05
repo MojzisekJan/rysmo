@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "test": "gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload",
+  "scope": "Exercise the retained renderer's Material, Solid, Wireframe and selection paths, including unchanged-scene reuse, on two native software GPU backends.",
+  "regression_found_and_fixed": "Shaded modes used sampled depth to recognize empty background pixels. On llvmpipe OpenGL the cleared depth readback was nonzero, bypassing the background composite and producing black pixels. The resolve shader now uses cleared HDR alpha coverage instead, and the headless workflow asserts opaque white corners in Material, Solid and Monochrome modes.",
+  "command_template": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+  "transparent_output_regression": {
+    "test": "gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_modes",
+    "vulkan": "passed",
+    "opengl": "passed"
+  },
+  "procedural_sky_regression": {
+    "test": "gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host",
+    "vulkan_expected_and_actual": [
+      150,
+      178,
+      228
+    ],
+    "opengl_expected_and_actual": [
+      150,
+      178,
+      228
+    ]
+  },
+  "backends": [
+    {
+      "environment": "WGPU_BACKEND=vulkan",
+      "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "passed": 1,
+      "failed": 0,
+      "opaque_shaded_background": "white, alpha 255",
+      "reported_sky_center": {
+        "painted": [
+          201,
+          204,
+          207,
+          255
+        ],
+        "atmospheric": [
+          119,
+          152,
+          185,
+          255
+        ]
+      }
+    },
+    {
+      "environment": "WGPU_BACKEND=gl",
+      "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "passed": 1,
+      "failed": 0,
+      "opaque_shaded_background": "white, alpha 255; regression assertion passed",
+      "reported_sky_center": {
+        "painted": [
+          201,
+          204,
+          206,
+          255
+        ],
+        "atmospheric": [
+          81,
+          115,
+          154,
+          255
+        ]
+      }
+    }
+  ],
+  "ambient_occlusion_and_reflections_runtime_check": {
+    "test": "gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload",
+    "command_template": "CARGO_BUILD_JOBS=6 WGPU_BACKEND=<gl|vulkan> cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "settings": "ambient_occlusion is enabled by RenderSettings::default(); the test explicitly enables reflections and renders Material and Monochrome modes with realistic shading.",
+    "gl": {
+      "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 61.90
+    },
+    "vulkan": {
+      "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 32.19
+    },
+    "limits": [
+      "Software adapters verify AO and SSR pipeline creation and render/readback completion, not visual quality or hardware performance.",
+      "Enabling SSR increased this software test run from 37.36 s to 61.90 s on GL; this is a diagnostic difference, not a representative performance measurement.",
+      "This test is renderer-level coverage and does not replace full editor visual parity checks."
+    ]
+  },
+  "ssr_visible_effect_check": {
+    "test": "gpu_screen_space_reflections_replace_environment_on_a_glossy_surface",
+    "scenario": "Compare identical material renders with SSR off and on for a high-metallic, low-roughness floor reflecting a green wall.",
+    "assertion": "At least 100 pixels must change by 3 or more RGB levels when SSR is enabled.",
+    "gl": {
+      "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 52.98
+    },
+    "vulkan": {
+      "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 29.05
+    },
+    "limits": [
+      "This confirms a visible SSR contribution on llvmpipe only; it does not measure reflection accuracy, temporal stability, or physical GPU quality."
+    ]
+  },
+  "bloom_visible_effect_check": {
+    "test": "gpu_bloom_spreads_emission_outside_the_surface",
+    "scenario": "Compare identical opaque-background renders with bloom off/on around a high-emission white surface.",
+    "assertion": "At least 100 pixels outside a 25x25 center region must gain visible RGB light over an opaque background and visible alpha over a transparent background.",
+    "regression_found_and_fixed": "The resolve shader returned the opaque background immediately for pixels with no scene coverage, discarding bloom light in those pixels. Transparent resolves also kept zero alpha outside geometry. It now composites bloom onto opaque backgrounds and derives glow coverage for transparent output.",
+    "gl": {
+      "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 82.79
+    },
+    "vulkan": {
+      "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "test_seconds": 34.92
+    },
+    "limits": [
+      "Both opaque- and transparent-background checks use llvmpipe software rendering; physical-GPU quality remains unverified."
+    ]
+  },
+  "limits": [
+    "Both are llvmpipe software rendering paths; neither predicts hardware-GPU performance.",
+    "The Material image comparison has mean absolute RGB error 0.455/255 and maximum channel error 39, localized to lit surface pixels; Solid, Wireframe, HiddenLine and XRay images match exactly in this software run.",
+    "The 192x192 atmospheric sky images have mean absolute RGB error 1.134/255 and RMSE 5.735/255. All 1,625 pixels with any channel error above 3 occur between rows 40 and 149 around the horizon; top and bottom regions have no pixels above that threshold. The center differs by RGB [38,37,31].",
+    "This report is the pre-camera-ray-fix baseline. The follow-up below supersedes its Vulkan/OpenGL atmosphere difference on llvmpipe; physical GPU and other-driver parity remain unverified."
+  ],
+  "atmospheric_sky_artifacts": {
+    "vulkan": "eframe-atmospheric-sky-vulkan-2026-12-03.png",
+    "opengl": "eframe-atmospheric-sky-gl-2026-12-03.png",
+    "amplified_difference": "eframe-atmospheric-sky-difference-2026-12-03.png"
+  },
+  "camera_ray_follow_up": {
+    "report": "eframe-atmosphere-camera-rays-2026-12-03.json",
+    "change": "Reconstruct sky rays from the camera basis and projection scales instead of subtracting far-plane world positions in f32.",
+    "perspective_mean_absolute_rgb_error_0_255": 0.0005967881944444445,
+    "perspective_maximum_channel_error": 1,
+    "perspective_pixels_with_any_channel_error_over_3": 0,
+    "orthographic_mean_absolute_rgb_error_0_255": 0.0,
+    "orthographic_maximum_channel_error": 0,
+    "native_gl_vulkan_tests": "passed on llvmpipe Vulkan and OpenGL",
+    "artifacts": [
+      "eframe-atmospheric-sky-camera-rays-vulkan-2026-12-03.png",
+      "eframe-atmospheric-sky-camera-rays-gl-2026-12-03.png",
+      "eframe-atmospheric-sky-camera-rays-orthographic-vulkan-2026-12-03.png",
+      "eframe-atmospheric-sky-camera-rays-orthographic-gl-2026-12-03.png"
+    ]
+  }
+}

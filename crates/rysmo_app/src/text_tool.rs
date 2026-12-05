@@ -1,6 +1,5 @@
 //! Staged Text creation. Drafts never enter history until explicitly completed.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::DVec2;
 use rysmo_model::text::{Text, TextAnchor, TextDefaults, TextLeader, TextPlacement, TextReference};
 use rysmo_model::{Command, Element, InstanceId};

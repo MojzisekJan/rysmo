@@ -1,0 +1,3 @@
+wait 120
+log restored-after-crash
+shot docs/verification/eframe-native-recovery-crash-2026-12-03.png

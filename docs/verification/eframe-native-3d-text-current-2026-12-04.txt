@@ -1,0 +1,27 @@
+hold ShiftLeft
+key KeyS
+unhold ShiftLeft
+type 3D Text
+wait 4
+key Enter
+wait 5
+type Rysmo
+click 858 625
+wait 4
+click 640 420
+wait 5
+shot docs/verification/eframe-native-3d-text-current-2026-12-04.png
+save docs/verification/eframe-native-3d-text-created-current-2026-12-04.rysmo
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+wait 5
+save docs/verification/eframe-native-3d-text-undone-current-2026-12-04.rysmo
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+wait 5
+log native-3d-text-redone
+exit

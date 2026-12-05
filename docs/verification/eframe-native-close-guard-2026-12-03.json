@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native eframe dirty-document window-close guard on X.Org with the shared unsaved-changes dialog.",
+  "runtime_command": "cp docs/verification/eframe-native-close-empty-2026-12-03.rysmo /tmp/rysmo-native-close-empty.rysmo && RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-close-guard-2026-12-03.txt /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' target/release/rysmo /tmp/rysmo-native-close-empty.rysmo",
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 43678168,
+    "sha256": "fc647ce6f86e689545dcd247b5f37949ebb2e7424352afc4dd2b9baa945d2da2"
+  },
+  "graphics": {
+    "display": "X.Org display :0",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "capture_pixels": [
+      1920,
+      998
+    ]
+  },
+  "result": "passed",
+  "observations": {
+    "before_close": {
+      "dirty": true,
+      "unsaved_dialog_active": false
+    },
+    "normal_window_close": {
+      "dirty": true,
+      "unsaved_dialog_active": true,
+      "close_ready": false
+    },
+    "cancel_with_escape": {
+      "dirty": true,
+      "unsaved_dialog_active": false,
+      "close_ready": false
+    },
+    "ctrl_s": {
+      "dirty": false,
+      "unsaved_dialog_active": false,
+      "message": "Saved /tmp/rysmo-native-close-empty.rysmo."
+    },
+    "exit": "Window closed normally after save; process returned successfully"
+  },
+  "runtime": {
+    "elapsed_seconds": 4.67,
+    "peak_process_rss_kib": 111820
+  },
+  "artifacts": {
+    "screenshot": "eframe-native-close-dialog-2026-12-03.png",
+    "script": "eframe-native-close-guard-2026-12-03.txt",
+    "fixture": "eframe-native-close-empty-2026-12-03.rysmo"
+  },
+  "limits": [
+    "This verifies one cancel-then-save path; the native Save and Don't Save buttons were not each independently activated by this run.",
+    "The close event was generated through the native replay harness on X.Org; OS-specific window-manager close delivery beyond this X.Org run remains platform-specific."
+  ],
+  "current_binary_follow_up": {
+    "date": "2026-12-03",
+    "binary": {
+      "path": "target/release/rysmo",
+      "bytes": 43941120,
+      "sha256": "c50144a5d59856e7c5074a7d607e2b2e97a95c3b3f14a8639084b0fd9c17d958"
+    },
+    "command": "cp docs/verification/eframe-native-close-empty-2026-12-03.rysmo /tmp/rysmo-native-close-enter.rysmo && RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-close-save-enter-2026-12-03.txt timeout 90s target/release/rysmo /tmp/rysmo-native-close-enter.rysmo",
+    "save_via_dialog_enter": {
+      "result": "passed",
+      "before_close": {
+        "dirty": true,
+        "faces": 1,
+        "edges": 4,
+        "vertices": 4
+      },
+      "dialog_active": true,
+      "action": "Pressed Enter while the native unsaved-changes dialog was active; its documented UI handler chose Save.",
+      "process": "Window closed normally before the 90-second safety timeout.",
+      "saved_file": "eframe-native-close-save-enter-result-2026-12-03.rysmo",
+      "saved_bytes": 1022,
+      "saved_geometry": {
+        "faces": 1,
+        "edges": 4,
+        "vertices": 4
+      },
+      "saved_file_sha256": "e315eebda25cb4c588ccae1f931f1c1ff28821d6c036ebb63aa84019c7a85322"
+    },
+    "limitations": [
+      "Mouse activation of Save and Don’t Save has not been conclusively verified.",
+      "Window-manager close delivery beyond X.Org remains unverified."
+    ],
+    "shared_ui_test": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features unsaved::tests::native_close_dialog_discard_button_keeps_the_model_unsaved",
+      "result": "passed",
+      "assertions": "Pointer move, press and release on Discard leave the model unchanged and dirty, accept the close decision, and dismiss the dialog.",
+      "scope_limit": "This exercises egui's button interaction and shared close logic; native OS mouse delivery/window-manager behavior remains unverified."
+    }
+  }
+}

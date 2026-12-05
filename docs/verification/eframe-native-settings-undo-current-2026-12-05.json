@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "native_binary": {
+    "path": "/tmp/rysmo-eframe-current-pair-2026-12-05/native/target/release/rysmo",
+    "sha256": "48a8110d5336a05d67fb9429c2a8fe6c0f16ea835c4161a42ecc814326919982",
+    "bytes": 44863392
+  },
+  "display": {
+    "server": "Xephyr :125",
+    "resolution": [
+      1280,
+      800
+    ],
+    "backend": "Vulkan / llvmpipe",
+    "presentation": "CPU software rendering; no physical GPU or DRI3"
+  },
+  "fixture": {
+    "source_path": "target/web-test/grid-flat-100.rysmo",
+    "sha256": "2efcf200869806ede6c98ea57444bd6a515e0e29cd2f69a30ba833791ad07793",
+    "opened_copy": "/tmp/rysmo-settings-undo-confirm.rysmo"
+  },
+  "workflow": [
+    {
+      "step": "Open Appearance settings",
+      "result": "File > Settings opened with the Appearance tab selected.",
+      "screenshot": "eframe-native-settings-current-2026-12-05.png",
+      "screenshot_sha256": "35d1177220d1a994c137f2d260d1169c527a0e075eceeed079098cbf98ae36f0"
+    },
+    {
+      "step": "Apply Quality preset",
+      "result": "Quality changed Lighting to Sun and enabled Shadows; the document became dirty.",
+      "screenshot": "eframe-native-settings-quality-current-2026-12-05.png",
+      "screenshot_sha256": "8655563f249878157076e541186905cdfda93d5ecf98b2f896c747518d27d87d"
+    },
+    {
+      "step": "Undo Style",
+      "result": "Edit menu showed the enabled Undo Style command. Activating it removed the dirty marker from the native window title.",
+      "menu_screenshot": "eframe-native-settings-edit-menu-current-2026-12-05.png",
+      "menu_screenshot_sha256": "44ef95e7de894aeb33853642010e21ec0c6c6376ead0a065ae199062335c300d",
+      "viewport_screenshot": "eframe-native-settings-undo-current-2026-12-05.png",
+      "viewport_screenshot_sha256": "f15e67356f37618bb8e881f728591aed823d43edb549c8d65a2781968f31d7a4"
+    },
+    {
+      "step": "Confirm restored UI",
+      "result": "Reopening Appearance settings produced a screenshot byte-identical to the initial settings screenshot, confirming the original Flat renderer controls were restored.",
+      "screenshot": "eframe-native-settings-undo-confirmed-current-2026-12-05.png",
+      "screenshot_sha256": "35d1177220d1a994c137f2d260d1169c527a0e075eceeed079098cbf98ae36f0",
+      "identical_to_initial_settings_screenshot": true
+    }
+  ],
+  "limitations": [
+    "The replay verifies the native UI and in-memory undo on a software renderer; it does not save the modified temporary model or verify a physical GPU.",
+    "The copied input model and preferences were temporary files under /tmp."
+  ]
+}

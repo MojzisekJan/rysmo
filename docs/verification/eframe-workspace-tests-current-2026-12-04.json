@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "cargo test --workspace",
+  "profile": "test (optimized workspace dependencies)",
+  "features": "Default workspace features; rysmo_app default features are empty, so optional legacy Bevy host is not enabled.",
+  "test_targets": 34,
+  "passed": 1206,
+  "failed": 0,
+  "ignored": 15,
+  "doc_tests": "passed; no documentation tests are defined",
+  "notes": [
+    "Includes the full current eframe renderer-configuration and adapter tests, plus shared editor, model, tools, IO and renderer tests.",
+    "The authenticated localhost MCP integration test passed when loopback binding was allowed.",
+    "Ignored tests are explicitly documented manual benchmarks or GPU checks; they were not counted as passes.",
+    "A new renderer-configuration extraction was added after the prior clean-build comparison; the current exact-source native/web builds and acceptance report are recorded separately."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-04",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_DIST=/home/jan/src/rysmo/target/eframe-web /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='command search' tests/web/editor.test.mjs",
+  "result": "passed",
+  "duration_ms": 9402,
+  "tests": {
+    "passed": 2,
+    "failed": 0,
+    "scenarios": [
+      {
+        "name": "command search activates every editor tool without changing the model",
+        "duration_ms": 6131,
+        "checks": [
+          "Activates all 31 tools by exact name through Shift+S and Enter.",
+          "Waits for every live data-tool status update.",
+          "Compares the saved document before and after tool switching."
+        ]
+      },
+      {
+        "name": "command search makes a group and Undo/Redo restore its document transaction",
+        "duration_ms": 2732,
+        "checks": [
+          "Selects the imported geometry and invokes Make Group from command search.",
+          "Verifies the grouped definition and instance in the saved document.",
+          "Invokes Undo and compares the saved document to the original fixture.",
+          "Invokes Redo and compares the saved document to the grouped state."
+        ]
+      }
+    ]
+  },
+  "browser": "Chromium headless, SwiftShader WebGL2",
+  "wasm": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "size_bytes": 15218825,
+    "sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6"
+  },
+  "web_zip": {
+    "path": "target/eframe-web.zip",
+    "size_bytes": 7968750,
+    "sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a"
+  },
+  "screenshot": {
+    "path": "eframe-web-command-search-actions-current-2026-12-04.png",
+    "sha256": "cac96908e7e8623472e64ac52c1abc25d59bb66594e02998335acfb6ab4046ba"
+  },
+  "limitations": [
+    "Targeted browser scenarios only; the full browser acceptance suite was not rerun.",
+    "Rendering uses SwiftShader software WebGL2, not a physical GPU."
+  ]
+}

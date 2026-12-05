@@ -1,6 +1,5 @@
 //! Staged Smoove with a radius brush and deformation outside history.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, DVec3, Plane, closest_line_ray};
 use rysmo_mesh::{Mesh, VertexId};
 use rysmo_model::{Command, InstanceId};

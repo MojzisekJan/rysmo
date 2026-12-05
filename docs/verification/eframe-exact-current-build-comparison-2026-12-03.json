@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "Same dirty working tree for both targets; no source content changed between builds. state.rs mtime was touched after each clean build to trigger an incremental rebuild.",
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "builds": "sequential, initially empty separate target directories"
+  },
+  "native": {
+    "clean": {
+      "target_directory": "/tmp/rysmo-eframe-native-clean-idle-2026-12-03",
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-clean-idle-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 274.07,
+      "max_rss_kib": 970208,
+      "binary_bytes": 43942136,
+      "binary_sha256": "c8c3b7a43f9786327d8cf6abf100030a2e491bbd57b231e39e7bc1ce6f8b0573"
+    },
+    "incremental": {
+      "trigger": "touch crates/rysmo_app/src/state.rs without changing contents after clean build",
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-clean-idle-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "elapsed_seconds": 144.44,
+      "max_rss_kib": 767416,
+      "binary_bytes": 43942136
+    }
+  },
+  "web": {
+    "clean": {
+      "target_directory": "/tmp/rysmo-eframe-web-clean-idle-2026-12-03",
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-clean-idle-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "elapsed_seconds": 367.83,
+      "rust_release_profile_seconds": 366,
+      "max_rss_kib": 3377420,
+      "wasm_bytes": 15214454,
+      "wasm_gzip_bytes": 6355981,
+      "runtime_asset_bytes": 22067950,
+      "runtime_asset_gzip_bytes": 7965270,
+      "runtime_zip_bytes": 7966636,
+      "wasm_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4"
+    },
+    "incremental": {
+      "trigger": "touch crates/rysmo_app/src/state.rs without changing contents after clean build",
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-clean-idle-2026-12-03 CARGO_BUILD_JOBS=6 /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M' scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "elapsed_seconds": 201.54,
+      "rust_release_profile_seconds": 113,
+      "max_rss_kib": 3378956,
+      "wasm_bytes": 15214454,
+      "wasm_gzip_bytes": 6355981,
+      "runtime_zip_bytes": 7966636,
+      "wasm_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4"
+    }
+  },
+  "runtime_and_visual_evidence": {
+    "browser_idle_repaint": "eframe-web-idle-repaint-2026-12-03.json",
+    "same_source_large_model_native_browser_comparison": "eframe-native-web-runtime-current-2026-12-03.json",
+    "previous_large_model_profile": "eframe-native-web-runtime-comparison-2026-12-03.json",
+    "renderer_visual_backend": "The 72k-face native/browser visual profiles used the AMD GPU; the 73-scenario acceptance suite used Chromium SwiftShader. Neither proves cross-vendor GPU parity."
+  },
+  "limits": [
+    "The native ELF and browser ZIP are different distribution forms; their raw sizes are reported separately, not treated as identical packaging metrics.",
+    "Build peak RSS includes Cargo/rustc and the wasm optimizer. The web build uses substantially more peak RAM.",
+    "Native GUI profiling succeeded on the existing X server after allowing local display access; viewport scaling and backend scheduling still differ from the browser.",
+    "No physical Android, iOS, Windows or macOS device validation is included."
+  ]
+}

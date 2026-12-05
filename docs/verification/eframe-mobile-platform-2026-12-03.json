@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "changes": [
+    "The standard scripts/build-android.sh entry now forwards to the eframe NativeActivity APK builder.",
+    "The eframe APK builder accepts arm64-v8a and x86_64 ABIs.",
+    "Removed the obsolete Bevy Android entry and Android-only Bevy dependency from rysmo_mobile; it now contains only the eframe iOS launcher.",
+    "Desktop/browser recovery-only helpers are now cfg-gated away from Android and iOS, removing unused recovery-method warnings from mobile builds."
+  ],
+  "android_sdk": {
+    "platform": 35,
+    "build_tools": "35.0.0",
+    "ndk": "27.2.12479018",
+    "minimum_api": 26,
+    "target_api": 35,
+    "activity": "android.app.NativeActivity"
+  },
+  "android_apks": [
+    {
+      "abi": "arm64-v8a",
+      "rust_target": "aarch64-linux-android",
+      "command": "ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_NDK_HOME=/home/jan/Android/Sdk/ndk/27.2.12479018 scripts/build-android.sh arm64-v8a",
+      "result": "passed",
+      "release_build_elapsed_seconds": 90,
+      "artifact": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+      "bytes": 13279771,
+      "sha256": "2b65d9054fd9509a0931eaf9d425bae2f1dfc5bc1956b6eabbd47e92f92c2668",
+      "signatures_verified": [
+        "v2",
+        "v3"
+      ],
+      "zipalign_verified": true
+    },
+    {
+      "abi": "x86_64",
+      "rust_target": "x86_64-linux-android",
+      "command": "ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_NDK_HOME=/home/jan/Android/Sdk/ndk/27.2.12479018 scripts/build-android.sh x86_64",
+      "result": "passed",
+      "release_build_elapsed_seconds": 184,
+      "artifact": "target/android-apk/x86_64/rysmo-x86_64-debug.apk",
+      "bytes": 14332440,
+      "sha256": "b758b1b44135c357eb898c3c2ebcbf8f68ea2ca6ce04b394d539b10a771e0028",
+      "signatures_verified": [
+        "v2",
+        "v3"
+      ],
+      "zipalign_verified": true
+    }
+  ],
+  "ios": {
+    "target": "aarch64-apple-ios",
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-target-checks CARGO_BUILD_JOBS=6 cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+    "result": "passed",
+    "elapsed_seconds": 84,
+    "scope": "Cross-target type check from Linux; no Xcode app bundle, signing, simulator or device launch.",
+    "post_cfg_cleanup_check": {
+      "command": "CARGO_BUILD_JOBS=6 cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "elapsed_seconds": 57
+    }
+  },
+  "limitations": [
+    "The current dirty-source arm64 APK is rebuilt and signature-verified, but no Android device is attached and the SDK has no emulator package or system image; install, launch and GPU rendering remain unverified.",
+    "iOS packaging, signing and simulator/device launch still require macOS and Xcode."
+  ],
+  "current_dirty_source_rebuild": {
+    "abi": "arm64-v8a",
+    "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_PLATFORM_VERSION=35 ANDROID_BUILD_TOOLS_VERSION=35.0.0 CARGO_BUILD_JOBS=6 scripts/build-android-apk.sh arm64-v8a",
+    "result": "passed",
+    "cargo_release_compile_seconds": 122,
+    "artifact": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13296155,
+    "sha256": "ca4a438c4af23f0a57113bea2f0e1c20ec5762962b57711c9043bc74976604fa",
+    "signatures_verified": [
+      "v2",
+      "v3"
+    ],
+    "zipalign_verified": true,
+    "warnings": [
+      "Three recovery-only methods compile unused in the Android host."
+    ]
+  },
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "adb_result": "passed; no devices attached",
+    "emulator_package_installed": false,
+    "system_images_installed": false,
+    "install_or_launch": "not attempted because there is no target device or emulator"
+  },
+  "post_warning_cleanup_rebuild": {
+    "abi": "arm64-v8a",
+    "result": "passed; release compiled without mobile recovery dead-code warnings",
+    "cargo_release_compile_seconds": 110,
+    "artifact": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13296155,
+    "sha256": "ed042d4979feb8f7f0c1546f402fd14cecb671559d9349bd146ef68b4838aefe",
+    "signatures_verified": [
+      "v2",
+      "v3"
+    ],
+    "zipalign_verified": true
+  },
+  "current_source_cross_target_recheck": {
+    "target_directory": "target/eframe-cross-target-checks",
+    "commands": [
+      {
+        "target": "aarch64-linux-android",
+        "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+        "result": "passed",
+        "elapsed_seconds": 3.85
+      },
+      {
+        "target": "aarch64-apple-ios",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+        "result": "passed",
+        "elapsed_seconds": 4.38
+      },
+      {
+        "target": "aarch64-apple-darwin",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "elapsed_seconds": 4.09
+      },
+      {
+        "target": "x86_64-pc-windows-gnu",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "elapsed_seconds": 4.11,
+        "warning": "Windows icon resources are embedded on the native Windows build host."
+      },
+      {
+        "target": "x86_64-pc-windows-msvc",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "elapsed_seconds": 3.85,
+        "warning": "Windows icon resources are embedded on the native Windows build host."
+      }
+    ],
+    "scope_note": "Linux cross-target type checks only. They do not prove native window, system file dialog, packaging or GPU behavior on the target OS."
+  },
+  "current_android_device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "passed; no devices attached",
+    "emulator_executable": "not installed",
+    "usb_device_nodes": "/dev/bus/usb is unavailable",
+    "install_or_launch": "not available in this environment"
+  }
+}

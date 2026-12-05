@@ -1,6 +1,5 @@
 //! Export for 3D printing: check the model first, show what is wrong and mark it.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::print::PrintCheck;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

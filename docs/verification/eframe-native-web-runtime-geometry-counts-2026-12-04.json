@@ -1,0 +1,702 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "renderer_backend_change": {
+    "change": "Enabled wgpu GLES on desktop native targets alongside Vulkan, Metal and DX12.",
+    "why": "The isolated Xephyr display cannot present Vulkan without DRI3. GLES allowed the current native app to create a window surface and render in Xephyr.",
+    "runtime_selection": "WGPU_BACKEND=gl",
+    "native_build": {
+      "command": "CARGO_BUILD_JOBS=6 cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 295.16,
+      "peak_rss_kib": 769864,
+      "binary_bytes": 44846064,
+      "binary_sha256": "e4517cc81b60adf6ccb4117716cdf3d006389c60fa6b00a3928d0139c41a19c7",
+      "previous_vulkan_only_binary_bytes": 43933112,
+      "size_delta_bytes": 912952,
+      "measurement_note": "This was a backend-expansion rebuild against existing release artifacts, not a clean-from-empty native build."
+    },
+    "cross_target_checks_after_change": {
+      "macOS arm64": {
+        "result": "passed",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo"
+      },
+      "Windows GNU x86_64": {
+        "result": "passed",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo"
+      },
+      "Windows MSVC x86_64": {
+        "result": "passed",
+        "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo"
+      }
+    }
+  },
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "vertices": 96000,
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280",
+    "web_samples": 90,
+    "native_samples": 90,
+    "native_script": "eframe-native-72k-vulkan-current-2026-12-04.txt"
+  },
+  "artifacts": {
+    "native_binary": {
+      "path": "target/release/rysmo",
+      "sha256": "e4517cc81b60adf6ccb4117716cdf3d006389c60fa6b00a3928d0139c41a19c7",
+      "bytes": 44846064
+    },
+    "web_wasm": {
+      "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+      "sha256": "f443d498d1e7b034d516e4ab5685b9759fe64833cadce6f3acfea3a6b117f424",
+      "bytes": 15218132
+    },
+    "web_distribution_zip": {
+      "path": "target/eframe-web.zip",
+      "sha256": "f7b7f664e5245f4aad7313e4f42ed10d12da84dd4834a7c69660a12db9cb4514",
+      "bytes": 7968455
+    }
+  },
+  "native_runtime": {
+    "display": "Xephyr :113, 1280x800",
+    "backend": "wgpu Vulkan (automatically selected with WGPU_BACKEND unset)",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "renderer_limitation": "CPU software adapter; no /dev/dri. Xephyr logged a DRI3 warning, but the Vulkan surface rendered the complete replay successfully.",
+    "elapsed_wall_seconds": 228.2,
+    "process_peak_rss_kib": 775016,
+    "frame_interval_ms": {
+      "count": 90,
+      "median": 999.5915,
+      "p95": 1956.041,
+      "maximum": 2001.939
+    },
+    "render_encode_ms": {
+      "count": 90,
+      "median": 142.107,
+      "p95": 287.229,
+      "maximum": 354.875
+    },
+    "command_recording_ms": {
+      "count": 90,
+      "median": 141.9965,
+      "p95": 282.452,
+      "maximum": 354.734
+    },
+    "sample_count": 90,
+    "samples": [
+      {
+        "label": "pointer-001",
+        "frame_interval_ms": 1983.224,
+        "render_encode_ms": 101.352,
+        "command_recording_ms": 101.236
+      },
+      {
+        "label": "pointer-002",
+        "frame_interval_ms": 1016.738,
+        "render_encode_ms": 0.546,
+        "command_recording_ms": 0.428
+      },
+      {
+        "label": "pointer-003",
+        "frame_interval_ms": 392.211,
+        "render_encode_ms": 0.668,
+        "command_recording_ms": 0.56
+      },
+      {
+        "label": "pointer-004",
+        "frame_interval_ms": 2001.939,
+        "render_encode_ms": 0.595,
+        "command_recording_ms": 0.484
+      },
+      {
+        "label": "pointer-005",
+        "frame_interval_ms": 1001.583,
+        "render_encode_ms": 287.229,
+        "command_recording_ms": 282.452
+      },
+      {
+        "label": "pointer-006",
+        "frame_interval_ms": 1952.822,
+        "render_encode_ms": 294.598,
+        "command_recording_ms": 294.5
+      },
+      {
+        "label": "pointer-007",
+        "frame_interval_ms": 995.805,
+        "render_encode_ms": 0.542,
+        "command_recording_ms": 0.434
+      },
+      {
+        "label": "pointer-008",
+        "frame_interval_ms": 1956.184,
+        "render_encode_ms": 292.799,
+        "command_recording_ms": 292.694
+      },
+      {
+        "label": "pointer-009",
+        "frame_interval_ms": 358.777,
+        "render_encode_ms": 3.631,
+        "command_recording_ms": 3.531
+      },
+      {
+        "label": "pointer-010",
+        "frame_interval_ms": 339.584,
+        "render_encode_ms": 0.546,
+        "command_recording_ms": 0.426
+      },
+      {
+        "label": "pointer-011",
+        "frame_interval_ms": 308.335,
+        "render_encode_ms": 0.736,
+        "command_recording_ms": 0.623
+      },
+      {
+        "label": "pointer-012",
+        "frame_interval_ms": 987.131,
+        "render_encode_ms": 354.875,
+        "command_recording_ms": 354.734
+      },
+      {
+        "label": "pointer-013",
+        "frame_interval_ms": 1000.837,
+        "render_encode_ms": 186.202,
+        "command_recording_ms": 186.094
+      },
+      {
+        "label": "pointer-014",
+        "frame_interval_ms": 302.466,
+        "render_encode_ms": 2.191,
+        "command_recording_ms": 2.093
+      },
+      {
+        "label": "pointer-015",
+        "frame_interval_ms": 265.33,
+        "render_encode_ms": 0.504,
+        "command_recording_ms": 0.403
+      },
+      {
+        "label": "pointer-016",
+        "frame_interval_ms": 985.434,
+        "render_encode_ms": 0.469,
+        "command_recording_ms": 0.366
+      },
+      {
+        "label": "pointer-017",
+        "frame_interval_ms": 999.995,
+        "render_encode_ms": 187.077,
+        "command_recording_ms": 186.988
+      },
+      {
+        "label": "pointer-018",
+        "frame_interval_ms": 993.141,
+        "render_encode_ms": 0.516,
+        "command_recording_ms": 0.413
+      },
+      {
+        "label": "pointer-019",
+        "frame_interval_ms": 1000.105,
+        "render_encode_ms": 235.987,
+        "command_recording_ms": 235.871
+      },
+      {
+        "label": "pointer-020",
+        "frame_interval_ms": 1956.041,
+        "render_encode_ms": 228.981,
+        "command_recording_ms": 228.89
+      },
+      {
+        "label": "pointer-021",
+        "frame_interval_ms": 354.427,
+        "render_encode_ms": 0.529,
+        "command_recording_ms": 0.418
+      },
+      {
+        "label": "pointer-022",
+        "frame_interval_ms": 999.819,
+        "render_encode_ms": 163.046,
+        "command_recording_ms": 162.94
+      },
+      {
+        "label": "pointer-023",
+        "frame_interval_ms": 999.857,
+        "render_encode_ms": 0.476,
+        "command_recording_ms": 0.369
+      },
+      {
+        "label": "pointer-024",
+        "frame_interval_ms": 1011.611,
+        "render_encode_ms": 0.553,
+        "command_recording_ms": 0.433
+      },
+      {
+        "label": "pointer-025",
+        "frame_interval_ms": 999.616,
+        "render_encode_ms": 112.948,
+        "command_recording_ms": 112.758
+      },
+      {
+        "label": "pointer-026",
+        "frame_interval_ms": 1000.982,
+        "render_encode_ms": 149.28,
+        "command_recording_ms": 149.09
+      },
+      {
+        "label": "pointer-027",
+        "frame_interval_ms": 1000.261,
+        "render_encode_ms": 159.27,
+        "command_recording_ms": 159.118
+      },
+      {
+        "label": "pointer-028",
+        "frame_interval_ms": 999.725,
+        "render_encode_ms": 147.196,
+        "command_recording_ms": 147.003
+      },
+      {
+        "label": "pointer-029",
+        "frame_interval_ms": 999.054,
+        "render_encode_ms": 145.62,
+        "command_recording_ms": 145.515
+      },
+      {
+        "label": "pointer-030",
+        "frame_interval_ms": 1011.318,
+        "render_encode_ms": 123.072,
+        "command_recording_ms": 122.858
+      },
+      {
+        "label": "pointer-031",
+        "frame_interval_ms": 1000.537,
+        "render_encode_ms": 106.251,
+        "command_recording_ms": 106.173
+      },
+      {
+        "label": "pointer-032",
+        "frame_interval_ms": 1001.422,
+        "render_encode_ms": 110.069,
+        "command_recording_ms": 109.927
+      },
+      {
+        "label": "pointer-033",
+        "frame_interval_ms": 250.057,
+        "render_encode_ms": 224.584,
+        "command_recording_ms": 224.487
+      },
+      {
+        "label": "pointer-034",
+        "frame_interval_ms": 999.516,
+        "render_encode_ms": 160.59,
+        "command_recording_ms": 160.398
+      },
+      {
+        "label": "pointer-035",
+        "frame_interval_ms": 1000.469,
+        "render_encode_ms": 181.944,
+        "command_recording_ms": 181.859
+      },
+      {
+        "label": "pointer-036",
+        "frame_interval_ms": 999.15,
+        "render_encode_ms": 126.1,
+        "command_recording_ms": 125.995
+      },
+      {
+        "label": "pointer-037",
+        "frame_interval_ms": 1000.678,
+        "render_encode_ms": 112.785,
+        "command_recording_ms": 112.672
+      },
+      {
+        "label": "pointer-038",
+        "frame_interval_ms": 1963.981,
+        "render_encode_ms": 195.423,
+        "command_recording_ms": 195.321
+      },
+      {
+        "label": "pointer-039",
+        "frame_interval_ms": 743.716,
+        "render_encode_ms": 0.425,
+        "command_recording_ms": 0.334
+      },
+      {
+        "label": "pointer-040",
+        "frame_interval_ms": 1002.059,
+        "render_encode_ms": 129.593,
+        "command_recording_ms": 129.498
+      },
+      {
+        "label": "pointer-041",
+        "frame_interval_ms": 1000.2,
+        "render_encode_ms": 130.623,
+        "command_recording_ms": 130.425
+      },
+      {
+        "label": "pointer-042",
+        "frame_interval_ms": 1000.302,
+        "render_encode_ms": 128.925,
+        "command_recording_ms": 128.842
+      },
+      {
+        "label": "pointer-043",
+        "frame_interval_ms": 999.496,
+        "render_encode_ms": 129.167,
+        "command_recording_ms": 129.074
+      },
+      {
+        "label": "pointer-044",
+        "frame_interval_ms": 999.388,
+        "render_encode_ms": 133.96,
+        "command_recording_ms": 133.775
+      },
+      {
+        "label": "pointer-045",
+        "frame_interval_ms": 999.566,
+        "render_encode_ms": 166.541,
+        "command_recording_ms": 166.341
+      },
+      {
+        "label": "pointer-046",
+        "frame_interval_ms": 1000.487,
+        "render_encode_ms": 147.29,
+        "command_recording_ms": 147.154
+      },
+      {
+        "label": "pointer-047",
+        "frame_interval_ms": 177.841,
+        "render_encode_ms": 1.775,
+        "command_recording_ms": 0.529
+      },
+      {
+        "label": "pointer-048",
+        "frame_interval_ms": 226.65,
+        "render_encode_ms": 174.494,
+        "command_recording_ms": 174.285
+      },
+      {
+        "label": "pointer-049",
+        "frame_interval_ms": 998.326,
+        "render_encode_ms": 108.267,
+        "command_recording_ms": 108.145
+      },
+      {
+        "label": "pointer-050",
+        "frame_interval_ms": 999.265,
+        "render_encode_ms": 147.568,
+        "command_recording_ms": 147.461
+      },
+      {
+        "label": "pointer-051",
+        "frame_interval_ms": 324.503,
+        "render_encode_ms": 304.133,
+        "command_recording_ms": 304.011
+      },
+      {
+        "label": "pointer-052",
+        "frame_interval_ms": 1000.494,
+        "render_encode_ms": 136.131,
+        "command_recording_ms": 135.969
+      },
+      {
+        "label": "pointer-053",
+        "frame_interval_ms": 170.406,
+        "render_encode_ms": 155.499,
+        "command_recording_ms": 155.374
+      },
+      {
+        "label": "pointer-054",
+        "frame_interval_ms": 999.875,
+        "render_encode_ms": 216.736,
+        "command_recording_ms": 216.488
+      },
+      {
+        "label": "pointer-055",
+        "frame_interval_ms": 999.952,
+        "render_encode_ms": 113.757,
+        "command_recording_ms": 113.634
+      },
+      {
+        "label": "pointer-056",
+        "frame_interval_ms": 1000.239,
+        "render_encode_ms": 109.058,
+        "command_recording_ms": 108.966
+      },
+      {
+        "label": "pointer-057",
+        "frame_interval_ms": 1000.751,
+        "render_encode_ms": 128.855,
+        "command_recording_ms": 128.691
+      },
+      {
+        "label": "pointer-058",
+        "frame_interval_ms": 999.555,
+        "render_encode_ms": 166.985,
+        "command_recording_ms": 166.896
+      },
+      {
+        "label": "pointer-059",
+        "frame_interval_ms": 999.894,
+        "render_encode_ms": 122.001,
+        "command_recording_ms": 121.831
+      },
+      {
+        "label": "pointer-060",
+        "frame_interval_ms": 197.42,
+        "render_encode_ms": 0.447,
+        "command_recording_ms": 0.353
+      },
+      {
+        "label": "pointer-061",
+        "frame_interval_ms": 999.948,
+        "render_encode_ms": 115.336,
+        "command_recording_ms": 115.252
+      },
+      {
+        "label": "pointer-062",
+        "frame_interval_ms": 120.451,
+        "render_encode_ms": 0.634,
+        "command_recording_ms": 0.555
+      },
+      {
+        "label": "pointer-063",
+        "frame_interval_ms": 1038.499,
+        "render_encode_ms": 107.306,
+        "command_recording_ms": 107.127
+      },
+      {
+        "label": "pointer-064",
+        "frame_interval_ms": 193.178,
+        "render_encode_ms": 173.257,
+        "command_recording_ms": 173.182
+      },
+      {
+        "label": "pointer-065",
+        "frame_interval_ms": 999.493,
+        "render_encode_ms": 144.409,
+        "command_recording_ms": 144.268
+      },
+      {
+        "label": "pointer-066",
+        "frame_interval_ms": 1000.492,
+        "render_encode_ms": 119.219,
+        "command_recording_ms": 119.039
+      },
+      {
+        "label": "pointer-067",
+        "frame_interval_ms": 1000.411,
+        "render_encode_ms": 144.836,
+        "command_recording_ms": 144.734
+      },
+      {
+        "label": "pointer-068",
+        "frame_interval_ms": 1001.724,
+        "render_encode_ms": 106.713,
+        "command_recording_ms": 106.542
+      },
+      {
+        "label": "pointer-069",
+        "frame_interval_ms": 269.372,
+        "render_encode_ms": 144.34,
+        "command_recording_ms": 144.253
+      },
+      {
+        "label": "pointer-070",
+        "frame_interval_ms": 999.567,
+        "render_encode_ms": 106.623,
+        "command_recording_ms": 106.516
+      },
+      {
+        "label": "pointer-071",
+        "frame_interval_ms": 990.92,
+        "render_encode_ms": 188.402,
+        "command_recording_ms": 188.008
+      },
+      {
+        "label": "pointer-072",
+        "frame_interval_ms": 197.536,
+        "render_encode_ms": 0.466,
+        "command_recording_ms": 0.363
+      },
+      {
+        "label": "pointer-073",
+        "frame_interval_ms": 585.785,
+        "render_encode_ms": 154.484,
+        "command_recording_ms": 154.379
+      },
+      {
+        "label": "pointer-074",
+        "frame_interval_ms": 998.501,
+        "render_encode_ms": 146.583,
+        "command_recording_ms": 146.487
+      },
+      {
+        "label": "pointer-075",
+        "frame_interval_ms": 472.858,
+        "render_encode_ms": 155.592,
+        "command_recording_ms": 155.499
+      },
+      {
+        "label": "pointer-076",
+        "frame_interval_ms": 162.595,
+        "render_encode_ms": 148.819,
+        "command_recording_ms": 148.624
+      },
+      {
+        "label": "pointer-077",
+        "frame_interval_ms": 858.557,
+        "render_encode_ms": 140.134,
+        "command_recording_ms": 140.012
+      },
+      {
+        "label": "pointer-078",
+        "frame_interval_ms": 999.28,
+        "render_encode_ms": 145.188,
+        "command_recording_ms": 145.095
+      },
+      {
+        "label": "pointer-079",
+        "frame_interval_ms": 1000.36,
+        "render_encode_ms": 155.484,
+        "command_recording_ms": 155.372
+      },
+      {
+        "label": "pointer-080",
+        "frame_interval_ms": 1000.796,
+        "render_encode_ms": 212.002,
+        "command_recording_ms": 211.913
+      },
+      {
+        "label": "pointer-081",
+        "frame_interval_ms": 999.952,
+        "render_encode_ms": 145.233,
+        "command_recording_ms": 145.135
+      },
+      {
+        "label": "pointer-082",
+        "frame_interval_ms": 155.54,
+        "render_encode_ms": 139.82,
+        "command_recording_ms": 139.619
+      },
+      {
+        "label": "pointer-083",
+        "frame_interval_ms": 1253.949,
+        "render_encode_ms": 144.08,
+        "command_recording_ms": 143.981
+      },
+      {
+        "label": "pointer-084",
+        "frame_interval_ms": 999.631,
+        "render_encode_ms": 104.695,
+        "command_recording_ms": 104.607
+      },
+      {
+        "label": "pointer-085",
+        "frame_interval_ms": 999.155,
+        "render_encode_ms": 146.222,
+        "command_recording_ms": 146.098
+      },
+      {
+        "label": "pointer-086",
+        "frame_interval_ms": 998.348,
+        "render_encode_ms": 144.321,
+        "command_recording_ms": 144.12
+      },
+      {
+        "label": "pointer-087",
+        "frame_interval_ms": 999.419,
+        "render_encode_ms": 150.148,
+        "command_recording_ms": 150.056
+      },
+      {
+        "label": "pointer-088",
+        "frame_interval_ms": 1000.342,
+        "render_encode_ms": 147.268,
+        "command_recording_ms": 147.19
+      },
+      {
+        "label": "pointer-089",
+        "frame_interval_ms": 442.225,
+        "render_encode_ms": 144.313,
+        "command_recording_ms": 144.224
+      },
+      {
+        "label": "pointer-090",
+        "frame_interval_ms": 999.975,
+        "render_encode_ms": 155.588,
+        "command_recording_ms": 155.496
+      }
+    ],
+    "screenshot": "eframe-native-72k-vulkan-current-2026-12-04.png",
+    "screenshot_sha256": "656ead2150158b51f70d4f7da6d042e98083690558620a97305d732916128a03",
+    "raw_log": "eframe-native-72k-vulkan-current-2026-12-04.log",
+    "time_report": "eframe-native-72k-vulkan-current-2026-12-04.time"
+  },
+  "web_runtime": {
+    "profile_command": "RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl node scripts/profile-web.mjs http://127.0.0.1:8113 target/eframe-web-profile-geometry-counts-staged-2026-12-04",
+    "profile_staging_command": "python3 scripts/stage-web-profile.py --dist target/eframe-web",
+    "browser": "Chromium 157.0.8103.38",
+    "requested_backend": "webgl",
+    "selected_backend": "Gl",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6 (Core Profile) Mesa 26.2.7 (git-b69adc2adf))",
+    "first_visible_confirmation_upper_bound_ms": 4119.199999988079,
+    "first_visible_after_model_install_upper_bound_ms": 1998.5999999940395,
+    "visible_model_pixels": 84747,
+    "pointer_editor_updates_per_second": 54.21955731315839,
+    "pointer_editor_interval_ms": {
+      "count": 170,
+      "median": 16.899999976158142,
+      "p95": 30.799999982118607,
+      "maximum": 134
+    },
+    "pointer_raf_interval_ms": {
+      "count": 177,
+      "median": 16.699999999999818,
+      "p95": 33.30000000000018,
+      "maximum": 166.69999999999982
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes_after_profile": 3853076,
+    "browser_process_rss": "Unavailable; Chromium PID namespace reported zero RSS.",
+    "gpu_timestamps_supported": false,
+    "page_errors": [],
+    "console_errors": [],
+    "screenshots": {
+      "first_visible": {
+        "path": "eframe-web-72k-geometry-counts-2026-12-04.png",
+        "sha256": "278ee3bf2219941dc47b1f62521da718c02fb8fdb0249d111fbdccbe69b568e5"
+      },
+      "after_pointer_path": {
+        "path": "eframe-web-72k-geometry-counts-final-2026-12-04.png",
+        "sha256": "81dc11da5e1243ac7db8582356bdf92d41aaa468aa073d898b496d3b859aa37c"
+      }
+    },
+    "raw_profile": "eframe-web-runtime-geometry-counts-2026-12-04.json"
+  },
+  "visual_review": "The native and web screenshots show the same pink 72,000-face plane, axes and matching camera framing at 1280x800. A reproducible Pillow comparison measured magenta model silhouette IoU 0.999541, scene-core mean absolute channel error 0.151493/255, and toolbar error 0.011287/255. The whole-image error is 7.304260/255, driven largely by the browser diagnostics overlay and distinct status-bar content. The native shot shows an On Edge inference tooltip, matching the browser final shot.",
+  "comparison_limits": [
+    "The native default backend is Vulkan on CPU llvmpipe; browser WebGL2 runs through ANGLE on the AMD Radeon 610M. This is not a same-hardware performance ratio.",
+    "Both sides used the same fixture, 1280x800 viewport and complete 90-point cursor path. Native replay elapsed 228.20 s because of software rendering; browser pointer phase completed within its normal measurement window.",
+    "Native RSS, browser WASM allocation, JavaScript heap and Chromium RSS measure different memory domains.",
+    "Native frame intervals include roughly one-second idle/repaint intervals under Xephyr; renderer-encode latency is a separate stage. GPU timestamps were unavailable in the browser.",
+    "The browser profile uses performance instrumentation; screenshot includes an overlay. The paired image comparison therefore reports both whole-image metrics and regions that avoid the overlay; it does not normalize adapter-specific colour or typography."
+  ],
+  "native_runtime_command": "env -u WGPU_BACKEND DISPLAY=:113 WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-vulkan-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-geometry-counts-clean/preferences.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+  "gles_fallback_smoke": {
+    "result": "passed; forced GLES rendered the same 72k-face editor surface in Xephyr.",
+    "command": "WGPU_BACKEND=gl DISPLAY=:113 RYSMO_INPUT_SCRIPT=/tmp/rysmo-native-72k-gl-short-2026-12-04.txt target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sampled_points": 10,
+    "render_encode_ms": {
+      "median": 172.344,
+      "p95": 202.445
+    },
+    "screenshot": "eframe-native-72k-gles-2026-12-04.png",
+    "screenshot_sha256": "f6a05f22c14b32db3f56bc9d55384754d73b9c2b372bc7e33955683c3b06cf7a",
+    "log": "eframe-native-72k-gles-2026-12-04.log"
+  }
+}

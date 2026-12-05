@@ -1,10 +1,28 @@
 //! Welcome page uses the same guarded file operations as the editor menus.
 use crate::menu::glyph;
 use crate::{state::App3d, unsaved};
-use bevy_egui::egui;
 
 /// Width of the centred welcome column.
 const COLUMN: f32 = 760.;
+
+/// Shared startup rule for native and browser hosts.
+pub fn should_show_at_startup(show_welcome: bool, has_file: bool, mcp_server: bool, demo: bool) -> bool {
+    show_welcome && !has_file && !mcp_server && !demo
+}
+
+#[cfg(test)]
+mod startup_tests {
+    use super::should_show_at_startup as should_show;
+
+    #[test]
+    fn welcome_requires_preference_and_an_empty_normal_startup() {
+        assert!(should_show(true, false, false, false));
+        assert!(!should_show(false, false, false, false));
+        assert!(!should_show(true, true, false, false));
+        assert!(!should_show(true, false, true, false));
+        assert!(!should_show(true, false, false, true));
+    }
+}
 
 pub fn show(ctx: &egui::Context, app: &mut App3d) -> bool {
     if !app.welcome {

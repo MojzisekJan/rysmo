@@ -1,6 +1,5 @@
 //! Preview and confirmation for component occurrences along an edge chain.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DMat4, DVec3};
 use rysmo_model::{
     Command, EdgeId, Element, InstanceId, parse_length,

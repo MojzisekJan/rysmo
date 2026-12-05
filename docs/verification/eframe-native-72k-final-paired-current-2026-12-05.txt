@@ -1,0 +1,187 @@
+# Native input points scaled 2/3 to match 1x browser CSS coordinates at 1.5x display scale.
+wait 120
+log large-model-loaded
+pause 16
+sample 280.000 200.000 pointer-001
+pause 16
+sample 284.667 207.333 pointer-002
+pause 16
+sample 289.333 214.667 pointer-003
+pause 16
+sample 294.000 222.000 pointer-004
+pause 16
+sample 298.667 229.333 pointer-005
+pause 16
+sample 303.333 236.667 pointer-006
+pause 16
+sample 308.000 244.000 pointer-007
+pause 16
+sample 312.667 251.333 pointer-008
+pause 16
+sample 317.333 258.667 pointer-009
+pause 16
+sample 322.000 266.000 pointer-010
+pause 16
+sample 326.667 273.333 pointer-011
+pause 16
+sample 331.333 280.667 pointer-012
+pause 16
+sample 336.000 288.000 pointer-013
+pause 16
+sample 340.667 295.333 pointer-014
+pause 16
+sample 345.333 302.667 pointer-015
+pause 16
+sample 350.000 310.000 pointer-016
+pause 16
+sample 354.667 317.333 pointer-017
+pause 16
+sample 359.333 324.667 pointer-018
+pause 16
+sample 364.000 332.000 pointer-019
+pause 16
+sample 368.667 339.333 pointer-020
+pause 16
+sample 373.333 346.667 pointer-021
+pause 16
+sample 378.000 354.000 pointer-022
+pause 16
+sample 382.667 361.333 pointer-023
+pause 16
+sample 387.333 368.667 pointer-024
+pause 16
+sample 392.000 376.000 pointer-025
+pause 16
+sample 396.667 383.333 pointer-026
+pause 16
+sample 401.333 204.000 pointer-027
+pause 16
+sample 406.000 211.333 pointer-028
+pause 16
+sample 410.667 218.667 pointer-029
+pause 16
+sample 415.333 226.000 pointer-030
+pause 16
+sample 420.000 233.333 pointer-031
+pause 16
+sample 424.667 240.667 pointer-032
+pause 16
+sample 429.333 248.000 pointer-033
+pause 16
+sample 434.000 255.333 pointer-034
+pause 16
+sample 438.667 262.667 pointer-035
+pause 16
+sample 443.333 270.000 pointer-036
+pause 16
+sample 448.000 277.333 pointer-037
+pause 16
+sample 452.667 284.667 pointer-038
+pause 16
+sample 457.333 292.000 pointer-039
+pause 16
+sample 462.000 299.333 pointer-040
+pause 16
+sample 466.667 306.667 pointer-041
+pause 16
+sample 471.333 314.000 pointer-042
+pause 16
+sample 476.000 321.333 pointer-043
+pause 16
+sample 480.667 328.667 pointer-044
+pause 16
+sample 485.333 336.000 pointer-045
+pause 16
+sample 490.000 343.333 pointer-046
+pause 16
+sample 494.667 350.667 pointer-047
+pause 16
+sample 499.333 358.000 pointer-048
+pause 16
+sample 504.000 365.333 pointer-049
+pause 16
+sample 508.667 372.667 pointer-050
+pause 16
+sample 513.333 380.000 pointer-051
+pause 16
+sample 518.000 200.667 pointer-052
+pause 16
+sample 522.667 208.000 pointer-053
+pause 16
+sample 527.333 215.333 pointer-054
+pause 16
+sample 532.000 222.667 pointer-055
+pause 16
+sample 536.667 230.000 pointer-056
+pause 16
+sample 541.333 237.333 pointer-057
+pause 16
+sample 546.000 244.667 pointer-058
+pause 16
+sample 550.667 252.000 pointer-059
+pause 16
+sample 555.333 259.333 pointer-060
+pause 16
+sample 560.000 266.667 pointer-061
+pause 16
+sample 564.667 274.000 pointer-062
+pause 16
+sample 569.333 281.333 pointer-063
+pause 16
+sample 574.000 288.667 pointer-064
+pause 16
+sample 578.667 296.000 pointer-065
+pause 16
+sample 583.333 303.333 pointer-066
+pause 16
+sample 281.333 310.667 pointer-067
+pause 16
+sample 286.000 318.000 pointer-068
+pause 16
+sample 290.667 325.333 pointer-069
+pause 16
+sample 295.333 332.667 pointer-070
+pause 16
+sample 300.000 340.000 pointer-071
+pause 16
+sample 304.667 347.333 pointer-072
+pause 16
+sample 309.333 354.667 pointer-073
+pause 16
+sample 314.000 362.000 pointer-074
+pause 16
+sample 318.667 369.333 pointer-075
+pause 16
+sample 323.333 376.667 pointer-076
+pause 16
+sample 328.000 384.000 pointer-077
+pause 16
+sample 332.667 204.667 pointer-078
+pause 16
+sample 337.333 212.000 pointer-079
+pause 16
+sample 342.000 219.333 pointer-080
+pause 16
+sample 346.667 226.667 pointer-081
+pause 16
+sample 351.333 234.000 pointer-082
+pause 16
+sample 356.000 241.333 pointer-083
+pause 16
+sample 360.667 248.667 pointer-084
+pause 16
+sample 365.333 256.000 pointer-085
+pause 16
+sample 370.000 263.333 pointer-086
+pause 16
+sample 374.667 270.667 pointer-087
+pause 16
+sample 379.333 278.000 pointer-088
+pause 16
+sample 384.000 285.333 pointer-089
+pause 16
+sample 388.667 292.667 pointer-090
+pause 16
+shot docs/verification/eframe-native-72k-final-paired-current-2026-12-05.png
+pause 160
+exit

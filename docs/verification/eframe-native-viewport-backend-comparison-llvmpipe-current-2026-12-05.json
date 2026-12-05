@@ -1,0 +1,40 @@
+{
+  "method": "Pillow RGB per-pixel comparison; no registration, resampling or colour correction",
+  "dimensions": [
+    1280,
+    720
+  ],
+  "adapter": "llvmpipe LLVM 20.1.2; Mesa 25.2.8",
+  "renderers": {
+    "left": "Vulkan",
+    "right": "GL"
+  },
+  "capture_commands": {
+    "vulkan": "WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json RYSMO_EFRAME_VIEWPORT_CAPTURE=/tmp/rysmo-eframe-current-llvmpipe.png CARGO_BUILD_JOBS=1 cargo test --locked --offline -p rysmo_eframe --lib gpu_capture_shared_demo_viewport -- --ignored --nocapture",
+    "gl": "WGPU_BACKEND=gl LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless RYSMO_EFRAME_VIEWPORT_CAPTURE=/tmp/rysmo-eframe-current-llvmpipe-gl.png CARGO_BUILD_JOBS=1 cargo test --locked --offline -p rysmo_eframe --lib gpu_capture_shared_demo_viewport -- --ignored --nocapture",
+    "comparison": "python3 scripts/compare-viewport-backends.py docs/verification/eframe-native-viewport-llvmpipe-current-2026-12-05.png docs/verification/eframe-native-viewport-llvmpipe-gl-current-2026-12-05.png --left-backend Vulkan --right-backend GL --adapter 'llvmpipe LLVM 20.1.2; Mesa 25.2.8' --output docs/verification/eframe-native-viewport-backend-comparison-llvmpipe-current-2026-12-05.json"
+  },
+  "comparison_tool_sha256": "7627f354241dedb07e9cdfe97aaa079882f921b3a0b3611a04715ae53b1d3aa6",
+  "inputs": {
+    "left": {
+      "path": "docs/verification/eframe-native-viewport-llvmpipe-current-2026-12-05.png",
+      "sha256": "58687b97212408c274f8073a376fd36c16bb1e4b1a0c1e5aab012d4f447cd8c8"
+    },
+    "right": {
+      "path": "docs/verification/eframe-native-viewport-llvmpipe-gl-current-2026-12-05.png",
+      "sha256": "0f9cbd8cbe7b15a0cf10500835e19a67166f278dbb8bf4faff6f509a4b88cd12"
+    }
+  },
+  "metrics": {
+    "pixel_count": 921600,
+    "mean_absolute_channel_error": 0.000437645,
+    "max_channel_error": 1,
+    "identical_pixel_fraction": 0.998689236,
+    "within_one_level_pixel_fraction": 1.0,
+    "pixels_differing": 1208
+  },
+  "limitations": [
+    "This compares viewport-only output from one software adapter, not editor UI, interaction, performance or physical-GPU quality.",
+    "A small pixel difference can still be visually important; inspect the source captures alongside these aggregate metrics."
+  ]
+}

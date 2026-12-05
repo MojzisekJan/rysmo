@@ -314,7 +314,7 @@ pub fn value(app: &mut crate::state::App3d, text: &str) -> Result<(), String> {
     }
 }
 
-pub fn draw(painter: &bevy_egui::egui::Painter, app: &crate::state::App3d) {
+pub fn draw(painter: &egui::Painter, app: &crate::state::App3d) {
     let Some(draft) = &app.stamp else { return };
     if !draft.valid(&app.editor) {
         return;
@@ -324,17 +324,15 @@ pub fn draw(painter: &bevy_egui::egui::Painter, app: &crate::state::App3d) {
         Stage::Source | Stage::Terrain => draft.source_height,
         Stage::Elevation { height, .. } => height,
     };
-    for (rings, colour) in
-        [(&draft.outlines, bevy_egui::egui::Color32::MAGENTA), (&draft.transitions, bevy_egui::egui::Color32::YELLOW)]
-    {
+    for (rings, colour) in [(&draft.outlines, egui::Color32::MAGENTA), (&draft.transitions, egui::Color32::YELLOW)] {
         for ring in rings {
             for i in 0..ring.len() {
                 let points = [ring[i], ring[(i + 1) % ring.len()]]
                     .map(|p| axes.origin + axes.basis().transform_vector3(rysmo_math::DVec3::new(p.x, p.y, height)));
                 if let (Some(a), Some(b)) = (app.local_view().project(points[0]), app.local_view().project(points[1])) {
                     painter.line_segment(
-                        [bevy_egui::egui::pos2(a.x as f32, a.y as f32), bevy_egui::egui::pos2(b.x as f32, b.y as f32)],
-                        bevy_egui::egui::Stroke::new(2., colour),
+                        [egui::pos2(a.x as f32, a.y as f32), egui::pos2(b.x as f32, b.y as f32)],
+                        egui::Stroke::new(2., colour),
                     );
                 }
             }
@@ -356,8 +354,8 @@ pub fn draw(painter: &bevy_egui::egui::Painter, app: &crate::state::App3d) {
         let endpoint = anchor + axes.z() * (*height - (anchor - axes.origin).dot(axes.z()));
         if let (Some(a), Some(b)) = (app.local_view().project(anchor), app.local_view().project(endpoint)) {
             painter.line_segment(
-                [bevy_egui::egui::pos2(a.x as f32, a.y as f32), bevy_egui::egui::pos2(b.x as f32, b.y as f32)],
-                bevy_egui::egui::Stroke::new(2., bevy_egui::egui::Color32::MAGENTA),
+                [egui::pos2(a.x as f32, a.y as f32), egui::pos2(b.x as f32, b.y as f32)],
+                egui::Stroke::new(2., egui::Color32::MAGENTA),
             );
         }
     }
@@ -381,8 +379,8 @@ pub fn draw(painter: &bevy_egui::egui::Painter, app: &crate::state::App3d) {
             (view.project(definition.mesh.pos(edge.v[0])), view.project(definition.mesh.pos(edge.v[1])))
         {
             painter.line_segment(
-                [bevy_egui::egui::pos2(a.x as f32, a.y as f32), bevy_egui::egui::pos2(b.x as f32, b.y as f32)],
-                bevy_egui::egui::Stroke::new(1.5, bevy_egui::egui::Color32::MAGENTA),
+                [egui::pos2(a.x as f32, a.y as f32), egui::pos2(b.x as f32, b.y as f32)],
+                egui::Stroke::new(1.5, egui::Color32::MAGENTA),
             );
         }
     }

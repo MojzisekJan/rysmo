@@ -1,0 +1,31 @@
+open docs/verification/eframe-native-text-source-2026-12-04.rysmo
+pause 1000
+click 619 68
+pause 300
+click 1100 700
+pause 400
+type Rysmo native note
+pause 300
+click 588 486
+pause 800
+log screen-text-created
+save docs/verification/eframe-native-screen-text-created-2026-12-04.rysmo
+pause 600
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+pause 500
+save docs/verification/eframe-native-screen-text-undo-2026-12-04.rysmo
+pause 500
+hold ControlLeft
+hold ShiftLeft
+key KeyZ
+unhold ShiftLeft
+unhold ControlLeft
+pause 700
+log screen-text-redo
+save docs/verification/eframe-native-screen-text-redo-2026-12-04.rysmo
+pause 1400
+shot docs/verification/eframe-native-screen-text-current-2026-12-04.png
+pause 500
+exit

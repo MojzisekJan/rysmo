@@ -1,4 +1,4 @@
-//! Reuse native document text across browser workspace recovery snapshots.
+//! Reuse native document text across workspace recovery snapshots.
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -29,10 +29,28 @@ impl Default for Cache {
 }
 
 pub(crate) struct Snapshot {
+    #[cfg(any(target_arch = "wasm32", test))]
     pub active_text: Arc<String>,
     // Geometry text travels as strings, not escaped inside this metadata JSON.
     pub metadata: String,
     pub texts: Vec<Arc<String>>,
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+pub(crate) struct NativeInput {
+    active: u64,
+    documents: Vec<NativeDocument>,
+    library: serde_json::Value,
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+struct NativeDocument {
+    id: u64,
+    name: String,
+    version: DocumentVersion,
+    camera: OrbitCamera,
+    document: rysmo_model::Document,
+    dirty: bool,
 }
 
 #[derive(Serialize)]
@@ -45,11 +63,17 @@ struct Record {
 }
 
 impl Cache {
-    fn text(&mut self, id: u64, session: &App3d, active: bool) -> Arc<String> {
-        let version = DocumentVersion::for_recovery(&session.editor, session.document_generation);
+    fn text(
+        &mut self,
+        id: u64,
+        version: DocumentVersion,
+        camera: OrbitCamera,
+        active: bool,
+        create_document: impl FnOnce() -> rysmo_model::Document,
+    ) -> Arc<String> {
         if let Some(entry) = self.entries.get(&id)
             && entry.version == version
-            && entry.camera == session.camera
+            && entry.camera == camera
         {
             return entry.text.text().clone();
         }
@@ -57,13 +81,18 @@ impl Cache {
         if let Some(old) = &previous {
             self.bytes -= old.text.text().capacity();
         }
-        let saved = if let Some(old) = previous.filter(|entry| entry.version == version) {
-            old.text.with_camera(session.camera)
+        let mut saved = if let Some(old) = previous.filter(|entry| entry.version == version) {
+            old.text.with_camera(camera)
         } else {
-            let mut document = session.editor.doc().clone();
-            document.camera = Some(session.camera);
+            let document = create_document();
             rysmo_io::native::SavedText::new(&document)
         };
+        // Large JSON writes can leave substantial unused String capacity. Count the
+        // allocation, not just its length, toward the cache budget; compact only when
+        // the content fits but its allocation would otherwise prevent admission.
+        if saved.text().capacity() > self.limit && saved.text().len() <= self.limit {
+            saved.shrink_to_fit();
+        }
         let text = saved.text().clone();
         if text.capacity() <= self.limit {
             // Admit the active text preferentially. An oversized workspace otherwise
@@ -74,14 +103,34 @@ impl Cache {
             }
             if self.bytes + text.capacity() <= self.limit {
                 self.bytes += text.capacity();
-                self.entries.insert(id, Entry { version, camera: session.camera, text: saved });
+                self.entries.insert(id, Entry { version, camera, text: saved });
             }
         }
         text
     }
 
+    #[cfg(any(target_arch = "wasm32", test))]
     pub fn snapshot(&mut self, app: &App3d) -> Snapshot {
-        let ids: Vec<_> = app.documents.sessions(app).map(|(id, _)| id).collect();
+        self.snapshot_inner(app, false)
+    }
+
+    /// A native close may have explicitly discarded dirty tabs. Never put those
+    /// edits back into a recovery file that will be restored on the next launch.
+    #[cfg(test)]
+    pub fn snapshot_for_native(&mut self, app: &App3d) -> Snapshot {
+        self.snapshot_inner(app, true)
+    }
+
+    #[cfg(any(target_arch = "wasm32", test))]
+    fn snapshot_inner(&mut self, app: &App3d, omit_discarded: bool) -> Snapshot {
+        let ids: Vec<_> = app
+            .documents
+            .sessions(app)
+            .filter(|(id, session)| {
+                !omit_discarded || !app.documents.discarded_for_recovery(*id, session.editor.revision())
+            })
+            .map(|(id, _)| id)
+            .collect();
         self.entries.retain(|id, entry| {
             let keep = ids.contains(id);
             if !keep {
@@ -92,6 +141,9 @@ impl Cache {
         let documents: Vec<_> = app
             .documents
             .sessions(app)
+            .filter(|(id, session)| {
+                !omit_discarded || !app.documents.discarded_for_recovery(*id, session.editor.revision())
+            })
             .map(|(id, session)| Record {
                 id,
                 name: session
@@ -99,27 +151,99 @@ impl Cache {
                     .as_ref()
                     .map(|path| path.to_string_lossy().into_owned())
                     .unwrap_or_else(|| "Untitled.rysmo".into()),
-                text: self.text(id, session, id == app.documents.active),
+                text: self.text(
+                    id,
+                    DocumentVersion::for_recovery(&session.editor, session.document_generation),
+                    session.camera,
+                    id == app.documents.active,
+                    || {
+                        let mut document = session.editor.doc().clone();
+                        document.camera = Some(session.camera);
+                        document
+                    },
+                ),
                 dirty: session.editor.is_dirty(),
             })
             .collect();
+        let library = if omit_discarded && app.unsaved.collection_discarded(app.features.library.recovery_version()) {
+            serde_json::Value::Null
+        } else {
+            app.features.library.recovery()
+        };
+        Self::package(app.documents.active, documents, library)
+    }
+
+    fn package(active_id: u64, documents: Vec<Record>, library: serde_json::Value) -> Snapshot {
         // The session iterator always yields the active document first. Keep the same
         // text alive for the legacy single-document recovery write, even if evicted.
-        let active_text = documents[0].text.clone();
+        #[cfg(any(target_arch = "wasm32", test))]
+        let active_text = documents.first().map(|record| record.text.clone()).unwrap_or_default();
         let texts = documents.iter().map(|document| document.text.clone()).collect();
+        let active = documents.first().map_or(active_id, |record| record.id);
         #[derive(Serialize)]
         struct Workspace {
             active: u64,
             documents: Vec<Record>,
             library: serde_json::Value,
         }
-        let metadata = serde_json::to_string(&Workspace {
-            active: app.documents.active,
-            documents,
-            library: app.features.library.recovery(),
-        })
-        .expect("recovery data serialises");
-        Snapshot { active_text, metadata, texts }
+        let metadata =
+            serde_json::to_string(&Workspace { active, documents, library }).expect("recovery data serialises");
+        Snapshot {
+            #[cfg(any(target_arch = "wasm32", test))]
+            active_text,
+            metadata,
+            texts,
+        }
+    }
+
+    /// Clone a consistent native workspace on the UI thread, then perform its
+    /// JSON serialization on the recovery worker.
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+    pub fn native_input(app: &App3d) -> NativeInput {
+        let documents = app
+            .documents
+            .sessions(app)
+            .filter(|(id, session)| !app.documents.discarded_for_recovery(*id, session.editor.revision()))
+            .map(|(id, session)| {
+                let mut document = session.editor.doc().clone();
+                document.camera = Some(session.camera);
+                NativeDocument {
+                    id,
+                    name: session
+                        .path
+                        .as_ref()
+                        .map(|path| path.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| "Untitled.rysmo".into()),
+                    version: DocumentVersion::for_recovery(&session.editor, session.document_generation),
+                    camera: session.camera,
+                    document,
+                    dirty: session.editor.is_dirty(),
+                }
+            })
+            .collect();
+        let library = if app.unsaved.collection_discarded(app.features.library.recovery_version()) {
+            serde_json::Value::Null
+        } else {
+            app.features.library.recovery()
+        };
+        NativeInput { active: app.documents.active, documents, library }
+    }
+
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+    pub fn snapshot_native_input(&mut self, input: NativeInput) -> Snapshot {
+        let records = input
+            .documents
+            .into_iter()
+            .map(|document| Record {
+                id: document.id,
+                name: document.name,
+                text: self.text(document.id, document.version, document.camera, document.id == input.active, || {
+                    document.document
+                }),
+                dirty: document.dirty,
+            })
+            .collect();
+        Self::package(input.active, records, input.library)
     }
 }
 
@@ -412,6 +536,9 @@ mod tests {
             serde_json::json!({
                 "input_bytes": source.len(), "samples": 21,
                 "before": before, "cached": after, "cold": cold, "cached_capacity_bytes": cache.bytes,
+                "retained_text_limit_bytes": cache.limit,
+                "active_text_bytes": actual.active_text.len(),
+                "active_text_capacity_bytes": actual.active_text.capacity(),
             })
         );
     }

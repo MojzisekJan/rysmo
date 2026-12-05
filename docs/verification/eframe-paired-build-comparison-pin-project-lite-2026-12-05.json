@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 653,
+    "sha256": "eb99ee7ab0ac9a607ab4f30d0192036bd277fa37950ee441a94a7d1cdcc3548d",
+    "method": "scripts/hash-eframe-build-inputs.py; sorted relative paths and file bytes separated by NUL",
+    "pairing": "Native/web clean and incremental builds all used this exact source and lockfile snapshot; incremental builds followed clean builds without edits."
+  },
+  "dependency_update": {
+    "crate": "pin-project-lite",
+    "previous": "0.2.17 (yanked)",
+    "current": "0.2.19",
+    "reason": "The yanked transitive lockfile version caused a Cargo packaging warning.",
+    "cargo_package_warning_after_update": "none"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "build_jobs": 6,
+    "dependencies": "locked and offline after fetching pin-project-lite 0.2.19",
+    "native_target": "x86_64-unknown-linux-gnu",
+    "web_target": "wasm32-unknown-unknown",
+    "native_profile": "release",
+    "web_profile": "web-release"
+  },
+  "native": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-v219-2026-12-05/native/target cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 254.48,
+      "cargo_profile_seconds": 254,
+      "max_rss_kib": 973628,
+      "binary_bytes": 44863392,
+      "binary_sha256": "7557741d29007890aa482fb2df2a0dc4df03a70adf41114cbd60cabe538372e9",
+      "log": "eframe-native-clean-pin-project-lite-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-v219-2026-12-05/native/target cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 1.11,
+      "cargo_profile_seconds": 0.98,
+      "max_rss_kib": 87140,
+      "binary_bytes": 44863392,
+      "binary_sha256": "7557741d29007890aa482fb2df2a0dc4df03a70adf41114cbd60cabe538372e9",
+      "log": "eframe-native-incremental-pin-project-lite-2026-12-05.log"
+    }
+  },
+  "web": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-v219-2026-12-05/web/target scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 336.41,
+      "pipeline_elapsed_seconds": 335,
+      "cargo_profile_seconds": 257,
+      "max_rss_kib": 3378728,
+      "wasm_bytes": 15218286,
+      "wasm_gzip_bytes": 6356765,
+      "runtime_asset_bytes": 22080436,
+      "runtime_asset_gzip_bytes": 7967174,
+      "zip_bytes": 7968540,
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "zip_sha256": "4dc2d6a4c8bc15cfa4d61f11c3f75b329262b5341c6160aabf1b33f4469e4e5a",
+      "log": "eframe-web-clean-pin-project-lite-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-v219-2026-12-05/web/target scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 95.71,
+      "pipeline_elapsed_seconds": 95,
+      "cargo_profile_seconds": 1.15,
+      "max_rss_kib": 930200,
+      "wasm_bytes": 15218286,
+      "wasm_gzip_bytes": 6356765,
+      "runtime_asset_bytes": 22080436,
+      "runtime_asset_gzip_bytes": 7967174,
+      "zip_bytes": 7968540,
+      "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+      "zip_sha256": "4dc2d6a4c8bc15cfa4d61f11c3f75b329262b5341c6160aabf1b33f4469e4e5a",
+      "log": "eframe-web-incremental-pin-project-lite-2026-12-05.log"
+    }
+  },
+  "current_exact_artifact_acceptance": {
+    "browser_command": "node --test --test-concurrency=1 tests/web/editor.test.mjs",
+    "browser": "Chromium 157 / SwiftShader WebGL2",
+    "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 501.015,
+    "wall_seconds": 501.27,
+    "max_rss_kib": 327092,
+    "log": "eframe-web-acceptance-pin-project-lite-2026-12-05.log",
+    "package_verifier": "passed; 13 archive members match the staged distribution"
+  },
+  "current_source_tests": {
+    "rysmo_app": {"passed": 241, "failed": 0, "ignored": 3},
+    "rysmo_eframe": {"passed": 71, "failed": 0, "ignored": 2},
+    "rysmo_renderer": {"passed": 60, "failed": 0, "ignored": 0}
+  },
+  "comparison_limits": [
+    "The clean and incremental builds are paired on the exact source and lockfile hash above; the previous December 4 measurements are superseded for build size/time.",
+    "The December 4 physical Radeon 610M runtime and image comparison used an earlier build-input hash; this host currently exposes no /dev/dri device, so the exact December 5 snapshot was not remeasured on a physical GPU.",
+    "The browser acceptance uses SwiftShader software WebGL2 and does not establish hardware-browser performance."
+  ]
+}

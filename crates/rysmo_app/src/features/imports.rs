@@ -1,5 +1,4 @@
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::import::{Imported, Options, UpAxis};
 
 pub struct Draft {
@@ -159,7 +158,7 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
         if let Some(error)=&draft.error {ui.colored_label(egui::Color32::LIGHT_RED,error);}
         if let Some(imported)=&draft.imported {
             if let Some(preview)=&draft.preview {
-                super::library::thumbnail(ui,preview);
+                super::library::thumbnail_with_height(ui,preview,80.);
                 ui.label(format!("{} · {}",count(preview.occurrences,"occurrence"),count(preview.faces,"face")));
             }
             for warning in &imported.warnings {ui.colored_label(egui::Color32::from_rgb(230,180,80),warning);}

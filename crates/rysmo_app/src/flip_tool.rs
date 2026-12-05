@@ -1,6 +1,5 @@
 //! Hover/pick even soft terrain edges, without exposing occluded geometry.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, distance_point_segment_2d};
 use rysmo_mesh::EdgeId;
 use rysmo_model::{Command, InstanceId};

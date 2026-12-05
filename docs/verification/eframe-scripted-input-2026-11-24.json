@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "scope": "Native eframe workflow replay",
+  "implementation": "RYSMO_INPUT_SCRIPT injects egui events for move, click, drag, wheel, mouse buttons, touch/swipe, keyboard, text, save, screenshot, logging and exit. It suppresses physical events during playback and releases held input at the end.",
+  "checks": {
+    "parser_tests": "3 passed: core command parsing, Ctrl modifier sequencing, held-key cleanup, touch/swipe events and malformed-line reporting",
+    "eframe_library_tests": "36 passed after adding first-touch layout checks",
+    "shared_editor_library_tests": "cargo test -p rysmo_app --lib: 249 passed, 5 ignored, 0 failed (254 total)",
+    "first_touch_layout": "Passed: incoming touch enables the touch layout before that frame's UI is drawn; mouse input keeps the current layout.",
+    "native_all_targets_check": "cargo check --locked --offline --profile portable -p rysmo_eframe --all-targets passed",
+    "webassembly_check": "cargo check --locked --offline --profile portable -p rysmo_eframe_web --target wasm32-unknown-unknown passed",
+    "android_arm64_check": "cargo check passed for rysmo_eframe_android using Android NDK 27.2.12479018 (API 35 clang and llvm-ar)",
+    "format_and_diff": "cargo fmt --all -- --check and git diff --check passed",
+    "runtime_attempt": {
+      "command": "RYSMO_INPUT_SCRIPT=/tmp/eframe-smoke.txt cargo run --locked --offline --profile portable -p rysmo_eframe --example rysmo-eframe -- /tmp/rysmo-eframe-parity.rysmo",
+      "result": "The example compiled, but winit exited before opening the window: XNotSupported(XOpenDisplayFailed) for DISPLAY=:0. No scripted events or screenshot were produced."
+    }
+  },
+  "limits": [
+    "Native replay needs an accessible interactive display for runtime verification.",
+    "Native replay now includes the same touch/swipe commands as the Bevy script; an interactive device or display run is still needed to verify event delivery.",
+    "Passing parser and compile checks does not prove runtime event delivery."
+  ]
+}

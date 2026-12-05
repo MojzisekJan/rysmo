@@ -1,0 +1,25 @@
+wait 30
+click 680 390
+wait 5
+hold ShiftLeft
+key KeyS
+unhold ShiftLeft
+type Position Texture
+wait 4
+key Enter
+wait 20
+drag 680 390 705 405 12
+wait 4
+key Enter
+wait 20
+shot docs/verification/eframe-native-texture-position-edited-2026-12-03.png
+wait 12
+save docs/verification/eframe-native-texture-position-edited-2026-12-03.rysmo
+hold ControlLeft
+key KeyZ
+unhold ControlLeft
+wait 20
+save /tmp/rysmo-native-texture-position-undone.rysmo
+log native-texture-position-undo
+wait 8
+exit

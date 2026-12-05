@@ -1,0 +1,7 @@
+    Building arm64-v8a (aarch64-linux-android)
+    Checking rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Checking rysmo_eframe_android v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe_android)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 10.57s

@@ -1,0 +1,27 @@
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+input script: saved screenshot docs/verification/eframe-native-3d-text-current-2026-12-04.png
+[native-3d-text-redone] adapter="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Gl frame_interval_ms=13.782 stable_dt_ms=13.782 render_encode_ms=53.898 command_recording_ms=53.743 target_setup_ms=0.002 frame_setup_ms=0.003 draws=2 prepass_draws=1 chunks=1 dirty=true path=Some("docs/verification/eframe-native-3d-text-undone-current-2026-12-04.rysmo") tool=Move selected=0 faces=0 edges=0 instances=1 undo=Some("3D Text") measure="" unsaved_active=false close_ready=false message=Some("Saved docs/verification/eframe-native-3d-text-undone-current-2026-12-04.rysmo.")
+	Command being timed: "env DISPLAY=:130 WGPU_BACKEND=gl WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-3d-text-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-3d-text-current-2026-12-04/preferences-fixed-exit.json target/release/rysmo docs/verification/eframe-3d-text-empty-fixture-2026-12-03.rysmo"
+	User time (seconds): 12.91
+	System time (seconds): 0.51
+	Percent of CPU this job got: 329%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.07
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 450384
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 102461
+	Voluntary context switches: 15573
+	Involuntary context switches: 550
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1960
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

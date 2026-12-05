@@ -1,5 +1,4 @@
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, DVec3};
 use rysmo_model::{Command, sections::SectionPlane};
 use rysmo_tools::{Pointer, ToolKind};

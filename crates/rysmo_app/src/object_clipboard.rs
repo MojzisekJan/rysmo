@@ -1,6 +1,5 @@
 //! Object clipboard shortcuts, placement preview and paste into the active context.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DMat4, DVec2, DVec3, DVec4};
 use rysmo_model::{Command, Definition, InstanceId, clipboard::Clipboard};
 use rysmo_tools::{Pointer, ToolKind};
@@ -293,17 +292,6 @@ pub fn draw(painter: &egui::Painter, app: &App3d) {
         app.editor.context_transform() * placement_transform,
         0,
     );
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn screenshot_preview(app: &mut App3d) {
-    let elements: Vec<_> = app.editor.mesh().faces().map(|(f, _)| rysmo_model::Element::Face(f)).collect();
-    app.editor.set_selection(elements);
-    duplicate(app);
-    if let Some(preview) = app.paste_place.as_mut() {
-        preview.origin = DVec3::new(0., -3., 0.);
-    }
-    app.camera.frame(DVec3::new(-0.5, -3.5, 0.), DVec3::new(8.5, 2.5, 1.2));
 }
 
 /// Place external geometry without replacing the user's object clipboard.

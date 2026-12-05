@@ -14,6 +14,20 @@ fn unit_box() -> Mesh {
 }
 
 #[test]
+fn mesh_index_defers_search_trees_but_keeps_exact_bounds() {
+    let expected_mesh = unit_box();
+    let expected = expected_mesh.view().bounds().expanded(rysmo_math::EPS * 4.);
+    let mesh = unit_box();
+    let index = MeshIndex::new(&mesh);
+    assert!(index.view.get().is_none(), "constructing placement bounds must not build mesh query trees");
+    assert_eq!(index.bounds(), expected);
+
+    let view = index.view(&mesh);
+    assert_eq!(view.bounds(), expected_mesh.view().bounds());
+    assert!(index.view.get().is_some(), "first mesh query should initialize its search trees");
+}
+
+#[test]
 fn refitted_placements_match_rebuilt_picking_and_inference() {
     let active_mesh = Mesh::new();
     let mesh = Arc::new(unit_box());

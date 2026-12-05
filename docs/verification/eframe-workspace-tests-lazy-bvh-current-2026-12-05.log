@@ -1,0 +1,1447 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.84s
+     Running unittests src/lib.rs (target/debug/build/rysmo_app/091b52c393311b6b/out/rysmo_app-091b52c393311b6b)
+
+running 245 tests
+test actions::action_registry_tests::availability_covers_each_shared_action_exactly_once ... ok
+test autosave::recovery_tests::disabling_or_replacing_the_document_cancels_a_failed_write_retry ... ok
+test autosave::recovery_tests::equal_revisions_in_different_documents_cannot_accept_a_save_result ... ok
+test autosave::recovery_tests::failed_writes_retry_without_waiting_another_full_interval ... ok
+test actions::geometry_visibility_tests::selective_unhide_restores_one_face_and_leaves_other_geometry_hidden ... ok
+test actions::topology_tests::orient_requires_one_face_and_retains_its_selection ... ok
+test actions::contour_tests::from_contours_action_selects_new_group_and_keeps_sources ... ok
+test actions::topology_tests::curve_actions_preserve_selection_and_have_one_undo ... ok
+test autosave::recovery_tests::recovery_revision_ignores_selection_but_tracks_edits_history_and_replacement ... ok
+test autosave::tests::disabling_changing_interval_or_replacing_document_restarts_the_timer ... ok
+test autosave::tests::continuous_edits_are_saved_at_the_interval_without_repeated_idle_writes ... ok
+test command_search::tests::covers_every_file_command_and_editor_panel_exactly_once ... ok
+test command_search::tests::exact_and_prefix_names_rank_first ... ok
+test component_panel::tests::component_escape_and_stale_placement_do_not_change_the_model ... ok
+test command_search::tests::solid_commands_open_the_selected_operation_and_recheck_operands ... ok
+test component_panel::tests::outliner_navigation_remaps_children_of_copied_groups ... ok
+test component_panel::tests::component_placement_preview_matches_commit_and_supports_undo ... ok
+test command_search::tests::covers_tools_and_shared_actions_and_rechecks_selection_before_execution ... ok
+test component_panel::visibility_tests::hidden_outliner_group_opens_visibly_but_hidden_tags_do_not_change ... ok
+test curve_points::tests::cancel_and_stale_curve_drafts_do_not_mutate_the_document ... ok
+test component_panel::visibility_tests::glued_preview_matches_placement_and_invalid_click_keeps_the_draft ... ok
+test detail_tool::tests::model_change_cancels_before_commit ... ok
+test detail_tool::tests::mouse_shift_and_cancellation_keep_draft_out_of_history ... ok
+test detail_tool::tests::preview_and_typed_offset_commit_in_one_step ... ok
+test detail_tool::tests::corrections_replace_one_detail_operation_without_extra_vertices ... ok
+test divide::tests::changing_tool_or_document_invalidates_the_draft_and_selection_controls_availability ... ok
+test detail_tool::tests::zero_correction_of_existing_vertex_restores_original_document ... ok
+test divide::tests::divide_action_is_one_undo_and_cancel_or_stale_preview_does_not_edit ... ok
+test documents::tests::closing_app_checks_dirty_background_documents ... ok
+test documents::tests::tab_row_appears_only_with_several_documents ... ok
+test documents::tests::tabs_preserve_independent_undo_camera_paths_and_clipboard ... ok
+test drape_tool::tests::hover_preview_click_commit_undo_and_escape_preserve_live_model ... ok
+test drape_tool::tests::model_or_context_changes_cancel_stale_projection_without_committing ... ok
+test features::data_files::tests::export_dialog_paths_always_use_the_selected_extension ... ok
+test drape_tool::tests::source_edge_or_wire_group_can_be_clicked_without_preselection ... ok
+test features::kmz::tests::prepared_export_tracks_model_and_placement_without_mutating_the_document ... ok
+test features::library::tests::completion_of_an_old_collection_save_keeps_new_edits_dirty ... ok
+test features::library::tests::dirty_collection_recovers_and_does_not_overwrite_new_edits ... ok
+test features::library::tests::failed_collection_save_keeps_close_pending_and_reports_validation_error ... ok
+test features::library::tests::unfinished_names_recover_but_invalid_collection_cannot_replace_state ... ok
+test drape_tool::tests::raw_triangles_in_editing_context_support_preview_commit_and_undo ... ok
+test features::model_export::tests::stale_results_and_cancelled_exports_do_not_change_the_native_document ... ok
+test features::imports::background_tests::invalid_background_import_reports_error_without_a_preview ... ok
+test features::model_export::tests::switching_format_discards_prepared_and_pending_files ... ok
+test component_panel::tests::component_browser_renders_properties_and_hidden_outliner_rows ... ok
+test features::imports::background_tests::changed_options_replace_an_obsolete_parse_without_accepting_its_geometry ... ok
+test features::model_export::tests::native_workers_prepare_valid_3ds_and_fbx_without_mutating_the_document ... ok
+test features::skp::tests::export_captures_live_camera_and_detects_subsequent_navigation_without_marking_saved ... ok
+test files::converted_document_tests::converted_document_is_unsaved_and_preserves_the_existing_dirty_tab ... ok
+test files::converted_document_tests::failed_open_preserves_dirty_document_selection_camera_and_history ... ok
+test files::imp::save_tests::failed_save_keeps_dirty_state_and_the_existing_path ... ok
+test files::imp::save_tests::save_and_export_dialog_paths_always_use_the_selected_format_extension ... ok
+test fillet::tests::invalid_radius_escape_and_stale_drafts_do_not_change_the_model ... ok
+test fillet::tests::fillet_action_trims_and_round_trips_in_one_undo_including_nested_context ... ok
+test fillet::tests::menu_and_search_expose_fillet_only_for_two_edges ... ok
+test flip_tool::tests::escape_and_revision_changes_cancel_the_tool ... ok
+test flip_tool::tests::hover_and_click_soft_diagonal_then_undo ... ok
+test help::tests::every_tool_and_terrain_action_has_help_and_search_finds_content ... ok
+test features::parametric::tests::panel_attaches_the_selected_architectural_component_with_one_undo ... ok
+test host::tests::edits_after_a_clean_close_decision_reopen_the_guard ... ok
+test help::tests::navigation_hover_selection_and_focus_preserve_rows_and_article_bounds ... ok
+test features::parametric::tests::changing_selection_does_not_apply_the_old_parameter_draft_to_another_copy ... ok
+test command_search::tests::typing_and_enter_activate_a_tool_without_editing_the_document ... ok
+test input::egui_host_tests::advertised_tool_shortcuts_route_to_the_matching_tool ... ok
+test input::egui_host_tests::ctrl_pressed_while_text_input_has_focus_does_not_toggle_modelling_modifier ... ok
+test input::egui_host_tests::save_shortcut_remains_global_while_an_egui_text_widget_has_focus ... ok
+test input::egui_host_tests::standalone_ctrl_toggles_modelling_modifier_but_command_shortcuts_do_not ... ok
+test input::egui_host_tests::queued_command_chords_work_after_modifiers_are_released ... ok
+test command_search::tests::escape_closes_search_without_cancelling_an_unfinished_line ... ok
+test command_search::tests::arrow_keys_choose_results_without_moving_text_caret_or_running_empty_search ... ok
+test input::egui_host_tests::text_focus_prevents_editor_shortcuts ... ok
+test mirror::tests::arbitrary_basis_reflection_is_an_involution_and_keys_choose_axis ... ok
+test mirror::tests::coloured_plane_surfaces_can_be_selected_directly ... ok
+test mirror::tests::component_mirrored_copy_reuses_definition ... ok
+test features::parametric::tests::panel_updates_selected_instance_or_all_linked_references_with_one_undo ... ok
+test mirror::tests::face_pick_converts_world_plane_into_scaled_editing_context ... ok
+test mirror::tests::face_pick_ignores_hidden_and_section_clipped_faces ... ok
+test mirror::tests::handle_drag_moves_plane_without_changing_model ... ok
+test mirror::tests::moved_plane_reflects_faces_and_undo_restores_original ... ok
+test mirror::tests::mirrored_copy_keeps_original_and_face_orientation ... ok
+test mirror::tests::inclined_plane_reflection_and_copy_keep_facing_and_undo ... ok
+test mirror::tests::nested_context_copy_uses_local_coordinates ... ok
+test native_files::tests::benchmark_background_file_dispatch ... ignored, manual disk I/O benchmark; set RYSMO_RECOVERY_BENCH_MODEL
+test mirror::tests::stale_draft_and_escape_do_not_modify_document ... ok
+test mirror::tests::visible_face_hover_lock_drag_escape_and_axis_return ... ok
+test native_files::tests::cancelled_open_is_not_installed_and_queued_cancel_does_not_read_the_path ... ok
+test help::tests::reading_every_topic_preserves_document_and_registers_window_bounds ... ok
+test host::tests::native_host_runtime_completes_open_and_save_jobs ... ok
+test host::tests::native_runtime_autosaves_flushes_before_close_and_restores_on_restart ... ok
+test native_files::tests::failed_write_retains_destination_and_dirty_state_and_close_waits_for_saves ... ok
+test native_files::tests::open_preserves_edits_made_while_the_worker_was_reading ... ok
+test native_files::tests::opening_after_a_tab_switch_adds_a_background_tab_without_stealing_focus ... ok
+test native_files::tests::opening_does_not_dismiss_an_unsaved_changes_prompt ... ok
+test live_mcp::tests::mcp_save_waits_for_the_older_desktop_save_and_keeps_the_newer_model ... ok
+test native_recovery::tests::disabling_native_recovery_removes_an_existing_snapshot ... ok
+test native_recovery::tests::explicitly_discarded_edits_are_not_written_into_native_recovery ... ok
+test native_files::tests::ordered_saves_from_two_tabs_cannot_overwrite_the_newer_request_out_of_order ... ok
+test native_recovery::tests::lifecycle_flush_bypasses_the_configured_recovery_interval ... ok
+test native_files::tests::closing_waits_then_rechecks_newer_edits_instead_of_discarding_them ... ok
+test native_recovery::tests::native_close_waits_for_the_latest_workspace_snapshot ... ok
+test native_recovery::tests::recovered_workspace_is_ignored_after_a_user_opens_another_model ... ok
+test native_files::tests::replacement_editor_cannot_accept_an_older_save_even_with_repeated_state_ids ... ok
+test native_recovery::tests::lifecycle_flush_requested_during_a_write_captures_newer_edits ... ok
+test native_recovery::tests::recovery_file_round_trips_active_and_background_documents ... ok
+test object_clipboard::surface_tests::absent_surface_escape_and_new_project_do_not_commit ... ok
+test object_clipboard::tests::canceled_or_stale_paste_creates_no_geometry_or_history ... ok
+test object_clipboard::surface_tests::surface_pick_locks_then_places_a_shared_component_in_one_undo ... ok
+test object_clipboard::tests::cut_clipboard_survives_new_document_and_paste_in_place_is_undoable ... ok
+test object_clipboard::tests::duplicate_preserves_clipboard_and_paste_in_place_preserves_world_position_in_group ... ok
+test panels::dimension_entity_info_tests::text_draft_is_only_committed_on_confirmation_and_undo_restores_it ... ok
+test panels::settings_tests::settings_pages_preserve_project_when_opened_and_register_pointer_bounds ... ok
+test panels::settings_tests::unsupported_msaa_shows_the_web_temporal_fallback_without_losing_the_saved_mode ... ok
+test panels::text_entity_info_tests::draft_confirmation_cancel_selection_and_file_reset_preserve_history ... ok
+test panels::volume_cache_tests::volume_cache_tracks_scale_undo_and_document_replacement ... ok
+test path_array::tests::cancel_and_context_changes_invalidate_path_array_without_an_edit ... ok
+test portable_files::tests::device_workspace_exports_a_printable_box_as_a_complete_3mf_without_marking_it_saved ... ok
+test native_recovery::tests::startup_installs_recovered_background_tabs_and_keeps_the_saved_active_tab ... ok
+test portable_files::tests::names_cannot_escape_the_workspace_and_extensions_are_explicit ... ok
+test native_files::tests::opening_preserves_non_utf8_paths_for_the_next_save ... ok
+test preferences::tests::failed_writes_remain_pending_and_retry_without_a_busy_loop ... ok
+test panels::measurement_panel_tests::opening_settings_preserves_small_and_imperial_snap_increments ... ok
+test preferences::tests::new_preferences_bypass_a_previous_write_failure ... ok
+test preferences::tests::old_preferences_get_new_defaults_and_bad_layouts_are_rejected ... ok
+test preferences::tests::recent_files_are_deduplicated_and_bounded ... ok
+test preferences::tests::recovery_controls_persist_across_app_restart_and_normalize_interval ... ok
+test preferences::tests::reverting_to_saved_preferences_clears_a_pending_failure ... ok
+test print_check::tests::an_empty_model_says_so_instead_of_exporting ... ok
+test native_recovery::tests::timed_recovery_write_is_restored_on_the_next_native_start ... ok
+test recovery_cache::tests::benchmark_camera_workspace_recovery ... ignored, manual CPU benchmark; set RYSMO_RECOVERY_BENCH_MODEL to a native model path
+test print_check::tests::an_open_surface_opens_the_dialog_and_an_edit_closes_it ... ok
+test recovery_cache::tests::benchmark_unchanged_workspace_recovery ... ignored, manual CPU benchmark; set RYSMO_RECOVERY_BENCH_MODEL to a native model path
+test recovery_cache::tests::camera_edits_undo_redo_and_session_replacement_invalidate_cached_text ... ok
+test recovery_cache::tests::equal_revision_tabs_retain_independent_text_and_closed_tabs_are_evicted ... ok
+test recovery_cache::tests::memory_budget_bounds_retention_without_losing_any_snapshot_documents ... ok
+test recovery_cache::tests::transport_keeps_document_text_out_of_metadata_and_reuses_immutable_strings ... ok
+test recovery_cache::tests::unchanged_documents_reuse_text_but_refresh_save_path_dirty_and_library_metadata ... ok
+test recovery_cache::tests::repeated_camera_updates_keep_snapshots_immutable_and_budget_exact ... ok
+test scene_panel::tests::scene_recall_restores_camera_and_style_through_undo_redo ... ok
+test section_panel::interaction_tests::glyph_click_selects_then_moves_a_plane_with_exact_input ... ok
+test section_panel::interaction_tests::section_window_crossing_selection_and_visibility_match_rendered_glyph ... ok
+test section_panel::interaction_tests::selected_section_rotates_about_locked_axis_and_undo_restores_it ... ok
+test section_panel::tests::face_placement_is_one_history_step_and_escape_cancels ... ok
+test similar::tests::preview_is_read_only_and_escape_or_context_change_discards_it ... ok
+test smoove_tool::tests::correction_replaces_offset_and_radius_in_one_undo ... ok
+test smoove_tool::tests::double_click_repeats_the_last_offset ... ok
+test smoove_tool::tests::mouse_preview_and_commit_have_one_undo ... ok
+test smoove_tool::tests::shift_free_move_and_revision_change_cancel_safely ... ok
+test preferences::tests::host_private_data_directory_loads_and_saves_preferences ... ok
+test scene_panel::tests::scene_manager_and_tabs_render_with_a_selected_scene ... ok
+test smoove_tool::tests::zero_correction_restores_the_original_terrain_and_removes_the_step ... ok
+test smoove_tool::tests::typed_radius_offset_preselection_and_escape ... ok
+test solid_check::tests::invalidated_report_cannot_highlight_reused_ids ... ok
+test solid_check::tests::nested_problem_geometry_has_an_editable_path_and_local_highlights ... ok
+test solid_tools::tests::escape_and_replacement_document_reject_stale_drafts ... ok
+test solid_tools::tests::wrong_selection_is_rejected ... ok
+test solid_tools::tests::editor_action_subtracts_and_native_result_round_trips ... ok
+test solid_tools::tests::split_selects_and_saves_all_pieces_in_one_undo_step ... ok
+test stamp_tool::interaction_tests::terrain_pick_respects_foreground_faces_and_hidden_tags ... ok
+test stamp_tool::interaction_tests::action_pointer_exact_height_and_escape_drive_stamp ... ok
+test stamp_tool::tests::preview_is_atomic_and_commit_is_one_history_operation ... ok
+test state::camera_history_tests::previous_view_restores_distinct_cameras_in_reverse_order ... ok
+test state::canvas_tests::selection_uses_canvas_coordinates_with_a_docked_inspector ... ok
+test state::construction_modifier_tests::tape_ctrl_toggle_survives_release_and_clears_on_tool_switch ... ok
+test state::dimension_pick_tests::group_geometry_and_annotation_box_hit_toggle_the_group_only_once ... ok
+test stamp_tool::interaction_tests::unselected_source_face_or_group_can_be_clicked_before_terrain ... ok
+test stamp_tool::interaction_tests::raw_terrain_pointer_preview_commit_and_correction ... ok
+test state::dimension_pick_tests::group_window_requires_the_whole_measured_label_including_nested_annotations ... ok
+test state::dimension_pick_tests::picker_reprojects_measured_text_bounds_after_camera_motion ... ok
+test state::model_geometry_counts_tests::inspector_model_counts_include_components_and_refresh_after_geometry_edits ... ok
+test state::recovery_startup_tests::recovery_uses_the_actual_startup_generation_and_rejects_new_work ... ok
+test state::text_pick_tests::ctrl_move_text_copy_supports_precise_distance_arrays_and_undo ... ok
+test state::dimension_pick_tests::group_text_is_picked_and_crossing_selection_applies_modifiers_once_in_context ... ok
+test state::text_pick_tests::move_tool_picks_text_previews_and_commits_without_moving_anchor ... ok
+test state::text_pick_tests::ctrl_rotate_text_supports_radial_array_and_undo ... ok
+test state::text_pick_tests::nested_group_text_pick_and_box_select_the_active_child_instance ... ok
+test state::text_pick_tests::rotate_text_preview_precise_angle_correction_and_undo ... ok
+test state::dimension_pick_tests::pointer_box_selects_crossed_dimension_but_excludes_partial_window ... ok
+test state::text_pick_tests::text_crossing_window_and_shift_use_one_selection_transaction ... ok
+test state::text_pick_tests::scale_text_by_grip_and_precise_factor_with_preview_and_undo ... ok
+test state::text_pick_tests::text_pointer_select_erase_and_undo_use_rendered_bounds ... ok
+test terrain_tool::tests::axis_and_shift_locks_use_the_chosen_start ... ok
+test terrain_tool::tests::exact_lengths_cancellation_and_invalid_spacing ... ok
+test terrain_tool::tests::negative_width_keeps_front_facing_and_context_changes_cancel ... ok
+test terrain_tool::tests::terrain_can_start_at_an_inferred_elevated_point ... ok
+test terrain_tool::tests::immediate_correction_replaces_creation_and_failures_preserve_history ... ok
+test terrain_tool::tests::three_click_grid_uses_spacing_preview_and_one_undo ... ok
+test text3d_tool::tests::coarse_display_precision_does_not_round_text_geometry ... ok
+test portable_files::tests::model_round_trip_and_overwrite_confirmation_use_device_workspace ... ok
+test text3d_tool::tests::resized_dialog_expands_text_without_changing_document ... ok
+test text_tool::tests::component_name_and_instance_name_override_geometry_defaults ... ok
+test text_tool::tests::creation_in_scaled_group_uses_local_anchors_world_area_and_correct_owner ... ok
+test text_tool::tests::default_edge_content_respects_occurrence_scale_and_model_units ... ok
+test text_tool::tests::double_click_group_annotation_opens_its_editor_without_duplicate_text ... ok
+test text_tool::tests::drag_release_places_text_at_release_position ... ok
+test text_tool::tests::face_leader_placement_defaults_preview_and_double_click_area ... ok
+test text_tool::tests::model_changes_and_tool_changes_discard_uncommitted_drafts ... ok
+test text_tool::tests::screen_text_creation_cancel_commit_and_undo ... ok
+test text_tool::tests::text_entry_panel_confirmation_creates_one_undo_step ... ok
+test native_files::tests::save_completion_updates_its_background_tab_not_the_active_document ... ok
+test text_tool::tests::two_enter_presses_accept_the_selected_suggestion ... ok
+test texture_pins::tests::fixed_pins_preserve_their_anchors ... ok
+test texture_pins::tests::free_and_perspective_pins_keep_other_corners_and_reject_folds ... ok
+test text_tool::tests::two_enter_presses_complete_text_entry ... ok
+test texture_view::tests::cancel_after_unrelated_edit_does_not_undo_either_operation ... ok
+test texture_pins::tests::pointer_drag_moves_all_fixed_pins_without_moving_the_diagram ... ok
+test texture_view::tests::cancel_texture_at_history_limit_restores_model ... ok
+test texture_view::tests::cancelling_preview_restores_clean_state_and_advances_revision ... ok
+test texture_view::tests::cancel_texture_preserves_redo_branch ... ok
+test texture_view::tests::free_mode_face_drag_translates_all_pins ... ok
+test texture_view::tests::navigation_can_interrupt_a_drag_without_canceling_the_session ... ok
+test texture_view::tests::pins_and_pointer_work_inside_rotated_scaled_component ... ok
+test texture_view::tests::relocating_an_anchor_changes_no_texture_and_later_rotation_uses_that_anchor ... ok
+test texture_view::tests::reset_and_cancel_preserve_saved_state_and_do_not_leave_empty_history_steps ... ok
+test texture_view::tests::rotation_respects_rectangular_images_and_shift_locks_scale ... ok
+test texture_view::tests::texture_edits_at_the_history_limit_have_one_undo_step ... ok
+test texture_view::tests::viewport_pins_near_faraway_face_have_one_undo_and_cancel_removes_the_step ... ok
+test portable_files::tests::prepared_model_export_saves_its_complete_zip_payload_without_marking_the_model_saved ... ok
+test theme::layout_tests::window_layout_restores_on_smaller_viewports_without_size_drift ... ok
+test theme::tests::mac_circle_matches_the_real_close_target ... ok
+test theme::window_placement_tests::dialogs_open_centred_and_every_window_fits_the_safe_area ... ok
+test ui::dimension_font_tests::different_font_sizes_keep_independent_measured_pick_bounds ... ok
+test ui::dimension_preview_label_tests::preview_text_clears_scale_grips_without_changing_layout ... ok
+test native_files::tests::save_writes_the_captured_model_and_undo_finds_the_saved_state ... ok
+test ui::toolbar_tests::split_toolbars_keep_every_editor_tool_available_exactly_once ... ok
+test ui::text_paint_tests::multiline_text_rendering_measures_fonts_and_reprojects_with_camera ... ok
+test unsaved::tests::cancelling_multi_document_close_keeps_discarded_models_dirty ... ok
+test unsaved::tests::clean_model_can_close_immediately ... ok
+test unsaved::tests::collection_discard_is_accepted_only_for_its_current_recovery_version ... ok
+test unsaved::tests::dirty_model_requires_confirmation_and_repeated_close_keeps_pending_action ... ok
+test unsaved::tests::editing_invalidates_a_close_discard_decision ... ok
+test unsaved::tests::escape_cancels_close_without_losing_changes ... ok
+test unsaved::tests::models_and_collection_are_confirmed_separately_before_exit ... ok
+test unsaved::tests::dirty_collection_requires_save_discard_or_cancel_even_with_a_clean_model ... ok
+test unsaved::tests::save_must_succeed_before_pending_close_continues ... ok
+test unsaved::tests::native_close_dialog_discard_button_keeps_the_model_unsaved ... ok
+test welcome::startup_tests::welcome_requires_preference_and_an_empty_normal_startup ... ok
+test unsaved::welcome_guard_tests::template_creation_preserves_the_dirty_document_in_another_tab ... ok
+test theme::font_startup_tests::welcome_waits_for_fonts_installed_during_the_first_pass ... ok
+test welcome::tests::welcome_does_not_modify_the_model_or_undo_history ... ok
+test texture_view::tests::saving_finishes_the_preview_so_cancel_cannot_disagree_with_the_saved_file ... ok
+test native_files::tests::worker_save_open_round_trip_preserves_geometry_materials_scene_and_camera ... ok
+test welcome::window_layer_tests::settings_remain_above_the_welcome_page ... ok
+test text3d_tool::tests::precise_placement_and_outline_options ... ok
+test text3d_tool::tests::settings_preview_placement_and_undo_are_atomic ... ok
+test text3d_tool::tests::escape_tool_switch_invalid_input_and_revision_cancel_drafts ... ok
+
+test result: ok. 242 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_eframe/7b0b287c744dbc5d/out/rysmo_eframe-7b0b287c744dbc5d)
+
+running 73 tests
+test adapter::tests::camera_projection_matches_rysmo_perspective ... ok
+test adapter::tests::construction_guides_are_converted_only_when_visible ... ok
+test adapter::tests::by_material_edge_colours_match_explicit_edge_paint ... ok
+test adapter::tests::by_axis_edge_colours_match_local_model_axes ... ok
+test adapter::tests::changed_paint_refreshes_materials_and_object_slots ... ok
+test adapter::tests::back_side_paint_and_color_transparency_match_the_shared_editor ... ok
+test adapter::tests::active_edit_context_fades_other_occurrences_and_profiles ... ok
+test adapter::tests::cached_source_meshes_reuse_unchanged_component_definitions ... ok
+test adapter::tests::glowing_paint_produces_emissive_surface_and_point_light ... ok
+test adapter::tests::monochrome_scene_does_not_convert_or_upload_materials ... ok
+test adapter::tests::hidden_geometry_is_faintly_rendered_only_when_enabled ... ok
+test adapter::tests::disabled_edge_overlays_skip_mesh_edge_conversion_but_keep_hidden_ghosts ... ok
+test adapter::tests::material_scene_keeps_native_document_and_world_scale ... ok
+test adapter::tests::parallel_perspective_roll_and_pole_views_match_pick_projection ... ok
+test adapter::tests::nested_mirrored_components_and_transparent_tinted_texture_convert_without_mutation ... ok
+test adapter::tests::texture_limit_resizes_display_copy_without_changing_document_images ... ok
+test adapter::tests::upload_sends_only_changed_objects_without_clearing_scene ... ok
+test adapter::tests::section_cut_clips_faces_and_edges_in_the_adapter ... ok
+test adapter::tests::shaded_and_xray_styles_follow_their_face_material_rules ... ok
+test editor_host::antialiasing_tests::renderer_modes_keep_fxaa_taa_and_msaa_distinct ... ok
+test adapter::tests::wireframe_uses_topology_edges_without_triangle_diagonals ... ok
+test editor_host::lifecycle_focus_tests::recovery_flush_only_follows_a_known_focused_to_unfocused_transition ... ok
+test editor_host::material_glow_cache_tests::glow_fact_is_reused_and_invalidated_by_material_edits ... ok
+test editor_host::renderer_configuration_tests::built_in_studio_environment_applies_configured_intensity_once ... ok
+test editor_host::renderer_configuration_tests::photo_mode_suppresses_viewport_effects_and_web_keeps_supported_bloom_fallbacks ... ok
+test editor_host::renderer_configuration_tests::scene_style_controls_map_to_native_renderer_settings ... ok
+test editor_host::renderer_configuration_tests::studio_panorama_uses_scene_intensity_and_independent_background_visibility ... ok
+test editor_host::renderer_configuration_tests::surface_present_mode_follows_the_vsync_preference ... ok
+test editor_host::sky_tests::renderer_sky_settings_use_the_linearized_shared_gradient ... ok
+test editor_host::sky_tests::sky_gradient_matches_the_shared_bevy_host_contract ... ok
+test editor_host::touch_tests::benchmark_scene_version_check_allocation_cost ... ignored, Manual microbenchmark; run with --ignored --nocapture --test-threads=1
+test editor_host::startup_camera_tests::startup_frames_only_supplied_models_without_a_saved_camera ... ok
+test editor_host::touch_tests::dashed_overlay_clips_across_near_plane_and_appends_segments ... ok
+test editor_host::touch_tests::edge_toggle_is_respected_in_hidden_line_but_wireframe_keeps_its_edges ... ok
+test editor_host::touch_tests::every_face_style_maps_to_the_expected_renderer_mode ... ok
+test editor_host::touch_tests::eframe_ui_pointer_capture_blocks_context_clicks_from_reaching_the_editor ... ok
+test editor_host::touch_tests::first_touch_selects_touch_layout_before_ui_is_drawn ... ok
+test editor_host::touch_tests::eframe_secondary_click_opens_context_menu_on_the_shared_selection ... ok
+test editor_host::touch_tests::glowing_materials_enable_natural_bloom_only_with_lighting ... ok
+test editor_host::touch_tests::face_highlight_cache_key_tracks_content_selection_context_and_preview ... ok
+test editor_host::touch_tests::mouse_input_keeps_the_current_layout ... ok
+test editor_host::touch_tests::point_guide_crosses_stay_solid_while_connectors_are_dashed ... ok
+test editor_host::touch_tests::pointer_mapping_preserves_button_order_and_converts_page_wheel_units ... ok
+test editor_host::touch_tests::scene_version_check_compares_context_without_copying_it ... ok
+test editor_host::touch_tests::retained_overlay_buffers_reuse_capacity_and_preserve_geometry ... ok
+test editor_host::touch_tests::second_touch_started_over_ui_cancels_the_active_viewport_gesture ... ok
+test editor_host::touch_tests::selected_face_preview_is_translucent_and_section_clipped ... ok
+test editor_host::touch_tests::selected_geometry_uses_the_shared_editor_selection_color ... ok
+test editor_host::touch_tests::synthetic_pointer_events_are_discarded_during_touch_routing ... ok
+test editor_host::touch_tests::selected_section_plane_glyph_uses_the_selection_color ... ok
+test editor_host::touch_tests::tool_edge_previews_are_projected_into_the_active_context ... ok
+test editor_host::touch_tests::touch_started_over_ui_does_not_navigate_the_viewport ... ok
+test editor_host::touch_tests::viewport_render_scale_changes_target_resolution_with_bevy_bounds ... ok
+test editor_host::touch_tests::touch_drag_orbits_and_two_finger_pinch_zooms ... ok
+test editor_host::touch_tests::selected_construction_guide_uses_the_selection_overlay_color ... ok
+test editor_host::world_bounds_cache_tests::an_empty_document_bounds_result_is_cached_too ... ok
+test editor_host::window_title_tests::native_title_tracks_name_dirty_state_and_avoids_redundant_commands ... ok
+test editor_host::touch_tests::wheel_units_match_shared_editor_lines_at_each_viewport_size ... ok
+test editor_host::touch_tests::two_finger_tap_undoes_once_without_pointer_event_duplication ... ok
+test editor_host::world_bounds_cache_tests::bounds_are_reused_until_document_version_changes ... ok
+test editor_host::touch_tests::whole_component_selection_highlights_its_occurrence_faces ... ok
+test editor_host::world_bounds_cache_tests::showing_hidden_geometry_invalidates_cached_empty_bounds ... ok
+test input_script::tests::injects_pointer_events_and_modifiers_into_raw_input ... ok
+test input_script::tests::open_and_save_commands_keep_the_supplied_path ... ok
+test input_script::tests::rejects_malformed_commands_with_line_number ... ok
+test input_script::tests::replays_touch_and_swipe_as_raw_touch_events ... ok
+test input_script::tests::sample_logs_the_same_frame_as_its_pointer_event ... ok
+test input_script::tests::space_key_replay_includes_text_for_the_select_tool_shortcut ... ok
+test input_script::tests::supports_shared_script_commands_and_modifiers ... ok
+test input_script::tests::wheel_command_uses_shared_line_units_without_scaling ... ok
+test viewport_capture::gpu_capture_shared_demo_viewport ... ignored, Manual headless GPU capture; set RYSMO_EFRAME_VIEWPORT_CAPTURE to choose the PNG path
+test live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread ... ok
+test input_script::tests::pause_uses_wall_clock_and_does_not_request_an_immediate_repaint ... ok
+
+test result: ok. 71 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/build/rysmo_eframe/fe05e7c772fedda0/out/rysmo-fe05e7c772fedda0)
+
+running 5 tests
+test tests::mcp_stdio_mode_keeps_an_optional_model_path ... ok
+test tests::mcp_port_alone_does_not_look_like_a_project_path ... ok
+test tests::skips_mcp_port_and_its_value_when_finding_the_project_path ... ok
+test tests::window_size_matches_bevy_capture_defaults ... ok
+test tests::window_size_parser_accepts_valid_dimensions_and_rejects_invalid_sizes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_eframe_android/f4d17441f5b7abda/out/rysmo_eframe_android-f4d17441f5b7abda)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_eframe_web/955fa825f32137d5/out/rysmo_eframe_web-955fa825f32137d5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_infer/10c7f6d10c9f76d7/out/rysmo_infer-10c7f6d10c9f76d7)
+
+running 30 tests
+test tests::acquired_rotated_edges_supply_parallel_perpendicular_and_shift_locks ... ok
+test tests::axis_inference_tolerates_a_slightly_off_cursor ... ok
+test tests::custom_axes_origin_axis_and_shift_lock_follow_the_frame ... ok
+test tests::falls_back_to_the_ground ... ok
+test tests::endpoint_snaps_from_a_few_pixels_away ... ok
+test tests::from_point_inference_without_a_start ... ok
+test tests::guides_snap_and_pick ... ok
+test tests::hidden_edge_is_ignored ... ok
+test tests::finds_a_face_and_its_plane ... ok
+test tests::hidden_faces_and_edges_are_pickable_only_in_hidden_geometry_view ... ok
+test tests::hidden_endpoint_is_ignored ... ok
+test tests::infers_axes_from_the_start_point ... ok
+test tests::locked_line_slides_and_borrows_points ... ok
+test tests::locked_plane_projects ... ok
+test tests::overlapping_edge_pick_prefers_front_depth_in_either_source_order ... ok
+test tests::measured_guide_segment_is_pickable_only_between_its_endpoints ... ok
+test tests::mesh_index_defers_search_trees_but_keeps_exact_bounds ... ok
+test tests::pick_edge_finds_the_nearest_visible_edge ... ok
+test tests::section_cut_faces_do_not_occlude_remaining_faces ... ok
+test tests::shift_lock_follows_the_inference ... ok
+test tests::snaps_onto_an_edge ... ok
+test tests::snaps_to_a_midpoint ... ok
+test tests::snaps_to_the_origin ... ok
+test tests::snaps_to_a_visible_endpoint ... ok
+test tests::snaps_to_a_placed_component_and_picks_it ... ok
+test tests::two_axis_lines_cross ... ok
+test tests::soft_edges_do_not_snap ... ok
+test tests::unacquired_hidden_or_clipped_edges_do_not_supply_direction_inferences ... ok
+test tests::refitted_placements_match_rebuilt_picking_and_inference ... ok
+test tests::accelerated_queries_find_what_a_full_scan_finds ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_io/4c9597822a969481/out/rysmo_io-4c9597822a969481)
+
+running 144 tests
+test archive::tests::rejects_paths_that_could_escape_an_extracted_bundle ... ok
+test collada::tests::utc_timestamps_cover_epoch_and_leap_day ... ok
+test collada::tests::texture_references_uvs_and_escaped_material_names_are_preserved ... ok
+test collection::tests::invalid_asset_and_newer_versions_are_rejected_before_installation ... ok
+test divide_tests::divided_boundaries_survive_native_round_trip ... ok
+test collection::tests::collection_roundtrip_imports_into_another_project_with_atomic_history ... ok
+test drawing::tests::occlusion_splits_lines_at_triangle_boundaries_and_work_is_bounded ... ok
+test dxf::tests::rectangle_exports_two_faces_and_hides_the_shared_diagonal ... ok
+test exchange::tests::holes_stay_open_and_internal_diagonals_are_not_boundaries ... ok
+test exchange::tests::loose_lines_are_exported_and_hidden_faces_are_omitted ... ok
+test exchange::tests::mirrored_scaled_instances_keep_front_winding_and_hidden_instances_are_omitted ... ok
+test fbx::tests::empty_scene_is_deterministic_and_has_a_binary_header ... ok
+test fbx::tests::mirrored_shear_retains_front_winding_world_dimensions_and_double_coordinates ... ok
+test fbx::tests::nested_translated_copies_share_geometry_and_keep_parent_names_and_paint_variants ... ok
+test drawing::tests::one_metre_is_twenty_millimetres_at_one_to_fifty ... ok
+test fbx::tests::smooth_edge_corner_normals_are_exported_without_moving_geometry ... ok
+test gltf::tests::empty_document_exports ... ok
+test fbx::tests::tint_and_opacity_baking_reuses_variants_and_does_not_modify_source_images ... ok
+test gltf::tests::glb_has_valid_header_and_chunks ... ok
+test gltf::tests::textured_material_embeds_its_image_and_uvs ... ok
+test import::glb::tests::cyclic_nodes_fail_before_a_document_is_installed ... ok
+test import::glb::tests::interleaved_accessors_and_sparse_overrides_use_independent_view_offsets ... ok
+test architectural_attachment_tests::live_architectural_opening_and_instance_parameters_survive_native_roundtrip ... ok
+test import::tests::dxf_block_basepoint_scale_rotation_and_layer_inheritance_are_applied ... ok
+test import::tests::dxf_header_units_layers_and_curved_polyline ... ok
+test import::tests::glb_export_import_preserves_world_bounds_and_invalid_chunks_fail ... ok
+test import::tests::glb_cutout_metallic_roughness_map_and_emission_survive_exchange ... ok
+test import::tests::obj_concave_negative_indices_and_source_axis_units ... ok
+test import::tests::obj_planar_quads_stay_single_faces_unless_bent_or_unevenly_mapped ... ok
+test import::tests::shared_hierarchy_expansion_is_bounded_before_preview_or_collection_installation ... ok
+test input_validation_tests::excessive_native_identifier_returns_error ... ok
+test input_validation_tests::invertible_mirrored_instances_remain_supported ... ok
+test import::tests::glb_material_surface_and_normal_texture_uv_survive_exchange ... ok
+test input_validation_tests::maximum_geometry_ids_and_scene_references_return_errors ... ok
+test input_validation_tests::native_edges_reject_duplicates_and_cross_context_references ... ok
+test import::tests::shared_normal_images_are_exported_once_for_different_materials ... ok
+test input_validation_tests::native_faces_reject_short_holes_and_overflowing_planes ... ok
+test input_validation_tests::native_guides_reject_directions_that_overflow_normalization ... ok
+test input_validation_tests::native_loading_rejects_negative_texture_dimensions ... ok
+test input_validation_tests::native_texture_requires_positive_dimensions ... ok
+test input_validation_tests::saving_large_finite_coordinates_keeps_them_finite ... ok
+test input_validation_tests::singular_native_instance_returns_error ... ok
+test kmz::tests::packages_textured_geometry_with_resolvable_local_resources_and_explicit_placement ... ok
+test kmz::tests::rejects_invalid_coordinates_and_xml_and_preserves_altitude_modes ... ok
+test native::arc_fallback_io_tests::detached_arc_sweep_round_trips_and_invalid_sweeps_are_rejected ... ok
+test native::centre_arc_roundtrip_tests::major_pie_face_and_curve_identity_roundtrip_and_export ... ok
+test native::contour_tests::generated_contour_terrain_and_curves_survive_save_and_smoove ... ok
+test native::detail_tests::detailed_terrain_roundtrip_preserves_subdivision_and_can_be_edited ... ok
+test native::detail_tests::draped_parent_edges_roundtrip_and_allow_continued_editing ... ok
+test input_validation_tests::sparse_unordered_records_preserve_ids_and_reject_duplicates ... ok
+test native::detail_tests::raw_stamp_roundtrip_keeps_source_and_can_be_stamped_again ... ok
+test native::dimension_visibility_io_tests::visibility_round_trip_legacy_defaults_and_invalid_thresholds ... ok
+test native::detail_tests::stamped_terrain_roundtrip_preserves_identity_and_continued_editing ... ok
+test native::editable_workflow_tests::hatch_spacing_respects_declared_source_units ... ok
+test native::editor_basics_roundtrip_tests::glued_opening_persists_and_export_uses_the_cut_surface ... ok
+test native::editable_workflow_tests::editable_operations_metadata_hatches_and_sheets_roundtrip ... ok
+test native::editor_basics_roundtrip_tests::measurement_visibility_and_scene_defaults_roundtrip_and_reject_invalid_settings ... ok
+test native::environment_tests::panorama_environment_and_cutout_roundtrip_replace_and_release_their_images ... ok
+test native::flip_tests::flipped_terrain_roundtrip_preserves_topology_and_can_flip_again ... ok
+test native::grouped_dimension_io_tests::grouped_dimension_retains_owner_ids_and_links_after_save_load ... ok
+test native::measured_guide_tests::guide_origin_roundtrip_and_transform_preserve_measurement_segment ... ok
+test native::renderer_settings_tests::extended_render_style_round_trips_and_version_16_defaults_load ... ok
+test native::rotated_dimension_io_tests::rotated_circle_and_dimension_round_trip_their_plane_and_live_association ... ok
+test native::expansion_tests::editable_parameters_surface_normal_images_and_photo_guides_roundtrip_and_validate ... ok
+test native::scaled_radial_io_tests::affine_radial_fallback_round_trips_scales_units_and_rejects_invalid_axes ... ok
+test native::terrain_tests::smooved_terrain_roundtrip_preserves_positions_topology_and_can_be_edited ... ok
+test native::terrain_tests::terrain_grid_roundtrip_preserves_triangles_flags_and_frame ... ok
+test native::tests::all_input_record_owners_are_checked_before_insertion ... ok
+test native::tests::broken_files_are_refused ... ok
+test native::tests::component_properties_and_instance_visibility_roundtrip ... ok
+test native::tests::curves_survive_save_group_and_load_with_valid_references ... ok
+test native::tests::custom_axes_round_trip_preserves_frame_and_invalid_axes_are_rejected ... ok
+test native::tests::dimension_preview_fixture_has_four_live_layouts ... ok
+test native::tests::dimensions_round_trip_contexts_units_and_invalid_entries ... ok
+test native::tests::direct_section_writer_preserves_escaping_and_record_layout ... ok
+test native::tests::eye_height_reference_round_trip_and_camera_units ... ok
+test native::saved_text_tests::camera_replacement_matches_full_save_and_preserves_old_snapshots ... ok
+test native::tests::hand_written_file_in_millimetres_loads ... ok
+test native::tests::groups_components_tags_and_guides_survive_a_round_trip ... ok
+test native::tests::images_textures_placement_and_style_survive_a_round_trip ... ok
+test native::tests::legacy_version_four_without_dimensions_still_loads ... ok
+test native::tests::native_block_loading_accepts_reversed_record_order ... ok
+test native::tests::one_element_per_line ... ok
+test native::tests::parallel_camera_round_trip_and_legacy_camera_default ... ok
+test native::tests::removed_scene_references_are_not_reused_after_loading ... ok
+test native::tests::round_trip_keeps_everything ... ok
+test native::tests::saved_text_can_drop_overcapacity_without_invalidating_camera_range ... ok
+test native::tests::scenes_roundtrip_units_and_invalid_camera ... ok
+test native::tests::section_planes_roundtrip_and_reject_invalid_references ... ok
+test native::tests::self_containing_component_is_refused ... ok
+test native::tests::the_documented_example_loads ... ok
+test input_validation_tests::malformed_native_inputs_never_panic ... ok
+test native::text_io_tests::displaced_no_leader_text_round_trips_and_legacy_none_defaults_to_zero ... ok
+test native::text_io_tests::edge_material_round_trips_validates_and_defaults_in_old_files ... ok
+test native::text_io_tests::renderer_settings_round_trip_validate_and_default_for_older_files ... ok
+test native::text_io_tests::text_annotations_round_trip_and_reject_invalid_ids_owners_and_placements ... ok
+test native::text_io_tests::text_defaults_round_trip_validate_and_load_legacy_style ... ok
+test native::three_point_arc_roundtrip_tests::through_vertex_and_analytic_identity_survive_save_load_and_further_edits ... ok
+test native::unit_settings_tests::units_precision_roundtrip_and_legacy_defaults ... ok
+test obj::tests::box_exports_six_quads ... ok
+test obj::tests::textured_faces_get_uvs_and_the_image ... ok
+test native::tests::image_payload_borrows_unescaped_input_and_accepts_escaped_json ... ok
+test persistence_regression_tests::native_and_import_reject_exponential_hierarchies ... ok
+test persistence_regression_tests::tiny_invertible_instance_transforms_survive_save_and_reopen ... ok
+test print::tests::a_flat_rectangle_and_loose_lines_are_reported ... ok
+test print::tests::a_missing_face_leaves_open_edges_and_a_reversed_one_bad_edges ... ok
+test print::tests::a_pulled_box_is_printable_with_its_size_and_volume_in_millimetres ... ok
+test print::tests::one_box_turned_inside_out_is_found_next_to_a_good_one ... ok
+test print::tests::stl_has_one_record_per_triangle_in_millimetres ... ok
+test print::tests::three_mf_shares_vertices_and_names_its_parts ... ok
+test report::tests::cube_quantities_and_scaled_occurrences_do_not_double_count_summaries ... ok
+test atomic::tests::failed_first_save_does_not_create_a_truncated_model ... ok
+test report::tests::cyclic_hierarchy_is_rejected ... ok
+test atomic::tests::partial_write_failure_keeps_the_original_and_removes_temporary_file ... ok
+test report::tests::quoting_unicode_and_spreadsheet_formulas_are_safe ... ok
+test report::tests::hidden_faces_and_open_mesh_have_explicitly_unavailable_volumes ... ok
+test report::tests::native_roundtrip_retains_point_edits_and_csv_is_stable ... ok
+test selection_placement_check_tests::surface_aligned_component_survives_save_open_and_one_undo ... ok
+test sheets::tests::invalid_page_geometry_and_xml_controls_fail_before_export ... ok
+test selection_placement_check_tests::repaired_closed_shell_and_removed_loose_geometry_persist ... ok
+test report::tests::typed_attributes_override_defaults_and_totals_reject_mixed_units ... ok
+test skp::tests::circles_and_scene_property_flags_survive_both_containers ... ok
+test sheets::tests::sheet_layouts_roundtrip_and_pdf_has_multiple_pages_with_unicode ... ok
+test skp::tests::dynamic_openings_are_baked_without_mutating_the_editable_host ... ok
+test skp::tests::empty_and_hidden_projects_remain_importable ... ok
+test skp::tests::genuine_projective_texture_matches_source_and_survives_export ... ok
+test skp::tests::material_variants_share_embedded_image_storage_and_keep_their_tints ... ok
+test skp::tests::genuine_2017_components_remain_shared_and_editable ... ok
+test skp::tests::rejects_bad_containers_and_excessive_declared_archive_expansion ... ok
+test skp::tests::genuine_archive_holes_stay_open_in_both_exports ... ok
+test skp::tests::transforms_keep_rotation_nonuniform_scale_mirroring_and_metres ... ok
+test skp::tests::nonplanar_textured_face_preserves_vertices_sides_and_projective_uvs ... ok
+test three_ds::tests::material_groups_uvs_and_safe_shared_image_names_survive_packaging ... ok
+test three_ds::tests::rejects_float_collapse_and_reports_precision_loss_and_omitted_lines ... ok
+test skp::tests::repeated_conversion_does_not_create_untagged_tags ... ok
+test topology_tools_tests::consistent_face_orientation_survives_save_open_and_keeps_solid_volume ... ok
+test topology_tools_tests::welded_and_exploded_curve_metadata_survives_native_round_trips ... ok
+test skp::tests::triangulating_nonplanar_faces_keeps_holes_open ... ok
+test atomic::tests::preserves_symlinks_and_file_permissions ... ok
+test native::text3d_tests::geometric_text_preserves_holes_extrusion_and_placement_on_save ... ok
+test atomic::tests::accepts_long_destination_names ... ok
+test atomic::tests::creates_and_replaces_without_leaving_temporary_files ... ok
+test three_ds::tests::splits_vertex_and_face_counts_without_overflow_or_missing_indices ... ok
+test persistence_regression_tests::independent_obj_exports_keep_each_others_textures ... ok
+
+test result: ok. 144 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_library/341766bcb31a888e/out/rysmo_library-341766bcb31a888e)
+
+running 2 tests
+test tests::glass_is_see_through ... ok
+test tests::textures_decode_and_tile ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_math/87bd4db4e188bc17/out/rysmo_math-87bd4db4e188bc17)
+
+running 22 tests
+test camera::lens_tests::zoom_precise_angle_and_lens_keep_camera_position ... ok
+test camera::parallel_tests::parallel_zoom_keeps_cursor_point_fixed_and_pan_uses_projection_scale ... ok
+test camera::pivot_tests::picked_orbit_point_stays_on_screen_and_at_constant_eye_distance ... ok
+test camera::parallel_tests::standard_views_have_finite_projection_and_parallel_picking_matches ... ok
+test camera::pivot_tests::zero_orbit_preserves_exact_top_view ... ok
+test camera::position_tests::look_around_turns_without_moving_eye ... ok
+test camera::position_tests::placement_aim_and_eye_height_keep_direction_consistent ... ok
+test camera::tests::local_view_projects_like_the_world_view ... ok
+test camera::tests::offset_canvas_projects_and_picks_in_window_coordinates ... ok
+test camera::tests::pixel_size_matches_projection ... ok
+test camera::tests::target_projects_to_centre_and_ray_returns ... ok
+test camera::tests::zoom_towards_centre_keeps_target ... ok
+test camera::window_tests::invalid_window_zoom_does_not_change_camera ... ok
+test camera::window_tests::window_zoom_centres_and_fits_both_projections_at_target_depth ... ok
+test polygon::tests::area_sign_follows_winding ... ok
+test polygon::tests::containment ... ok
+test polygon::tests::newell_of_concave_l ... ok
+test tests::basis_keeps_orientation ... ok
+test tests::crossing_segments_meet ... ok
+test tests::line_ray_closest ... ok
+test tests::plane_from_square_faces_up ... ok
+test tests::same_surface_ignores_facing ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_mcp/0d706650895e20ee/out/rysmo_mcp-0d706650895e20ee)
+
+running 7 tests
+test tests::invalid_mcp_copy_counts_never_transform_the_original ... ok
+test tests::protocol_errors ... ok
+test tests::duplicate_dimension_group_request_preserves_server_and_undo ... ok
+test tests::build_a_box_with_a_component_and_undo ... ok
+test tests::legacy_handshake_and_tool_list ... ok
+test tests::modern_requests_and_version_errors ... ok
+test tests::draw_on_a_face_and_edit_inside_a_group ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/rysmo_mcp/d0160ef9f7a1033f/out/rysmo_mcp-d0160ef9f7a1033f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/live.rs (target/debug/build/rysmo_mcp/0c50ed5d3c3cd43c/out/live-0c50ed5d3c3cd43c)
+
+running 2 tests
+test the_bridge_adds_the_token ... ok
+test requests_without_the_token_are_refused ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/stdio.rs (target/debug/build/rysmo_mcp/02455ce7f8a50ee7/out/stdio-02455ce7f8a50ee7)
+
+running 2 tests
+test modern_client_without_handshake ... ok
+test session_over_stdio_builds_saves_and_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_mesh/2a4dab042d75cd3f/out/rysmo_mesh-2a4dab042d75cd3f)
+
+running 110 tests
+test blocks::deserialization_tests::unordered_duplicate_and_invalid_maps_match_tree_semantics ... ok
+test blocks::tests::stores_as_a_plain_map ... ok
+test blocks::tests::reports_exactly_what_changed ... ok
+test divide::tests::tolerance_failure_does_not_make_collapsed_segments ... ok
+test divide::tests::invalid_batch_is_atomic_and_work_is_bounded ... ok
+test divide::tests::face_boundary_division_preserves_identity_appearance_and_edge_styles ... ok
+test fillet::tests::convex_face_preserves_facing_paint_and_placement ... ok
+test fillet::tests::wire_fillet_has_exact_radius_tangencies_and_no_corner ... ok
+test fillet::tests::rejected_corner_and_collisions_leave_mesh_unchanged ... ok
+test spatial::tests::plane_and_ray_tests_agree_with_the_box ... ok
+test blocks::tests::a_clone_shares_every_block_it_does_not_write ... ok
+test terrain_edit::tests::boundary_detail_preserves_neighbour_and_face_materials ... ok
+test terrain_edit::tests::concave_quadrilateral_is_rejected_atomically ... ok
+test terrain_edit::tests::boundary_or_missing_edges_fail_without_mutation ... ok
+test terrain_edit::tests::nonplanar_flip_keeps_attributes_and_updates_curve_membership ... ok
+test tests2::chains_close_and_branch ... ok
+test tests2::a_copy_that_lands_on_geometry_still_joins_it ... ok
+test tests2::a_move_near_other_geometry_takes_the_full_path ... ok
+test fillet::tests::tilted_far_origin_corner_and_reversed_order ... ok
+test tests2::differently_painted_collinear_edges_do_not_heal_away_their_color_boundary ... ok
+test tests2::edges_of_a_vertex_follow_every_edit ... ok
+test tests2::extract_and_stamp_back ... ok
+test tests2::copying_a_clear_shell_matches_copying_through_the_lines ... ok
+test tests2::follow_me_along_an_l_path ... ok
+test spatial::tests::refitted_bounds_match_a_scan_after_crossing_old_partitions ... ok
+test tests2::locate_agrees_with_find_vertex ... ok
+test tests2::mirrored_copy_faces_outwards ... ok
+test tests2::follow_me_round_a_closed_path_makes_a_ring ... ok
+test tests2::offset_an_edge_chain ... ok
+test tests2::follow_me_circle_along_a_line_is_a_soft_cylinder ... ok
+test tests2::offset_an_l_shaped_face ... ok
+test blocks::tests::behaves_like_an_ordered_map ... ok
+test tests2::offset_face_inwards_and_outwards ... ok
+test tests2::offset_hole_collapse_or_boundary_collision_is_atomic ... ok
+test spatial::tests::dynamic_tree_finds_items_however_they_were_filed ... ok
+test tests2::offset_face_with_hole_offsets_both_boundaries_and_preserves_area ... ok
+test tests2::offset_that_does_not_fit_is_refused ... ok
+test tests2::push_pull_preserves_painted_boundary_edges_on_the_new_cap ... ok
+test tests2::moving_the_whole_mesh_matches_moving_it_past_a_bystander ... ok
+test spatial::tests::tree_finds_what_a_scan_finds ... ok
+test tests2::rotating_a_box_keeps_it_closed ... ok
+test tests2::scaling_the_top_face_makes_a_frustum ... ok
+test tests2::radial_copies ... ok
+test tests2::pulled_circle_has_soft_smooth_sides_and_box_does_not ... ok
+test tests2::soften_and_harden ... ok
+test tests::adjacent_rectangles_share_an_edge ... ok
+test tests::collinear_overlap_reuses_edges ... ok
+test tests::circle_polygon_makes_one_face ... ok
+test tests::copying_a_box_copies_all_faces ... ok
+test tests2::moving_most_of_the_mesh_still_meets_what_stays ... ok
+test tests::crossing_lines_split_each_other ... ok
+test tests::copying_a_face_makes_an_array ... ok
+test tests::dangling_line_on_a_face_leaves_it_alone ... ok
+test tests::ctrl_push_pull_keeps_the_starting_face ... ok
+test tests::diagonal_line_splits_into_triangles ... ok
+test tests::erasing_a_box_edge_removes_its_faces ... ok
+test tests::erasing_a_face_keeps_its_edges ... ok
+test tests::erasing_a_splitting_line_merges_the_faces ... ok
+test tests::from_parts_rejects_broken_loops ... ok
+test tests::line_ending_on_an_edge_splits_it ... ok
+test tests::line_across_a_face_splits_it_and_keeps_its_material ... ok
+test tests::moved_endpoint_landing_inside_an_edge_splits_its_host ... ok
+test tests::moving_a_corner_onto_another_welds_it ... ok
+test tests::moving_a_face_keeps_things_flat ... ok
+test tests::moving_a_wire_across_an_edge_splits_both_at_the_new_intersection ... ok
+test tests::moving_an_edge_along_its_face_reshapes_it ... ok
+test tests::moving_one_corner_up_folds_the_faces ... ok
+test tests::open_lines_make_no_face_until_the_loop_closes ... ok
+test tests::picking_finds_the_nearest_face ... ok
+test tests::overlapping_rectangles_split_into_three ... ok
+test tests::pulling_a_rectangle_drawn_on_a_box ... ok
+test tests::pulling_the_top_of_a_box_stretches_it ... ok
+test tests::push_pull_a_patch_back_flush_merges_its_surrounding_plane ... ok
+test tests::push_pull_back_to_a_free_faces_base_restores_one_flat_face ... ok
+test tests::push_pull_free_face_makes_a_closed_box ... ok
+test tests::push_pull_zero_is_refused ... ok
+test tests::push_pull_face_with_hole ... ok
+test tests::rebuilt_adjacency_matches_edge_scan_and_preserves_snapshot ... ok
+test tests::pushing_a_rectangle_in_makes_a_pocket ... ok
+test tests::pushing_through_cuts_a_hole ... ok
+test tests::rectangle_around_a_face_gets_it_as_a_hole ... ok
+test tests::rectangle_in_the_air_faces_the_hint ... ok
+test tests::rectangle_inside_a_face_cuts_a_hole ... ok
+test tests::reverse_swaps_sides ... ok
+test tests::redrawing_an_edge_restores_a_face ... ok
+test tests::triangulation_covers_a_face_with_a_hole ... ok
+test tests::rectangle_makes_a_face_facing_down_on_the_ground ... ok
+test tests::vertical_rectangle_makes_a_face ... ok
+test tests::zero_length_line_is_refused ... ok
+test tests::validation_checks_planarity_of_outer_loop_and_every_hole ... ok
+test topology_tools::tests::branches_disconnected_and_partial_curves_are_rejected_atomically ... ok
+test topology_tools::tests::hidden_faces_are_barriers_and_non_manifold_neighbours_fail_atomically ... ok
+test topology_tools::tests::non_orientable_strip_is_rejected_without_partial_reversals ... ok
+test topology_tools::tests::orientation_preserves_seed_ids_uv_and_physical_material_sides ... ok
+test topology_tools::tests::replacing_multiple_complete_curves_removes_only_their_old_descriptors ... ok
+test topology_tools::tests::welding_and_exploding_only_change_grouping_and_keep_edge_styles ... ok
+test transform_validation_tests::a_missing_transform_vertex_does_not_move_other_vertices ... ok
+test transform_validation_tests::constructing_mesh_with_maximum_id_is_fallible ... ok
+test transform_validation_tests::copying_geometry_rejects_non_finite_results ... ok
+test transform_validation_tests::overflowing_move_is_atomic ... ok
+test transform::template_tests::mirrored_template_preserves_holes_materials_uv_curves_and_visibility ... ok
+test transform_validation_tests::stamping_geometry_rejects_non_finite_results ... ok
+test tests::rebuilt_adjacency_handles_high_valence_and_rejects_invalid_endpoints ... ok
+test view::tests::edge_and_face_queries_do_not_build_unused_vertex_or_adjacency_indices ... ok
+test view::tests::independent_lookups_reuse_immutable_trees_without_sharing_locks ... ok
+test view::tests::clones_share_a_snapshot_and_stay_independent ... ok
+test tests::rebuilt_edge_index_matches_endpoint_scan_in_both_directions ... ok
+test view::tests::view_bounds_cover_cold_and_changed_vertices_including_isolated_points ... ok
+test tests2::local_plane_rebuilds_match_whole_plane_rebuilds ... ok
+test view::tests::a_view_follows_every_kind_of_edit ... ok
+
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_mobile/d57b50d5e6f7fe63/out/rysmo_mobile-d57b50d5e6f7fe63)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_model/e1500d132e6ec537/out/rysmo_model-e1500d132e6ec537)
+
+running 375 tests
+test arcs::tests::clockwise_major_and_vertical_arcs_fit_the_requested_points ... ok
+test arcs::tests::invalid_three_point_arcs_leave_the_document_and_history_unchanged ... ok
+test annotation_cache::path_tests::retargeted_deleted_and_restored_paths_match_a_full_refresh ... ok
+test arcs::tests::nonuniform_through_point_is_an_exact_mesh_vertex_without_changing_segment_count ... ok
+test clipboard::tests::copying_from_a_painted_group_keeps_inherited_material ... ok
+test annotation_cache::tests::individual_vertex_edits_invalidate_only_their_dependents ... ok
+test clipboard::tests::cross_document_paste_remaps_colliding_ids_and_keeps_materials ... ok
+test command::drawing::centre_arc_tests::invalid_centre_arcs_are_transactional ... ok
+test clipboard::tests::pasting_a_face_does_not_fill_its_hole ... ok
+test command::drawing::centre_arc_tests::clockwise_major_pie_is_one_face_and_keeps_signed_sweep ... ok
+test clipboard::tests::hole_paste_does_not_erase_an_existing_destination_face ... ok
+test clipboard::tests::components_keep_definition_links_while_groups_get_frozen_copies ... ok
+test command::drawing::centre_arc_tests::major_arc_keeps_analytic_identity_and_supports_radius_and_segment_edits ... ok
+test clipboard::tests::copied_snapshot_survives_erase_paste_undo_and_json_transport ... ok
+test component_data::tests::connection_meets_opposed_normal_and_preserves_world_shape_in_scaled_context ... ok
+test command::drawing::centre_arc_tests::pie_radii_are_not_arc_members_and_face_remains_editable ... ok
+test arcs::tests::attached_through_vertex_survives_radius_edit_and_blocks_destructive_resampling ... ok
+test components::opening_tests::glue_index_follows_detach_undo_redo_and_host_movement ... ok
+test components::explode_opening_tests::exploding_a_cutting_wire_component_bakes_its_opening_and_undo_restores_the_link ... ok
+test components::context_tests::hiding_the_active_context_tag_closes_it_and_invisible_contexts_cannot_be_entered ... ok
+test component_data::tests::typed_overrides_are_local_and_failed_metadata_edits_are_atomic ... ok
+test components::opening_tests::hidden_component_restores_opening_and_orientation_restrictions_are_enforced ... ok
+test components::performance_tests::benchmark_sparse_glue_capture ... ignored, manual CPU benchmark for glue-capture traversal
+test components::opening_tests::invalid_overlapping_openings_roll_back_and_unglue_restores_surface ... ok
+test components::opening_tests::unrelated_edits_keep_glued_definition_snapshots_shared ... ok
+test components::opening_tests::opening_is_shared_by_surface_picking_and_heals_after_move_delete_and_undo ... ok
+test components::opening_tests::host_motion_moves_glued_component_and_grouping_remaps_host ... ok
+test components::performance_tests::sparse_and_dense_glue_iteration_keep_the_same_filtered_id_order ... ok
+test components::tests::hidden_instance_is_not_drawn_and_scene_restore_recalls_visibility ... ok
+test components::tests::insertion_axes_change_new_placements_without_moving_existing_instances ... ok
+test components::opening_tests::vertical_wall_cut_survives_transformed_group_navigation ... ok
+test context::tests::an_invalid_intersection_context_preserves_document_history_and_selection ... ok
+test context::tests::missing_instances_report_the_exact_owner_and_path_index ... ok
+test context::tests::nested_dangling_definitions_report_the_failing_instance ... ok
+test components::tests::unused_components_remain_in_browser_until_explicitly_deleted ... ok
+test context::tests::a_missing_final_definition_is_an_error_even_for_a_single_instance ... ok
+test components::tests::invalid_properties_and_placements_are_atomic ... ok
+test context::tests::root_and_nested_paths_resolve_without_changing_the_document ... ok
+test contours::tests::crossings_split_at_equal_height_and_conflicting_heights_fail ... ok
+test contours::tests::contours_preserve_samples_and_constraints_and_make_upward_triangles ... ok
+test contours::tests::command_preserves_sources_uses_drawing_frame_and_undoes_atomically ... ok
+test contours::tests::invalid_degenerate_and_duplicate_height_input_is_rejected ... ok
+test curve_points::tests::collapse_and_nonfinite_coordinates_reject_atomically ... ok
+test curve_points::tests::face_bending_is_refused_without_triangulating_or_losing_ids ... ok
+test curve_points::tests::new_unjoined_crossings_are_rejected_atomically ... ok
+test curve_points::tests::preview_is_read_only_and_apply_preserves_ids_and_curve_through_undo ... ok
+test dimensions::tests::aligned_text_rotates_with_view_and_does_not_pick_empty_bounding_corners ... ok
+test dimensions::tests::dimension_box_selection_distinguishes_window_crossing_and_label_extent ... ok
+test dimensions::tests::dimension_hit_testing_uses_visible_lines_arrows_and_exact_text_bounds ... ok
+test dimensions::tests::arc_radius_tip_stays_on_the_arc_when_label_is_outside_its_sweep ... ok
+test dimensions::tests::dimensions_behind_the_eye_are_not_selectable_in_either_projection ... ok
+test contours::tests::generated_terrain_retains_complete_and_partial_curve_identity ... ok
+test dimensions::tests::endpoint_styles_share_visible_geometry_with_picking_and_box_selection ... ok
+test dimensions::tests::edge_anchor_follows_move_and_reports_deleted_association ... ok
+test dimensions::tests::linear_layout_projects_axis_and_measures_scaled_occurrence ... ok
+test dimensions::tests::measurement_text_updates_and_exact_override_does_not_fake_association ... ok
+test dimensions::tests::outside_text_positions_clear_the_endpoint_and_remain_pickable ... ok
+test dimensions::tests::radial_layout_places_tips_on_the_circle_toward_the_label ... ok
+test dimensions::tests::point_anchor_resolves_relative_to_its_owner_and_nested_instance ... ok
+test dimensions::tests::unrelated_edits_preserve_annotation_definition_sharing_through_undo_redo ... ok
+test dimensions::tests::visibility_thresholds_follow_camera_direction_distance_and_projection ... ok
+test dimensions::tests::radial_dimensions_follow_group_scaling_and_detect_ellipses ... ok
+test divide_tests::rejected_curve_division_preserves_document_revision_and_history ... ok
+test editor::shared_history_tests::asynchronous_save_remembers_the_saved_history_state_without_cleaning_new_edits ... ok
+test editor::shared_history_tests::forked_preview_histories_cannot_reuse_a_background_save_state_identity ... ok
+test document::hidden_geometry_tests::hidden_faces_survive_splits_grouping_explode_scenes_and_history ... ok
+test editor::shared_history_tests::undo_steps_share_definitions_an_edit_leaves_alone ... ok
+test glue_index::tests::index_is_derived_and_never_changes_equality_or_serialization ... ok
+test history_tests::a_new_branch_does_not_reuse_the_saved_state_identity ... ok
+test history_tests::a_failed_amendment_keeps_document_history_and_saved_state ... ok
+test history_tests::amended_camera_operations_keep_camera_undo_and_redo ... ok
+test history_tests::amendment_preserves_the_later_view ... ok
+test history_tests::an_amendment_after_saving_is_a_new_unsaved_state ... ok
+test history_tests::no_op_amendment_returns_to_the_saved_baseline_without_moving_the_view ... ok
+test history_tests::redo_to_saved_state_is_clean ... ok
+test history_tests::undo_to_saved_state_is_clean ... ok
+test divide_tests::divided_solid_remains_closed_and_round_trips_in_nested_context ... ok
+test glue_index::tests::sparse_membership_storage_is_reused_when_only_instance_metadata_changes ... ok
+test intersect::tests::disjoint_faces_do_not_create_history_and_invalid_context_is_atomic ... ok
+test limits::tests::benchmark_structural_validation ... ignored, manual structural validation measurement
+test intersect::tests::coplanar_group_overlap_uses_boundaries_without_diagonals ... ok
+test intersect::tests::intersect_model_in_transformed_group_keeps_external_definition_unchanged ... ok
+test intersect::tests::intersect_selection_splits_crossing_faces_and_preserves_undo ... ok
+test intersect::tests::selection_excludes_external_faces_but_model_includes_them ... ok
+test glue_index::tests::membership_tracks_block_edits_removed_owners_and_snapshot_branches ... ok
+test limits::tests::small_instance_array_is_rejected_before_expanding_shared_geometry ... ok
+test navigation::tests::low_beam_between_former_ray_samples_blocks_walking ... ok
+test navigation::tests::transformed_group_hit_uses_world_distance_and_normal ... ok
+test navigation::tests::vertical_motion_stops_above_floor_and_invalid_input_is_ignored ... ok
+test limits::tests::bounded_shared_graphs_are_accepted_but_deep_and_unused_cycles_are_not ... ok
+test navigation::tests::walk_stops_at_wall_slides_and_alt_passes_through ... ok
+test limits::tests::cached_validation_tracks_graph_edits_unused_definitions_and_branches ... ok
+test navigation::tests::walking_follows_a_ramp_without_changing_eye_height ... ok
+test navigation::tests::doorway_clearance_and_concave_corner ... ok
+test numeric_validation_tests::invalid_guide_creation_is_atomic ... ok
+test navigation::visible_surface_tests::surface_query_ignores_hidden_and_section_clipped_front_faces ... ok
+test numeric_validation_tests::ordinary_guides_still_move_copy_and_undo ... ok
+test limits::tests::structural_cache_matches_cold_validation_after_repeated_graph_edits ... ok
+test numeric_validation_tests::overflowing_guide_move_and_copy_are_atomic ... ok
+test numeric_validation_tests::overflowing_section_move_and_copy_are_atomic ... ok
+test occurrence_tests::annotation_free_models_return_no_occurrences ... ok
+test occurrence_tests::annotation_traversal_matches_visible_full_traversal_in_each_context ... ok
+test occurrence_tests::expanded_geometry_cache_invalidates_when_only_edge_count_changes ... ok
+test numeric_validation_tests::overflowing_instance_move_and_copy_are_atomic ... ok
+test occurrence_tests::occurrence_paths_and_inherited_values_do_not_leak_between_siblings ... ok
+test occurrence_tests::expanded_geometry_counts_include_nested_repeated_and_hidden_instances ... ok
+test parametric::tests::invalid_parameters_reject_before_generating ... ok
+test parametric_edit::tests::attachment_cuts_only_the_host_and_undo_restores_metadata_and_shared_geometry ... ok
+test parametric_edit::tests::nested_instance_editing_separates_the_child_but_preserves_shared_parent_semantics ... ok
+test parametric_edit::tests::instance_regeneration_failure_rolls_back_unique_copy_and_ids ... ok
+test parametric::tests::profiles_have_expected_bounds_and_closed_stairs_volume ... ok
+test parametric_edit::tests::overlapping_attachment_and_scaled_instance_are_rejected_without_changes ... ok
+test parametric_edit::tests::rotated_rectangle_fit_matches_all_four_target_corners ... ok
+test parametric_edit::tests::architectural_fit_is_atomic_unique_and_undoable ... ok
+test parametric_edit::tests::unchanged_instance_parameters_do_not_create_definitions_or_history ... ok
+test path_array::tests::closed_loop_has_no_duplicate_seam_and_reverse_retains_start ... ok
+test path_array::tests::branches_and_disconnected_paths_are_rejected ... ok
+test path_array::tests::command_retains_source_definition_appearance_and_is_one_undo_step ... ok
+test path_array::tests::count_includes_open_endpoints_and_spacing_keeps_measured_distances ... ok
+test path_array::tests::cyclic_sources_and_near_duplicate_closed_seams_are_refused ... ok
+test path_array::tests::invalid_options_and_paths_reject_without_partial_changes ... ok
+test photo::image_history_tests::replacing_and_removing_photos_prunes_unused_images_but_undo_restores_them ... ok
+test photo::tests::coincident_guides_and_nonfinite_reference_reject ... ok
+test path_array::tests::world_spacing_respects_mirrored_nonuniform_context_and_preserves_shape ... ok
+test parametric::history_tests::regeneration_updates_shared_instances_and_undo_restores_parameters_and_geometry ... ok
+test parametric_edit::tests::resizing_and_changing_panes_retains_semantic_part_paint ... ok
+test photo::tests::synthetic_photo_recovers_projection_origin_and_metric_scale_with_roll ... ok
+test scenes::tests::lighting_controls_follow_scene_shadow_property_independently ... ok
+test procedures::tests::invalid_regeneration_does_not_modify_the_model ... ok
+test procedures::tests::finishing_extended_path_inputs_replaces_the_saved_recipe ... ok
+test scenes::tests::scene_reordering_deletion_and_invalid_edits_are_atomic ... ok
+test parametric_edit::tests::single_instance_regeneration_is_one_transaction_and_keeps_other_copies ... ok
+test procedures::tests::live_array_parameters_inputs_cancel_and_undo_are_independent ... ok
+test section_hatching::tests::hatch_preserves_holes_and_cross_pattern_in_world_units ... ok
+test scenes::tests::selective_update_and_deleted_references_are_safe ... ok
+test scenes::tests::scene_restores_selected_properties_and_history_without_changing_geometry ... ok
+test section_hatching::tests::open_contours_and_excessive_density_are_rejected ... ok
+test section_hatching::tests::object_hatch_overrides_propagate_through_nested_geometry ... ok
+test sections::entity_tests::invalid_section_transform_is_atomic ... ok
+test sections::entity_tests::grouping_a_selected_plane_preserves_world_cut_and_explode_restores_it ... ok
+test sections::entity_tests::section_entities_move_rotate_copy_erase_and_restore_exact_history ... ok
+test sections::tests::clipping_preserves_attribute_weights_and_handles_multiple_cuts ... ok
+test similar::tests::definition_matching_respects_hidden_instances_tags_and_context ... ok
+test sections::tests::slice_is_an_independent_wire_group_and_undo_restores_everything ... ok
+test similar::tests::length_matches_world_dimensions_inside_nonuniformly_scaled_group ... ok
+test sections::tests::section_history_and_nested_contexts_are_independent ... ok
+test parametric_edit::tests::resizing_attached_instance_updates_opening_and_rejects_outside_host_atomically ... ok
+test sections::tests::unique_and_explode_preserve_planes_with_fresh_ids ... ok
+test similar::tests::tolerances_and_soft_edges_are_explicit ... ok
+test solid_check::tests::categories_identify_open_non_manifold_and_reversed_edges ... ok
+test similar::tests::material_matching_is_typed_visibility_aware_and_read_only ... ok
+test procedures::tests::sweep_and_solid_recipes_rebuild_from_their_stored_inputs ... ok
+test solid_check::tests::pinched_vertex_is_addressable_even_when_every_edge_has_two_faces ... ok
+test solid_check::tests::loose_edge_removal_is_selective_and_undoable ... ok
+test solids::tests::cyclic_operand_is_rejected_before_bounds_without_mutation ... ok
+test solids::tests::empty_intersection_with_retained_inputs_does_not_add_history ... ok
+test solid_check::tests::open_hidden_and_intersecting_shells_are_not_silently_repaired ... ok
+test solids::tests::invalid_operand_is_atomic_and_point_touch_union_is_rejected ... ok
+test solid_check::tests::repair_preserves_cavities_and_islands_in_one_undo ... ok
+test solids::tests::expanding_shared_hierarchy_is_rejected_before_bounds_without_mutation ... ok
+test solids::tests::mirrored_rotated_nonuniform_instances_and_shared_definitions_are_preserved ... ok
+test solids::tests::nested_invalid_child_fails_without_history_or_document_changes ... ok
+test solids::tests::materials_explicit_uv_and_inward_shells_survive_boolean_processing ... ok
+test solids::tests::far_origin_and_reversed_operand_order ... ok
+test solids::tests::nested_overlapping_children_union_before_subtraction_and_preserve_shared_sources ... ok
+test solids::tests::self_intersecting_triangulated_shell_is_rejected ... ok
+test solids::tests::repeated_geometry_budget_is_checked_before_boolean_work ... ok
+test solids::tests::polygonal_cylinder_cut_preserves_a_closed_curved_boundary ... ok
+test solids::tests::overlapping_boxes_boolean_volumes_and_undo ... ok
+test solids::tests::split_creates_three_disjoint_pieces_in_one_history_step ... ok
+test solids::tests::union_of_aligned_boxes_keeps_former_source_edges_soft_inside_merged_faces ... ok
+test solids::tests::trim_preserves_the_cutter_and_undo_restores_both_operands ... ok
+test solids::tests::coplanar_identical_disjoint_and_cavity_cases ... ok
+test style::render_quality_tests::extended_render_controls_validate_and_undo_atomically ... ok
+test style::tests::equinox_noon_sun_is_due_south_at_ninety_minus_latitude ... ok
+test style::tests::invalid_light_strength_is_rejected_without_changing_history ... ok
+test style::tests::morning_sun_is_in_the_east_and_night_is_below ... ok
+test style::tests::north_angle_turns_the_sun ... ok
+test style::tests::style_json_fills_missing_fields ... ok
+test surface_placement::tests::arbitrary_faces_preserve_world_shape_and_anchor_in_scaled_context ... ok
+test surface_placement::tests::twist_and_invalid_inputs_are_deterministic ... ok
+test terrain::tests::add_detail_existing_vertex_noop_and_invalid_point_are_atomic ... ok
+test terrain::tests::add_detail_splits_face_or_shared_edge_and_undoes_exactly ... ok
+test terrain::tests::creation_uses_placement_plane_fresh_ids_and_atomic_undo ... ok
+test terrain::tests::detail_split_edge_text_keeps_fallback_and_recovers_through_undo ... ok
+test terrain::tests::detail_vertex_text_tracks_correction_and_exact_history ... ok
+test terrain::tests::flip_edge_replaces_diagonal_preserves_faces_flags_and_undo ... ok
+test terrain::tests::external_face_text_tracks_smoove_correction_undo_and_zero_restore ... ok
+test terrain::tests::floating_point_boundary_does_not_add_a_sliver_cell ... ok
+test terrain::tests::flipped_edge_text_keeps_fallback_and_undo_restores_its_link ... ok
+test solids::tests::split_omits_empty_pieces_for_identical_nested_and_disjoint_operands ... ok
+test terrain::tests::influence_index_matches_non_axis_aligned_projection_and_duplicates ... ok
+test terrain::tests::grid_preserves_exact_bounds_spacing_and_triangulation ... ok
+test terrain::tests::invalid_and_oversized_grids_fail_before_allocation ... ok
+test terrain::tests::smoove_command_undo_noop_and_errors_are_atomic ... ok
+test terrain::tests::smoove_falloff_keeps_rim_and_topology_and_supports_ridges ... ok
+test solids::tests::wrong_orientation_in_a_cavity_is_rejected_atomically ... ok
+test terrain::tests::smoove_free_offset_and_collapsed_geometry_are_atomic ... ok
+test terrain_footprint::drape_face_source_tests::selected_face_set_excludes_internal_edges_but_explicit_edges_remain ... ok
+test terrain_footprint::source_tests::nested_instances_compose_transforms_and_leave_source_unchanged ... ok
+test terrain_footprint::drape_face_source_tests::draped_face_series_creates_only_its_outline_on_terrain ... ok
+test terrain_footprint::tests::disjoint_faces_and_projection_frame_are_supported ... ok
+test terrain_footprint::tests::boundaries_remove_internal_edges_and_retain_holes_and_islands ... ok
+test terrain_footprint::union_tests::union_removes_overlaps_duplicate_caps_and_vertical_walls ... ok
+test terrain_footprint::union_tests::union_retains_courtyard_and_disjoint_regions ... ok
+test terrain_region::tests::extraction_keeps_ids_and_attributes_and_excludes_unrelated_geometry ... ok
+test terrain_region::tests::raw_stamp_uses_rotated_drawing_axes_and_preserves_other_islands ... ok
+test solids::tests::outer_shell_removes_enclosed_cavities_and_keeps_separate_exteriors ... ok
+test terrain_region::tests::raw_terrain_drape_adds_surface_edges_and_undoes_atomically ... ok
+test terrain_region::tests::replacement_rejects_moving_vertices_used_by_external_edges ... ok
+test terrain_region::tests::raw_stamp_preserves_sources_and_unrelated_geometry_and_history ... ok
+test terrain_surface::tests::closed_target_stamp_preserves_source_placement_and_history ... ok
+test terrain_surface::tests::closed_stamp_updates_parent_annotation_through_instance_path_and_correction ... ok
+test terrain_surface::tests::drape_command_creates_parent_edges_and_preserves_terrain_and_undo ... ok
+test terrain_surface::tests::downward_drape_clips_height_crossings_and_unions_overlapping_sources ... ok
+test terrain_surface::tests::drape_follows_triangle_heights_and_clips_boundary_and_hole ... ok
+test terrain_surface::tests::drape_group_source_creates_edges_outside_both_unchanged_groups ... ok
+test terrain_surface::tests::imprint_rejects_segments_collapsed_by_predicate_precision ... ok
+test terrain_surface::tests::imprint_retains_existing_vertex_face_and_edge_identity ... ok
+test terrain_surface::tests::imprint_retains_split_curve_membership_and_source_flags ... ok
+test terrain_surface::tests::imprint_splits_crossing_edges_preserves_heights_attributes_and_holes ... ok
+test terrain::tests::large_preselected_grid_moves_uniformly_without_changing_topology ... ok
+test terrain_surface::tests::small_triangle_samples_use_normalized_coordinates ... ok
+test terrain_surface::tests::indexed_samples_interpolate_height_and_preserve_domain_gaps ... ok
+test terrain_surface::tests::source_below_terrain_is_a_command_noop ... ok
+test terrain_surface::tests::stamp_command_uses_drawing_axes_and_atomic_history ... ok
+test terrain_surface::tests::stamp_clips_to_sloped_terrain_boundary_and_keeps_holes ... ok
+test terrain_surface::tests::stamp_flattens_outline_and_transitions_to_unchanged_terrain ... ok
+test terrain_surface::tests::stamp_transition_merges_neighbouring_footprints ... ok
+test terrain_surface::tests::stamp_transition_unites_a_closed_concave_notch ... ok
+test terrain_surface::tests::stamped_vertex_text_remains_associated_and_undo_restores_it ... ok
+test terrain_surface::tests::stamp_transition_can_close_a_small_hole ... ok
+test tests2::anisotropic_radial_scaling_matches_the_affine_curve_image_and_keeps_preview_exact ... ok
+test tests2::arc_command_closes_a_face_with_a_line ... ok
+test tests2::annotation_only_copy_preserves_anchors_and_rejects_out_of_plane_offset_atomically ... ok
+test tests2::arc_points_bulge_and_semicircle ... ok
+test solids::tests::cavities_and_nested_islands_can_be_used_in_followup_booleans_and_report_volume ... ok
+test tests2::arc_segment_edit_preserves_chord_and_face_winding ... ok
+test tests2::components_share_their_definition ... ok
+test tests2::arc_rotation_previews_match_clamped_arrow_geometry_and_preserve_editor_state ... ok
+test terrain_surface::tests::half_cell_transition_has_no_degenerate_triangles ... ok
+test tests2::curve_copy_group_and_nonuniform_deformation_preserve_entity_semantics ... ok
+test tests2::curve_radius_changes_geometry_and_undo_restores_parameters ... ok
+test tests2::dimension_defaults_update_selection_atomically_preserving_measurement_and_text ... ok
+test tests2::dimension_entities_use_common_selection_erase_and_undo ... ok
+test tests2::curve_segment_edit_keeps_faces_holes_identity_selection_and_undo ... ok
+test tests2::dimension_copy_array_follows_each_copied_edge_and_undo_restores_original ... ok
+test tests2::dimension_move_preview_uses_active_scaled_group_coordinates ... ok
+test tests2::dimension_links_survive_group_unique_scale_and_explode ... ok
+test tests2::dimensions_create_edit_erase_and_invalid_changes_are_atomic ... ok
+test tests2::dimension_move_previews_match_commit_without_changing_document_or_history ... ok
+test tests2::dimension_visibility_style_edits_are_undoable_and_invalid_values_are_atomic ... ok
+test tests2::excessive_copy_and_rotate_arrays_preserve_document_and_history ... ok
+test tests2::erased_geometry_keeps_latest_dimension_values_and_undo_restores_link ... ok
+test tests2::editing_a_copied_group_makes_it_unique ... ok
+test tests2::editing_an_extruded_circle_radius_updates_both_rims_and_undo ... ok
+test tests2::explode_puts_geometry_back_transformed_and_painted ... ok
+test tests2::exploding_mirrored_arc_dimension_preserves_label_and_arrow_positions ... ok
+test tests2::grouping_dimension_without_its_geometry_detaches_only_the_moved_annotation ... ok
+test tests2::grouping_duplicate_dimension_ids_is_one_atomic_operation ... ok
+test tests2::grouping_radial_and_nested_instance_dimensions_keeps_associations ... ok
+test tests2::guide_visibility_survives_copy_scene_and_undo ... ok
+test tests2::grouping_selected_dimensions_preserves_moved_geometry_links_and_external_dimensions ... ok
+test tests2::guides_and_edge_styles ... ok
+test tests2::instance_preview_uses_active_context_coordinates_and_preserves_affine_radial_layout ... ok
+test tests2::invalid_rotation_arguments_and_array_overflow_are_atomic ... ok
+test tests2::material_edit ... ok
+test tests2::make_group_moves_geometry_out_of_the_model ... ok
+test tests2::material_glow ... ok
+test tests2::model_resize_scales_the_camera_eye_height_reference ... ok
+test tests2::moving_a_face_carries_its_texture ... ok
+test tests2::moving_linked_dimension_repositions_string_without_moving_anchors ... ok
+test tests2::moved_face_splits_keep_the_moved_texture_on_every_region ... ok
+test tests2::moving_radial_dimension_keeps_radius_and_circle_geometry ... ok
+test tests2::nested_group_annotation_previews_match_move_rotate_scale_and_copy ... ok
+test tests2::offset_and_follow_me_commands ... ok
+test tests2::place_another_instance ... ok
+test tests2::radial_dimension_type_and_custom_text_follow_geometry_updates ... ok
+test tests2::radial_dimension_copies_retarget_curves_and_copied_instance_paths ... ok
+test tests2::resampling_keeps_edge_settings_in_their_curve_regions ... ok
+test tests2::resampled_polygon_keeps_faceted_extrusion ... ok
+test tests2::polygon_extrusion_is_faceted_even_with_many_sides ... ok
+test terrain_surface::tests::compound_stamp_retains_hole_and_disjoint_plateaus ... ok
+test tests2::rotated_dimension_arrays_retarget_selected_edges_and_detach_uncopied_links ... ok
+test tests2::resizing_a_group_does_not_resize_the_surrounding_model ... ok
+test tests2::rotate_and_radial_copies ... ok
+test tests2::rotating_dimensions_preserves_moved_links_and_detaches_stationary_geometry ... ok
+test tests2::scale_and_mirror ... ok
+test tests2::scaled_arc_fallback_preserves_affine_sector_and_mirrored_tip ... ok
+test tests2::selecting_changes_no_content_revision ... ok
+test tests2::segments_on_an_extruded_curve_fail_without_modifying_the_document ... ok
+test tests2::rotating_radial_dimension_with_circle_changes_plane_and_keeps_radius ... ok
+test tests2::scaling_linear_dimensions_preserves_moved_links_and_screen_font_size ... ok
+test tests2::textured_material_import_is_atomic_and_reuses_images ... ok
+test tests2::tags_hide_and_delete ... ok
+test tests2::textured_material_placement_and_style ... ok
+test tests::circle_command_makes_a_face_with_the_asked_segments ... ok
+test tests2::undoing_the_group_closes_its_context ... ok
+test tests2::follow_me_preserves_polygon_facets ... ok
+test tests::commands_are_json ... ok
+test tests::failed_command_changes_nothing ... ok
+test tests::erased_elements_leave_the_selection ... ok
+test tests::materials_and_paint ... ok
+test tests::new_command_clears_redo ... ok
+test tests::copy_array_and_units ... ok
+test tests::undo_and_redo_round_trip ... ok
+test tests::select_all_respects_hidden_geometry_and_context_without_editing_history ... ok
+test tests::undo_keeps_the_current_view_unless_the_command_moved_the_camera ... ok
+test text3d::tests::kerning_changes_letter_positions_and_alignment_width ... ok
+test text3d::tests::capital_height_multiline_alignment_and_invalid_input ... ok
+test text::tests::attached_text_behind_the_eye_is_hidden_in_both_projections ... ok
+test text::tests::appearance_defaults_update_selected_types_atomically_and_undo ... ok
+test text::tests::bulk_defaults_convert_leaders_atomically ... ok
+test text::tests::creation_drafts_snapshot_defaults_and_preserve_clicked_positions ... ok
+test text::tests::copied_face_and_instance_text_follow_only_their_copied_geometry ... ok
+test text::tests::external_face_label_follows_new_group_and_nested_regrouping ... ok
+test text::tests::face_attachment_follows_deformation_and_rejects_invalid_weights ... ok
+test text::tests::external_face_and_edge_links_survive_unique_and_explode ... ok
+test text::tests::group_owned_text_previews_match_committed_instance_transforms ... ok
+test text::tests::face_hit_constructs_an_anchor_that_follows_motion ... ok
+test text::tests::group_unique_and_explode_preserve_text_with_fresh_references ... ok
+test text::tests::label_position_in_local_affine_view_preserves_camera_depth ... ok
+test text::tests::leader_conversion_preserves_projection_in_scaled_context_and_undo ... ok
+test text::tests::grouped_text_and_external_labels_keep_geometry_links_and_undo ... ok
+test text::tests::live_attachment_retains_last_position_after_erasure_and_undo ... ok
+test text::tests::nested_external_attachment_retargets_child_paths ... ok
+test text::tests::move_with_text_preserves_attachments_and_moves_geometry_only_once ... ok
+test text::tests::repositioning_labels_keeps_geometry_anchors_for_every_leader_kind ... ok
+test text::tests::rotate_text_alone_detaches_anchor_and_together_preserves_geometry_links ... ok
+test text::tests::rotated_text_arrays_retarget_copied_edges_and_detach_uncopied_ones ... ok
+test text::tests::screen_and_leader_types_follow_their_camera_contracts ... ok
+test text::tests::screen_and_no_leader_copy_preserve_originals_and_reject_bad_selections ... ok
+test text::tests::screen_scale_is_noop_and_view_based_scale_keeps_pixel_offset ... ok
+test text::tests::screen_text_move_is_serializable_atomic_and_zero_move_is_not_history ... ok
+test text::tests::screen_text_placement_respects_docked_canvas_origin ... ok
+test text::tests::text_copy_arrays_keep_or_retarget_links_and_undo_atomically ... ok
+test text::tests::text_geometry_shares_visible_labels_leaders_and_endpoints_with_selection ... ok
+test text::tests::text_only_group_keeps_fallback_and_screen_position ... ok
+test text::tests::viewless_move_and_copy_reject_text_with_an_actionable_error ... ok
+test texture::command_pin_tests::pin_edits_amend_atomically_and_undo_to_original ... ok
+test texture::pin_tests::collapsed_crossed_and_nonfinite_pins_are_invalid ... ok
+test texture::pin_tests::perspective_maps_all_four_corners_and_interior ... ok
+test texture::projection_tests::projected_coordinates_are_shared_across_different_face_normals ... ok
+test texture::tests::a_moved_face_keeps_its_texture ... ok
+test texture::tests::ground_texture_reads_from_above_whichever_way_the_face_points ... ok
+test texture::tests::placement_offsets_rotates_and_scales ... ok
+test texture::wrapping_tests::context_transform_preserves_projected_texture_coordinates ... ok
+test texture::wrapping_tests::cylindrical_wrap_has_one_seam_and_preserves_other_shared_edges ... ok
+test text::tests::scaling_text_preserves_fonts_and_only_keeps_participating_links ... ok
+test texture::wrapping_tests::perpendicular_faces_wrap_continuously_regardless_of_face_winding ... ok
+test texture::wrapping_tests::wrapped_material_and_placement_are_one_atomic_history_step ... ok
+test topology_tools_tests::exploding_an_analytic_circle_is_undone_with_its_original_parameters ... ok
+test text3d::tests::outlines_flat_faces_fonts_and_czech_text ... ok
+test topology_tools_tests::invalid_weld_and_explosion_leave_revision_and_history_unchanged ... ok
+test units::area_settings_tests::independent_area_units_and_precision_do_not_change_geometry_and_undo ... ok
+test topology_tools_tests::weld_explode_and_copied_curve_have_independent_undo_in_nested_contexts ... ok
+test units::fractional_tests::architectural_zero_inches_and_undo ... ok
+test topology_tools_tests::orient_repairs_a_closed_solid_preserves_reference_and_has_one_undo ... ok
+test units::fractional_tests::fractional_carry_sign_precision_and_exact_input ... ok
+test units::measurement_settings_tests::settings_validate_preserve_exact_lengths_and_undo ... ok
+test units::precision_tests::imperial_and_fractional_input_in_metric_projects ... ok
+test units::tests::formats_in_the_chosen_unit ... ok
+test units::tests::parses_with_and_without_suffix ... ok
+test units::precision_tests::precision_is_transactional_and_never_rounds_geometry ... ok
+test volume::tests::box_volume_is_stable_far_from_origin_and_after_reversing_every_face ... ok
+test volume::tests::disconnected_shells_are_not_incorrectly_summed ... ok
+test volume::tests::independent_volume_units_precision_validation_and_undo ... ok
+test volume::tests::instance_volume_includes_mirrors_nonuniform_scale_and_parent_context ... ok
+test volume::tests::open_faces_loose_edges_and_inconsistent_facing_have_no_volume ... ok
+test volume::tests::through_hole_is_subtracted_from_the_enclosed_volume ... ok
+test limits::tests::cached_validation_rechecks_mesh_counts_and_rolls_back_excessive_edits ... ok
+test text3d::tests::letter_holes_and_extrusion_form_closed_editable_solids ... ok
+test text3d::tests::creation_places_a_group_with_fresh_ids_and_one_undo ... ok
+test terrain::tests::partial_selection_tree_matches_exhaustive_falloff ... ok
+test solids::tests::subdivided_closed_operand_above_the_previous_triangle_limit_is_accepted ... ok
+
+test result: ok. 373 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_renderer/e39b0e3e0076d301/out/rysmo_renderer-e39b0e3e0076d301)
+
+running 60 tests
+test atmosphere::tests::earth_density_profiles_match_bevy_default_medium ... ok
+test backend_support_tests::gl_backend_uses_the_storage_free_shader_path ... ok
+test backend_support_tests::msaa_falls_back_when_post_effects_or_backend_cannot_use_it ... ok
+test backend_support_tests::supported_backends_require_vertex_storage_and_four_buffers ... ok
+test culling_tests::scene_mesh_passes_cull_the_opposite_side_copy_but_fullscreen_passes_do_not ... ok
+test data_texture::tests::empty_tables_and_texture_addresses_are_valid ... ok
+test data_texture::tests::refresh_reuses_packed_capacity_and_records_generation ... ok
+test data_texture::tests::renderer_object_material_and_light_records_have_shader_word_strides ... ok
+test atmosphere::tests::lookup_is_finite_nonnegative_and_changes_with_sun_angle_and_height ... ok
+test data_texture::tests::renderer_table_generation_changes_only_when_any_table_changes ... ok
+test data_texture::tests::renderer_snapshot_contains_six_aligned_tables_in_shader_order ... ok
+test data_texture::tests::table_ranges_cannot_exceed_the_wgsl_u32_address_space ... ok
+test data_texture::tests::tables_start_on_texel_boundaries_and_keep_record_strides ... ok
+test data_texture::tests::texture_extent_rejects_tables_larger_than_the_adapter_limit ... ok
+test ibl::tests::changing_atmosphere_invalidates_the_captured_sky ... ok
+test lights::tests::attenuation_ends_at_the_reach ... ok
+test lights::tests::a_downward_spot_reaches_only_the_faces_round_its_cone ... ok
+test lights::tests::face_matrices_put_points_where_the_cube_samples_them ... ok
+test lights::tests::packed_light_tables_change_only_when_their_contents_change ... ok
+test material::contract_tests::deferred_image_metadata_does_not_decode_until_requested_and_is_shared_between_clones ... ok
+test material::contract_tests::invalid_provider_payload_is_rejected_before_texture_slicing ... ok
+test probes::tests::probe_records_match_the_packed_shader_stride ... ok
+test scene::tests::a_shadowless_object_gets_the_bit_the_shadow_pass_skips ... ok
+test shadows::tests::an_object_moving_the_scene_bounds_a_little_keeps_the_cascades ... ok
+test shader_modules::tests::gl_variant_avoids_raw_depth_loads_but_default_keeps_pcss_blocker_search ... ok
+test shadows::tests::points_in_a_slice_land_inside_its_map ... ok
+test scene::tests::an_image_wider_than_the_gpu_limit_is_handled_without_validation_failure ... ok
+test taa::tests::a_still_view_averages_until_it_converges ... ok
+test shadows::tests::splits_grow_and_cover_the_scene ... ok
+test shadows::tests::turning_the_camera_keeps_the_cascade_size_and_a_small_move_keeps_the_matrix ... ok
+test taa::tests::moving_keeps_a_tenth_and_a_change_keeps_a_little_history ... ok
+test taa::tests::moving_objects_keep_sixteen_samples_and_turn_the_jitter ... ok
+test types::camera3d::tests::a_click_in_the_middle_looks_straight_ahead ... ok
+test types::camera3d::tests::a_click_off_centre_aims_off_centre_the_same_way ... ok
+test types::camera3d::tests::a_point_ahead_of_the_camera_projects_into_the_viewport ... ok
+test types::camera3d::tests::a_point_behind_the_camera_projects_outside_the_near_plane ... ok
+test textures::tests::mips_average_in_linear_light ... ok
+test types::camera3d::tests::a_point_behind_the_camera_lands_nowhere ... ok
+test types::camera3d::tests::a_point_projects_back_to_the_place_a_ray_through_it_came_from ... ok
+test textures::tests::a_worker_decodes_what_it_is_asked ... ok
+test types::camera3d::tests::flying_forward_follows_the_view_direction ... ok
+test types::camera3d::tests::framing_a_box_puts_it_in_front_of_the_camera ... ok
+test types::camera3d::tests::every_pick_ray_is_normalized_and_points_forwards ... ok
+test types::camera3d::tests::framing_keeps_all_corners_inside_the_viewport_border ... ok
+test types::camera3d::tests::looking_along_a_direction_and_reading_it_back_gives_the_same_one ... ok
+test types::camera3d::tests::orbiting_keeps_the_centre_in_view_at_the_same_distance ... ok
+test types::camera3d::tests::pitch_is_clamped_short_of_straight_up ... ok
+test types::camera3d::tests::the_camera_axes_are_perpendicular_and_normalized ... ok
+test types::camera3d::tests::yaw_zero_looks_down_the_positive_x_axis ... ok
+test types::color::tests::neutral_and_temperature_balance_are_finite ... ok
+test types::environment::tests::sampling_wraps_the_seam_and_rotation_and_clamps_poles ... ok
+test types::environment::tests::validates_and_sanitizes_hdr_pixels ... ok
+test types::section::tests::pick_interval_handles_both_directions_and_parallel_rays ... ok
+test types::surface_grid::tests::invalid_grid_settings_cannot_reach_shader_arithmetic ... ok
+test types::matcap::tests::builtins_are_opaque_distinct_and_have_directional_detail ... ok
+test types::matcap::tests::cached_atlas_preserves_pixels_and_independent_ownership ... ok
+test backend_support_tests::actual_gl_adapter_uses_its_real_capabilities_and_shader_variant ... ok
+test data_texture::tests::gpu_texture_uploads_snapshots_and_reallocates_on_extent_change ... ok
+test shader_modules::tests::modules_are_device_scoped_and_released_with_the_last_owner ... ok
+test atmosphere::tests::precompute_returns_the_expected_texture_extent ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/headless.rs (target/debug/build/rysmo_renderer/eb6a545f285bb145/out/headless-eb6a545f285bb145)
+
+running 8 tests
+test gpu_bloom_spreads_emission_outside_the_surface ... ignored, Manual GPU image check; verifies bloom spreads light beyond an emissive surface
+test gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload ... ignored, Manual GPU check; run with --ignored and an available hardware or software adapter
+test gpu_frame_benchmark_large_flat_scene ... ignored, Manual renderer timing baseline; requires a native GPU or software adapter
+test gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host ... ignored, Manual native GPU check; verifies the Bevy-painted sky gradient colour contract
+test gpu_screen_space_reflections_replace_environment_on_a_glossy_surface ... ignored, Manual GPU image check; verifies screen-space reflections change a reflective surface
+test gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_modes ... ignored, Manual GPU check; run with --ignored and an available hardware or software adapter
+test gpu_unpainted_front_face_is_not_overdrawn_by_its_reverse ... ignored, Manual GPU check; verifies renderer default single-sided face behavior
+test msaa_fxaa_and_taa_change_edge_coverage ... ignored, Manual GPU image check; run with --ignored and an available hardware or software adapter
+
+test result: ok. 0 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_tools/9b981ecf314d4bca/out/rysmo_tools-9b981ecf314d4bca)
+
+running 153 tests
+test gesture::tests::a_pinch_or_a_slow_touch_is_not_a_multi_finger_tap ... ok
+test gesture::tests::long_press ... ok
+test gesture::tests::pinch_and_pan ... ok
+test gesture::tests::one_finger_drag ... ok
+test gesture::tests::second_finger_cancels_a_drag ... ok
+test gesture::tests::tap_and_double_tap ... ok
+test gesture::tests::two_and_three_finger_taps ... ok
+test tests2::axes_tool_repositions_frame_and_undo_restores_it ... ok
+test tests2::arc_with_typed_segments_and_half_circle ... ok
+test tests2::angle_settings_apply_to_rotate_preview_but_exact_angles_bypass_snapping ... ok
+test tests2::display_precision_and_imperial_input_do_not_round_a_drawn_line ... ok
+test tests2::arc_tangent_to_a_straight_edge_can_be_held_with_shift_at_either_end ... ok
+test tests2::entering_a_group_ends_its_parent_move_correction ... ok
+test tests2::eraser_with_ctrl_softens ... ok
+test tests2::double_click_opens_a_group_and_escape_closes_it ... ok
+test tests2::escape_cancels_drawing_and_construction_drafts_without_history ... ok
+test tests2::arc_continues_an_unconnected_arc_with_a_cyan_tangent_preview ... ok
+test tests2::connected_material_replacement_includes_faces_joined_by_wire_edges ... ok
+test tests2::exact_corrections_refuse_intervening_edits_and_undo_redo ... ok
+test tests2::follow_me_tool_sweeps_along_the_selection ... ok
+test tests2::guide_window_selection_hide_unhide_and_global_display_agree ... ok
+test tests2::front_selection_paints_edges_but_back_selection_preserves_them ... ok
+test tests2::group_rotation_handle_fixes_centre_and_plane_and_undoes ... ok
+test tests2::follow_me_drag_release_escape_and_stale_draft_are_safe ... ok
+test tests2::follow_me_can_preselect_a_path_face ... ok
+test tests2::follow_me_traces_connected_edges_preview_commit_and_one_undo ... ok
+test tests2::length_snapping_never_overrides_exact_input_or_endpoint_inference ... ok
+test tests2::invalid_array_correction_preserves_result_and_allows_valid_correction ... ok
+test tests2::move_hovered_group ... ok
+test tests2::moved_crossing_edges_remain_selected_and_exact_correction_and_undo_work ... ok
+test tests2::hidden_group_rotation_handle_respects_explicit_plane_lock ... ok
+test tests2::paint_and_sample ... ok
+test tests2::mixed_face_and_group_painting_is_one_atomic_history_step ... ok
+test tests2::offset_hole_preview_correction_undo_and_invalid_input ... ok
+test tests2::offset_a_face_and_repeat_with_double_click ... ok
+test tests2::moving_a_glued_component_stays_in_the_host_plane ... ok
+test tests2::paint_and_sample_an_independent_edge_then_preserve_it_through_copy_group_and_split ... ok
+test tests2::parallel_inference_stays_magenta_when_shift_locked_and_accepts_exact_input ... ok
+test tests2::protractor_measures_without_changing_the_model ... ok
+test tests2::ordinary_textured_paint_wraps_a_soft_cylinder_and_surface_setting_allows_one_face ... ok
+test tests2::protractor_typed_guide_and_plane_lock ... ok
+test tests2::rotate_by_clicks_snaps_to_ninety ... ok
+test tests2::rotate_correction_is_atomic_and_rejects_later_edits ... ok
+test tests2::rotated_axes_drive_arrow_lock_and_precise_rectangle ... ok
+test tests2::projected_paint_sample_transfers_across_rotated_scaled_editing_contexts ... ok
+test tests2::paint_modifiers_distinguish_adjacent_fill_connected_replace_and_global_replace ... ok
+test tests2::follow_me_alt_traces_the_surface_boundary_without_preselection ... ok
+test tests2::painting_a_selected_face_uses_only_selected_entities_for_every_modifier ... ok
+test tests2::rotate_typed_angle_then_radial_array ... ok
+test tests2::scale_about_centre_length_uses_full_extent_and_rejects_stale_correction ... ok
+test tests2::scale_by_corner_grip_and_typed_factor ... ok
+test tests2::scale_face_grip_about_the_centre_with_ctrl ... ok
+test tests2::scale_grips_and_typed_length_follow_rotated_drawing_axes ... ok
+test tests2::scale_picks_exact_grip_in_a_crowded_projection ... ok
+test tests2::sampled_positioned_texture_transfers_in_one_undo_and_library_choice_clears_it ... ok
+test tests2::scale_shift_corner_drag_allows_independent_planar_factors ... ok
+test tests2::scale_shift_toggles_uniform_mode_and_ctrl_can_change_mid_operation ... ok
+test tests2::tape_corrects_parallel_guide_without_resizing_geometry_and_single_undo ... ok
+test tests2::selected_face_painting_uses_the_clicked_side_for_the_entire_selection ... ok
+test tests2::tape_makes_parallel_guides_and_points ... ok
+test tests2::tape_measure_only_reports_full_distance_from_an_edge_including_mid_operation_toggle ... ok
+test tests2::tape_measure_only_typed_value_does_not_create_a_guide ... ok
+test tests2::tape_point_retains_measured_origin_and_rejects_stale_correction ... ok
+test tests2::tape_resize_requires_confirmation_and_undo_restores_model ... ok
+test tests::annotation_pointer_pick_uses_select_modifiers_and_is_one_event_only ... ok
+test tests2::zero_move_correction_cannot_replace_an_earlier_history_step ... ok
+test tests::arc_dimension_creation_defaults_to_radius_and_keeps_association ... ok
+test tests2::select_joins_soft_facets_until_hidden_geometry_is_enabled ... ok
+test tests2::tape_resize_cancel_and_intervening_edits_are_safe ... ok
+test tests::arc_segments_and_bulge_typed_right_after_drawing_correct_it ... ok
+test tests::arrow_key_locks_an_axis ... ok
+test tests::circle_with_typed_sides_and_radius ... ok
+test tests::crossing_box_inside_a_face_selects_it_but_window_does_not ... ok
+test tests::arrow_keys_lock_the_plane_of_rectangles_circles_and_arcs ... ok
+test tests::clicking_one_curve_segment_selects_the_curve ... ok
+test tests::crossing_box_inside_a_group_selects_it_and_respects_hidden_tags ... ok
+test tests::crossing_box_inside_a_hole_does_not_select_the_surrounding_face ... ok
+test tests::dimension_exact_offset_rejects_invalid_draft_without_committing ... ok
+test tests::dimension_arc_centre_anchor_follows_arc_translation ... ok
+test tests::dimension_creation_in_scaled_group_uses_physical_offset ... ok
+test tests::dimension_circle_centre_anchor_follows_the_curve_without_becoming_an_edge_point ... ok
+test tests::drawing_facing_uses_the_offset_canvas_centre ... ok
+test tests::dimension_tool_two_endpoints_exact_offset_preview_commit_and_escape ... ok
+test tests::dimension_nested_circle_centre_keeps_instance_path_and_follows_group_move ... ok
+test tests::errors_go_to_the_status_bar ... ok
+test tests::eraser_erases_the_clicked_edge ... ok
+test tests::dimension_tool_edge_and_circle_shortcuts ... ok
+test tests::every_tool_has_a_default_shortcut ... ok
+test tests::escape_discards_dimension_move_preview_without_creating_an_undo_step ... ok
+test tests::freehand_tap_creates_nothing_and_escape_discards_the_preview ... ok
+test tests::dimension_creation_preview_and_commit_use_model_defaults ... ok
+test tests::freehand_drag_closes_a_face_and_undoes_as_one_operation ... ok
+test tests::line_tool_chains_until_a_face_closes ... ok
+test tests::move_ctrl_copies_selected_dimension_with_precise_offset_and_array_correction ... ok
+test tests::moving_group_preview_contains_its_actual_visible_edge_not_only_the_box ... ok
+test tests::group_owned_dimension_previews_are_emitted_for_move_rotate_and_scale_and_cancel_cleanly ... ok
+test tests::polygon_sides_do_not_change_circle_settings_and_escape_cancels ... ok
+test tests::move_picks_the_hovered_face_when_nothing_is_selected ... ok
+test tests::press_drag_release_draws_a_line ... ok
+test tests::polygon_exact_radius_and_immediate_side_correction ... ok
+test tests::move_copies_with_ctrl_and_makes_an_array ... ok
+test tests::rectangle_by_clicks_and_by_typed_dimensions ... ok
+test tests::rectangle_dimensions_typed_right_after_drawing_correct_it_in_one_undo_step ... ok
+test tests::radial_correction_refuses_an_intervening_model_change ... ok
+test tests::rectangle_shape_snapping_does_not_override_an_endpoint_or_typed_dimensions ... ok
+test tests::push_pull_by_value_double_click_and_correction ... ok
+test tests::rectangle_square_snap_follows_rotated_drawing_axes ... ok
+test tests::rectangle_square_and_golden_section_snaps_and_commits ... ok
+test tests::rotate_ctrl_copies_dimensions_with_precise_angle_and_radial_array ... ok
+test tests::rotate_dimension_by_precise_angle_and_correct_the_same_undo_step ... ok
+test tests::scale_selected_dimension_by_grip_precise_factor_and_immediate_correction ... ok
+test tests::select_click_double_click_and_box ... ok
+test tests::shift_toggles_selection ... ok
+test tests::welded_curve_selects_together_and_exploded_edges_select_independently ... ok
+test tests::typed_length_sets_the_line ... ok
+test tools::centre_arc::tests::exact_radius_endpoints_override_optional_length_snapping ... ok
+test tools::centre_arc::tests::circle_based_segments_and_later_edits_keep_corrections_guarded ... ok
+test tests_audit::tools_without_a_value_refuse_typing_and_keep_the_operation ... ok
+test tests_audit::escape_after_selecting_keeps_the_selection_for_modifying_tools ... ok
+test tools::centre_arc::tests::invalid_values_escape_and_external_edits_preserve_geometry ... ok
+test tools::centre_arc::tests::plane_lock_radius_changes_and_segments_do_not_commit_until_the_angle ... ok
+test tools::rotated_rectangle::tests::alt_click_can_lock_the_first_edge_plane_without_advancing_the_draft ... ok
+test tools::centre_arc::tests::pointer_sweep_can_cross_180_and_pie_closes_a_face ... ok
+test tests_audit::shift_holds_an_axis_inference_until_released ... ok
+test tools::centre_arc::tests::numeric_radius_signed_sweep_and_corrections_share_one_undo ... ok
+test tests_audit::arrow_keys_lock_toggle_and_release_the_axis_from_the_start_point ... ok
+test tools::rotated_rectangle::tests::alt_click_sets_baseline_without_committing_and_shift_holds_width_angle ... ok
+test tools::rotated_rectangle::tests::escape_tool_change_and_stale_model_leave_no_rectangle ... ok
+test tools::rotated_rectangle::tests::changed_context_cancels_the_draft_and_later_edits_block_corrections ... ok
+test tools::rotated_rectangle::tests::looking_edge_on_at_the_width_plane_does_not_use_the_camera_position ... ok
+test tools::rotated_rectangle::tests::exact_endpoint_projection_takes_priority_over_length_and_angle_snapping ... ok
+test tools::rotated_rectangle::tests::exact_first_edge_tilt_and_decimal_comma_dimensions ... ok
+test tools::rotated_rectangle::tests::invalid_numeric_values_keep_the_draft_and_model_unchanged ... ok
+test tools::rotated_rectangle::tests::preselected_plane_is_respected_and_down_releases_it_for_tilt ... ok
+test tools::scene_index_tests::indices_follow_evaluated_geometry_and_reuse_unchanged_meshes ... ok
+test tools::scene_index_tests::instance_preview_keeps_nested_transforms_and_excludes_unselected_siblings ... ok
+test tools::select::tests::crossing_rectangle_includes_collinear_boundary_contact ... ok
+test tools::rotated_rectangle::tests::three_points_create_a_tilted_rectangle_and_corrections_share_one_undo ... ok
+test tools::three_point_arc::tests::model_changes_and_tool_changes_cancel_uncommitted_geometry ... ok
+test tools::three_point_arc::tests::repeated_collinear_and_invalid_values_preserve_the_draft ... ok
+test tools::three_point_arc::tests::changing_context_or_editing_after_creation_blocks_stale_operations ... ok
+test tools::three_point_arc::tests::pointer_creation_passes_through_all_three_points_and_commits_only_once ... ok
+test tools::three_point_arc::tests::endpoint_inferences_and_correction_segmentation_preserve_attached_pivot ... ok
+test vcb::array_limit_tests::excessive_array_counts_are_rejected_before_tool_execution ... ok
+test vcb::imperial_tests::mixed_units_and_fractions_preserve_vcb_delimiters ... ok
+test tools::three_point_arc::tests::exact_pivot_distance_and_signed_sweep_then_immediate_corrections ... ok
+test vcb::tests::copies_and_sides ... ok
+test tools::three_point_arc::tests::vertical_plane_and_shift_direction_locks ... ok
+test vcb::tests::errors ... ok
+test vcb::tests::single_lengths ... ok
+test vcb::tests::two_lengths ... ok
+test tests_audit::typing_a_value_with_nothing_under_way_leaves_the_model_alone ... ok
+test tests_audit::escape_cancels_every_operation_without_changing_the_model ... ok
+
+test result: ok. 153 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_ui/1730ad737454c707/out/rysmo_ui-1730ad737454c707)
+
+running 2 tests
+test icons::tests::selection_and_hover_preserve_toolbar_and_tab_positions ... ok
+test widgets::tests::check_box_and_radio_change_their_values_when_clicked ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/rysmo_worker/9578dc85a808c6d1/out/rysmo_worker-9578dc85a808c6d1)
+
+running 3 tests
+test tests::invalid_jobs_return_errors ... ok
+test tests::native_open_preserves_document_and_rejects_invalid_files ... ok
+test tests::worker_transfer_retains_shared_components_and_exports_both_versions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests rysmo_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_eframe
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_infer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_io
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_library
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_math
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_mesh
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_renderer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_tools
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rysmo_worker
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

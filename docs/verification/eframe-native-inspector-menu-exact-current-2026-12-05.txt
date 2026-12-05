@@ -1,0 +1,6 @@
+# Native eframe Window menu inspection, 1280x800.
+wait 120
+click 277 22       # Window menu
+wait 20
+shot docs/verification/eframe-native-inspector-menu-exact-current-2026-12-05.png
+exit

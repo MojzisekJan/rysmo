@@ -5,7 +5,6 @@
 //!
 //! Fingers and a pencil work alike; modifier keys become named modes, so nothing
 //! has to be held.
-use bevy_egui::egui;
 use rysmo_tools::{Key, ToolKind as T};
 
 use crate::actions::{self, Action};

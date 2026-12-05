@@ -1,6 +1,5 @@
 //! 3D Text settings and placement; drafts stay outside document history.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DMat4, DVec2, DVec3};
 use rysmo_mesh::Mesh;
 use rysmo_model::{

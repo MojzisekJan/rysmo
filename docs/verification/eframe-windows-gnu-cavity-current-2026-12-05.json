@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+  "host": "Linux x86_64",
+  "target": "x86_64-pc-windows-gnu",
+  "profile": "portable",
+  "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=4 cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo",
+  "result": "passed",
+  "elapsed_seconds": 60.73,
+  "max_rss_kib": 792816,
+  "artifact": {
+    "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+    "format": "PE32+ x86-64 Windows GUI executable",
+    "bytes": 73380947,
+    "sha256": "e0c7d23fbdb2fc123707bcb0d1d92180c8b8944e5b837b642e9e66899d5708b2",
+    "subsystem": "Windows GUI",
+    "resource_section_bytes": 33792
+  },
+  "icon": {
+    "source": "crates/rysmo_app/brand/favicon.ico",
+    "source_sha256": "fb4f280743220ed8a14d91cb220fb54b9443fcd0220a042573288a8065ffcab7",
+    "resource_types": [
+      3,
+      14
+    ],
+    "icon_image_resources": 5,
+    "group_icon_entries": 5,
+    "verification": "PE resource directory parsed from the executable; contains five RT_ICON resources and one RT_GROUP_ICON referencing icon IDs 1\u20135."
+  },
+  "imports": {
+    "dlls": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "dwmapi.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "shell32.dll",
+      "user32.dll",
+      "userenv.dll",
+      "uxtheme.dll",
+      "ws2_32.dll",
+      "bcryptprimitives.dll",
+      "combase.dll",
+      "rpcrt4.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "oleaut32.dll",
+      "dxgi.dll",
+      "gdi32.dll",
+      "opengl32.dll",
+      "setupapi.dll",
+      "msvcrt.dll"
+    ],
+    "interpretation": "All listed imports are Windows system DLLs; this is static PE inspection, not runtime proof."
+  },
+  "limitations": [
+    "The executable has not been run on Windows. Windows UI, file dialogs, graphics drivers, DPI behavior and installer remain unverified.",
+    "This is a GNU-target executable. Native MSVC linking and package signing remain open."
+  ]
+}

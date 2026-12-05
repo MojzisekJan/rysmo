@@ -1,5 +1,4 @@
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{
     Command,
     scenes::{Scene, SceneProperties},
@@ -192,11 +191,14 @@ mod tests {
     use rysmo_math::{DVec2, DVec3, OrbitCamera};
     use rysmo_model::Editor;
     #[test]
-    fn scene_recall_cancels_drafts_and_undo_redo_restore_camera() {
+    fn scene_recall_restores_camera_and_style_through_undo_redo() {
         let mut app = App3d::new(Editor::new());
         let original = app.camera;
+        let original_style = app.editor.doc().style;
         let saved = OrbitCamera { target: DVec3::new(12., 4., 2.), parallel: true, ..original };
-        let scene = Scene::capture(app.editor.doc(), saved, "Saved".into());
+        let mut scene = Scene::capture(app.editor.doc(), saved, "Saved".into());
+        scene.style.faces = rysmo_model::FaceStyle::Wireframe;
+        scene.style.edges = false;
         app.editor.apply(Command::AddScene { scene }).unwrap();
         let id = app.editor.doc().scenes[0].id;
         app.zoom_window = Some((DVec2::ZERO, DVec2::ONE));
@@ -204,12 +206,16 @@ mod tests {
         app.vcb = "400mm".into();
         restore(&mut app, id);
         assert_eq!(app.camera, saved);
+        assert_eq!(app.editor.doc().style.faces, rysmo_model::FaceStyle::Wireframe);
+        assert!(!app.editor.doc().style.edges);
         assert!(app.zoom_window.is_none() && app.section_placing.is_none());
         assert!(app.vcb.is_empty());
         crate::input::undo(&mut app);
         assert_eq!(app.camera, original);
+        assert_eq!(app.editor.doc().style, original_style);
         crate::input::redo(&mut app);
         assert_eq!(app.camera, saved);
+        assert_eq!(app.editor.doc().style.faces, rysmo_model::FaceStyle::Wireframe);
         app.previous_view();
         assert_eq!(app.camera, original);
     }

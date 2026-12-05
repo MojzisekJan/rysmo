@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "scenario": "Compare optimized WebGL2 atmospheric scattering with the regular sky fallback.",
+  "browser": "Chromium 157 / SwiftShader WebGL2",
+  "viewport": [
+    1280,
+    800
+  ],
+  "experiment": {
+    "change": "Temporarily enabled the atmosphere capability and removed the renderer web guard; source was restored to the fallback after visual review.",
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "build_elapsed_seconds": 193,
+    "wasm_bytes": 15218718,
+    "zip_bytes": 7968798,
+    "wasm_sha256": "5e2c77c5fd50ee7b65581e87c3d58f8e0488fbcc0c2b9cce71b5e44c89d51f11",
+    "browser_command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Atmosphere renders in the eframe WebGL renderer' tests/web/editor.test.mjs",
+    "browser_result": "passed; Atmosphere toggled on, project reopened with Atmosphere saved, no page or console errors",
+    "visual_result": "failed quality review: severe dotted curved bands cover the atmospheric sky",
+    "measurement": {
+      "crop_xyxy": [
+        120,
+        140,
+        480,
+        280
+      ],
+      "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+      "high_frequency_mae": 2.5483,
+      "pixels_over_4": 6699,
+      "pixels_sampled": 50400,
+      "diagnostic_fps": 60.0,
+      "diagnostic_frame_p95_ms": 16.8
+    },
+    "image": {
+      "path": "eframe-web-atmosphere-on-artifact-2026-12-04.png",
+      "sha256": "e095b8edf72f19949b9d953c9548bbb2df3e806ba2e6cf13f1d5f84b231faa8c"
+    }
+  },
+  "fallback": {
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "build_elapsed_seconds": 167,
+    "wasm_bytes": 15218825,
+    "wasm_sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6",
+    "zip_bytes": 7968750,
+    "browser_command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Atmosphere is unavailable in the eframe WebGL renderer' tests/web/editor.test.mjs",
+    "browser_result": "passed; setting stays disabled, saved native Atmosphere survives import, regular sky fallback renders, no page or console errors",
+    "measurement": {
+      "crop_xyxy": [
+        120,
+        140,
+        480,
+        280
+      ],
+      "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+      "high_frequency_mae": 0.1942,
+      "pixels_over_4": 0,
+      "pixels_sampled": 50400
+    },
+    "images": [
+      {
+        "path": "eframe-web-atmosphere-off-2026-12-04.png",
+        "sha256": "250eb9f9c97f09d30aafee60ec7b4347081a28614d78a959ba1227dff15000f7"
+      },
+      {
+        "path": "eframe-web-atmosphere-fallback-2026-12-04.png",
+        "sha256": "9c875dbf18edb2fc04893287c199335b505a84e82fe52947a9f47423a4ca66cc"
+      }
+    ]
+  },
+  "decision": "Keep the browser atmosphere fallback until the GL sampling artifact is fixed and visually revalidated.",
+  "sampling_experiments": [
+    {
+      "view_steps": 32,
+      "build_elapsed_seconds": 216,
+      "wasm_bytes": 15218718,
+      "wasm_sha256": "a81c381d588c216895475dd95308967f5cf197c0a966158b6ada20489be03c74",
+      "chromium_workflow_seconds": 32.3,
+      "diagnostic_fps": 58.5,
+      "diagnostic_frame_p95_ms": 16.8,
+      "image": {
+        "path": "eframe-web-atmosphere-32-steps-2026-12-04.png",
+        "sha256": "6e5d5b80b5e04e050f40f679eed37deb13cfef2428f20478bf2848898a96291d"
+      },
+      "measurement": {
+        "crop_xyxy": [
+          120,
+          140,
+          480,
+          280
+        ],
+        "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+        "high_frequency_mae": 2.2095,
+        "pixels_over_4": 5969,
+        "pixels_sampled": 50400
+      },
+      "result": "Only a 13.3% high-frequency residual reduction and 10.9% fewer pixels over threshold; curved bands remain visible."
+    },
+    {
+      "view_steps": "12 for rays up to 120 km, 64 for longer rays",
+      "build_elapsed_seconds": 165,
+      "wasm_bytes": 15218819,
+      "wasm_sha256": "2bba845a90e6ec25908c8b3e5f5f2f53fdfc7003fba6477837b2f90590a40a24",
+      "chromium_workflow_seconds": 10.8,
+      "diagnostic_fps": 44.1,
+      "diagnostic_frame_p95_ms": 50.1,
+      "image": {
+        "path": "eframe-web-atmosphere-adaptive-2026-12-04.png",
+        "sha256": "dd6564ff1fb969f61038320a3b5c1306349324531ee835fa1d10ba4670361800"
+      },
+      "measurement": {
+        "crop_xyxy": [
+          120,
+          140,
+          480,
+          280
+        ],
+        "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+        "high_frequency_mae": 2.1049,
+        "pixels_over_4": 5339,
+        "pixels_sampled": 50400
+      },
+      "result": "The artifact remains visible and the software-rendered browser falls to 44.1 FPS; reject this shader variant."
+    }
+  ],
+  "limitations": [
+    "This comparison uses SwiftShader software rendering, not a physical GPU driver.",
+    "The browser run covers the targeted atmosphere workflow only, not the full editor acceptance suite."
+  ],
+  "aa_experiment": {
+    "change": "Captured identical saved atmospheric project using the available browser antialiasing variants; the live atmospheric shader was still enabled for diagnosis.",
+    "browser_result": "passed; all variants rendered without browser errors, but stippled curved bands remained with TAA, FXAA, and AA off.",
+    "measurements": [
+      {
+        "mode": "TAA (project default)",
+        "image": "atmosphere-webgl-project.png",
+        "sha256": "27a5a8b493aece25791668a63be869f4383fb42b91d33ff597a12b8ef7197a1a",
+        "high_frequency_mae": 2.649,
+        "pixels_over_4": 6495
+      },
+      {
+        "mode": "FXAA",
+        "image": "atmosphere-webgl-fxaa.png",
+        "high_frequency_mae": 4.0113,
+        "pixels_over_4": 8092
+      },
+      {
+        "mode": "AA off",
+        "image": "atmosphere-webgl-off.png",
+        "high_frequency_mae": 5.5083,
+        "pixels_over_4": 10084
+      }
+    ],
+    "measurement_method": "Same crop and Gaussian-blur residual method as above; MAE is in 8-bit channel values (divide by 255 for normalized RGB).",
+    "result": "Antialiasing is not the source of the stippled bands."
+  },
+  "lut_experiment": {
+    "change": "Temporarily replaced the multiple-scattering LUT contribution with zero while keeping atmospheric scattering enabled on WebGL2.",
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "wasm_bytes": 15218756,
+    "wasm_sha256": "5dc83707024ae20666c287d70dfa344c62f59c3aece2a2e38c1fee62f0670645",
+    "browser_result": "passed; bands persisted when the LUT contribution was removed.",
+    "measurement": {
+      "crop_xyxy": [
+        120,
+        140,
+        480,
+        280
+      ],
+      "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+      "high_frequency_mae": 2.649,
+      "pixels_over_4": 6495,
+      "pixels_sampled": 50400
+    },
+    "image": {
+      "path": "eframe-web-atmosphere-no-lut-2026-12-04.png",
+      "sha256": "27a5a8b493aece25791668a63be869f4383fb42b91d33ff597a12b8ef7197a1a"
+    },
+    "result": "The LUT is not the primary source of the artifact; quality remains similar to the atmospheric-on baseline. Keep the web fallback."
+  },
+  "quadratic_sampling_experiment": {
+    "date": "2026-12-04",
+    "change": "Temporarily enabled eframe WebGL atmosphere and replaced uniform 12-step view-ray integration with 12 quadratically spaced intervals, weighted by their actual interval lengths.",
+    "build_command": "CARGO_BUILD_JOBS=2 scripts/build-eframe-web.sh web-release",
+    "build_elapsed_seconds": 161,
+    "wasm_bytes": 15219123,
+    "wasm_sha256": "2c7426bd6522fc66387c9a53324e200362a39bdf40899bea5c9943d88b1ce098",
+    "zip_bytes": 7968934,
+    "browser_command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_DIST=/home/jan/src/rysmo/target/eframe-web /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Atmosphere renders in eframe WebGL renderer' tests/web/editor.test.mjs",
+    "browser_result": "Passed the targeted project-load/render scenario with no page or console errors.",
+    "measurement": {
+      "crop_xyxy": [120, 140, 480, 280],
+      "method": "Mean absolute RGB residual from a 1.5 px Gaussian blur; count pixels whose maximum channel residual exceeds 4/255.",
+      "high_frequency_mae": 3.554425,
+      "pixels_over_4": 8076,
+      "pixels_sampled": 50400,
+      "diagnostic_frame_rate_fps": 9.5,
+      "diagnostic_frame_p95_ms": 1233.3
+    },
+    "image": {
+      "path": "eframe-web-atmosphere-quadratic-2026-12-04.png",
+      "sha256": "a4ed9ada6ce2b90c7e4013ab526236e13e11dac655eefb19707472eb90d3f1c4"
+    },
+    "comparison": "Worse than the uniform 12-step atmosphere-on baseline (2.5483 high-frequency MAE and 6699 pixels above threshold).",
+    "decision": "Reject quadratic sampling and retain the verified browser atmosphere fallback."
+  },
+  "restored_build": {
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "build_elapsed_seconds": 162,
+    "wasm_bytes": 15218825,
+    "wasm_sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6",
+    "zip_bytes": 7968750,
+    "zip_sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a",
+    "browser_test": "Atmosphere is unavailable in eframe WebGL renderer",
+    "browser_result": "passed after restoring the source fallback; 1 targeted Chromium test, 0 failures; browser console and page-error checks clean"
+  }
+}

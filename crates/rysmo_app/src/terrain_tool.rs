@@ -1,6 +1,5 @@
 //! From Scratch: spacing, origin, baseline and perpendicular width.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_infer::Lock;
 use rysmo_math::{DVec2, DVec3, Plane};
 use rysmo_model::{Command, InstanceId};

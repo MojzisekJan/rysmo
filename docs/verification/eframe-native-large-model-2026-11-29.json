@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Shared native application persistence and recovery CPU path with Bevy disabled; not a GUI frame-time or host-to-host comparison.",
+  "environment": {
+    "os": "Ubuntu 24.04, Linux 7.0.0-42-generic",
+    "cpu": "AMD Ryzen 5 40 with Radeon Graphics",
+    "logical_cpus": 8,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "profile": "optimized test profile",
+    "network": "offline"
+  },
+  "fixture": {
+    "path": "target/persistence-benchmark/textured.rysmo",
+    "file_bytes": 52173261,
+    "contents": "72,000 faces, 12,000 instances, six images/textures"
+  },
+  "cache_compaction": {
+    "serialized_text_bytes": 57934759,
+    "previous_string_capacity_bytes": 89538192,
+    "retained_cache_limit_bytes": 67108864,
+    "retained_capacity_after_compaction_bytes": 57934759,
+    "unchanged_workspace_recovery_ms": {
+      "legacy_median": 587.501338,
+      "legacy_p95": 900.309524,
+      "cached_median": 0.002794,
+      "cached_p95": 0.003353,
+      "cold_median": 166.529589,
+      "cold_p95": 210.597589,
+      "samples": 21
+    },
+    "camera_only_workspace_recovery_ms": {
+      "without_reuse_median": 166.633168,
+      "without_reuse_p95": 175.33967,
+      "with_reuse_median": 44.933908,
+      "with_reuse_p95": 46.931056,
+      "samples": 21
+    }
+  },
+  "commands": [
+    "RYSMO_RECOVERY_BENCH_MODEL=/home/jan/src/rysmo/target/persistence-benchmark/textured.rysmo CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --no-default-features -p rysmo_app --lib benchmark_unchanged_workspace_recovery -- --ignored --nocapture --test-threads=1",
+    "RYSMO_RECOVERY_BENCH_MODEL=/home/jan/src/rysmo/target/persistence-benchmark/textured.rysmo CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --no-default-features -p rysmo_app --lib benchmark_camera_workspace_recovery -- --ignored --nocapture --test-threads=1",
+    "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_io saved_text_can_drop_overcapacity_without_invalidating_camera_range"
+  ],
+  "verification": {
+    "result": "passed",
+    "regression_test": "native::tests::saved_text_can_drop_overcapacity_without_invalidating_camera_range",
+    "recovery_benchmark_tests": 2
+  },
+  "limitations": [
+    "Benchmark covers persistence/recovery CPU work only; application launch, frame pacing, GPU utilization and resident memory are not measured here.",
+    "The source revision names HEAD before the current uncommitted migration work; dirty source changes were included in measurements.",
+    "File-save timings are excluded because filesystem variance makes this record unsuitable for a stable comparison."
+  ]
+}

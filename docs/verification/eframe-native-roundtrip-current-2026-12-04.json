@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": "Dirty eframe source after the document material-glow lookup cache; acceptance and documentation changes are test-only/docs-only.",
+  "build_report": "eframe-current-build-material-cache-2026-12-04.json",
+  "binary": {
+    "path": "/tmp/rysmo-eframe-native-clean-material-2026-12-04/release/rysmo",
+    "sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "bytes": 43947576
+  },
+  "runtime": {
+    "command": "DISPLAY=:97 WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=/tmp/rysmo-current-native-roundtrip.txt timeout 90s /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M exit=%x' /tmp/rysmo-eframe-native-clean-material-2026-12-04/release/rysmo /tmp/rysmo-current-native-roundtrip.rysmo",
+    "display": "Isolated Xephyr :97, 1280x800",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "elapsed_seconds": 6.85,
+    "max_rss_kib": 507480,
+    "exit_code": 0,
+    "script": [
+      "wait 60",
+      "log startup",
+      "move 620 440",
+      "type r",
+      "key ArrowUp",
+      "click 620 440",
+      "move 820 560",
+      "type 2,1",
+      "key Enter",
+      "wait 20",
+      "log rectangle",
+      "hold ControlLeft",
+      "key KeyZ",
+      "unhold ControlLeft",
+      "wait 12",
+      "log undone",
+      "hold ControlLeft",
+      "key KeyY",
+      "unhold ControlLeft",
+      "wait 12",
+      "log redone",
+      "hold ControlLeft",
+      "key KeyS",
+      "unhold ControlLeft",
+      "wait 90",
+      "log saved",
+      "shot /tmp/rysmo-current-native-roundtrip.png",
+      "exit"
+    ],
+    "observations": {
+      "startup": "An empty model opened from a native file path.",
+      "rectangle": "One face and four edges; Rectangle is the active undoable action.",
+      "undo": "The face and edges were removed and the dirty flag cleared.",
+      "redo": "The face and edges were restored and the dirty flag set.",
+      "save": "Ctrl+S saved the model through the native file host and cleared the dirty flag.",
+      "close": "The application exited normally with code 0."
+    }
+  },
+  "saved_model": {
+    "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+    "bytes": 1014,
+    "topology": "1 face, 4 edges, 4 vertices"
+  },
+  "screenshot": {
+    "path": "eframe-native-roundtrip-current-2026-12-04.png",
+    "sha256": "6b4691878ccc3af3ccb5b64511c12695c1c59f7dce207bb6c482109a8ed21199",
+    "bytes": 639594,
+    "dimensions": [1280, 800]
+  },
+  "native_picker_probe": {
+    "result": "Open and Save As picker flows passed on Linux/Xephyr",
+    "backend": "xdg-desktop-portal-gtk / Zenity",
+    "display": "Isolated Xephyr :97",
+    "input_sequence": [
+      "XTest click File at (51,22)",
+      "XTest click Open at (95,96)",
+      "Ctrl+L and select /tmp/rysmo-current-native-roundtrip.rysmo",
+      "Verify window title changes to rysmo-current-native-roundtrip.rysmo - Rysmo",
+      "XTest click File at (51,22)",
+      "XTest click Save As at (95,200)",
+      "Enter rysmo-dialog-save-check without an extension in Name and click Save"
+    ],
+    "open_selection": {
+      "selected_path": "/tmp/rysmo-current-native-roundtrip.rysmo",
+      "confirmed_by_window_title": "rysmo-current-native-roundtrip.rysmo - Rysmo",
+      "screenshot": {
+        "path": "eframe-native-file-picker-open-current-2026-12-04.png",
+        "sha256": "81db65a442711ccaa3fbad2c59ddb8b612ca96c975dc1844624708f4e7d8ebad",
+        "bytes": 61500
+      }
+    },
+    "save_as_selection": {
+      "typed_name": "rysmo-dialog-save-check",
+      "output_path": "/home/jan/src/rysmo/rysmo-dialog-save-check.rysmo",
+      "bytes": 701,
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "validated_document_format": "rysmo v20",
+      "confirmed_by_window_title": "rysmo-dialog-save-check.rysmo - Rysmo",
+      "test_artifact_removed_after_validation": true,
+      "screenshot": {
+        "path": "eframe-native-file-picker-save-as-current-2026-12-04.png",
+        "sha256": "4c60031d66a7d1d653051099836d8d503569dc29ccbf1e5b333b34c4d86516d5",
+        "bytes": 78217
+      }
+    }
+  }
+}

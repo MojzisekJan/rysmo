@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "dependency_change": "pin-project-lite 0.2.17 (yanked) to 0.2.19",
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=6 scripts/build-android-apk.sh arm64-v8a",
+  "result": "passed",
+  "release_compile_seconds": 0.59,
+  "build_tools": "Android SDK 35.0.0, compile SDK 35",
+  "artifact": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "1475dd5858e98dffbdf81762a0a7ac8b1cc756358d8ed16eede0088e0f144887",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "debug_signed": true,
+    "signature_schemes_verified": [
+      "v2",
+      "v3"
+    ],
+    "certificate_sha256": "1eb5e16ce95a168b5b35c61dc49818c130bc1986a4e024ff364a9ff7c79119f1"
+  },
+  "native_library": {
+    "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "bytes": 35516752,
+    "sha256": "ed8a4ff3ff73571b1dcd5aa3e2d2e052dd3433069fc35948eb9b6babb05c9532",
+    "elf_class": "ELF64",
+    "machine": "AArch64",
+    "type": "shared object",
+    "android_main_exported": true
+  },
+  "package_audit": {
+    "manifest_label": "Rysmo",
+    "archive_members": 7,
+    "packaged_native_library_bytes": 35516752,
+    "signature_v2": true,
+    "signature_v3": true,
+    "commands": [
+      "apksigner verify --verbose --print-certs",
+      "aapt2 dump badging",
+      "unzip -l",
+      "readelf -h",
+      "readelf -Ws"
+    ]
+  },
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "ADB started with host access; no devices or emulators attached."
+  },
+  "limitations": [
+    "This is a debug APK; release signing and store packaging are not covered.",
+    "Android install, launch, file picking and GPU runtime behavior remain unverified without an attached device/emulator.",
+    "This exact-snapshot incremental APK rebuild reused the unchanged Android native library; clean Android compile time is recorded in the previous December 5 snapshot report."
+  ],
+  "source_change": "Rebuilt after Windows GUI subsystem separation; target-gated source leaves Android implementation unchanged."
+}

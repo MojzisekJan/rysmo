@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "application_wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+  "browser": "Chromium 157.0.8103.38",
+  "requested_backend": "ANGLE GL",
+  "startup": {
+    "result": "passed",
+    "viewport": "1280x800",
+    "canvas_backend": "Gl",
+    "page_and_console_errors": 0,
+    "loaded_document": "Untitled",
+    "active_tool": "Select"
+  },
+  "webgl2_adapter": {
+    "renderer": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "vendor": "Google Inc. (AMD)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "method": "A temporary WebGL2 canvas queried WEBGL_debug_renderer_info after the editor reached ready on the exact current release artifact.",
+  "limitations": [
+    "This probe verifies browser startup and reports the WebGL adapter; it is not a second run of the 84-scenario suite.",
+    "The browser RSS is not measured."
+  ]
+}

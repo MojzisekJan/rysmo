@@ -1,0 +1,27 @@
+[package]
+name = "rysmo_renderer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "GPL-3.0-or-later"
+authors = ["Jan Mojzisek <mojzisekjan@gmail.com>"]
+description = "Retained wgpu scene renderer with a frontend-independent input contract"
+readme = "README.md"
+repository = "https://github.com/MojzisekJan/rysmo"
+[features]
+default = []
+cube-array-fallback = []
+serde = ["dep:serde"]
+[dependencies]
+serde = {version="1",features=["derive"],optional=true}
+web-time = "1"
+wgpu = { version = "30.0", default-features = false, features = ["std", "wgsl"] }
+half = "2"
+bytemuck = { version = "1", features = ["derive"] }
+[dev-dependencies]
+wgpu = { version = "30.0" }
+pollster = "0.4"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+serde_json = "1"
+[lints.rust]
+unsafe_code = "forbid"

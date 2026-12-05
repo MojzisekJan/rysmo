@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=6 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc WINDRES=x86_64-w64-mingw32-windres cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo",
+  "build": {
+    "result": "passed",
+    "elapsed_seconds": 214.65,
+    "peak_rss_kib": 977644,
+    "log": "eframe-windows-gnu-exact-source-2026-12-05.log",
+    "time": "eframe-windows-gnu-exact-source-2026-12-05.time"
+  },
+  "artifact": {
+    "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+    "bytes": 73385594,
+    "sha256": "ccd1b010cb4f3be18df847d87ec8f18f3a8e42291cd691283b523121e803f94d",
+    "format": "PE32+ x86-64",
+    "subsystem": "Windows GUI",
+    "sections": 11,
+    "imports": [
+      "KERNEL32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "bcryptprimitives.dll",
+      "combase.dll",
+      "dwmapi.dll",
+      "dxgi.dll",
+      "gdi32.dll",
+      "imm32.dll",
+      "kernel32.dll",
+      "msvcrt.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "oleaut32.dll",
+      "opengl32.dll",
+      "rpcrt4.dll",
+      "setupapi.dll",
+      "shell32.dll",
+      "user32.dll",
+      "userenv.dll",
+      "uxtheme.dll",
+      "ws2_32.dll"
+    ],
+    "resource_section": {
+      "name": ".rsrc",
+      "bytes_virtual": 33792,
+      "group_icon_resources": 1,
+      "icon_image_resources": 5,
+      "icon_image_bytes": [
+        778,
+        1914,
+        3279,
+        4564,
+        22803
+      ]
+    }
+  },
+  "limitations": [
+    "This is a cross-compiled executable; no Windows runtime is available to launch it.",
+    "No installer, signing or native file-dialog verification is included.",
+    "MSVC check compiles but cannot embed the icon without a Windows SDK or MinGW windres."
+  ]
+}

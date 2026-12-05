@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+  "source_file_count": 654,
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "build_jobs": 4,
+    "dependencies": "locked and offline",
+    "target_dir": "target/eframe-cross-target-checks"
+  },
+  "checks": [
+    {
+      "target": "Android ARM64 eframe",
+      "log": "eframe-cross-current-android-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:08.21",
+      "max_rss_kib": 421700,
+      "warnings": []
+    },
+    {
+      "target": "iOS ARM64 eframe",
+      "log": "eframe-cross-current-ios-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:17.18",
+      "max_rss_kib": 421008,
+      "warnings": []
+    },
+    {
+      "target": "iOS ARM64 mobile host",
+      "log": "eframe-cross-current-ios-mobile-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:00.95",
+      "max_rss_kib": 205460,
+      "warnings": []
+    },
+    {
+      "target": "macOS ARM64",
+      "log": "eframe-cross-current-macos-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:10.77",
+      "max_rss_kib": 422540,
+      "warnings": []
+    },
+    {
+      "target": "Windows GNU x86_64",
+      "log": "eframe-cross-current-windows-gnu-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:11.79",
+      "max_rss_kib": 422232,
+      "warnings": []
+    },
+    {
+      "target": "Windows MSVC x86_64",
+      "log": "eframe-cross-current-windows-msvc-2026-12-05.log",
+      "result": "passed",
+      "elapsed": "0:05.80",
+      "max_rss_kib": 419500,
+      "warnings": [
+        "warning: rysmo_eframe@0.1.0: Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool."
+      ]
+    }
+  ],
+  "exit_code": 0,
+  "scope": "Rust cross-target compilation only. Does not verify linking/packaging/signing, launch, OS dialogs, GPU rendering, touch/pen behavior or app-store requirements.",
+  "notes": [
+    "The MSVC cargo check warns that Windows icon resources need a Windows SDK or x86_64 MinGW windres; this check validates compilation and does not produce a Windows GUI package.",
+    "Android checked the eframe Android crate for arm64-v8a with API level 26.",
+    "iOS checked both the eframe binary and rysmo_mobile host crate for ARM64."
+  ]
+}

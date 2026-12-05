@@ -1,6 +1,5 @@
 //! Paper-space layouts keep several scaled views linked to the current model.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{
     Command,
     sheets::{Note, Projection, Sheet, Viewport},

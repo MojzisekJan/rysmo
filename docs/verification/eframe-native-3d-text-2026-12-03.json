@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "workflow": "3D Text creation, document persistence, Undo and Redo",
+  "native": {
+    "os": "Linux x86_64",
+    "gpu": "AMD Radeon 610M",
+    "backend": "Vulkan",
+    "result": "passed",
+    "script": "eframe-native-3d-text-2026-12-03.txt",
+    "empty_fixture": "eframe-3d-text-empty-fixture-2026-12-03.rysmo",
+    "created_document": "eframe-native-3d-text-created-2026-12-03.rysmo",
+    "undone_document": "eframe-native-3d-text-undone-2026-12-03.rysmo",
+    "redo_log": "[native-3d-text-redone] backend=Vulkan tool=Move selected=0 faces=0 edges=0 instances=1 undo=Some(\"3D Text\")",
+    "created_geometry": {
+      "definitions": 1,
+      "instances": 1,
+      "vertices": 1800,
+      "edges": 2700,
+      "faces": 910
+    },
+    "undo_geometry": {
+      "definitions": 0,
+      "instances": 0,
+      "vertices": 0,
+      "edges": 0,
+      "faces": 0
+    },
+    "visual_artifact": "eframe-native-3d-text-created-2026-12-03.png",
+    "limitation": "Native replay uses the scripted raw-input harness. Native OS file-picker selection remains unverified because the desktop lock overlay blocked interaction."
+  },
+  "web": {
+    "scenario": "3D Text creates editable geometry and remains undoable",
+    "result": "passed",
+    "browser": "Chromium / SwiftShader WebGL2",
+    "checks": [
+      "Opened 3D Text through command search and entered Rysmo",
+      "Placed the generated editable mesh in the viewport and verified geometry in the saved document",
+      "Undo removed the generated geometry and Redo restored it"
+    ],
+    "visual_artifacts": [
+      "eframe-web-3d-text-dialog-2026-12-03.png",
+      "eframe-web-3d-text-created-2026-12-03.png"
+    ],
+    "suite_note": "This targeted test passed after the prior 63/63 full suite; the full suite including this additional scenario has not yet been rerun."
+  },
+  "native_release_build": {
+    "result": "passed",
+    "command": "cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+    "elapsed_seconds": 199.54,
+    "max_rss_kib": 825144,
+    "binary_bytes": 43964728,
+    "binary_sha256": "0ed936edf0dd98036e9e6a5535ac7b3a05dcd12149d434bcc014e713fc3343ad"
+  }
+}

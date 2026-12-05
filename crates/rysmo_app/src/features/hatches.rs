@@ -1,6 +1,5 @@
 //! Shared section hatches cached by document identity and revision.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{Command, Element, MaterialId, section_hatching::Hatch};
 #[derive(Default)]
 pub struct State {

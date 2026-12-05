@@ -1,0 +1,70 @@
+{
+  "checked_at_utc": "2026-12-05T03:22:17Z",
+  "purpose": "Load the same saved Rysmo document in Firefox and Chromium and compare restored model, camera, viewport, and visible scene.",
+  "artifact": {
+    "wasm_bytes": 15218286,
+    "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf"
+  },
+  "fixture": {
+    "path": "eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+    "sha256": "8297f7d7e7a2ea4ba02ecb327683381e4c93c3f70557945e26790670752a7b9d",
+    "faces": 7,
+    "edges": 16,
+    "camera": {
+      "distance": 4.0,
+      "yaw": -0.9,
+      "pitch": 0.8,
+      "parallel": false
+    }
+  },
+  "viewport_css_pixels": {
+    "width": 1280,
+    "height": 800
+  },
+  "browsers": [
+    {
+      "name": "Chromium",
+      "version": "157.0.8103.38",
+      "renderer_backend": "wgpu Gl / WebGL2",
+      "actual_gl_renderer": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv)",
+      "launch_backend_request": "swiftshader",
+      "loaded_model": "eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+      "loaded_faces": 7,
+      "loaded_edges": 16,
+      "restored_camera": {
+        "distance": 4.0,
+        "yaw": -0.9
+      },
+      "dirty_after_open": false,
+      "page_errors": 0,
+      "console_errors": 0,
+      "screenshot": "eframe-chromium-box-hole-current-2026-12-05/chromium-fixture.png",
+      "screenshot_sha256": "8b240cdee5560635ff96454f942253d23be7a501fdd955152426ca51682baca4",
+      "report": "eframe-chromium-box-hole-current-2026-12-05/report.json"
+    },
+    {
+      "name": "Firefox",
+      "version": "Mozilla Firefox 159.0",
+      "renderer_backend": "wgpu Gl / WebGL2; Firefox log confirms RenderCompositorSWGL",
+      "loaded_model": "eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+      "loaded_faces": 7,
+      "loaded_edges": 16,
+      "restored_camera": {
+        "distance": 4.0,
+        "yaw": -0.9
+      },
+      "dirty_after_open": false,
+      "page_errors": null,
+      "console_errors": null,
+      "screenshot": "eframe-firefox-box-hole-current-2026-12-05/firefox-fixture.png",
+      "screenshot_sha256": "ae0157163d6c5284e279ff6008abec9892167e0a7d2b1f30f6ed486c92d9bcad",
+      "log": "eframe-firefox-box-hole-current-2026-12-05/firefox.log",
+      "limitations": [
+        "Firefox log reports RenderCompositorSWGL framebuffer mapping failure and WebGL texture upload-stride overhead warnings.",
+        "This is targeted compatibility evidence, not Firefox release acceptance."
+      ],
+      "report": "eframe-firefox-box-hole-current-2026-12-05/report.json"
+    }
+  ],
+  "result": "Both browsers opened the exact same saved file, restored matching topology and camera, and visibly rendered the same box-with-inset-top geometry. Screenshot hashes differ, so this is a visual sanity comparison rather than pixel-parity proof. The Chromium process used the AMD ANGLE/Vulkan GL renderer despite the requested SwiftShader launch setting; actual backend is recorded above."
+}

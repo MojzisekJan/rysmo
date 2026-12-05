@@ -1,0 +1,27 @@
+{
+"format": "rysmo",
+"version": 20,
+"length_unit": "m",
+"display_units": "m",
+"measurement": {"show_unit_markers":true,"force_zero_inches":false,"area_units":null,"area_precision":3,"volume_units":null,"volume_precision":3,"length_snap":null,"angle_precision":1,"angle_snap":15.0},
+"length_precision": null,
+"camera": {"target":[1.0,1.0,0.5],"distance":9.0,"yaw":-1.82,"pitch":0.94,"fov_y":0.610865238,"parallel":false,"eye_base_z":0.0,"roll":0.0},
+"section_hatch": null,
+"sheets": [],
+"scenes": [
+  {"id":1,"name":"Scene 1","description":"","include_in_animation":true,"properties":{"camera":true,"hidden_geometry":true,"tags":true,"sections":true,"style":true,"shadows":true,"axes":true},"camera":{"target":[1.0,1.0,0.5],"distance":9.0,"yaw":-1.1,"pitch":0.5,"fov_y":0.6108652381980153,"parallel":false,"eye_base_z":0.0,"roll":0.0},"style":{"show_hidden_geometry":false,"show_guides":true,"section_cuts":true,"section_planes":true,"section_lines":true,"section_color":[0.65,0.15,0.05],"section_active_color":[0.9,0.45,0.05],"section_inactive_color":[0.6,0.6,0.6],"section_width":3.4,"faces":"textured","edges":true,"profiles":false,"edge_color":"black","background":[1.0,1.0,1.0],"sky":true,"sky_color":[0.84,0.89,0.94],"ground":false,"ground_color":[0.82,0.8,0.74],"fog":false,"fog_distance":400.0,"atmosphere":false,"xray_opacity":0.5,"lighting":"flat","shadows":false,"shadow_quality":"high","sun_intensity":1.0,"ambient_intensity":1.0,"studio_environment":"neutral","environment_image":null,"environment_background":true,"studio_intensity":1.0,"studio_rotation":0.0,"exposure":0.0,"texture_limit":4096,"texture_anisotropy":4,"render_scale":1.0,"sun":{"from_time":true,"day":150,"hour":13.5,"latitude":50.1,"north":0.0,"azimuth":200.0,"elevation":45.0},"ambient_occlusion":false,"tone_mapping":"none","anti_aliasing":"msaa4","dimensions":{"hide_foreshortened":false,"angle_degrees":20.0,"hide_small":false,"minimum_pixels":40.0,"highlight_non_associated":false,"highlight_color":[220,40,40]},"text_defaults":{"screen_font":{"size":14.0,"monospace":false,"color":[30,30,30]},"leader_font":{"size":14.0,"monospace":false,"color":[30,30,30]},"endpoint":"closed_arrow","leader":"view_based"},"dimension_defaults":{"font":{"size":14.0,"monospace":false,"color":[30,30,30]},"alignment":"screen","endpoints":"closed_arrow"}},"tags":{},"contexts":[{"definition":null,"hidden_edges":[],"hidden_faces":[],"hidden_instances":[],"hidden_guides":[],"section":null,"axes":{"origin":[0.0,0.0,0.0],"x":[1.0,0.0,0.0],"y":[0.0,1.0,0.0]}}]}
+],
+"images": [],
+"materials": [],
+"tags": [],
+"definitions": [],
+"section_planes": [],
+"vertices": [],
+"edges": [],
+"curves": [],
+"faces": [],
+"instances": [],
+"guides": [],
+"dimensions": [],
+"texts": []
+}

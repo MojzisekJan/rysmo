@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_change": "Added a document-generation/content-revision cache for the has-emissive-material renderer fact and its invalidation regression test.",
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "cargo_seconds": 2.55
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "cargo_seconds": 2.02
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 2.15
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 2.13,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 2.13,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    }
+  ],
+  "limits": [
+    "Linux cross-target type checks do not prove native runtime, GPU, system-picker, signing, installer or store-package behavior.",
+    "No connected Android device/emulator or macOS/Windows runtime is available here.",
+    "Windows icon-resource embedding still needs validation on a Windows build host."
+  ]
+}

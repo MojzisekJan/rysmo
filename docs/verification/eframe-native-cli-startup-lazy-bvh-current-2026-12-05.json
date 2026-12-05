@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "scope": "Current-source native command-line document opening with a path containing spaces and a model that has geometry but no stored camera.",
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44864240,
+    "sha256": "3f99b19021111331b58ae488f2d31cdb67ad72c46003b5ff27cd9c1bee78dae8"
+  },
+  "fixture": {
+    "path": "eframe-native-cli-startup-lazy-bvh-current-2026-12-05.rysmo",
+    "sha256": "005720d196fab3697e11e40b9128a3cf5caee8c6934bda8c601e18cc0f0fd0f8",
+    "camera_saved": false,
+    "vertices": 4,
+    "edges": 4,
+    "faces": 1
+  },
+  "command": "DISPLAY=:1 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-cli-startup-lazy-bvh-current-2026-12-05.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-cli-startup-current-2026-12-05-preferences.json target/release/rysmo '/tmp/Rysmo command line launch no camera 2026-12-05.rysmo'",
+  "runtime": {
+    "display": "Isolated Xephyr, 1280x800",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "backend": "Vulkan",
+    "result": "passed",
+    "exit_code": 0,
+    "logged_state": {
+      "dirty": false,
+      "path": "/tmp/Rysmo command line launch no camera 2026-12-05.rysmo",
+      "faces": 1,
+      "edges": 4,
+      "instances": 0,
+      "message": null
+    },
+    "screenshot": "eframe-native-cli-startup-lazy-bvh-current-2026-12-05.png"
+  },
+  "replay_script": "eframe-native-cli-startup-lazy-bvh-current-2026-12-05.txt",
+  "limitations": [
+    "The run used CPU llvmpipe and verifies startup and automatic model framing, not physical-GPU quality.",
+    "The replay ran on Linux/Xephyr; macOS/Windows document-launch integration and iOS/Android file association remain unverified."
+  ]
+}

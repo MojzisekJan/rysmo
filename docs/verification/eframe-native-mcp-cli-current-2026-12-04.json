@@ -1,0 +1,15 @@
+{
+  "binary": "/home/jan/src/rysmo/target/release/rysmo",
+  "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+  "mode": "--mcp headless stdio (actual native eframe executable)",
+  "initialize": "passed",
+  "tools_available": 36,
+  "workflow": "draw rectangle -> Push/Pull -> describe -> save .rysmo -> export GLB and OBJ -> reopen saved file in a new eframe process -> verify six-face solid and clean history",
+  "saved_model_sha256": "2e0d53919a8e52f38c025daa224443501141451acfdd2635bcd9b2db49922616",
+  "glb_magic": "glTF",
+  "obj_bytes": 342,
+  "reopen_face_count": 6,
+  "undo_on_reopen": "correctly rejected: no history in newly opened document",
+  "ui_opened": false,
+  "result": "passed"
+}

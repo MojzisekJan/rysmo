@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44858208,
+    "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "display": "Xephyr 1280x800 nested on Xorg :0",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "preferences": "each replay used a fresh XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_CACHE_HOME"
+  },
+  "help": {
+    "result": "passed",
+    "elapsed": {
+      "menu": "elapsed=38.64 sec peak_rss=737300 KiB exit=0",
+      "window": "elapsed=38.69 sec peak_rss=738940 KiB exit=0"
+    },
+    "menu_script": "eframe-native-help-menu-exact-current-2026-12-05.txt",
+    "window_script": "eframe-native-help-window-exact-current-2026-12-05.txt",
+    "verified": "Help menu and searchable Rysmo Help window opened on the final binary."
+  },
+  "inspector": {
+    "result": "passed",
+    "elapsed": {
+      "menu": "elapsed=40.04 sec peak_rss=733320 KiB exit=0",
+      "open": "elapsed=47.32 sec peak_rss=752236 KiB exit=0",
+      "tabs_and_selection": "elapsed=41.35 sec peak_rss=753268 KiB exit=0"
+    },
+    "scripts": [
+      "eframe-native-inspector-menu-exact-current-2026-12-05.txt",
+      "eframe-native-inspector-open-exact-current-2026-12-05.txt",
+      "eframe-native-inspector-tabs-exact-current-2026-12-05.txt"
+    ],
+    "verified": "Window menu exposes Inspector; Model and Properties tabs appear; selecting one component shows its volume, 1 m \u00d7 1 m \u00d7 1 m dimensions, Oak material and Untagged tag."
+  },
+  "settings": {
+    "result": "passed",
+    "elapsed": "elapsed=54.22 sec peak_rss=841636 KiB exit=0",
+    "script": "eframe-native-settings-ui-exact-current-2026-12-05.txt",
+    "verified": "File > Settings opened; renderer Quality preset changed options; Ctrl+Z restored them; scrolling reached lower Appearance/performance controls."
+  },
+  "screenshots": {
+    "help_menu": {
+      "path": "eframe-native-help-menu-exact-current-2026-12-05.png",
+      "sha256": "894b57b050c0c3fc504fdae7d692c388934ea19083a25d8fbb31d5a025ba5ab8",
+      "bytes": 857279
+    },
+    "editor_help": {
+      "path": "eframe-native-help-window-exact-current-2026-12-05.png",
+      "sha256": "0f9aad5fe79997a10591adef803ba25c84f61162baa8c9fec28855998fa25cb9",
+      "bytes": 377890
+    },
+    "inspector_menu": {
+      "path": "eframe-native-inspector-menu-exact-current-2026-12-05.png",
+      "sha256": "b40b7553c769091329ca39de8dd5ce836b189a5f853e9ddb344d50a959c00fc3",
+      "bytes": 834504
+    },
+    "inspector_open": {
+      "path": "eframe-native-inspector-open-exact-current-2026-12-05.png",
+      "sha256": "f7c45bb9ce0dcbb74f9d77cc12001d7a68d6bc1cf320418320fd581e563f875c",
+      "bytes": 733788
+    },
+    "inspector_model": {
+      "path": "eframe-native-inspector-model-exact-current-2026-12-05.png",
+      "sha256": "9058b2fb1a91952bce0cf22fa6697c42725931edf8e8dc3b66bb2285d457eb91",
+      "bytes": 769203
+    },
+    "inspector_properties": {
+      "path": "eframe-native-inspector-properties-exact-current-2026-12-05.png",
+      "sha256": "7bf6f43481b249111b71eb1623657fcbc9d467d291a929790c458a8fb32ddb7f",
+      "bytes": 755487
+    },
+    "settings_open": {
+      "path": "eframe-native-settings-open-exact-current-2026-12-05.png",
+      "sha256": "9dd0216debfb23392290b6f2d8e696098d578a40e98631de27c897bf662d61a2",
+      "bytes": 457861
+    },
+    "settings_quality": {
+      "path": "eframe-native-settings-quality-exact-current-2026-12-05.png",
+      "sha256": "88ed9cb66787fe446f410a8792d816fdf1cd90edea79eb007deb8b1f4d4de7ee",
+      "bytes": 464123
+    },
+    "settings_undo": {
+      "path": "eframe-native-settings-undo-exact-current-2026-12-05.png",
+      "sha256": "681a61ace30b7d343bbd3a2b99ccf0c930b7504d9286f3d9bf7125ba91c95229",
+      "bytes": 457635
+    },
+    "settings_scrolled": {
+      "path": "eframe-native-settings-scrolled-exact-current-2026-12-05.png",
+      "sha256": "979d357143d149282b70b548ae53bd4c242866eed2d0d177cc81c13302c6d94b",
+      "bytes": 462822
+    }
+  },
+  "limitations": [
+    "Software Vulkan/llvmpipe was used in Xephyr; hardware rendering is covered by the separate AMD Radeon native/web runtime profile.",
+    "This covers Help, Inspector and Settings interactions, not every native picker, menu action, or OS-specific runtime."
+  ]
+}

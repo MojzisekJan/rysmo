@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "bytes": 15218286
+  },
+  "browser": "Chromium 157.0.8103.38",
+  "renderer": {
+    "webgpu_backend": "Gl",
+    "webgl_backend": "ANGLE_OPENGL",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "driver": "Mesa 26.2.7"
+  },
+  "mode": "Hardware WebGL2 on the local Radeon 610M; no SwiftShader flags.",
+  "test_command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/home/jan/src/rysmo/target/eframe-web-tests-hardware-radeon-final-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+  "result": {
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_seconds": 490.020628,
+    "process_peak_rss_kib": null,
+    "exit_code": 0
+  },
+  "artifacts": {
+    "screenshots_directory": "target/eframe-web-tests-hardware-radeon-final-2026-12-05",
+    "screenshot_count": 103,
+    "directory_bytes": 15313358
+  },
+  "test_harness": {
+    "launch_helper": "tests/web/browser-launch.mjs",
+    "launcher_sha256": "c1b85fda3bf5d012652814b787590fa1471d671cfb78c7acfd6809f4c2d45a33",
+    "editor_test_sha256": "13c86e43056fe237bae0f8b4522189af4685c6dd83ac9f3375f61341b216a287",
+    "bloom_test_sha256": "b7ff449172875388bd61cdaee905dc22c8892df3f2eddaa71a6e36e27eff3185"
+  },
+  "errors": "All 84 tests passed. Each editor test asserts that its Playwright page had no browser exceptions or console errors.",
+  "limitations": [
+    "This validates the tested Chromium 157 / Mesa Radeon 610M combination; it does not prove other browsers, GPU vendors or operating systems.",
+    "Browser process peak RSS was not captured in this run; use the paired runtime profile for memory observations.",
+    "No CI was added."
+  ]
+}

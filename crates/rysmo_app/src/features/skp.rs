@@ -2,7 +2,6 @@
 // Browser import/download checks are recorded in docs/verification.
 // Browser conversion uses an isolated, cancellable WASM worker.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::skp::{Export, Version};
 type Stamp = (u64, u64, rysmo_math::OrbitCamera);
 fn stamp(app: &App3d) -> Stamp {

@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "dependencies": "locked/offline",
+    "shared_target_dir": "target/eframe-cross-target-checks",
+    "build_jobs": 4
+  },
+  "checks": [
+    {
+      "platform": "Android ARM64",
+      "target": "aarch64-linux-android",
+      "result": "passed",
+      "elapsed": "11.24 sec; peak RSS 319500 KiB",
+      "log": "eframe-cross-exact-source-android-2026-12-05.log"
+    },
+    {
+      "platform": "iOS ARM64 mobile host",
+      "target": "aarch64-apple-ios",
+      "result": "passed",
+      "elapsed": "13.72 sec; peak RSS 313536 KiB",
+      "log": "eframe-cross-exact-source-ios-mobile-2026-12-05.log"
+    },
+    {
+      "platform": "iOS ARM64 eframe editor",
+      "target": "aarch64-apple-ios",
+      "result": "passed",
+      "elapsed": "0.98 sec; peak RSS 215884 KiB",
+      "log": "eframe-cross-exact-source-ios-eframe-2026-12-05.log"
+    },
+    {
+      "platform": "macOS ARM64",
+      "target": "aarch64-apple-darwin",
+      "result": "passed",
+      "elapsed": "7.73 sec; peak RSS 328964 KiB",
+      "log": "eframe-cross-exact-source-macos-2026-12-05.log"
+    },
+    {
+      "platform": "Windows GNU x86_64",
+      "target": "x86_64-pc-windows-gnu",
+      "result": "passed",
+      "elapsed": "9.55 sec; peak RSS 325652 KiB",
+      "log": "eframe-cross-exact-source-windows-gnu-2026-12-05.log"
+    },
+    {
+      "platform": "Windows MSVC x86_64",
+      "target": "x86_64-pc-windows-msvc",
+      "result": "passed",
+      "elapsed": "6.62 sec; peak RSS 323220 KiB",
+      "log": "eframe-cross-exact-source-windows-msvc-2026-12-05.log"
+    }
+  ],
+  "limitations": [
+    "These checks prove compilation only; they do not prove app packaging, signing, installation, runtime dialogs, device input, or graphics behavior on the target OS.",
+    "No physical Android or iOS device and no macOS or Windows runtime were available.",
+    "The MSVC check cannot prove icon resource compilation or release signing."
+  ],
+  "exit_code": 0,
+  "windows_gnu_full_build": "eframe-windows-gnu-exact-source-2026-12-05.json",
+  "android_apk": "eframe-android-apk-exact-source-2026-12-05.json"
+}

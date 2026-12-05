@@ -1,0 +1,188 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling wasm-bindgen-shared v0.2.129
+   Compiling once_cell v1.21.4
+   Compiling rustversion v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling bumpalo v3.20.3
+   Compiling smallvec v1.16.3
+   Compiling slab v0.4.12
+   Compiling futures-core v0.3.34
+   Compiling bitflags v2.13.2
+   Compiling wasm-bindgen v0.2.129
+   Compiling syn v3.0.8
+   Compiling futures-task v0.3.34
+   Compiling pin-project-lite v0.2.19
+   Compiling futures-util v0.3.34
+   Compiling log v0.4.34
+   Compiling equivalent v1.0.2
+   Compiling arrayvec v0.7.8
+   Compiling version_check v0.9.5
+   Compiling syn v2.0.119
+   Compiling hashbrown v0.17.1
+   Compiling zerocopy v0.8.62
+   Compiling cfg_aliases v0.2.2
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling serde_core v1.0.229
+   Compiling lock_api v0.4.14
+   Compiling profiling v1.0.18
+   Compiling crc32fast v1.5.2
+   Compiling parking_lot v0.12.5
+   Compiling simd-adler32 v0.3.10
+   Compiling indexmap v2.14.2
+   Compiling polycool v0.4.0
+   Compiling adler2 v2.0.1
+   Compiling rustc-hash v1.1.0
+   Compiling rustc-hash v2.1.3
+   Compiling serde v1.0.229
+   Compiling kurbo v0.13.1
+   Compiling naga v30.0.1
+   Compiling euclid v0.22.14
+   Compiling slotmap v1.1.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling bit-vec v0.9.1
+   Compiling unicode-width v0.2.2
+   Compiling wasm-bindgen-macro-support v0.2.129
+   Compiling codespan-reporting v0.13.1
+   Compiling glam v0.33.12
+   Compiling guillotiere v0.7.0
+   Compiling bit-set v0.10.0
+   Compiling zerocopy-derive v0.8.62
+   Compiling miniz_oxide v0.9.1
+   Compiling ahash v0.8.12
+   Compiling raw-window-handle v0.6.2
+   Compiling unicode-general-category v1.1.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling font-types v0.12.6
+   Compiling naga-types v30.0.1
+   Compiling color v0.3.3
+   Compiling read-fonts v0.41.0
+   Compiling peniko v0.6.1
+   Compiling static_assertions v1.1.0
+   Compiling fearless_simd v0.4.1
+   Compiling wasm-bindgen-macro v0.2.129
+   Compiling emath v0.37.0
+   Compiling vello_common v0.2.0
+   Compiling half v2.7.1
+   Compiling wgpu-hal v30.0.1
+   Compiling js-sys v0.3.106
+   Compiling rysmo_math v0.1.0 (/home/jan/src/rysmo/crates/rysmo_math)
+   Compiling earcut v0.4.11
+   Compiling allocator-api2 v0.2.21
+   Compiling hashbrown v0.16.1
+   Compiling rysmo_mesh v0.1.0 (/home/jan/src/rysmo/crates/rysmo_mesh)
+   Compiling vello_cpu v0.2.0
+   Compiling ecolor v0.37.0
+   Compiling flate2 v1.1.10
+   Compiling skrifa v0.44.0
+   Compiling web-sys v0.3.106
+   Compiling harfrust v0.12.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling self_cell v1.3.0
+   Compiling robust v1.2.0
+   Compiling either v1.19.0
+   Compiling uuid v1.28.0
+   Compiling nohash-hasher v0.2.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling epaint_default_fonts v0.37.0
+   Compiling unicode-properties v0.1.4
+   Compiling epaint v0.37.0
+   Compiling accesskit v0.25.1
+   Compiling itertools v0.15.0
+   Compiling spade v2.15.1
+   Compiling png v0.18.1
+   Compiling web-time v1.1.0
+   Compiling wgpu-core v30.0.1
+   Compiling rle-decode-fast v1.0.3
+   Compiling base64 v0.23.1
+   Compiling zmij v1.0.23
+   Compiling zune-core v0.5.3
+   Compiling pxfm v0.1.30
+   Compiling ttf-parser v0.25.1
+   Compiling litrs v1.0.1
+   Compiling zune-jpeg v0.5.15
+   Compiling document-features v0.2.12
+   Compiling libflate_lz77 v1.2.0
+   Compiling wasm-bindgen-futures v0.4.79
+   Compiling wgpu v30.0.1
+   Compiling adler32 v1.2.0
+   Compiling byteorder-lite v0.1.0
+   Compiling serde_json v1.0.154
+   Compiling libflate v1.4.0
+   Compiling rysmo_model v0.1.0 (/home/jan/src/rysmo/crates/rysmo_model)
+   Compiling moxcms v0.8.1
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling fbxcel v0.9.0
+   Compiling rysmo_infer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_infer)
+   Compiling image v0.25.10
+   Compiling skpwright v0.6.1
+   Compiling getrandom v0.3.4
+   Compiling type-map v0.5.1
+   Compiling rysmo_library v0.1.0 (/home/jan/src/rysmo/crates/rysmo_library)
+   Compiling send_wrapper v0.6.0
+   Compiling percent-encoding v2.3.2
+   Compiling rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+   Compiling wgpu-types v30.0.1
+   Compiling glow v0.17.0
+   Compiling egui v0.37.0
+   Compiling wgpu-naga-bridge v30.0.1
+   Compiling rysmo_io v0.1.0 (/home/jan/src/rysmo/crates/rysmo_io)
+   Compiling wgpu-core-deps-wasm v30.0.1
+   Compiling rysmo_tools v0.1.0 (/home/jan/src/rysmo/crates/rysmo_tools)
+   Compiling egui-phosphor v0.14.0 (/home/jan/src/rysmo/vendor/egui-phosphor)
+   Compiling rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+   Compiling rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+   Compiling egui-wgpu v0.37.0
+   Compiling rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+   Compiling eframe v0.37.0
+   Compiling rysmo_worker v0.1.0 (/home/jan/src/rysmo/crates/rysmo_worker)
+   Compiling rysmo_eframe_web v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe_web)
+    Finished `web-release` profile [optimized] target(s) in 5m 11s
+{
+  "profile": "web-release",
+  "elapsed_seconds": 399,
+  "wasm_bytes": 15226423,
+  "wasm_gzip_bytes": 6359146,
+  "runtime_asset_bytes": 22091760,
+  "runtime_asset_gzip_bytes": 7970566,
+  "zip_bytes": 7971932,
+  "wasm_sha256": "c41fa218210c211e675ac9e77c1b9ba58b640e529faa50b602cf2627f4eb0050",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress."
+}
+	Command being timed: "scripts/build-eframe-web.sh web-release"
+	User time (seconds): 1027.36
+	System time (seconds): 62.74
+	Percent of CPU this job got: 272%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:40.44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3366148
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3990
+	Minor (reclaiming a frame) page faults: 8786992
+	Voluntary context switches: 241758
+	Involuntary context switches: 197149
+	Swaps: 0
+	File system inputs: 1211600
+	File system outputs: 2542584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

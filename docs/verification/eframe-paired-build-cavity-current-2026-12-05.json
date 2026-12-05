@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+    "method": "scripts/hash-eframe-build-inputs.py; sorted relative paths and file bytes separated by NUL"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "1.100.0 (3acc79c0c 2026-11-05)",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "native_target": "x86_64-unknown-linux-gnu",
+    "web_target": "wasm32-unknown-unknown"
+  },
+  "native": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-native-current-2026-12-05 CARGO_BUILD_JOBS=6 cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 298.17,
+      "max_rss_kib": 949420,
+      "log": "eframe-build-native-clean-current-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "same command and target, repeated without source changes",
+      "wall_seconds": 9.74,
+      "max_rss_kib": 86408,
+      "log": "eframe-build-native-incremental-current-2026-12-05.log"
+    },
+    "artifact": {
+      "path": "/tmp/rysmo-eframe-paired-native-current-2026-12-05/release/rysmo",
+      "bytes": 44872352,
+      "sha256": "bfc34b7dd1cf8691651822ea0cf691debc7352f14502c7eacd4c85b1beb9209a",
+      "clean_incremental_hashes_match": true
+    }
+  },
+  "web": {
+    "clean": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-web-current-2026-12-05 CARGO_BUILD_JOBS=6 ./scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 313.47,
+      "max_rss_kib": 3382288,
+      "cargo_profile_seconds": 234,
+      "log": "eframe-build-web-clean-current-2026-12-05.log"
+    },
+    "incremental": {
+      "command": "same command and target, repeated without source changes",
+      "wall_seconds": 82.75,
+      "max_rss_kib": 913476,
+      "cargo_profile_seconds": 14.59,
+      "log": "eframe-build-web-incremental-current-2026-12-05.log"
+    },
+    "artifacts": {
+      "wasm_bytes": 15219353,
+      "wasm_gzip_bytes": 6357018,
+      "wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7",
+      "runtime_asset_bytes": 22081967,
+      "runtime_asset_gzip_bytes": 7967616,
+      "zip_bytes": 7968982,
+      "zip_sha256": "99d2a68beed60a0d8993b0aa25def57cab19909cb616eb9d4e0b5a46ab6092ba"
+    },
+    "clean_incremental_comparison": {
+      "wasm_sha256_match": true,
+      "zip_size_match": true,
+      "zip_sha256_direct_pair_comparison": "not preserved independently in the build logs; the current deterministic ZIP SHA-256 is recorded under artifacts"
+    }
+  },
+  "runtime": {
+    "fixture": {
+      "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+      "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+      "faces": 72000,
+      "edges": 144000,
+      "viewport": [
+        1280,
+        800
+      ],
+      "pointer_samples": 90
+    },
+    "native": {
+      "binary_sha256": "bfc34b7dd1cf8691651822ea0cf691debc7352f14502c7eacd4c85b1beb9209a",
+      "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+      "backend": "Vulkan",
+      "display": "X.Org :0",
+      "timings": {
+        "frame_interval_ms": {
+          "samples": 90,
+          "median_ms": 2.1975,
+          "p95_nearest_rank_ms": 3.418
+        },
+        "renderer_encode_ms": {
+          "samples": 90,
+          "median_ms": 0.571,
+          "p95_nearest_rank_ms": 1.139
+        },
+        "command_recording_ms": {
+          "samples": 90,
+          "median_ms": 0.4825,
+          "p95_nearest_rank_ms": 1.008
+        }
+      },
+      "process_wall_seconds": 4.98,
+      "process_peak_rss_kib": 422836,
+      "log": "eframe-native-72k-runtime-cavity-current-2026-12-05.log",
+      "replay": "eframe-native-72k-runtime-cavity-current-2026-12-05.txt",
+      "screenshot": "eframe-native-72k-runtime-cavity-current-2026-12-05.png",
+      "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+    },
+    "web": {
+      "wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7",
+      "browser": "157.0.8103.38",
+      "backend": "Gl",
+      "adapter": "ANGLE (AMD Radeon 610M), OpenGL 4.6 / Mesa 26.2.7",
+      "model_open_ms": 654.8000000000001,
+      "first_visible_after_model_install_upper_bound_ms": 1944.800000011921,
+      "pointer_editor_updates_per_second": 57.8330191394349,
+      "pointer_editor_interval_ms": {
+        "count": 181,
+        "median": 16.600000023841858,
+        "p95": 20,
+        "maximum": 150.4000000357628
+      },
+      "raf_interval_ms": {
+        "count": 191,
+        "median": 16.699999999999818,
+        "p95": 16.800000000000182,
+        "maximum": 149.89999999999964
+      },
+      "wasm_linear_memory_allocated_bytes": 413270016,
+      "javascript_heap_used_bytes": 4336691,
+      "browser_process_rss": "Unavailable (CDP namespace reports zero)",
+      "gpu_timers": "Unsupported",
+      "runtime_errors": {
+        "page": [],
+        "console": [],
+        "warnings": []
+      },
+      "report": "eframe-web-runtime-cavity-current-2026-12-05/raw.json",
+      "screenshot": "eframe-web-runtime-cavity-current-2026-12-05/raw-final.png",
+      "screenshot_sha256": "81dc11da5e1243ac7db8582356bdf92d41aaa468aa073d898b496d3b859aa37c"
+    }
+  },
+  "visual_comparison": {
+    "report": "eframe-native-web-visual-cavity-current-2026-12-05.json",
+    "same_physical_gpu": "AMD Radeon 610M",
+    "native_api": "Vulkan/RADV",
+    "web_api": "OpenGL/ANGLE",
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "model_silhouette_intersection_over_union": 0.999807,
+    "toolbar_exact_pixel_fraction": 0.992778
+  },
+  "limits": [
+    "Build times are one Linux x86_64 run and depend on host load and filesystem cache.",
+    "Native ELF, raw WASM, and web ZIP represent different distribution formats.",
+    "Native pointer frame intervals and browser editor-update cadence measure different host stages; browser RAF is separately reported.",
+    "Native process RSS and browser WASM linear memory/JS heap are not directly comparable; browser process RSS is unavailable.",
+    "Rendering captures use the same Radeon 610M but Vulkan/RADV natively and OpenGL/ANGLE in Chromium; whole-image differences also include diagnostics and status UI.",
+    "This profile is a static 72k-face pointer path, not editing interaction or every editor workflow."
+  ],
+  "acceptance": {
+    "current_full_suite": {
+      "tests": 84,
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 459.818592081,
+      "report": "eframe-web-acceptance-cavity-current-2026-12-05.json",
+      "wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7"
+    },
+    "cavity_web_ui": "The renderer quality test toggles Cavity shading in the visible Appearance panel, saves, reopens and verifies the persisted setting."
+  },
+  "logs": [
+    "eframe-build-native-clean-current-2026-12-05.log",
+    "eframe-build-native-incremental-current-2026-12-05.log",
+    "eframe-build-web-clean-current-2026-12-05.log",
+    "eframe-build-web-incremental-current-2026-12-05.log"
+  ]
+}

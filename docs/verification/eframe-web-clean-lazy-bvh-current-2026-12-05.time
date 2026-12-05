@@ -1,0 +1,23 @@
+	Command being timed: "scripts/build-eframe-web.sh web-release"
+	User time (seconds): 924.16
+	System time (seconds): 55.35
+	Percent of CPU this job got: 303%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:22.41
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3381444
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2662
+	Minor (reclaiming a frame) page faults: 8764595
+	Voluntary context switches: 334834
+	Involuntary context switches: 66322
+	Swaps: 0
+	File system inputs: 837144
+	File system outputs: 2542632
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

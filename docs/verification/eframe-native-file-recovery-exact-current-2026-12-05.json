@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "profile": "portable",
+    "display": "unavailable to sandbox; interactive picker test not run"
+  },
+  "commands": [
+    {
+      "command": "cargo test --locked --offline --profile portable -p rysmo_app --lib native_files::tests -- --test-threads=1",
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "duration_seconds": 168
+    },
+    {
+      "command": "cargo test --locked --offline --profile portable -p rysmo_app --lib native_recovery::tests -- --test-threads=1",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "cargo test --locked --offline --profile portable -p rysmo_app --lib files::tests -- --test-threads=1",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 1
+    },
+    {
+      "command": "cargo test --locked --offline --profile portable -p rysmo_app --lib features::data_files::tests -- --test-threads=1",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "covered_behaviors": [
+    "worker save/open round trip preserves geometry, materials, scene and camera",
+    "canceled or failed file operations preserve the current document state",
+    "edits made during reads and newer ordered saves are not lost",
+    "background-tab completion does not steal focus or update the wrong document",
+    "close waits for writes and rechecks newer edits",
+    "native recovery flush, restore, discard and workspace selection",
+    "non-UTF-8 native paths remain usable for subsequent saves",
+    "selected export extensions are enforced"
+  ],
+  "interactive_picker_attempt": {
+    "result": "not_run",
+    "reason": "Xephyr could not open the host X display in the sandbox; no input was sent to the user's desktop"
+  }
+}

@@ -1,0 +1,21 @@
+[package]
+name = "rysmo_eframe_android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "wgpu_no_default_features", "android-native-activity"] }
+rysmo_eframe = { path = "../rysmo_eframe" }
+winit = { version = "0.30.13", default-features = false, features = ["android-native-activity"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+# The exported ABI entry point is required by android-activity's NativeActivity backend.
+[lints.rust]
+unsafe_code = "allow"

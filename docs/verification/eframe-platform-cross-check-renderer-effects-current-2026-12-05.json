@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_input_snapshot_sha256": "d75ea71861fc9d6f2b54946934ab683f0fd74326118e0af52149f77de23795b5",
+  "source_file_count": 654,
+  "environment": {
+    "host": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "dependencies": "locked/offline",
+    "target_dir": "target/eframe-cross-target-checks"
+  },
+  "checks": [
+    {
+      "target": "Android ARM64",
+      "command": "cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "log": "eframe-cross-d75-2026-12-05-android.log",
+      "result": "passed",
+      "elapsed_wall": "0:14.67",
+      "max_rss_kib": 421960,
+      "warnings": []
+    },
+    {
+      "target": "iOS ARM64 eframe",
+      "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_eframe --bin rysmo",
+      "log": "eframe-cross-d75-2026-12-05-ios.log",
+      "result": "passed",
+      "elapsed_wall": "0:08.71",
+      "max_rss_kib": 422164,
+      "warnings": []
+    },
+    {
+      "target": "iOS ARM64 mobile host",
+      "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "log": "eframe-cross-d75-2026-12-05-ios-mobile.log",
+      "result": "passed",
+      "elapsed_wall": "0:01.29",
+      "max_rss_kib": 205232,
+      "warnings": []
+    },
+    {
+      "target": "macOS ARM64",
+      "command": "cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "log": "eframe-cross-d75-2026-12-05-macos.log",
+      "result": "passed",
+      "elapsed_wall": "0:13.03",
+      "max_rss_kib": 422872,
+      "warnings": []
+    },
+    {
+      "target": "Windows GNU x86_64",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "log": "eframe-cross-d75-2026-12-05-windows-gnu.log",
+      "result": "passed",
+      "elapsed_wall": "0:18.84",
+      "max_rss_kib": 422632,
+      "warnings": []
+    },
+    {
+      "target": "Windows MSVC x86_64",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "log": "eframe-cross-d75-2026-12-05-windows-msvc.log",
+      "result": "passed",
+      "elapsed_wall": "0:48.37",
+      "max_rss_kib": 420388,
+      "warnings": [
+        "warning: rysmo_eframe@0.1.0: Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool."
+      ]
+    }
+  ],
+  "exit_code": 0,
+  "android_apk": {
+    "command": "ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_HOME=/home/jan/Android/Sdk CARGO_BUILD_JOBS=4 /usr/bin/time -v ./scripts/build-android-apk.sh arm64-v8a",
+    "result": "passed",
+    "elapsed_wall": "2:44.61",
+    "max_rss_kib": 787812,
+    "log": "eframe-android-apk-d75-2026-12-05.log",
+    "path": "../../target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "3edbec0a692a09dc7875a4fa821e43c3cd3a298eb9abca9504e9af177b807a67",
+    "signatures": {
+      "v2": true,
+      "v3": true
+    },
+    "package": "cz.rysmo.editor",
+    "label": "Rysmo",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "native_library_bytes": 35524880,
+    "native_library_sha256": "006f2e65e9aa1fc17c428e0080ef8303f4655d8fedca62eb1a8cb8650733ea10",
+    "embedded_library_matches": true,
+    "adb_devices": "none attached"
+  },
+  "scope": "Cross-target checks establish Rust compilation only. APK build and signature/integrity inspection do not establish device installation, launch, picker, rendering or touch behavior. MSVC check warns that a Windows SDK or MinGW windres is unavailable for icon resources."
+}

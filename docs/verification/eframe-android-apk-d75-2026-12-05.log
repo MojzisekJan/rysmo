@@ -1,0 +1,50 @@
+    Building arm64-v8a (aarch64-linux-android)
+   Compiling rysmo_model v0.1.0 (/home/jan/src/rysmo/crates/rysmo_model)
+   Compiling rysmo_tools v0.1.0 (/home/jan/src/rysmo/crates/rysmo_tools)
+   Compiling rysmo_io v0.1.0 (/home/jan/src/rysmo/crates/rysmo_io)
+   Compiling rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+   Compiling rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+   Compiling rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+   Compiling rysmo_eframe_android v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe_android)
+    Finished `release` profile [optimized] target(s) in 2m 41s
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+package: name='cz.rysmo.editor' versionCode='1' versionName='0.1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+application-label:'Rysmo'
+application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png'
+application: label='Rysmo' icon='res/mipmap-xxxhdpi-v4/ic_launcher.png'
+application-debuggable
+launchable-activity: name='android.app.NativeActivity'  label='' icon=''
+3edbec0a692a09dc7875a4fa821e43c3cd3a298eb9abca9504e9af177b807a67  /home/jan/src/rysmo/target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk
+Built /home/jan/src/rysmo/target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk
+	Command being timed: "./scripts/build-android-apk.sh arm64-v8a"
+	User time (seconds): 486.54
+	System time (seconds): 14.11
+	Percent of CPU this job got: 304%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:44.61
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 787812
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 4664
+	Minor (reclaiming a frame) page faults: 3262932
+	Voluntary context switches: 16845
+	Involuntary context switches: 9874
+	Swaps: 0
+	File system inputs: 1150240
+	File system outputs: 716632
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

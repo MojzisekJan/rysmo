@@ -1,0 +1,13 @@
+# Turn on VSync, let preferences flush, and capture the resulting state.
+wait 150
+click 53 22
+wait 10
+click 100 427
+wait 25
+click 405 265
+wait 20
+click 368 462      # Synchronize viewport with display (VSync)
+pause 1200
+shot /tmp/eframe-native-vsync-settings-current-2026-12-05.png
+pause 250
+exit

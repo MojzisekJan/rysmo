@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "build": {
+    "command": "scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 225,
+    "wasm_sha256": "d248e22ea124a2ffb8993f31406d738bb331fc78c4317eafedae2b16b95c2b98",
+    "wasm_bytes": 15216249,
+    "wasm_gzip_bytes": 6356580,
+    "zip_sha256": "0d014558827ce0df4d10e9c3178fd53aa1d44ce859dbbc6b03689839018b3d2a",
+    "zip_bytes": 7967331
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "gpu_mode": "SwiftShader WebGL2",
+    "test_command": "node --test --test-concurrency=1 tests/web/editor.test.mjs",
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "duration_ms": 388945.56,
+    "page_errors": 0,
+    "console_errors": 0,
+    "coverage": [
+      "Startup, save/reopen, tabs, dirty guards, recovery and settings",
+      "All six face styles and renderer settings",
+      "Tool selection, inference, selection modifiers, geometry tools, annotations, camera and scenes",
+      "Touch workspace activation and second-finger-on-UI gesture cancellation",
+      "Clipboard, undo/redo, components, terrain, materials and texture positioning",
+      "OBJ/DXF/GLB imports and OBJ/SKP/3DS/FBX/KMZ/STL/3MF/COLLADA/DXF/glTF/SVG/PDF exports"
+    ]
+  },
+  "notes": [
+    "The first complete run had one transient Ctrl/Shift selection assertion failure (79/80); the focused scenario rerun passed, and the second complete run passed 80/80.",
+    "The test harness binds an HTTP server only to 127.0.0.1; this required running outside the default sandbox network policy.",
+    "The browser suite validates the eframe WebGL2 path under Chromium SwiftShader; it does not establish hardware WebGPU or cross-vendor GPU quality."
+  ],
+  "package_verification": {
+    "command": "python3 scripts/verify_eframe_web_package.py --dist target/eframe-web --zip target/eframe-web.zip --output /tmp/eframe-web-package-final-verified.json",
+    "result": "passed",
+    "archive_bytes": 7967355,
+    "archive_sha256": "169c9e5a95070b913e3458b36aacebbc1b8b39583d2ce0ad8f819d9f65e4e56e",
+    "members": 13,
+    "staged_members_match_archive": true,
+    "license_and_renderer_notices": "present"
+  },
+  "post_clippy_rebuild": {
+    "command": "scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 170,
+    "wasm_sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8",
+    "wasm_bytes": 15216224,
+    "zip_sha256": "169c9e5a95070b913e3458b36aacebbc1b8b39583d2ce0ad8f819d9f65e4e56e",
+    "zip_bytes": 7967355,
+    "change": "Clippy-clean WebOptions struct initialization equivalent to the fully tested field assignment; final WASM differs by 25 bytes."
+  },
+  "post_clippy_targeted_touch_test": {
+    "result": "passed",
+    "passed": 1,
+    "failed": 0,
+    "duration_ms": 4067.83,
+    "artifact_wasm_sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8",
+    "console_errors": 0,
+    "screenshot_path": "eframe-web-touch-panel-cancel-2026-12-04.png",
+    "screenshot_sha256": "a3633a0da25ba64edffe8e25cc6b363e32003db97eca4b0d03fac41f9b0fed37"
+  }
+}

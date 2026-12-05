@@ -1,6 +1,5 @@
 //! Independent editing sessions with shared application preferences and clipboard.
 use crate::state::App3d;
-use bevy_egui::egui;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -25,11 +24,11 @@ impl Documents {
     pub fn dirty(&self) -> bool {
         self.inactive.values().any(|app| app.editor.is_dirty())
     }
-    #[cfg(any(test, not(any(target_os = "android", target_os = "ios"))))]
+    #[cfg(any(test, not(target_os = "ios")))]
     pub fn sessions<'a>(&'a self, active: &'a App3d) -> impl Iterator<Item = (u64, &'a App3d)> {
         std::iter::once((self.active, active)).chain(self.inactive.iter().map(|(id, app)| (*id, app.as_ref())))
     }
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(target_os = "ios"))]
     pub fn session_mut(&mut self, generation: u64) -> Option<&mut App3d> {
         self.inactive.values_mut().find(|app| app.document_generation == generation).map(Box::as_mut)
     }
@@ -38,7 +37,7 @@ impl Documents {
         self.inactive.values_mut().map(Box::as_mut)
     }
 
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
     pub fn insert_background(&mut self, app: App3d) -> bool {
         if self.full() {
             return false;
@@ -57,6 +56,10 @@ impl Documents {
     }
     pub fn discarded_for_close(&self, revision: u64) -> bool {
         self.close_discards.get(&self.active) == Some(&revision)
+    }
+    #[cfg(any(target_arch = "wasm32", not(target_os = "ios")))]
+    pub(crate) fn discarded_for_recovery(&self, id: u64, revision: u64) -> bool {
+        self.close_discards.get(&id) == Some(&revision)
     }
     pub fn cancel_close(&mut self) {
         self.close_discards.clear();
@@ -86,6 +89,7 @@ fn shared(from: &mut App3d, to: &mut App3d) {
     to.viewport = from.viewport;
     to.canvas = from.canvas;
     to.touch.enabled = from.touch.enabled;
+    to.platform_data_dir = from.platform_data_dir.clone();
     to.show_settings = from.show_settings;
     to.settings_tab = from.settings_tab;
     to.show_entity_info = from.show_entity_info;
@@ -96,8 +100,22 @@ fn shared(from: &mut App3d, to: &mut App3d) {
         // Its generation guard cancels it after a tab switch; do not park a
         // completed worker result in the old tab and install it on return.
         std::mem::swap(&mut from.web_open, &mut to.web_open);
+    }
+    #[cfg(any(target_arch = "wasm32", not(target_os = "ios")))]
+    {
         to.autosave_settings = from.autosave_settings;
     }
+}
+
+/// Add a recovered background document while keeping the active session and its
+/// shared application services in place.
+#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+pub(crate) fn insert_recovered(app: &mut App3d, mut session: App3d) -> bool {
+    if app.documents.full() {
+        return false;
+    }
+    shared(app, &mut session);
+    app.documents.insert_background(session)
 }
 
 pub fn switch(app: &mut App3d, id: u64) {

@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Current-source native Camera menu selection of Top standard view and Previous view restoration.",
+  "native": {
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "display": "Xephyr :110, 1280x800; isolated from host input.",
+    "start_document": {
+      "path": "eframe-native-camera-start-2026-12-03.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "replay_script": {
+      "path": "eframe-native-standard-view-roundtrip-current-2026-12-04.txt",
+      "sha256": "4e6d4ecfcfb3d1fa00685f2afdc36d9c71d13637bf79170b11bda5d4afd3053c"
+    },
+    "menu_events": [
+      "Click Camera at (209,22).",
+      "Hover Standard views at (273,306).",
+      "Click Top at (510,306).",
+      "Click Camera at (209,22), then Previous view at (270,342)."
+    ],
+    "top_view_document": {
+      "path": "eframe-native-standard-view-top-current-2026-12-04.rysmo",
+      "sha256": "849b456a7bbe57a9e3d4fe634eccb5ce8d3ac962973920a7a7b78ec75bf1cb8c",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.570796327,
+        "pitch": 1.570796327,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "previous_view_document": {
+      "path": "eframe-native-standard-view-previous-current-2026-12-04.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "previous_view_matches_start_camera": true,
+    "previous_view_file_matches_start_file": true,
+    "screenshot": {
+      "path": "eframe-native-standard-view-previous-current-2026-12-04.png",
+      "sha256": "3a2c5f4b7b538d0aecf39bc4f47e8f4147952a1a5bea079359fc4eb5a3bbcd81",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "command": "Run the native binary named by native.binary_sha256 with DISPLAY=:110, WGPU_BACKEND=vulkan, WINIT_X11_SCALE_FACTOR=1, RYSMO_WINDOW_SIZE=1280x800, RYSMO_INPUT_SCRIPT=verification/eframe-native-standard-view-roundtrip-current-2026-12-04.txt and the start document above. Xephyr can be started as `Xephyr :110 -screen 1280x800 -ac -noreset -host-cursor`.",
+    "projection_toggle": {
+      "script": {
+        "path": "eframe-native-projection-toggle-current-2026-12-04.txt",
+        "sha256": "c00053cfbd377dc5e4481dd3d281a8bb4584e0342c5c83070b196e8dfefb8571"
+      },
+      "parallel_document": {
+        "path": "eframe-native-projection-parallel-current-2026-12-04.rysmo",
+        "sha256": "e4ad049e22cdab7350aca64202dcc53ed005f4f9a10f777926eb431a6b28b6b5",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -1.1,
+          "pitch": 0.5,
+          "fov_y": 0.610865238,
+          "parallel": true,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        }
+      },
+      "perspective_document": {
+        "path": "eframe-native-projection-perspective-current-2026-12-04.rysmo",
+        "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -1.1,
+          "pitch": 0.5,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        }
+      },
+      "parallel_flag_verified": true,
+      "perspective_restored": true,
+      "perspective_file_matches_start_file": true,
+      "screenshot": {
+        "path": "eframe-native-projection-perspective-current-2026-12-04.png",
+        "sha256": "9ea708a31309257a94774445dfd875cd83fd83331048927dcc2bd62e8d31f448",
+        "dimensions": [
+          1280,
+          800
+        ]
+      }
+    },
+    "all_standard_views": {
+      "script": {
+        "path": "eframe-native-standard-views-all-current-2026-12-04.txt",
+        "sha256": "3c36a79ea1ca616d94efece0651026f536457d3c3f33fd11b6fc6e200da53801"
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 12.05,
+      "process_peak_rss_kib": 489136,
+      "views": {
+        "top": {
+          "document": "eframe-native-standard-top-2026-12-04.rysmo",
+          "sha256": "849b456a7bbe57a9e3d4fe634eccb5ce8d3ac962973920a7a7b78ec75bf1cb8c",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": -1.570796327,
+            "pitch": 1.570796327,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "bottom": {
+          "document": "eframe-native-standard-bottom-2026-12-04.rysmo",
+          "sha256": "09247bec1e2a5f1ea3ccc6763ba9cd6ac520aef1eee4883e15a746a3c5a7eebb",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": -1.570796327,
+            "pitch": -1.570796327,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "front": {
+          "document": "eframe-native-standard-front-2026-12-04.rysmo",
+          "sha256": "02469be8c4fcfe86b33db0a1a5da2912441ea0856a4c43805fc0f65ca712e37d",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": -1.570796327,
+            "pitch": 0.0,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "back": {
+          "document": "eframe-native-standard-back-2026-12-04.rysmo",
+          "sha256": "3461d6296e900d1397e8f5836912323473c94e640651cac1f8d7a07894ec2672",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": 1.570796327,
+            "pitch": 0.0,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "left": {
+          "document": "eframe-native-standard-left-2026-12-04.rysmo",
+          "sha256": "28b3e764c7ad0492d4362a6e6420273e2a3273b4014219290c396dcfbfb15fe1",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": 3.141592654,
+            "pitch": 0.0,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "right": {
+          "document": "eframe-native-standard-right-2026-12-04.rysmo",
+          "sha256": "880d2608455eb8590d4f13afce80c29c5f94954dab2a3c6927cec95d33e9a13c",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": 0.0,
+            "pitch": 0.0,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        },
+        "iso": {
+          "document": "eframe-native-standard-iso-2026-12-04.rysmo",
+          "sha256": "b6481882e461a32e0defc657a5f66dcfe4f0a7f84bae3a66f682f4df034e84d9",
+          "camera": {
+            "target": [
+              1.0,
+              1.0,
+              0.5
+            ],
+            "distance": 9.0,
+            "yaw": -0.785398163,
+            "pitch": 0.615479709,
+            "fov_y": 0.610865238,
+            "parallel": false,
+            "eye_base_z": 0.0,
+            "roll": 0.0
+          }
+        }
+      },
+      "screenshot": {
+        "path": "eframe-native-standard-views-all-current-2026-12-04.png",
+        "sha256": "e43656446db8c1446c342e274161cf293bfe5ff13c44c82141bcea4e96c95101",
+        "dimensions": [
+          1280,
+          800
+        ]
+      }
+    }
+  },
+  "results": {
+    "top_yaw": -1.570796327,
+    "top_pitch": 1.570796327,
+    "top_target": [
+      1.0,
+      1.0,
+      0.5
+    ],
+    "top_distance": 9.0,
+    "previous_restores_all_camera_fields": true,
+    "previous_restores_document_byte_for_byte": true
+  },
+  "limitations": [
+    "Only Top and Previous view were exercised through this native menu replay; remaining standard views are covered by renderer/model tests and browser workflows, not this native replay.",
+    "Xephyr uses CPU llvmpipe; no physical-GPU or native/web pixel-parity claim is made."
+  ]
+}

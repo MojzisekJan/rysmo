@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Isolated eframe renderer scene-version key check; microbenchmark only, not end-to-end frame performance.",
+  "environment": {
+    "os": "Linux x86_64 (Ubuntu 24.04 environment)",
+    "cpu_reported_by_proc_cpuinfo": "AMD Ryzen 5 40 with Radeon Graphics",
+    "logical_cpus": 8,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "profile": "Cargo optimized test profile"
+  },
+  "method": {
+    "iterations_per_sample": 200000,
+    "samples_per_variant_and_depth": 7,
+    "statistic": "median sample nanoseconds per check",
+    "old_variant": "Construct (generation, content_revision, context.to_vec()) and compare with the cached tuple.",
+    "new_variant": "Call scene_version_matches and compare generation, content revision and the cached Vec against the context slice.",
+    "context_depths": [0, 1, 4, 16, 64],
+    "order": "Alternated old/new first order for each sample; black_box prevents removing inputs/results."
+  },
+  "results": [
+    {"context_depth": 0, "old_clone_median_ns": 7.68, "new_slice_median_ns": 2.61, "speedup": 2.94, "heap_allocation": false},
+    {"context_depth": 1, "old_clone_median_ns": 21.76, "new_slice_median_ns": 2.68, "speedup": 8.12, "heap_allocation": true},
+    {"context_depth": 4, "old_clone_median_ns": 23.29, "new_slice_median_ns": 3.99, "speedup": 5.84, "heap_allocation": true},
+    {"context_depth": 16, "old_clone_median_ns": 28.86, "new_slice_median_ns": 9.01, "speedup": 3.20, "heap_allocation": true},
+    {"context_depth": 64, "old_clone_median_ns": 56.15, "new_slice_median_ns": 32.63, "speedup": 1.72, "heap_allocation": true}
+  ],
+  "command": "cargo test --locked --offline -p rysmo_eframe --lib benchmark_scene_version_check_allocation_cost -- --ignored --nocapture --test-threads=1",
+  "interpretation": "The old check clones the context Vec and does allocate for non-empty contexts; depth zero does not require a heap allocation. At depths 1–4 the absolute saving is about 19 ns per render check, or about 1.1 microseconds per second at 60 checks/second. This is not expected to produce a perceptible editor speedup; larger hot paths and end-to-end frame timing remain to be measured.",
+  "limitations": [
+    "No allocation counter was used; allocation behavior follows from Vec::to_vec in the old variant and slice equality in the new variant.",
+    "This benchmark isolates one comparison and excludes tool preview construction, scene conversion, GPU submission, synchronization, UI work and renderer execution.",
+    "Container scheduling, cache warmth and dynamic CPU frequency affect these nanosecond-scale timings.",
+    "It does not establish application FPS, memory use, or Bevy-versus-eframe runtime parity."
+  ]
+}

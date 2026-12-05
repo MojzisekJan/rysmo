@@ -1,0 +1,11 @@
+# Run with grid-flat-100.rysmo in a 1280x800 native window.
+wait 120
+click 53 22
+wait 10
+click 100 427
+wait 30
+drag 1018 679 1180 760 12  # Resize the bottom-right corner
+wait 30
+shot /tmp/eframe-settings-resized.png
+pause 300
+exit

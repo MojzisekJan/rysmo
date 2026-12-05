@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+    "method": "scripts/hash-eframe-build-inputs.py"
+  },
+  "command": "CARGO_BUILD_JOBS=1 cargo test --locked --offline --workspace",
+  "exit_code": 0,
+  "tests": {
+    "passed": 1228,
+    "failed": 0,
+    "ignored": 15,
+    "test_targets": 21,
+    "doctest_targets": 13,
+    "doctests_failed": 0
+  },
+  "profile_build": {
+    "reported_compile_duration_seconds": 716,
+    "note": "The first run rebuilt test-profile crates affected by the current snapshot; the confirming run reused these artifacts and completed in under 6 seconds."
+  },
+  "output_log": "eframe-workspace-tests-lazy-bvh-current-2026-12-05.log",
+  "limitations": [
+    "15 ignored tests are documented manual GPU or benchmark cases; this run did not execute those tests.",
+    "The shell exit code was confirmed as zero on the incremental verification run."
+  ]
+}

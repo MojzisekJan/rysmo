@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "profile": "dev: debug assertions on; workspace dev optimization settings",
+  "benchmark_command": "cargo build --locked --offline -p rysmo_tools --example perf_pick_unique && /usr/bin/time -v target/debug/examples/perf_pick_unique",
+  "benchmark_source": {
+    "path": "crates/rysmo_tools/examples/perf_pick_unique.rs",
+    "sha256": "2af176be620d193f5569517890e9917d46d7ebb978c474cd3a7ccb6498d32baa"
+  },
+  "fixture": {
+    "instances": 4000,
+    "independent_meshes": 4000,
+    "expanded_faces": 24000,
+    "geometry": "independently stored cube meshes, each with a fresh identifier set",
+    "viewport": [
+      1600,
+      1000
+    ],
+    "samples": 21,
+    "warmups": 3,
+    "cold_sample_setup": "A fresh document, Editor and ToolBox are constructed before every timed first-pick sample. Each mesh starts with a new spatial view cache.",
+    "warm_sample_setup": "A separate fresh Editor is picked once, warmed three more times, then sampled 21 times without edits.",
+    "hit_assertion": "Every timed pick must return Pick::Element."
+  },
+  "change": {
+    "description": "MeshIndex now computes conservative placement bounds without constructing MeshView edge/face trees; MeshView is initialized once on first query of that mesh.",
+    "source_before_sha256": "52832df056e4971190ec6a31e0b7baf9e2e0beb80c15d17e610c0bf1a036c999",
+    "source_after_sha256": "c7c34d5b5a0bed14aab8ad742cfff80da795df1e892d5908185aff98722f17a5",
+    "bounds_compatibility": "A regression test confirms MeshIndex bounds retain the prior double EPS margin and that search trees remain uninitialized until requested."
+  },
+  "before": {
+    "cold_first_pick_ms": {
+      "median": 17.91492,
+      "p95": 18.896892
+    },
+    "warm_pick_ms": {
+      "median": 0.064394,
+      "p95": 0.064813
+    },
+    "process_peak_rss_kib": 51112,
+    "process_wall_seconds": 1.85,
+    "exit_code": 0
+  },
+  "after": {
+    "cold_first_pick_ms": {
+      "median": 12.701418,
+      "p95": 14.580999
+    },
+    "warm_pick_ms": {
+      "median": 0.059156,
+      "p95": 0.068096
+    },
+    "process_peak_rss_kib": 41712,
+    "process_wall_seconds": 1.71,
+    "exit_code": 0
+  },
+  "observed_change": {
+    "cold_pick_median_percent": -29.1,
+    "cold_pick_p95_percent": -22.8,
+    "process_peak_rss_percent": -18.4,
+    "interpretation": "Observed in sequential runs on one host. The direction is consistent with deferred per-mesh tree construction, but host contention was uncontrolled and this is not a cross-device guarantee."
+  },
+  "validation": {
+    "command": "cargo test --locked --offline -p rysmo_infer -p rysmo_tools --lib",
+    "inference_tests": 30,
+    "tools_tests": 153,
+    "failures": 0
+  },
+  "limitations": [
+    "CPU-only inference/tool scene and spatial-index construction; no rendering, GPU, input dispatch or full GUI frame.",
+    "All independent meshes have the same box topology and dimensions; this stresses many definitions and caches, not complex per-mesh geometry.",
+    "Model construction is outside the cold-pick timer but included in process peak RSS and wall time.",
+    "Host CPU contention was not controlled.",
+    "perf sampling was unavailable because this environment sets perf_event_paranoid=4 and denies access to CPU events."
+  ]
+}

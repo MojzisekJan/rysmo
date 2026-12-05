@@ -1,0 +1,16 @@
+open /home/jan/src/rysmo/docs/verification/eframe-native-text-source-2026-12-04.rysmo
+wait 120
+hold ShiftLeft
+key KeyS
+unhold ShiftLeft
+wait 10
+type Scenes
+wait 15
+key Enter
+wait 35
+click 1068 243
+wait 30
+save /tmp/eframe-native-scenes-created.rysmo
+log scene-added
+shot /tmp/scene-manager-added.png
+exit

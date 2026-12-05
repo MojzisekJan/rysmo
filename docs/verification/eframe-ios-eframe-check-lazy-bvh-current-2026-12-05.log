@@ -1,0 +1,7 @@
+Command: CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_eframe --bin rysmo
+
+Checking eframe v0.37.0
+Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+Finished `dev` profile [optimized + debuginfo] target(s) in 4.83s
+
+/usr/bin/time -v: wall 4.89 s; max RSS 223,484 KiB; exit status 0.

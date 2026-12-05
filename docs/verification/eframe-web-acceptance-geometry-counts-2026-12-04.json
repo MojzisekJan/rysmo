@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "f443d498d1e7b034d516e4ab5685b9759fe64833cadce6f3acfea3a6b117f424",
+    "bytes": 15218132,
+    "zip_path": "target/eframe-web.zip",
+    "zip_sha256": "f7b7f664e5245f4aad7313e4f42ed10d12da84dd4834a7c69660a12db9cb4514",
+    "zip_bytes": 7968455,
+    "build_profile": "web-release",
+    "pipeline_elapsed_seconds": 181,
+    "build_report": "target/eframe-web/build-report.json"
+  },
+  "command": "RYSMO_WEB_DIST=/home/jan/src/rysmo/target/eframe-web RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs",
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "graphics": "ANGLE SwiftShader WebGL2",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "device_scale_factor": 1
+  },
+  "result": {
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 812375.778024
+  },
+  "coverage": "Complete serial tests/web/editor.test.mjs suite against the exact optimized artifact hash above, including the native eframe browser host's edit, save/recovery, renderer settings, tools, imports and exports. Browser suite passed with no reported page or console exceptions.",
+  "related_native_ui_evidence": "eframe-native-help-inspector-current-2026-12-04.json",
+  "limits": [
+    "Browser acceptance uses Chromium ANGLE SwiftShader; GPU-driver and physical-device quality are not established.",
+    "This acceptance run does not establish parity on macOS, Windows, iOS or Android hardware."
+  ],
+  "rust_validation": {
+    "clippy_command": "CARGO_BUILD_JOBS=6 cargo clippy --locked --offline --all-targets -p rysmo_model -p rysmo_app -p rysmo_eframe -- -D warnings",
+    "clippy_result": "Passed after replacing field reassignment after Default in the added regression tests.",
+    "unit_test_command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_model -p rysmo_app",
+    "unit_test_results": {
+      "rysmo_app": {
+        "passed": 237,
+        "failed": 0,
+        "ignored": 3
+      },
+      "rysmo_model": {
+        "passed": 372,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "format_check": "cargo fmt --all -- --check passed.",
+    "diff_check": "git diff --check passed."
+  },
+  "package_audit": {
+    "command": "python3 scripts/verify_eframe_web_package.py --output docs/verification/eframe-web-package-geometry-counts-2026-12-04.json",
+    "report": "eframe-web-package-geometry-counts-2026-12-04.json",
+    "result": "passed",
+    "archive_members": 13,
+    "archive_sha256": "f7b7f664e5245f4aad7313e4f42ed10d12da84dd4834a7c69660a12db9cb4514"
+  }
+}

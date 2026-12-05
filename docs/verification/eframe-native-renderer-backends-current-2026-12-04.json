@@ -1,0 +1,437 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "test": "rysmo_renderer::tests::gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload",
+  "commands": [
+    "CARGO_BUILD_JOBS=2 WGPU_BACKEND=vulkan RYSMO_RENDERER_SHOTS=docs/verification/eframe-native-renderer-vulkan-current-2026-12-04 cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "CARGO_BUILD_JOBS=2 WGPU_BACKEND=gl RYSMO_RENDERER_SHOTS=docs/verification/eframe-native-renderer-gl-current-2026-12-04 cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture"
+  ],
+  "results": {
+    "vulkan": {
+      "passed": 1,
+      "failed": 0,
+      "duration_seconds": 34.99,
+      "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "driver": "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)",
+      "backend": "Vulkan"
+    },
+    "gl": {
+      "passed": 1,
+      "failed": 0,
+      "duration_seconds": 64.43,
+      "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "driver": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4",
+      "backend": "OpenGL"
+    }
+  },
+  "coverage": {
+    "face_styles": [
+      "Material",
+      "Solid",
+      "Wireframe",
+      "HiddenLine",
+      "XRay",
+      "Monochrome"
+    ],
+    "projections": [
+      "perspective",
+      "parallel"
+    ],
+    "assertions": [
+      "surface/edge pixels render",
+      "opaque backgrounds preserved",
+      "hidden-line face fill and outlines render",
+      "X-ray opacity reveals background",
+      "monochrome front-face color is neutral",
+      "unchanged scene is reused without geometry reupload",
+      "OpenGL contact-shadow prepass is populated then reused",
+      "procedural sky color matches expected sRGB values",
+      "section line width changes visible pixel coverage"
+    ],
+    "captures_per_backend": 16
+  },
+  "captures": {
+    "vulkan": {
+      "HiddenLine-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/HiddenLine-parallel-false.png",
+        "bytes": 25903,
+        "sha256": "a331964b0b4360b1c3c577cb9ffd164d5bd716fdede1987c1b79869a6f6ae811",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "HiddenLine-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/HiddenLine-parallel-true.png",
+        "bytes": 25610,
+        "sha256": "36d4d5fe03cc31ef05da8eb8c2b6cfc242b4b65da774c7b049ea412d8b6838e1",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Material-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Material-parallel-false.png",
+        "bytes": 2667,
+        "sha256": "d25a7c2a42a75fd820791358b158c880e5aa9793f0de2db7cb218c60831e2a82",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Material-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Material-parallel-true.png",
+        "bytes": 4333,
+        "sha256": "1c6a592f8afc1a1aa55e69446b9b58201beb4e4ed61a94976b299a2bcccd18f8",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Monochrome-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Monochrome-parallel-false.png",
+        "bytes": 2570,
+        "sha256": "39e769bf3f25efc964cada6bf05ed9f9b14cce7467f8712f98a8b06ae7fbb028",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Monochrome-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Monochrome-parallel-true.png",
+        "bytes": 4047,
+        "sha256": "441e081a82d9b9cab126926eba40007306b4279623ab80b6a51d9e049809da51",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Solid-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Solid-parallel-false.png",
+        "bytes": 2387,
+        "sha256": "d62f9d8bd88939b8fa6e228cd1517ed1d552a22f3b07d6de85d6b67e34e13c92",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Solid-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Solid-parallel-true.png",
+        "bytes": 3661,
+        "sha256": "ecda32f18985359c4bf91d3588b9128f9346a6b3813736a5df738042bfd490d6",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Wireframe-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Wireframe-parallel-false.png",
+        "bytes": 1915,
+        "sha256": "ae20145f90375daeb941af4e1674229d68f0d98d5a999b1fcf0e3a6e75499a98",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Wireframe-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/Wireframe-parallel-true.png",
+        "bytes": 2406,
+        "sha256": "461c2bdb41e4507f60cf7147c125014c750ac4130985de74ad57e7e0cf2264a2",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "XRay-parallel-false.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/XRay-parallel-false.png",
+        "bytes": 2405,
+        "sha256": "2c03d41ae1db1be65ce271194ce2cd71651d565d06c5457fadb7d6e2aac12a87",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "XRay-parallel-true.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/XRay-parallel-true.png",
+        "bytes": 3683,
+        "sha256": "96bba70b32e98e350c04e94bc82ed442de91defe1b0e35b161c8ca2a90ac5fd2",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "atmospheric-sky.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/atmospheric-sky.png",
+        "bytes": 31490,
+        "sha256": "e969acaeccdbc1276519f174a419d96fce206e4fdc481a07147ae5d38c792a98",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "orthographic-atmospheric-sky.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/orthographic-atmospheric-sky.png",
+        "bytes": 26053,
+        "sha256": "ddd4555b90ddd42913411a0321d7f6f86abd8a6c504d196c6214d3685926b0d7",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "painted-sky-atmosphere-scene.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/painted-sky-atmosphere-scene.png",
+        "bytes": 28903,
+        "sha256": "e0b8be2137571e7b5c8f2d22226bbd8b721a0900b477e12ad6880ee5df7b6af7",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "painted-sky.png": {
+        "path": "eframe-native-renderer-vulkan-current-2026-12-04/painted-sky.png",
+        "bytes": 28903,
+        "sha256": "e0b8be2137571e7b5c8f2d22226bbd8b721a0900b477e12ad6880ee5df7b6af7",
+        "dimensions": [
+          192,
+          192
+        ]
+      }
+    },
+    "gl": {
+      "HiddenLine-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/HiddenLine-parallel-false.png",
+        "bytes": 25903,
+        "sha256": "a331964b0b4360b1c3c577cb9ffd164d5bd716fdede1987c1b79869a6f6ae811",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "HiddenLine-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/HiddenLine-parallel-true.png",
+        "bytes": 25610,
+        "sha256": "36d4d5fe03cc31ef05da8eb8c2b6cfc242b4b65da774c7b049ea412d8b6838e1",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Material-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Material-parallel-false.png",
+        "bytes": 2914,
+        "sha256": "6e7a2a817b35115429fc5d63a225b8498b55e8318edf2ade422e85c760e0256c",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Material-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Material-parallel-true.png",
+        "bytes": 4939,
+        "sha256": "9409bff380416cfb2a48e7696ea528f765ae48eadd90bfaf0ad6368aa8b771c0",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Monochrome-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Monochrome-parallel-false.png",
+        "bytes": 2670,
+        "sha256": "6fdfcab8b4a0f12d1a4cd6d42ac82ef26ebb91b83c7cbce569cafb6b3b6ed2e3",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Monochrome-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Monochrome-parallel-true.png",
+        "bytes": 4268,
+        "sha256": "3d5d9e8cae32775f84aa16ff72c0cc9e0987394de455d0cd91b12dba6b00a134",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Solid-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Solid-parallel-false.png",
+        "bytes": 2387,
+        "sha256": "d62f9d8bd88939b8fa6e228cd1517ed1d552a22f3b07d6de85d6b67e34e13c92",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Solid-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Solid-parallel-true.png",
+        "bytes": 3661,
+        "sha256": "ecda32f18985359c4bf91d3588b9128f9346a6b3813736a5df738042bfd490d6",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Wireframe-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Wireframe-parallel-false.png",
+        "bytes": 1915,
+        "sha256": "ae20145f90375daeb941af4e1674229d68f0d98d5a999b1fcf0e3a6e75499a98",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "Wireframe-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/Wireframe-parallel-true.png",
+        "bytes": 2406,
+        "sha256": "461c2bdb41e4507f60cf7147c125014c750ac4130985de74ad57e7e0cf2264a2",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "XRay-parallel-false.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/XRay-parallel-false.png",
+        "bytes": 2405,
+        "sha256": "2c03d41ae1db1be65ce271194ce2cd71651d565d06c5457fadb7d6e2aac12a87",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "XRay-parallel-true.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/XRay-parallel-true.png",
+        "bytes": 3683,
+        "sha256": "96bba70b32e98e350c04e94bc82ed442de91defe1b0e35b161c8ca2a90ac5fd2",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "atmospheric-sky.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/atmospheric-sky.png",
+        "bytes": 31536,
+        "sha256": "6ca0291147e040177a7b9d38f948111445f73e44c3e037f6d91d5fb643ba6bbc",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "orthographic-atmospheric-sky.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/orthographic-atmospheric-sky.png",
+        "bytes": 26053,
+        "sha256": "ddd4555b90ddd42913411a0321d7f6f86abd8a6c504d196c6214d3685926b0d7",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "painted-sky-atmosphere-scene.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/painted-sky-atmosphere-scene.png",
+        "bytes": 28903,
+        "sha256": "c68663b17b505ac787f47b9f01743bbd3f2d1ea9a4a4d5af19e056d9a9e76975",
+        "dimensions": [
+          192,
+          192
+        ]
+      },
+      "painted-sky.png": {
+        "path": "eframe-native-renderer-gl-current-2026-12-04/painted-sky.png",
+        "bytes": 28903,
+        "sha256": "c68663b17b505ac787f47b9f01743bbd3f2d1ea9a4a4d5af19e056d9a9e76975",
+        "dimensions": [
+          192,
+          192
+        ]
+      }
+    }
+  },
+  "backend_comparison": {
+    "HiddenLine-parallel-false.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "HiddenLine-parallel-true.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "Material-parallel-false.png": {
+      "mean_absolute_channel_error": 0.474935,
+      "maximum_channel_error": 39,
+      "pixel_fraction_any_channel_over_8": 0.023682
+    },
+    "Material-parallel-true.png": {
+      "mean_absolute_channel_error": 0.977467,
+      "maximum_channel_error": 38,
+      "pixel_fraction_any_channel_over_8": 0.071126
+    },
+    "Monochrome-parallel-false.png": {
+      "mean_absolute_channel_error": 0.273853,
+      "maximum_channel_error": 31,
+      "pixel_fraction_any_channel_over_8": 0.010661
+    },
+    "Monochrome-parallel-true.png": {
+      "mean_absolute_channel_error": 0.449318,
+      "maximum_channel_error": 30,
+      "pixel_fraction_any_channel_over_8": 0.015761
+    },
+    "Solid-parallel-false.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "Solid-parallel-true.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "Wireframe-parallel-false.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "Wireframe-parallel-true.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "XRay-parallel-false.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "XRay-parallel-true.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "atmospheric-sky.png": {
+      "mean_absolute_channel_error": 0.000597,
+      "maximum_channel_error": 1,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "orthographic-atmospheric-sky.png": {
+      "mean_absolute_channel_error": 0.0,
+      "maximum_channel_error": 0,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "painted-sky-atmosphere-scene.png": {
+      "mean_absolute_channel_error": 9e-06,
+      "maximum_channel_error": 1,
+      "pixel_fraction_any_channel_over_8": 0.0
+    },
+    "painted-sky.png": {
+      "mean_absolute_channel_error": 9e-06,
+      "maximum_channel_error": 1,
+      "pixel_fraction_any_channel_over_8": 0.0
+    }
+  },
+  "limitations": [
+    "Both adapters are CPU llvmpipe; this is not physical-GPU performance or GPU-vendor coverage.",
+    "The headless images are 192x192 synthetic renderer fixtures, not complete editor-window UI captures.",
+    "A current-session attempt to launch the editor on host DISPLAY=:0 failed with XOpenDisplayFailed, and Xephyr could not start because no host display was available.",
+    "The separate 72,000-face physical Radeon 610M native/web runtime and screenshot comparison remains documented in eframe-native-web-runtime-amdgpu-current-2026-12-04.json."
+  ]
+}

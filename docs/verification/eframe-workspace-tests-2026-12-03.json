@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": "Linux x86_64; locked offline dependencies; debug symbols and incremental test artifacts disabled to fit the workspace quota; localhost binding enabled for authenticated MCP tests.",
+  "command": "CARGO_BUILD_JOBS=6 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_TEST_INCREMENTAL=false cargo test --locked --offline --workspace",
+  "result": "passed",
+  "totals": {
+    "passed": 1202,
+    "failed": 0,
+    "ignored": 15
+  },
+  "packages": {
+    "rysmo_app": {
+      "passed": 233,
+      "ignored": 3
+    },
+    "rysmo_eframe_library": {
+      "passed": 58,
+      "ignored": 2
+    },
+    "rysmo_eframe_binary": {
+      "passed": 5,
+      "ignored": 0
+    },
+    "rysmo_infer": {
+      "passed": 29,
+      "ignored": 0
+    },
+    "rysmo_io": {
+      "passed": 144,
+      "ignored": 0
+    },
+    "rysmo_library": {
+      "passed": 2,
+      "ignored": 0
+    },
+    "rysmo_math": {
+      "passed": 22,
+      "ignored": 0
+    },
+    "rysmo_mcp_unit": {
+      "passed": 7,
+      "ignored": 0
+    },
+    "rysmo_mcp_live_integration": {
+      "passed": 2,
+      "ignored": 0
+    },
+    "rysmo_mesh": {
+      "passed": 110,
+      "ignored": 0
+    },
+    "rysmo_model": {
+      "passed": 370,
+      "ignored": 2
+    },
+    "rysmo_renderer": {
+      "passed": 60,
+      "ignored": 0
+    },
+    "rysmo_renderer_manual_gpu_integrations": {
+      "passed": 0,
+      "ignored": 8
+    },
+    "rysmo_tools": {
+      "passed": 153,
+      "ignored": 0
+    },
+    "rysmo_ui": {
+      "passed": 2,
+      "ignored": 0
+    },
+    "rysmo_worker": {
+      "passed": 3,
+      "ignored": 0
+    }
+  },
+  "migration_regression_fixed": "The Bevy renderer benchmark example now declares required-features=[\"bevy-host\"], so the default eframe workspace test no longer attempts to compile a Bevy-only example. The native eframe host also now updates the OS window title when the active document path or dirty state changes.",
+  "limitations": [
+    "Ignored manual/model/GPU tests remain outside this run.",
+    "Full workspace tests are not interactive GUI acceptance or cross-platform device validation."
+  ],
+  "active_eframe_hosts": {
+    "command": "for package in rysmo_eframe rysmo_eframe_web; do cargo tree --locked --offline -p \"$package\" --prefix none | rg -q \"^bevy([_ -]|$)\"; done",
+    "result": "passed",
+    "native_host": "no Bevy package in resolved dependency tree",
+    "web_host": "no Bevy package in resolved dependency tree",
+    "note": "The legacy Bevy reference remains an optional feature of rysmo_app and is not enabled by either active eframe host."
+  }
+}

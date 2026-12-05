@@ -104,7 +104,7 @@ pub fn pointer(app: &mut App3d, at: DVec2, event: Pointer) {
         }
     }
 }
-pub fn draw(painter: &bevy_egui::egui::Painter, app: &App3d) {
+pub fn draw(painter: &egui::Painter, app: &App3d) {
     let Some(draft) = &app.drape else { return };
     if !draft.valid(app) {
         return;
@@ -119,8 +119,8 @@ pub fn draw(painter: &bevy_egui::egui::Painter, app: &App3d) {
             (view.project(preview.mesh().pos(edge.v[0])), view.project(preview.mesh().pos(edge.v[1])))
         {
             painter.line_segment(
-                [bevy_egui::egui::pos2(a.x as f32, a.y as f32), bevy_egui::egui::pos2(b.x as f32, b.y as f32)],
-                bevy_egui::egui::Stroke::new(2., bevy_egui::egui::Color32::MAGENTA),
+                [egui::pos2(a.x as f32, a.y as f32), egui::pos2(b.x as f32, b.y as f32)],
+                egui::Stroke::new(2., egui::Color32::MAGENTA),
             );
         }
     }

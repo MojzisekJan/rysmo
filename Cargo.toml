@@ -8,7 +8,6 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 authors = ["Jan Mojzisek <mojzisekjan@gmail.com>"]
-repository = "https://github.com/MojzisekJan/rysmo"
 rust-version = "1.97.1"
 
 [workspace.dependencies]
@@ -38,7 +37,7 @@ type_complexity = "deny"
 todo = "warn"
 unimplemented = "warn"
 
-# Bevy is slow in debug; optimise dependencies but keep our own crates quick to build.
+# Optimise editor dependencies in debug builds while keeping our own crates quick to build.
 [profile.dev]
 opt-level = 1
 
@@ -65,8 +64,8 @@ opt-level = 3
 [profile.release]
 lto = "thin"
 
-# The web build (crates/rysmo_app/index.html picks it): smallest code, whole-program
-# optimisation. Slow to build; only trunk uses it.
+# The eframe browser build (crates/rysmo_eframe_web/index.html): smallest code,
+# whole-program optimisation. Slow to build; only the browser release uses it.
 [profile.web-release]
 inherits = "release"
 opt-level = "z"
@@ -120,10 +119,14 @@ opt-level = 0
 [profile.coverage.package.rysmo_tools]
 opt-level = 0
 
-# A copy of bevy_pbr 0.20.0 with a smaller WebGL2 light array; see vendor/README.md.
+# egui-phosphor 0.14 with its egui requirement raised to match the editor's egui.
 [patch.crates-io]
-bevy_pbr = { path = "vendor/bevy_pbr" }
-# egui 0.37, required by egui_native_look: bevy_egui's pending upgrade and a copy of
-# egui-phosphor 0.14 with its egui requirement raised. See vendor/README.md.
-bevy_egui = { path = "vendor/bevy_egui" }
 egui-phosphor = { path = "vendor/egui-phosphor" }
+
+# Fast iteration for the eframe experiment, without a whole-program release link.
+[profile.web-dev]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 256
+incremental = true

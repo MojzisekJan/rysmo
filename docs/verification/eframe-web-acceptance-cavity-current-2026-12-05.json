@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+  "web_wasm_sha256": "ea9df1fc70d7ea700de2b9424b43cae1ab35866c0e3dc11f70ea9d033f6e3ca7",
+  "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+  "browser": "Chromium 157.0.8103.38",
+  "renderer": "WebGL2 via ANGLE/OpenGL on AMD Radeon 610M; Mesa 26.2.7 (confirmed by the matching current-source hardware profile)",
+  "result": {
+    "tests": 84,
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 459818.592081
+  },
+  "cavity_coverage": "The renderer quality scenario toggles Cavity shading in the visible Appearance UI, saves the project, and verifies the setting remains enabled after reopening.",
+  "log": "eframe-web-acceptance-cavity-current-2026-12-05.log"
+}

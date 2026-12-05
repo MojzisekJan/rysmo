@@ -1,6 +1,5 @@
 //! Ordered solid operands and transactional Boolean operation controls.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_model::{Command, Element, InstanceId, solids::BooleanOp};
 pub struct Draft {
     left: InstanceId,
@@ -146,13 +145,6 @@ pub fn draw(painter: &egui::Painter, app: &App3d) {
             painter.circle_filled(at, 13., colour);
             painter.text(at, egui::Align2::CENTER_CENTER, label, egui::FontId::proportional(18.), egui::Color32::WHITE);
         }
-    }
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn preview_split(app: &mut App3d) {
-    if let Some(draft) = app.solid_tools.as_mut() {
-        draft.operation = BooleanOp::Split;
     }
 }
 

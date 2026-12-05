@@ -1,0 +1,23 @@
+wait 60
+hold ControlLeft
+key KeyS
+unhold ControlLeft
+wait 90
+save /tmp/rysmo-native-camera-before-current.rysmo
+move 640 380
+press middle
+move 760 435
+release middle
+wheel 760 435 4.5
+wait 20
+log orbit-wheel
+hold ControlLeft
+key KeyS
+unhold ControlLeft
+wait 90
+log camera-saved
+save /tmp/rysmo-native-camera-after-current.rysmo
+pause 600
+shot /tmp/rysmo-native-camera-parity-current.png
+pause 160
+exit

@@ -1,65 +1,20 @@
 //! Menu actions on the selection: groups and components, edge styles, faces, guides.
 //! Edit and Model split the shared actions by purpose; the context menu combines them.
 
-use bevy_egui::egui;
 use rysmo_model::{Command, EdgeId, Element, FaceId, InstanceId};
 
 use crate::input::{erase_selection, select_all, undo};
 use crate::menu::{self, glyph as g};
 use crate::state::App3d;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Action {
-    SectionPlane,
-    IntersectModel,
-    IntersectSelection,
-    SolidTools,
-    SolidCheck,
-    SelectSimilar,
-    PasteOnFace,
-    Fillet,
-    DivideEdges,
-    ArrayAlongPath,
-    ComponentData,
-    LiveOperations,
-    EditCurvePoints,
-    WeldEdges,
-    ExplodeCurves,
-    OrientFaces,
-    Drape,
-    Stamp,
-    AddDetail,
-    FlipEdge,
-    Smoove,
-    FromContours,
-    TerrainGrid,
-    Text3d,
-    MakeGroup,
-    MakeComponent,
-    OpenGroup,
-    CloseGroup,
-    Explode,
-    MakeUnique,
-    Unglue,
-    SoftenEdges,
-    UnsoftenEdges,
-    HideGeometry,
-    UnhideSelectedGeometry,
-    UnhideGeometry,
-    HideEdges,
-    HideInstances,
-    UnhideInstances,
-    UnhideEdges,
-    ReverseFaces,
-    DeleteGuides,
-    Erase,
-    SelectAll,
-    SelectNone,
-    ZoomExtents,
-    Undo,
+pub use rysmo_ui::actions::Action;
+
+trait ActionMenu {
+    fn menu_group(self) -> u8;
+    fn menu_icon(self) -> &'static str;
 }
 
-impl Action {
+impl ActionMenu for Action {
     fn menu_group(self) -> u8 {
         match self {
             Self::MakeGroup
@@ -135,57 +90,6 @@ impl Action {
             Self::TerrainGrid | Self::AddDetail => g::GRID_FOUR,
             Self::FlipEdge => g::ARROWS_LEFT_RIGHT,
             _ => g::MOUNTAINS,
-        }
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            Action::SectionPlane => "Section Plane",
-            Action::IntersectModel => "Intersect Faces with Model",
-            Action::IntersectSelection => "Intersect Faces with Selection",
-            Action::SolidTools => "Solid Tools...",
-            Action::SolidCheck => "Solid Check...",
-            Action::SelectSimilar => "Select Similar...",
-            Action::PasteOnFace => "Paste on Face...",
-            Action::Fillet => "Fillet...",
-            Action::DivideEdges => "Divide Edges...",
-            Action::ArrayAlongPath => "Array Along Path...",
-            Action::ComponentData => "Component Data & Connections...",
-            Action::LiveOperations => "Live Operations...",
-            Action::EditCurvePoints => "Edit Curve Points...",
-            Action::WeldEdges => "Weld Edges",
-            Action::ExplodeCurves => "Explode Curve",
-            Action::OrientFaces => "Orient Faces",
-            Action::Drape => "Drape",
-            Action::Stamp => "Stamp",
-            Action::AddDetail => "Add Detail",
-            Action::FlipEdge => "Flip Edge",
-            Action::Smoove => "Smoove",
-            Action::FromContours => "From Contours",
-            Action::TerrainGrid => "From Scratch",
-            Action::Text3d => "3D Text",
-            Action::MakeGroup => "Make Group",
-            Action::MakeComponent => "Make Component (G)",
-            Action::OpenGroup => "Edit Group",
-            Action::CloseGroup => "Close Group",
-            Action::Explode => "Explode",
-            Action::MakeUnique => "Make Unique",
-            Action::Unglue => "Unglue",
-            Action::SoftenEdges => "Soften/Smooth Edges",
-            Action::UnsoftenEdges => "Unsoften Edges",
-            Action::HideGeometry => "Hide Selected Geometry",
-            Action::UnhideSelectedGeometry => "Unhide Selected Geometry",
-            Action::UnhideGeometry => "Unhide All Geometry",
-            Action::HideEdges => "Hide Edges",
-            Action::HideInstances => "Hide Groups/Components",
-            Action::UnhideInstances => "Unhide All Groups/Components",
-            Action::UnhideEdges => "Unhide All Edges",
-            Action::ReverseFaces => "Reverse Faces",
-            Action::DeleteGuides => "Delete Guides",
-            Action::Erase => "Erase",
-            Action::SelectAll => "Select All",
-            Action::SelectNone => "Select None",
-            Action::ZoomExtents => "Zoom Extents",
-            Action::Undo => "Undo",
         }
     }
 }
@@ -749,5 +653,26 @@ mod topology_tests {
         assert!(app.editor.mesh().orientation_plan(faces[0]).unwrap().is_empty());
         app.editor.set_selection(faces.into_iter().map(Element::Face));
         assert!(available(&app).contains(&(Action::OrientFaces, false)));
+    }
+}
+
+#[cfg(test)]
+mod action_registry_tests {
+    use super::*;
+
+    #[test]
+    fn availability_covers_each_shared_action_exactly_once() {
+        let app = App3d::new(rysmo_model::Editor::new());
+        let entries = available(&app);
+        assert_eq!(entries.len(), Action::ALL.len());
+        for action in Action::ALL {
+            assert_eq!(
+                entries.iter().filter(|(candidate, _)| candidate == action).count(),
+                1,
+                "{} must have exactly one availability entry",
+                action.label()
+            );
+            assert!(!action.label().is_empty());
+        }
     }
 }

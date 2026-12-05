@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-05",
+  "browser": "Mozilla Firefox 159.0",
+  "mode": "headless screenshot smoke",
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+    "bytes": 15218286
+  },
+  "command": "timeout 45s firefox --headless -no-remote --profile /tmp/rysmo-firefox-2026-12-05/profile --window-size 1280,800 --screenshot /tmp/rysmo-firefox-2026-12-05/current-web.png http://127.0.0.1:8110/?demo",
+  "exit_code": 139,
+  "result": "Firefox 159.0 launches headlessly outside the sandbox when given an existing profile. Its built-in --screenshot captures the Rysmo page while it still displays \u201cStarting Rysmo\u2026\u201d, before the editor is visibly ready. No Firefox WebDriver or Playwright Firefox runtime is installed here, so editor interaction and compatibility remain unverified. The earlier sandboxed launch exited 139 and is an environment/startup failure, not an app compatibility result.",
+  "stderr": "*** You are running in headless mode.\ntimeout: the monitored command dumped core",
+  "chromium_coverage": "The same WASM artifact passed the recorded 82/82 serial Chromium acceptance scenarios; see eframe-web-acceptance-pin-project-lite-2026-12-05.log.",
+  "retry": {
+    "command": "MOZ_DISABLE_CONTENT_SANDBOX=1 timeout 45s firefox --headless -no-remote --profile /tmp/rysmo-firefox-2026-12-05/profile-retry --window-size 1280,800 --screenshot /tmp/rysmo-firefox-2026-12-05/current-web-retry.png http://127.0.0.1:8123/?demo",
+    "exit_code": 139,
+    "result": "Disabling the Firefox content sandbox did not change the startup segfault; no screenshot or page load was observed."
+  },
+  "native_display_probe": {
+    "command": "Xephyr :117 -screen 1280x800 -ac -noreset -host-cursor -nolisten tcp",
+    "result": "The default sandbox could not connect to DISPLAY=:0 and Xephyr could not open it. A read-only host-display query with elevated local-display access then confirmed the X.Org server; the exact-current native runtime replay subsequently completed successfully. See eframe-native-web-runtime-current-radeon-2026-12-05.json."
+  },
+  "host_launch": {
+    "command": "timeout 45s firefox --headless -no-remote --profile /tmp/rysmo-firefox-host-2026-12-05/profile --window-size 1280,800 --screenshot /tmp/rysmo-firefox-host-2026-12-05/current-web.png http://127.0.0.1:8133/",
+    "profile_directory_existed": true,
+    "exit_code": 0,
+    "screenshot": "eframe-firefox-headless-current-2026-12-05.png",
+    "screenshot_sha256": "cee565c5cbc5e3ddeb956bfb1d9ea823a343fe185ee75f6baf41ddcb0aa95505",
+    "observed_state": "Page shell says Starting Rysmo\u2026; editor not visibly initialized."
+  },
+  "automation_availability": {
+    "geckodriver": false,
+    "playwright_firefox_runtime": false
+  },
+  "later_follow_up": {
+    "result": "Firefox's built-in Marionette protocol was sufficient without geckodriver or Playwright. Against the same WASM hash, the editor reached ready and passed a metre-based Rectangle, Push/Pull, Undo/Redo and Zoom Extents workflow.",
+    "report": "eframe-firefox-web-smoke-current-2026-12-05/report.json",
+    "cross_browser_visual_comparison": "eframe-cross-browser-pushpull-current-2026-12-05.json"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "host": "Linux x86_64; isolated Xephyr :125 at 1280x800; Vulkan / llvmpipe LLVM 20.1.2",
+  "native_binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+  "workflow": [
+    "Opened an empty native .rysmo document and added Scene 1 through the Scenes inspector.",
+    "Opened Settings via Shift+S and selected Quality; screenshot shows Sun lighting and enabled shadows.",
+    "Middle-drag orbit changed serialized camera yaw/pitch from -1.1/0.5 to -1.82/0.94.",
+    "Clicked the Scene 1 top tab; native log reported undo action Restore scene and active tool Select.",
+    "Saved the restored project; its file hash exactly matches the scene-created source file.",
+    "Opened the restored project in a second native process and saved again; the reopened file hash is identical."
+  ],
+  "camera": {
+    "scene_saved": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.6108652381980153,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "after_orbit": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.82,
+      "pitch": 0.94,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "after_restore": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    },
+    "after_reopen_save": {
+      "target": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "distance": 9.0,
+      "yaw": -1.1,
+      "pitch": 0.5,
+      "fov_y": 0.610865238,
+      "parallel": false,
+      "eye_base_z": 0.0,
+      "roll": 0.0
+    }
+  },
+  "files": {
+    "eframe-native-scenes-created-2026-12-04.rysmo": "b71fc15a19564b1c07fff00cd5b3b7ae4951a5282c2e0c6cd396375f0f7a48a7",
+    "eframe-native-scenes-orbited-2026-12-04.rysmo": "32c0afb2cb477c3b7fd64d391ca5cec9e1798ec52a473642e3915a395d1e1c20",
+    "eframe-native-scenes-restored-2026-12-04.rysmo": "b71fc15a19564b1c07fff00cd5b3b7ae4951a5282c2e0c6cd396375f0f7a48a7",
+    "eframe-native-scenes-reopened-2026-12-04.rysmo": "b71fc15a19564b1c07fff00cd5b3b7ae4951a5282c2e0c6cd396375f0f7a48a7"
+  },
+  "screenshots": {
+    "eframe-native-scenes-created-2026-12-04.png": "8cfbb35bcfc9d2e2637bef0801b6c7680631750f9de726e4b42ed05f7ac71a7a",
+    "eframe-native-scenes-quality-preset-2026-12-04.png": "65d276d153d7cb2163c9836ca8ff68c3aa8a271888ce54421da41fafbd797fe4",
+    "eframe-native-scenes-orbited-2026-12-04.png": "cefe0033b2b7ed2ce7d69baec0f2bd8dc520c7eaf23f159aaf9c17ff6896692e",
+    "eframe-native-scenes-restored-2026-12-04.png": "37a14b6b6b3c58770f1118cbe829bfd623ea60617a4c1f8ae449f6de881b5ada"
+  },
+  "scripts": [
+    "verification/eframe-native-scenes-replay-2026-12-04.txt",
+    "verification/eframe-native-scenes-restore-replay-2026-12-04.txt",
+    "verification/eframe-native-scenes-reopen-replay-2026-12-04.txt"
+  ],
+  "limits": [
+    "Software Vulkan adapter only; this is not physical-GPU visual acceptance.",
+    "This workflow verifies scene capture, camera/style restore and native file persistence; animation playback remains a separate capability."
+  ]
+}

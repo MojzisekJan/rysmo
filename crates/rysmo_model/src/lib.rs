@@ -49,7 +49,7 @@ pub use rysmo_mesh::{
 
 pub use command::{Command, CommandError, ENVIRONMENT_MIMES, MAX_GLOW, Outcome};
 pub use context::ContextError;
-pub use document::{Definition, Document, Guide, Instance, Material, Occurrence, Pbr, Tag, corners};
+pub use document::{Definition, Document, GeometryCounts, Guide, Instance, Material, Occurrence, Pbr, Tag, corners};
 pub use editor::{Editor, SavePoint, UNDO_LIMIT};
 pub use navigation::SurfaceHit;
 pub use rysmo_mesh::{ImageId, TexturePlacement};

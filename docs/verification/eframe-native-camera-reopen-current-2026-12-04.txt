@@ -1,0 +1,5 @@
+wait 60
+log camera-reopened
+save /tmp/rysmo-native-camera-reopened-current.rysmo
+pause 160
+exit

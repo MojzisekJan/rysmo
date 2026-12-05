@@ -1,0 +1,96 @@
+{
+  "date": "2026-11-29",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "method": {
+    "native_profile": "release (workspace thin LTO)",
+    "native_jobs": 4,
+    "native_targets_were_warm": true,
+    "native_measurement": "Incremental build after current shared source changes; separate target directories and sequential builds.",
+    "web_profile": "web-release (opt-level z, fat LTO, one codegen unit)",
+    "web_jobs": 1,
+    "web_targets_were_warm": true,
+    "web_measurement": "Incremental build of current source, full host script including wasm-bindgen, wasm-opt -Oz, worker and package. Bevy runtime-only ZIP excludes source.tar.gz; eframe ZIP contains runtime files only.",
+    "host": "Ubuntu 24.04, Linux 7.0.0-42-generic, AMD Ryzen 5 40 with Radeon Graphics, 8 logical CPUs, 13 GiB RAM",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "offline": true
+  },
+  "native": {
+    "bevy": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-native-target /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_app --features bevy-host --bin rysmo",
+      "result": "passed",
+      "incremental_wall_seconds": 450.65,
+      "max_rss_kib": 1501348,
+      "binary_bytes": 182181584
+    },
+    "eframe": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' cargo build --locked --offline --release -j 4 -p rysmo_eframe --example rysmo-eframe",
+      "result": "passed",
+      "incremental_wall_seconds": 144.66,
+      "max_rss_kib": 673840,
+      "binary_bytes": 43586096
+    }
+  },
+  "web": {
+    "bevy": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-bevy-web-target CARGO_BUILD_JOBS=1 RYSMO_WEB_OFFLINE=true /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' ./scripts/build-web.sh",
+      "result": "passed",
+      "wall_seconds": 524.25,
+      "max_rss_kib": 8780300,
+      "wasm_bytes": 30318283,
+      "wasm_gzip_bytes": 10828823,
+      "runtime_file_count": 22,
+      "runtime_bytes_excluding_source_archive": 37309171,
+      "runtime_gzip9_sum_bytes_excluding_source_archive": 12597416,
+      "runtime_only_zip_bytes_excluding_source_archive": 12599760,
+      "standard_zip_includes_source_archive": true,
+      "source_archive_bytes": 11146944
+    },
+    "eframe": {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target CARGO_BUILD_JOBS=1 /usr/bin/time -f 'wall_seconds=%e max_rss_kib=%M' ./scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "wall_seconds": 285.30,
+      "max_rss_kib": 3367060,
+      "wasm_bytes": 15197691,
+      "wasm_gzip_bytes": 6351321,
+      "runtime_file_count": 12,
+      "runtime_bytes": 22044806,
+      "runtime_gzip9_sum_bytes": 7958339,
+      "runtime_zip_bytes": 7959609
+    }
+  },
+  "eframe_reductions_percent": {
+    "native_binary_bytes": 76.1,
+    "native_incremental_wall_time": 67.9,
+    "native_incremental_max_rss": 55.1,
+    "web_wasm_bytes": 49.9,
+    "web_wasm_gzip_bytes": 41.3,
+    "web_runtime_bytes": 40.9,
+    "web_runtime_gzip_sum": 36.8,
+    "web_runtime_zip_bytes": 36.8,
+    "web_incremental_wall_time": 45.6,
+    "web_incremental_max_rss": 61.6
+  },
+  "not_measured_or_not_proven": [
+    "Native and browser runtime frame times, idle CPU/GPU and resident memory on equivalent scenes.",
+    "Fresh paired Bevy/eframe GUI screenshots; the latest available images are from 2026-11-23 and the current environment has no X server or /dev/dri device.",
+    "Browser interaction and GL/WebGPU hardware-driver runtime behavior.",
+    "Functional parity acceptance across every editor workflow."
+  ],
+  "primary_host_decision": "Rysmo is definitively moving to eframe. Bevy is retained as a legacy behavior reference; supported editor workflows and rendering behavior still need eframe parity coverage. New Bevy builds are not required to close that coverage.",
+  "current_clean_build_comparison": "See eframe-clean-build-comparison-2026-11-29.json for sequential clean release build times, peak RSS and size comparisons from the current dirty source tree.",
+  "current_eframe_web_release": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target CARGO_BUILD_JOBS=1 ./scripts/build-eframe-web.sh web-release",
+    "result": "passed",
+    "elapsed_seconds": 244,
+    "wasm_bytes": 15199914,
+    "wasm_gzip_bytes": 6352182,
+    "runtime_asset_bytes": 22046982,
+    "runtime_asset_gzip_bytes": 7959181,
+    "runtime_zip_bytes": 7960451,
+    "wasm_sha256": "3b13ce6041242e22d080fd7e8f0744a64ab25ff9a878a7018adf8cebc16b8109",
+    "browser_smoke": "Passed in Chromium at 1280x720: demo rendered; Rectangle activated; Ctrl+Z and Ctrl+Shift+Z removed and restored the drawn face."
+  },
+  "interpretation": "Earlier Bevy/eframe size and incremental-build figures are historical reference only, not an acceptance gate. The current production eframe web build and manual browser smoke passed; they do not by themselves establish full editor workflow acceptance or hardware GPU behavior."
+}

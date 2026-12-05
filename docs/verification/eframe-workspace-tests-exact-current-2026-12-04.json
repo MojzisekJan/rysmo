@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "command": "CARGO_BUILD_JOBS=4 cargo test --locked --offline --workspace",
+  "test_targets": 34,
+  "passed": 1218,
+  "failed": 0,
+  "ignored": 15,
+  "doc_test_targets": 13,
+  "doc_tests": "all 13 doctest targets passed; no doctests are defined",
+  "notes": [
+    "Run against the exact current dirty source, including the native recovery test cleanup.",
+    "The authenticated localhost MCP integration test passed with loopback socket access enabled.",
+    "Ignored tests are explicitly documented manual GPU checks or benchmarks and were not counted as passes."
+  ]
+}

@@ -1,0 +1,8 @@
+# Native eframe Editor Help window inspection, 1280x800.
+wait 120
+click 334 22       # Help menu
+wait 10
+click 389 96       # Editor Help
+wait 45
+shot docs/verification/eframe-native-help-window-exact-current-2026-12-05.png
+exit

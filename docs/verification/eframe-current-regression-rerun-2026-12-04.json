@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-04",
+  "source": "current working tree on codex/eframe-prototype",
+  "results": {
+    "renderer": {
+      "command": "cargo test --locked --offline -p rysmo_renderer --lib",
+      "passed": 60,
+      "failed": 0,
+      "ignored": 0
+    },
+    "eframe_host": {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp",
+      "passed": 69,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 1,
+      "filter_reason": "The live MCP integration requires a localhost listener, unavailable in the sandbox."
+    },
+    "shared_app": {
+      "command": "cargo test --locked --offline -p rysmo_app --lib -- --skip live_mcp",
+      "passed": 239,
+      "failed": 0,
+      "ignored": 3,
+      "filtered": 0
+    },
+    "clippy": {
+      "command": "cargo clippy --locked --offline -p rysmo_app --lib -- -D warnings",
+      "passed": true
+    },
+    "format": {
+      "command": "cargo fmt --all -- --check && git diff --check",
+      "passed": true
+    }
+  },
+  "recovery_worker_wait_test": {
+    "initial_parallel_run": "Timed out at the test helper's 10-second deadline; 238 tests passed and one failed.",
+    "isolated_run_seconds": 2.2,
+    "adjustment": "Raised only the test helper deadline to 30 seconds, matching the native recovery module helper.",
+    "parallel_rerun": "Passed as part of the complete shared app suite."
+  },
+  "limitations": [
+    "The initial full-workspace command was cancelled before completion. Renderer, eframe host and shared app suites were run separately and passed; disk usage reached 100% during the subsequent app-suite build, so further broad builds should wait for storage headroom.",
+    "Physical GPU and non-Linux runtime acceptance remain open as documented in the platform snapshot."
+  ]
+}

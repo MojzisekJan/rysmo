@@ -1,0 +1,4 @@
+wait 60
+log reopened
+pause 100
+exit

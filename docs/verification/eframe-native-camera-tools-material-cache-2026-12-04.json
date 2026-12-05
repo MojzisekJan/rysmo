@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Current-source native UI replay of Position Camera, Look Around and Walk.",
+  "native": {
+    "binary_sha256": "232b6dadd621ea55fb5a48ee87e9647272d848f9bf9cd2e4f78c4f203206d6cd",
+    "display": "Xephyr :112, 1280x800; isolated from host keyboard and pointer input.",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-camera-tools-current-2026-12-04.txt",
+      "sha256": "fa891b0068c05fd9694abdf9c8b48445d21c91fe61b5df34709cdc5075c023a7"
+    },
+    "starting_document": {
+      "path": "eframe-native-camera-start-2026-12-03.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      }
+    },
+    "positioned": {
+      "document": "eframe-native-camera-positioned-material-cache-2026-12-04.rysmo",
+      "sha256": "0a31129bd1d2c742061aa7451bea20d4794c40c22530a2a0f842500fd7b42eef",
+      "camera": {
+        "target": [
+          0.328923716,
+          0.440480621,
+          1.6764
+        ],
+        "distance": 1.0,
+        "yaw": -1.1,
+        "pitch": 0.0,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "eye": [
+        0.7825198374255773,
+        -0.4507267390614354,
+        1.6764
+      ]
+    },
+    "looked": {
+      "document": "eframe-native-camera-looked-material-cache-2026-12-04.rysmo",
+      "sha256": "b96df7bae8ecedd6532bb4fd16fdd90d65b1a46be6f77e0f132e90176e7145c0",
+      "camera": {
+        "target": [
+          1.013342233,
+          0.456259416,
+          1.324125767
+        ],
+        "distance": 1.0,
+        "yaw": -1.82,
+        "pitch": 0.36,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "eye": [
+        0.7825198374838163,
+        -0.45072673951650943,
+        1.6764000002750898
+      ]
+    },
+    "walked": {
+      "document": "eframe-native-camera-walked-material-cache-2026-12-04.rysmo",
+      "sha256": "f1d8514923ebfd2be8207f2cc3bd0deef2757962377039493c1e7550aaf20612",
+      "camera": {
+        "target": [
+          1.233554278,
+          0.200507222,
+          1.324125767
+        ],
+        "distance": 1.0,
+        "yaw": -1.82,
+        "pitch": 0.36,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "eye": [
+        1.0027318824838163,
+        -0.7064789335165094,
+        1.6764000002750898
+      ]
+    },
+    "position_to_look_eye_delta": [
+      5.823896920276184e-11,
+      -4.5507403401146007e-10,
+      2.7508995081859666e-10
+    ],
+    "position_to_look_eye_distance": 5.349379730460735e-10,
+    "look_to_walk_eye_delta": [
+      0.22021204500000002,
+      -0.25575219399999993,
+      0.0
+    ],
+    "look_to_walk_eye_distance": 0.3374944881015031,
+    "screenshot": {
+      "path": "eframe-native-camera-tools-current-2026-12-04.png",
+      "sha256": "55555087a66ae6b9527cf8aacc74b3046c78b3d7c6d92aa33a4c1b7fe7c5fac9",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "exit_code": 0,
+    "elapsed_seconds": 11.21,
+    "process_peak_rss_kib": 493408,
+    "command": "Run the native binary named by native.binary_sha256 with DISPLAY=:112, WGPU_BACKEND=vulkan, WINIT_X11_SCALE_FACTOR=1, RYSMO_WINDOW_SIZE=1280x800, RYSMO_INPUT_SCRIPT=verification/eframe-native-camera-tools-current-2026-12-04.txt, and the starting document. Start an isolated server with `Xephyr :112 -screen 1280x800 -ac -noreset -host-cursor`."
+  },
+  "verified_behaviors": [
+    "Position Camera selected from the native Camera menu snapped the placement to the ground plane, placed the eye at 1.6764 m, saved the camera and activated Look Around.",
+    "Look Around changed yaw and pitch while preserving the eye position within 5.4e-10 model units.",
+    "Walk moved the eye by 0.337494488 model units while leaving eye height unchanged."
+  ],
+  "limitations": [
+    "Xephyr uses CPU llvmpipe. These results validate input and camera state changes, not physical-GPU quality or browser/native pixel parity."
+  ]
+}

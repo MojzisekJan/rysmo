@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "scope": "Test a cancellation-resistant atmosphere integration altitude and compare llvmpipe Vulkan/OpenGL screenshots.",
+  "change": "Atmospheric integration now computes altitude from camera height and horizontal chord distance using a rationalized square-root difference, avoiding subtraction of two Earth-radius-sized values.",
+  "commands": [
+    "WGPU_BACKEND=vulkan RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-stable-vulkan cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "WGPU_BACKEND=gl RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-stable-gl cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture"
+  ],
+  "adapters": [
+    "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+    "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2"
+  ],
+  "results": {
+    "vulkan": "passed; atmospheric center RGB [119, 153, 185]",
+    "opengl": "passed; atmospheric center RGB [81, 116, 154]"
+  },
+  "comparison": {
+    "resolution": [
+      192,
+      192
+    ],
+    "mean_absolute_rgb_error_0_255": 1.1348289207175926,
+    "maximum_channel_error": 94,
+    "pixels_with_any_channel_error_over_3": 1630,
+    "center_abs_rgb_difference": [
+      38,
+      37,
+      31
+    ],
+    "pixels_over_3_rows": [
+      95,
+      108
+    ],
+    "prior_normalized_intersection_mae": 1.1349193431712963,
+    "conclusion": "The altitude calculation is better conditioned but does not measurably reduce the cross-backend horizon discrepancy. The remaining mismatch is not explained by this cancellation. Investigate ray generation, LUT contents/sampling and intermediate precision before another visual shader adjustment."
+  },
+  "artifacts": {
+    "eframe-atmospheric-sky-stable-altitude-vulkan-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-stable-altitude-vulkan-2026-12-03.png",
+      "sha256": "4f8709e708266d21645a0e6f92665973b4b1137b2db2067f06a2b6be11956577"
+    },
+    "eframe-atmospheric-sky-stable-altitude-gl-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-stable-altitude-gl-2026-12-03.png",
+      "sha256": "b1d820c52efdcb821fa08f28ca16224b5f6f4501733273686a6024d1f6ba641b"
+    }
+  },
+  "limits": [
+    "Both adapters use llvmpipe software rendering.",
+    "No physical GPU or non-Mesa driver was tested."
+  ]
+}

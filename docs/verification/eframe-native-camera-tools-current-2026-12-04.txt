@@ -1,0 +1,34 @@
+wait 60
+click 209 22
+click 270 132
+pause 200
+move 578 556
+pause 250
+click 578 556
+pause 300
+log positioned-camera
+save /tmp/rysmo-position-camera-current.rysmo
+pause 500
+click 209 22
+click 270 201
+pause 200
+drag 600 400 690 445 8
+pause 250
+log look-around
+save /tmp/rysmo-look-around-current.rysmo
+pause 500
+click 209 22
+click 270 166
+pause 200
+move 600 400
+press left
+move 650 435
+pause 600
+release left
+pause 200
+log walk
+save /tmp/rysmo-walk-current.rysmo
+pause 700
+shot /tmp/rysmo-native-camera-tools-current.png
+pause 160
+exit

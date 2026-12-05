@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-29",
+  "scope": "Paired Bevy/eframe web release visual audit on SwiftShader WebGL2",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "capture_environment": {
+    "browser": "Chromium 157",
+    "renderer": "SwiftShader WebGL2",
+    "viewport_css_pixels": [1280, 720],
+    "fixture": "?demo sample scene",
+    "runtime_exceptions": 0,
+    "capture_date": "2026-11-29"
+  },
+  "images": {
+    "fixture": {
+      "path": "/tmp/rysmo-eframe-parity.rysmo",
+      "mtime": "2026-11-23T22:10:47+01:00",
+      "bytes": 11687
+    },
+    "bevy": {
+      "path": "/tmp/rysmo-bevy-release-current-clean.png",
+      "mtime": "2026-11-29T16:47+01:00",
+      "bytes": 77670
+    },
+    "eframe": {
+      "path": "/tmp/rysmo-eframe-release-current-culled.png",
+      "mtime": "2026-11-29T16:57+01:00",
+      "bytes": 128921
+    }
+  },
+  "builds": {
+    "bevy_web_release": {
+      "wasm_bytes": 30318283,
+      "wasm_gzip_bytes": 10828822,
+      "runtime_zip_bytes": 23722623,
+      "elapsed_seconds": 211.81,
+      "max_rss_kib": 1992620
+    },
+    "eframe_web_release": {
+      "wasm_bytes": 15199252,
+      "wasm_gzip_bytes": 6351776,
+      "runtime_asset_bytes": 22046367,
+      "runtime_asset_gzip_bytes": 7958794,
+      "runtime_zip_bytes": 7960064,
+      "elapsed_seconds": 194,
+      "max_rss_kib": null
+    }
+  },
+  "observed_result": "The same demo scene, camera, selection, viewport size and editor chrome render in both hosts. Eframe initially shaded back-side duplicate triangles blue-grey; adding back-face culling fixed the visible face colours and renderer culling unit test passes. The host sky inputs now use the same sRGB horizon/zenith pair as Bevy. A further source comparison found that Bevy blends the painted cubemap in sRGB before the sRGB texture decodes it, while eframe had blended its linear endpoints directly. The eframe shader now reproduces that order. A GPU test samples the procedural sky at a perspective pixel and matches the Bevy sRGB formula within 2/255 on llvmpipe Vulkan and OpenGL 4.5 (observed RGB [149,178,228], expected [150,178,228]). A fresh web-dev bundle with this correction rendered the current demo in Chromium; the background looked closer to the saved Bevy image on visual inspection, but no fresh paired screenshot or pixel-diff was archived. Earlier sampled residuals predate sRGB shader alignment and zenith correction and must not be treated as current measurements: background Bevy (205,211,217) / eframe (220,226,233); red face (139,63,47) / (154,70,50); cream top (222,220,213) / (235,232,225); vertical side (152,150,145) / (197,194,190); selected face (178,190,233) / (187,195,234).",
+  "latest_build": {
+    "profile": "web-release",
+    "elapsed_seconds": 201,
+    "wasm_bytes": 15199117,
+    "wasm_gzip_bytes": 6351907,
+    "runtime_asset_bytes": 22046232,
+    "runtime_asset_gzip_bytes": 7958925,
+    "runtime_zip_bytes": 7960195,
+    "wasm_sha256": "4f6b437e963bd5725a86d353fd71d2648f950292c75299aeebe8af177c19fa7b",
+    "dirty_source_tree": true,
+    "browser_verified": true,
+    "note": "A fresh-origin browser session fetched this exact Wasm hash and rendered the shared demo scene."
+  },
+  "latest_live_web_check": {
+    "browser": "Codex in-app browser",
+    "url": "http://127.0.0.1:8133/?demo",
+    "viewport_css_pixels": [1280, 720],
+    "served_wasm_sha256": "4f6b437e963bd5725a86d353fd71d2648f950292c75299aeebe8af177c19fa7b",
+    "runtime_status": "Demo scene rendered; fresh server log confirms exact latest Wasm and JavaScript requests",
+    "console_errors_or_warnings": "Not queried in this visual-only check",
+    "visual_observation": "The latest build renders on a fresh origin. The sky correction is live, but comparison still shows an overall background brightness difference; no current pixel samples were taken.",
+    "screenshot_artifact": "Inspected live in the browser; the in-app screenshot was not persisted to the repository."
+  },
+  "current_acceptance": "Partial web visual parity only. The sRGB Solid shader, back-face culling, dashed construction-guide rendering, shared sky-gradient zenith and Bevy-compatible sRGB sky interpolation are built. The corrected web-dev bundle loaded from a fresh origin and rendered; a current paired screenshot and pixel-diff are still missing. Latest source passes 48 eframe host tests; the manual GPU capture and microbenchmark are ignored in ordinary test runs. Rectangle/undo/redo passed in a preceding exact WASM bundle. Native parity remains untested, and material colour/side contrast differences remain.",
+  "runtime_capture_attempt": {
+    "display": ":0",
+    "xdpyinfo": "failed to connect",
+    "x_server_process": "none visible in the sandbox",
+    "result": "No fresh native paired screenshots could be captured; no desktop display or GPU device is exposed in this session."
+  },
+  "next_required_check": "Persist paired screenshots from current Bevy and eframe web release bundles at the same viewport, then capture paired native output on a display/GPU and compare geometry, sky, flat materials, edges, selection, shadows and UI."
+}

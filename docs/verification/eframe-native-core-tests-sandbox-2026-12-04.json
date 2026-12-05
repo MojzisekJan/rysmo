@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-04",
+  "scope": "Current-source shared renderer and native eframe host unit tests",
+  "commands": [
+    {
+      "command": "cargo test --locked --offline -p rysmo_renderer --lib",
+      "result": "passed",
+      "passed": 60,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+      "result": "passed",
+      "passed": 69,
+      "failed": 0,
+      "ignored": 2,
+      "filtered_out": 1
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib",
+      "result": "one integration test could not bind a localhost listener in the sandbox",
+      "passed": 69,
+      "failed": 1,
+      "ignored": 2,
+      "failure": "live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread: PermissionDenied (Operation not permitted)"
+    }
+  ],
+  "limitations": [
+    "The current environment denies localhost listener creation, so the authenticated TCP MCP integration test requires a run outside this sandbox.",
+    "The two ignored tests are a manual microbenchmark and a manual headless GPU capture."
+  ]
+}

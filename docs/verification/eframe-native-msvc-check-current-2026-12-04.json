@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "native_linux_release_rebuild": {
+    "command": "/usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+    "result": "passed",
+    "elapsed_seconds": 98.44,
+    "maximum_resident_set_kib": 870128,
+    "artifact": {
+      "path": "target/release/rysmo",
+      "size_bytes": 44946792,
+      "sha256": "6019388828b6b16da4b734dbac9b6d287bd87276faea9501ae66d8a0676cd725"
+    },
+    "scope": "Release rebuild after the Windows resource build-script changes; this is not a clean build or the portable-profile paired benchmark."
+  },
+  "windows_msvc_target_check": {
+    "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+    "result": "passed",
+    "elapsed_seconds": 55.5,
+    "scope": "Cross-target Rust compilation only; Linux host has no Windows SDK, so the build script skipped native rc.exe icon compilation. Does not verify MSVC linking, packaging or Windows runtime."
+  },
+  "native_3d_text_replay": {
+    "result": "not_run",
+    "reason": "The current process cannot access host DISPLAY=:0 and Xephyr cannot start without an accessible host display.",
+    "existing_web_coverage": "The final Clippy-clean WASM artifact already passes the editable 3D Text create/save/Undo/Redo scenarios in the 80-scenario Chromium suite."
+  }
+}

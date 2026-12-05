@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-05",
+  "host": {
+    "os": "Linux",
+    "kernel": "7.0.0-42-generic",
+    "architecture": "x86_64"
+  },
+  "checks": {
+    "android_emulator_command": null,
+    "android_avds": [],
+    "adb_attached_devices": [],
+    "wine_command": null,
+    "macos_runtime_host": false
+  },
+  "result": "Android device installation/launch, Windows runtime execution, and macOS application execution cannot be validated on this host. The five cross-target cargo checks are compile-time evidence only.",
+  "reproduction": "for tool in emulator adb wine wine64; do command -v \"$tool\" || true; done; emulator -list-avds; adb devices -l; uname -a",
+  "limitations": [
+    "No Android emulator or attached device is available.",
+    "Wine is not installed for Windows runtime smoke tests.",
+    "This Linux host cannot sign, package, or run the macOS application."
+  ]
+}

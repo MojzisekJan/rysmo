@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "wasm_sha256": "10140cdb76baf9a11616850279a6781ed8a0c56c0684fc36a9cb1f31c7f558a3",
+  "browser": "Chromium 157 / SwiftShader WebGL2",
+  "scenario": "F1 opens searchable editor help without editing the model",
+  "result": "passed",
+  "checks": [
+    "F1 opens the current Select tool topic",
+    "Search filters the guide to the exact Rotated Rectangle topic and displays its instructions",
+    "Opening and searching Help leave the saved document unchanged"
+  ],
+  "screenshots": [
+    "eframe-web-help-current-tool-2026-12-03.png",
+    "eframe-web-help-search-rotated-rectangle-2026-12-03.png"
+  ],
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-name-pattern='F1 opens searchable editor help without editing the model' editor.test.mjs",
+  "working_directory": "tests/web",
+  "full_suite_includes_scenario": true,
+  "full_suite_result": {
+    "passed": 72,
+    "failed": 0,
+    "elapsed_seconds": 400.218801
+  }
+}

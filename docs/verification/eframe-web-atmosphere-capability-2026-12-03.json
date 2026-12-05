@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03",
+  "profile": "web-release",
+  "wasm_sha256": "10140cdb76baf9a11616850279a6781ed8a0c56c0684fc36a9cb1f31c7f558a3",
+  "browser": "Chromium 157 / SwiftShader WebGL2",
+  "scenario": "Atmosphere is unavailable in the eframe WebGL renderer",
+  "result": "passed",
+  "assertions": {
+    "atmosphere_remains_disabled_after_user_toggle": true,
+    "saved_msaa4_setting_is_preserved": true,
+    "ui_displays_msaa4_taa_fallback": true,
+    "ui_displays_atmosphere_unavailable": true,
+    "native_project_atmosphere_setting_survives_web_import": true,
+    "webgl_uses_regular_sky_fallback_for_native_atmosphere_project": true
+  },
+  "build": {
+    "incremental_seconds": 173,
+    "wasm_bytes": 15213328,
+    "distribution_zip_bytes": 7966412,
+    "dirty_worktree": true
+  },
+  "limitations": [
+    "Atmospheric scattering is disabled in browser renderer builds.",
+    "The browser run uses SwiftShader software rendering; physical GPU output is unverified."
+  ]
+}

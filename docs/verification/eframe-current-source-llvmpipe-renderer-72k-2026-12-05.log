@@ -1,0 +1,8 @@
+    Finished `portable` profile [optimized] target(s) in 0.14s
+     Running tests/headless.rs (target/portable/build/rysmo_renderer/764b0559dde28e4d/out/headless-764b0559dde28e4d)
+
+running 1 test
+test gpu_frame_benchmark_large_flat_scene ... renderer-frame-benchmark: {"adapter":"llvmpipe (LLVM 20.1.2, 256 bits)","backend":"Vulkan","cpu_encode":{"median_ms":0.402503,"p95_ms":0.47919,"samples":21},"first_frame_cpu_encode_ms":0.857316,"first_frame_cpu_phases_ms":{"command_recording":0.42163900000000004,"frame_setup":0.045605999999999994,"prepass_draws":0,"target_setup":0.285377},"first_frame_render_and_wait_ms":30088.872781,"frame_timing_enabled":true,"geometry_build_ms":11.740244,"gpu_frame":null,"paired_depth_paths":{"direct_forward_depth":{"cpu_encode":{"median_ms":0.402503,"p95_ms":0.47919,"samples":21},"prepass_draws":0,"warm_render_and_wait":{"median_ms":57.309332,"p95_ms":59.735031,"samples":21}},"forced_prepass":{"cpu_encode":{"median_ms":0.425202,"p95_ms":0.5264030000000001,"samples":21},"prepass_draws":1,"warm_render_and_wait":{"median_ms":85.981912,"p95_ms":90.901757,"samples":21}}},"process_rss_kib":613084,"render_and_wait":{"median_ms":57.309332,"p95_ms":59.735031,"samples":21},"renderer_init_ms":2398.106835,"resolution":[1280,720],"scene_geometry_enabled":true,"scene_upload_encode_ms":26.664329000000002,"triangle_cpu_bytes":21312000,"triangles":72000,"warmup_render_and_wait":{"median_ms":56.110974,"p95_ms":56.110974,"samples":3}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 36.47s

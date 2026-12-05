@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000,
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280"
+  },
+  "native": {
+    "command": "/usr/bin/time -v env -u WGPU_BACKEND DISPLAY=:0 WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-amdgpu-replay-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-amdgpu-profile/preferences.json XDG_CONFIG_HOME=/tmp/rysmo-native-amdgpu-profile target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "display": "X.Org 21.1.11, 1920x1080 desktop; editor window 1280x800",
+    "binary": {
+      "path": "target/release/rysmo",
+      "sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+      "bytes": 44946792
+    },
+    "wall_time": {
+      "elapsed_wall_seconds": 8.49,
+      "maximum_rss_kib": 416064,
+      "user_seconds": 2.45,
+      "system_seconds": 0.81,
+      "exit_status": 0
+    },
+    "pointer_frames": {
+      "interval_ms": {
+        "count": 90,
+        "median": 16.6465,
+        "p95": 17.081,
+        "maximum": 17.34
+      },
+      "renderer_encode_ms": {
+        "count": 90,
+        "median": 0.5305,
+        "p95": 0.76,
+        "maximum": 1.188
+      },
+      "command_recording_ms": {
+        "count": 90,
+        "median": 0.4455,
+        "p95": 0.661,
+        "maximum": 1.06
+      }
+    },
+    "screenshots": {
+      "initial": "eframe-native-72k-amdgpu-current-2026-12-04.png",
+      "after_pointer_path": "eframe-native-72k-amdgpu-final-2026-12-04.png"
+    },
+    "raw_log": "eframe-native-72k-amdgpu-current-2026-12-04.log",
+    "input_script": "eframe-native-72k-amdgpu-replay-2026-12-04.txt"
+  },
+  "web": {
+    "profile_command": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl node scripts/profile-web.mjs http://127.0.0.1:8117 target/eframe-web-profile-amdgpu-pair-2026-12-04",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6 (Core Profile) Mesa 26.2.7 (git-b69adc2adf))",
+    "backend": "WebGL2 / ANGLE OpenGL",
+    "browser_version": "157.0.8103.38",
+    "artifact": {
+      "wasm_sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6",
+      "wasm_bytes": 15218825,
+      "wasm_gzip_bytes": 6356998,
+      "download_zip_bytes": 7968750
+    },
+    "startup": {
+      "first_visible_confirmation_upper_bound_ms": 4275,
+      "after_model_install_upper_bound_ms": 1961.800000011921
+    },
+    "pointer_editor_updates": {
+      "updates": 183,
+      "fps": 57.94333014963387,
+      "intervalMilliseconds": {
+        "count": 182,
+        "median": 16.69999998807907,
+        "p95": 19.80000001192093,
+        "maximum": 148.20000004768372
+      }
+    },
+    "raf_intervals_ms": {
+      "count": 350,
+      "median": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "maximum": 2283.3
+    },
+    "memory": {
+      "wasm_linear_memory_allocated_bytes": 413270016,
+      "javascript_heap_used_bytes_after_profile": 3715048,
+      "process_rss": "unavailable in this Chromium PID namespace"
+    },
+    "gpu_timestamps_supported": false,
+    "page_errors": [],
+    "console_errors": [],
+    "raw_profile": "eframe-web-72k-amdgpu-runtime-2026-12-04.json",
+    "screenshot": "eframe-web-72k-amdgpu-final-2026-12-04.png"
+  },
+  "visual_comparison": {
+    "report": "eframe-native-web-visual-quality-amdgpu-final-2026-12-04.json",
+    "native_backend": "Vulkan",
+    "web_backend": "WebGL2 / ANGLE OpenGL",
+    "same_physical_gpu_model": true,
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "toolbar_mean_absolute_channel_error": 0.002748,
+    "whole_image_mean_absolute_channel_error": 7.189895,
+    "magenta_model_silhouette_iou": 0.999807
+  },
+  "observations": [
+    "The same 72k-face fixture and deterministic 90-point path ran on the same Radeon 610M hardware in native Vulkan and browser WebGL2/ANGLE.",
+    "Native frame interval median/p95 is about 16.65/17.08 ms. Browser editor-update interval median/p95 is about 16.7/19.8 ms (57.94 updates/s); the instrumentation intervals are related but not identical measurements.",
+    "Native renderer encode median is about 0.53 ms; WebGL GPU timer queries are unavailable, so GPU execution time cannot be directly compared.",
+    "The native app process high-water RSS is 416064 KiB. Browser process RSS is unavailable; WASM linear memory capacity and JS heap are separate memory measures, not directly comparable with process RSS.",
+    "The paired screenshot silhouette IoU is 0.999807 and scene-core mean RGB-channel error is 0.021/255. The whole-image score includes a browser performance overlay and different status bars.",
+    "The 8.49 s native wall time covers startup, fixture load, warmup, pointer replay, screenshots and shutdown; the browser first-visible values are polling/capture upper bounds, so these startup numbers are not a direct race."
+  ],
+  "limits": [
+    "The adapters are the same Radeon 610M model but native Vulkan/RADV and WebGL2/ANGLE use different graphics APIs and driver paths.",
+    "This is one Linux machine, Chromium build and GPU; it does not establish cross-vendor GPU quality or platform parity."
+  ]
+}

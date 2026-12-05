@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "e259c53445addf3be6f02b718b23f2ad22e77d604b6f15260014d9a4bab33645",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "native": {
+    "profile": "release",
+    "clean_seconds": 383.55,
+    "incremental_seconds": 150.34,
+    "clean_peak_rss_kib": 886480,
+    "incremental_peak_rss_kib": 779044,
+    "binary_bytes": 44859912,
+    "clean_sha256": "0862a4f9afed1409c3012386e72b1acea0d74e5bd3515c34a8675efb76170a51",
+    "incremental_sha256": "0862a4f9afed1409c3012386e72b1acea0d74e5bd3515c34a8675efb76170a51",
+    "same_binary_hash": true
+  },
+  "web": {
+    "profile": "web-release",
+    "pipeline_clean_seconds": 399,
+    "pipeline_incremental_seconds": 228,
+    "wall_clean_seconds": 400.44,
+    "wall_incremental_seconds": 228.21,
+    "clean_peak_rss_kib": 3366148,
+    "incremental_peak_rss_kib": 3336952,
+    "wasm_bytes": 15226423,
+    "wasm_gzip_bytes": 6359146,
+    "wasm_sha256_clean": "c41fa218210c211e675ac9e77c1b9ba58b640e529faa50b602cf2627f4eb0050",
+    "wasm_sha256_incremental": "c41fa218210c211e675ac9e77c1b9ba58b640e529faa50b602cf2627f4eb0050",
+    "same_wasm_hash": true,
+    "zip_bytes_clean_reported": 7971932,
+    "zip_bytes_incremental_reported": 7971932,
+    "current_zip_sha256": "dd0741f3d28fa1c7518f6486de7f0de8e9693f9ddc8c6af5651de93297bbb9f2",
+    "zip_clean_incremental_hash_equality": "not directly captured; both runs reported identical member/asset sizes and optimized WASM hash"
+  },
+  "trigger": "Incremental builds followed a touch of crates/rysmo_eframe/src/editor_host.rs without changing file contents.",
+  "logs": [
+    "eframe-build-native-clean-platform-exact-current-2026-12-05.log",
+    "eframe-build-native-incremental-platform-exact-current-2026-12-05.log",
+    "eframe-build-web-clean-platform-exact-current-2026-12-05.log",
+    "eframe-build-web-incremental-platform-exact-current-2026-12-05.log"
+  ],
+  "package_validation": "eframe-web-package-platform-exact-current-2026-12-05.json"
+}

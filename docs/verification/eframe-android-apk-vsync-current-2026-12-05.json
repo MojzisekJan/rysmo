@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "source_change": "Built current eframe Android target after the native VSync preference and host-specific settings/recovery changes.",
+  "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_NET_OFFLINE=true scripts/build-android-apk.sh arm64-v8a",
+  "result": "passed",
+  "cargo_release_compile_seconds": 155,
+  "android_build_tools": "35.0.0",
+  "compile_sdk": 35,
+  "artifact": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "29c178348ddbf8101a44542847cff306dd9c79cc855e9fecaa22315332297a9f",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "abi": "arm64-v8a",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "activity": "android.app.NativeActivity",
+    "debug_signed": true,
+    "signature_schemes_verified": [
+      "v2",
+      "v3"
+    ],
+    "certificate_sha256": "1eb5e16ce95a168b5b35c61dc49818c130bc1986a4e024ff364a9ff7c79119f1"
+  },
+  "native_library": {
+    "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "bytes": 35517448,
+    "sha256": "a79e30d609aef1a0ca88af2bfd186d1c922f0153b749d06e5c2a33b02f1ec323",
+    "elf_class": "ELF64",
+    "machine": "AArch64",
+    "type": "shared object",
+    "android_main_exported": true
+  },
+  "package_audit": {
+    "manifest_label": "Rysmo",
+    "archive_members": 7,
+    "packaged_native_library_bytes": 35517448,
+    "signature_v2": true,
+    "signature_v3": true,
+    "commands": [
+      "apksigner verify --verbose --print-certs",
+      "aapt2 dump badging",
+      "unzip -l",
+      "readelf -h",
+      "readelf -Ws"
+    ]
+  },
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "no devices attached"
+  },
+  "limitations": [
+    "This is a debug APK; release signing and store packaging are not covered.",
+    "No Android device or emulator is attached; install, launch, file picking and GPU runtime behavior remain unverified."
+  ]
+}

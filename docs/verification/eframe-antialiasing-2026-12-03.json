@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "scope": "Map the editor's Off, MSAA 4x, FXAA and TAA choices to distinct renderer modes on native and WebAssembly targets.",
+  "mapping": {
+    "off": "No MSAA, FXAA or temporal AA.",
+    "native_msaa4_without_ambient_occlusion": "Four-sample forward rendering.",
+    "native_msaa4_with_ambient_occlusion": "FXAA fallback because AO uses a single-sample depth buffer.",
+    "web_msaa4_selection": "Temporal AA fallback because WebGL/WebGPU viewport target does not use MSAA.",
+    "fxaa": "FXAA resolve pass without temporal history.",
+    "taa": "Reprojected temporal history without FXAA or MSAA."
+  },
+  "checks": {
+    "eframe_mode_mapping": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_eframe --lib antialiasing_tests",
+      "passed": 1,
+      "failed": 0
+    },
+    "renderer_unit_suite": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_renderer --lib",
+      "passed": 60,
+      "failed": 0
+    },
+    "eframe_host_suite": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+      "passed": 54,
+      "failed": 0,
+      "ignored": 2,
+      "filtered_out": 1
+    },
+    "native_aa_gpu_comparison": {
+      "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_renderer --test headless msaa_fxaa_and_taa_change_edge_coverage -- --ignored --nocapture",
+      "adapter": "llvmpipe Vulkan (Mesa 25.2.8)",
+      "assertions": [
+        "MSAA, FXAA and TAA each change resolved edge pixels compared with single-sample output.",
+        "FXAA and TAA resolved frames are distinct from each other."
+      ],
+      "passed": 1,
+      "failed": 0
+    },
+    "wasm_target_check": {
+      "command": "CARGO_BUILD_JOBS=6 cargo check --locked --offline --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed"
+    },
+    "browser_acceptance": {
+      "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+      "working_directory": "tests/web",
+      "browser": "Chromium 157 / SwiftShader WebGL2",
+      "optimized_wasm_sha256": "cf524ac0c17e48d90dc44b3e961d66800097e69460951296b7ab587b91adddb8",
+      "optimized_wasm_bytes": 15209427,
+      "runtime_zip_bytes": 7965420,
+      "incremental_release_build_seconds": 198,
+      "elapsed_seconds": 275.352,
+      "passed": 61,
+      "failed": 0
+    }
+  },
+  "limits": [
+    "The headless GPU test proves distinct native resolved frames but does not capture the interactive Settings UI while switching FXAA and TAA.",
+    "The WebAssembly target was compiled, but the browser acceptance suite was not rerun for this renderer-setting change.",
+    "The WebGL and WebGPU paths share the temporal-AA fallback selection; browser-driver image quality remains covered by the broader open renderer acceptance milestone."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 654,
+    "sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+    "method": "scripts/hash-eframe-build-inputs.py; sorted relative paths and file bytes separated by NUL"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "1.100.0 (3acc79c0c 2026-11-05)",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "native_target": "x86_64-unknown-linux-gnu",
+    "web_target": "wasm32-unknown-unknown"
+  },
+  "native": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-lazy-pair-2026-12-05/native-target cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 219.18,
+      "max_rss_kib": 964572,
+      "binary_bytes": 44864240,
+      "binary_sha256": "3f99b19021111331b58ae488f2d31cdb67ad72c46003b5ff27cd9c1bee78dae8",
+      "incremental_identity": "same size and SHA-256",
+      "log": "eframe-native-clean-lazy-bvh-current-2026-12-05.log",
+      "time": "eframe-native-clean-lazy-bvh-current-2026-12-05.time"
+    },
+    "incremental": {
+      "command": "same command, repeated without source changes",
+      "wall_seconds": 0.48,
+      "max_rss_kib": 87080,
+      "binary_bytes": 44864240,
+      "binary_sha256": "3f99b19021111331b58ae488f2d31cdb67ad72c46003b5ff27cd9c1bee78dae8",
+      "log": "eframe-native-incremental-lazy-bvh-current-2026-12-05.log",
+      "time": "eframe-native-incremental-lazy-bvh-current-2026-12-05.time"
+    }
+  },
+  "web": {
+    "clean": {
+      "command": "CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=/tmp/rysmo-eframe-lazy-pair-2026-12-05/web-target scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 322.41,
+      "cargo_profile_seconds": 242,
+      "max_rss_kib": 3381444,
+      "wasm_bytes": 15218671,
+      "wasm_gzip_bytes": 6356742,
+      "runtime_asset_bytes": 22080821,
+      "runtime_asset_gzip_bytes": 7967151,
+      "zip_bytes": 7968517,
+      "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+      "zip_sha256": "20421dc443e681bf08d820b0423c4f8dbfde40d6f6f9178ca43616d164c9e9ea",
+      "log": "eframe-web-clean-lazy-bvh-current-2026-12-05.log",
+      "time": "eframe-web-clean-lazy-bvh-current-2026-12-05.time"
+    },
+    "incremental": {
+      "command": "same command, repeated without source changes",
+      "wall_seconds": 66.43,
+      "cargo_profile_seconds": 0.66,
+      "max_rss_kib": 934492,
+      "wasm_bytes": 15218671,
+      "wasm_gzip_bytes": 6356742,
+      "runtime_asset_bytes": 22080821,
+      "runtime_asset_gzip_bytes": 7967151,
+      "zip_bytes": 7968517,
+      "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+      "zip_sha256": "20421dc443e681bf08d820b0423c4f8dbfde40d6f6f9178ca43616d164c9e9ea",
+      "log": "eframe-web-incremental-lazy-bvh-current-2026-12-05.log",
+      "time": "eframe-web-incremental-lazy-bvh-current-2026-12-05.time"
+    }
+  },
+  "acceptance": {
+    "report": "eframe-web-acceptance-lazy-bvh-current-2026-12-05.json",
+    "result": "84 passed, 0 failed, 0 skipped",
+    "wasm_sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40"
+  },
+  "package_verification": {
+    "report": "eframe-web-package-lazy-bvh-paired-build-current-2026-12-05.json",
+    "result": "passed; 13 members, paths/CRC/notices/runtime refs and staged/archive equality verified"
+  },
+  "limits": [
+    "Build timings are a single Linux x86_64 run; they are sensitive to host load and filesystem cache state.",
+    "The native and web artifacts use different target platforms and sizes are not directly interchangeable.",
+    "Runtime parity evidence and unverified platforms remain tracked in docs/eframe-migration.md."
+  ]
+}

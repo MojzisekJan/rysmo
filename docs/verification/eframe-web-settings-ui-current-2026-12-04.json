@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "wasm_sha256": "73f925e89044a0b1d9d307dbe8ea79fafc3a121f93e5379ec53af9216a679690",
+  "command": "cd tests/web && RYSMO_WEB_DIST=../../target/eframe-web RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Settings applies and undoes renderer quality presets|Atmosphere is unavailable in the eframe WebGL renderer|Appearance settings preserve topology edge display through undo|Inspector visibility persists across a browser reload' editor.test.mjs",
+  "browser": "Chromium 157 with SwiftShader WebGL2",
+  "result": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 69
+  },
+  "scenarios": [
+    {
+      "name": "Settings applies and undoes renderer quality presets",
+      "elapsed_ms": 3885.605,
+      "checks": [
+        "quality preset applies",
+        "renderer style values serialize correctly",
+        "Undo and Redo restore the style"
+      ]
+    },
+    {
+      "name": "Atmosphere is unavailable in the eframe WebGL renderer",
+      "elapsed_ms": 7767.202,
+      "checks": [
+        "unsupported renderer feature remains off after UI action",
+        "saved project atmosphere setting is preserved when reopening"
+      ]
+    },
+    {
+      "name": "Appearance settings preserve topology edge display through undo",
+      "elapsed_ms": 4744.982,
+      "checks": [
+        "edge display toggle changes persisted style",
+        "Undo restores edge visibility without topology changes"
+      ]
+    },
+    {
+      "name": "Inspector visibility persists across a browser reload",
+      "elapsed_ms": 3900.413,
+      "checks": [
+        "panel visibility choice survives reload"
+      ]
+    }
+  ],
+  "screenshots": {
+    "renderer_presets": {
+      "path": "eframe-web-settings-renderer-current-2026-12-04.png",
+      "sha256": "448d1608fbc48887cef775408cde20ccd80dc1804f97588081c12c380847ef9b"
+    },
+    "atmosphere_capability": {
+      "path": "eframe-web-settings-atmosphere-current-2026-12-04.png",
+      "sha256": "8e5c80c5b3b6f4d8d74af73bad3f0c2bae0ac3dd734580879b29c89e62026ad4"
+    },
+    "appearance_topology_undo": {
+      "path": "eframe-web-appearance-current-2026-12-04.png",
+      "sha256": "7bc44a589a0435cb34d9db07e5ed13ece110ff8351561b3ddea156883337b2d5"
+    },
+    "inspector_persistence": {
+      "path": "eframe-web-inspector-persistence-current-2026-12-04.png",
+      "sha256": "379896386d9a55c6e0bfa8a9b6a0450dceedc45e47b0e767f7773cda532b8870"
+    }
+  },
+  "notes": [
+    "Only four name-filtered tests ran; the other 69 scenarios were skipped.",
+    "Test server bound to localhost with explicit permission."
+  ]
+}

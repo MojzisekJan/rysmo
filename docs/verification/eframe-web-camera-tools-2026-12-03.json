@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "wasm_sha256": "10140cdb76baf9a11616850279a6781ed8a0c56c0684fc36a9cb1f31c7f558a3",
+  "browser": "Chromium 157 / SwiftShader WebGL2",
+  "scenario": "Camera tools position, look, walk, pan and zoom the viewport",
+  "result": "passed",
+  "checks": [
+    "Position Camera snaps to the ground inference, changes the saved eye and activates Look Around",
+    "Look Around rotates the camera while preserving its eye position",
+    "Walk changes the camera position",
+    "Pan changes the view target",
+    "Zoom Window changes the saved camera framing"
+  ],
+  "screenshots": [
+    "eframe-web-camera-position-preview-2026-12-03.png"
+  ],
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-name-pattern='Camera tools position, look, walk, pan and zoom the viewport' editor.test.mjs",
+  "working_directory": "tests/web",
+  "full_suite_includes_scenario": true,
+  "full_suite_result": {
+    "passed": 73,
+    "failed": 0,
+    "elapsed_seconds": 376.477152
+  }
+}

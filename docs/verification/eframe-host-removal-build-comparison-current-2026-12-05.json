@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "final_source_inputs": {
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "file_count": 468,
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "paired_clean_incremental_source_inputs": {
+    "sha256": "a9124c352ee283a5d5fd40f16ca30b606d90f8f910e8fede56eee675c472825d",
+    "file_count": 468,
+    "note": "Paired clean/incremental timings were measured on the immediately preceding source fingerprint. The exact final-source release rebuilds below reproduced the same native ELF and main WASM hashes; the ZIP hash changed after the renderer attribution notices were updated."
+  },
+  "build_environment": {
+    "os": "Linux x86_64",
+    "dependencies": "locked and offline",
+    "jobs": 6,
+    "profiles": "native release; web-release including wasm-bindgen, wasm-opt -Oz and ZIP packaging"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "paired_clean": {
+      "seconds": 276.67,
+      "peak_rss_kib": 959860,
+      "bytes": 44858208,
+      "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+      "log": "eframe-native-clean-host-removal-current-2026-12-05.log"
+    },
+    "paired_incremental": {
+      "seconds": 103.73,
+      "peak_rss_kib": 795812,
+      "bytes": 44858208,
+      "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+      "trigger": "touch editor_host.rs after clean build, same target directory",
+      "log": "eframe-native-incremental-host-removal-paired-current-2026-12-05.log"
+    },
+    "final_source_incremental": {
+      "seconds": 110.38,
+      "peak_rss_kib": 843108,
+      "bytes": 44858208,
+      "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e",
+      "log": "eframe-native-final-source-rebuild-2026-12-05.log"
+    }
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "paired_clean": {
+      "seconds": 347.63,
+      "peak_rss_kib": 3378884,
+      "wasm_bytes": 15219154,
+      "wasm_gzip_bytes": 6356620,
+      "runtime_asset_bytes": 22083177,
+      "runtime_asset_gzip_bytes": 7967964,
+      "zip_bytes": 7969330,
+      "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "zip_sha256": "c0c7f9789c946b3c058accb54f803eefbdde4bbd7e3ffd68ba722bc9d9cfb20e",
+      "log": "eframe-web-clean-host-removal-paired-current-2026-12-05.log"
+    },
+    "paired_incremental": {
+      "seconds": 169.28,
+      "peak_rss_kib": 3379548,
+      "wasm_bytes": 15219154,
+      "wasm_gzip_bytes": 6356620,
+      "runtime_asset_bytes": 22083177,
+      "runtime_asset_gzip_bytes": 7967964,
+      "zip_bytes": 7969330,
+      "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "zip_sha256": "c0c7f9789c946b3c058accb54f803eefbdde4bbd7e3ffd68ba722bc9d9cfb20e",
+      "trigger": "touch editor_host.rs after clean build, same target directory",
+      "log": "eframe-web-incremental-host-removal-paired-current-2026-12-05.log"
+    },
+    "final_source_incremental": {
+      "seconds": 217.83,
+      "build_script_seconds": 217,
+      "peak_rss_kib": 3378872,
+      "wasm_bytes": 15219154,
+      "wasm_gzip_bytes": 6356620,
+      "runtime_asset_bytes": 22083046,
+      "runtime_asset_gzip_bytes": 7967914,
+      "zip_bytes": 7969280,
+      "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+      "zip_sha256": "f0652197ca2241dbb8e326a569594b61c36b7ae2fcd31fed3b8d3bde91b73e49",
+      "log": "eframe-web-final-source-rebuild-2026-12-05.log"
+    }
+  },
+  "web_package_validation": {
+    "status": "passed",
+    "archive_members": 13,
+    "archive_hash": "f0652197ca2241dbb8e326a569594b61c36b7ae2fcd31fed3b8d3bde91b73e49",
+    "report": "eframe-final-web-package-current-2026-12-05.json"
+  },
+  "browser_runtime": {
+    "status": "passed",
+    "browser": "Chromium 157 / ANGLE OpenGL / AMD Radeon 610M",
+    "fixture_faces": 7,
+    "fixture_edges": 16,
+    "viewport": "1280x800",
+    "saved_camera_restored": true,
+    "dirty": false,
+    "page_errors": 0,
+    "console_errors": 0,
+    "report": "eframe-host-removal-chromium-smoke-current-2026-12-05/report.json",
+    "screenshot": "eframe-host-removal-chromium-smoke-current-2026-12-05/chromium-fixture.png"
+  },
+  "tests": {
+    "rysmo_app": "243 passed, 3 ignored",
+    "rysmo_eframe": "70 passed, 2 ignored in sandbox; localhost MCP integration test passed separately with loopback access",
+    "rysmo_renderer": "62 passed, 8 ignored manual GPU tests"
+  },
+  "cross_target_checks_final_source": [
+    "wasm32-unknown-unknown",
+    "aarch64-linux-android",
+    "aarch64-apple-ios",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-gnu",
+    "x86_64-pc-windows-msvc"
+  ],
+  "quality_checks": [
+    "cargo clippy --locked --offline -p rysmo_app -p rysmo_eframe -p rysmo_renderer --all-targets -- -D warnings",
+    "cargo fmt --all --check",
+    "git diff --check"
+  ],
+  "limitations": [
+    "Browser process RSS is unavailable.",
+    "No physical Android/iOS device or Windows/macOS runtime was used.",
+    "MSVC check warns no Windows SDK or MinGW windres is available for embedding the Windows icon.",
+    "The exact final-source 72,000-face native/web runtime and visual comparison is recorded in eframe-final-source-native-web-runtime-comparison-current-2026-12-05.json; native Vulkan and browser ANGLE/OpenGL timings use different host-level measures and are not a direct FPS ranking."
+  ],
+  "native_runtime_gap": {
+    "status": "closed",
+    "evidence": "eframe-final-source-native-web-runtime-comparison-current-2026-12-05.json; exact final ELF, main WASM, 72k fixture, Radeon 610M and 1280x800 captures were verified."
+  },
+  "tests_exact_final_source": "eframe-library-tests-exact-current-2026-12-05.json",
+  "exact_final_source_paired_builds": "eframe-final-source-paired-build-comparison-current-2026-12-05.json",
+  "web_acceptance_exact_final_source": "eframe-web-acceptance-exact-current-2026-12-05.json",
+  "platform_checks_exact_final_source": "eframe-platform-cross-check-exact-current-2026-12-05.json"
+}

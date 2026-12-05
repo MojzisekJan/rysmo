@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native_binary": {
+    "path": "target/release/rysmo",
+    "sha256": "bfcfea29a2a2e1d025caa20d51c4d7b144ec66c3d2810e05431ce9a2c3ebce53",
+    "bytes": 43933112,
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "environment": {
+    "display": "Xephyr :110, 1280x800",
+    "renderer_limitation": "CPU llvmpipe; no DRI3 presentation",
+    "preferences": "Isolated RYSMO_PREFERENCES_PATH per replay"
+  },
+  "fixture": {
+    "path": "target/web-test/grid-flat-100.rysmo",
+    "sha256": "2efcf200869806ede6c98ea57444bd6a515e0e29cd2f69a30ba833791ad07793"
+  },
+  "workflows": {
+    "help_menu": "Passed: Help menu displayed Search Commands, Editor Help, Help for Current Tool (F1) and About Rysmo.",
+    "editor_help": "Passed: Editor Help opened the Rysmo Help window with searchable topics, topic navigation and Current Tool (F1).",
+    "inspector_menu": "Passed: Window menu exposed Inspector; the floating Inspector opened and switched between Model and Properties.",
+    "model_counts": "Passed: Model tab displayed 7,200 faces and 14,400 edges for the instanced cube fixture instead of root-only zero counts.",
+    "properties": "Passed: selecting a component enabled its Properties tab, which showed one selected component, 1.000 m³ volume, 1 m × 1 m × 1 m size, Oak material and Untagged tag."
+  },
+  "replay_scripts": [
+    "eframe-native-help-menu-2026-12-04.txt",
+    "eframe-native-help-window-2026-12-04.txt",
+    "eframe-native-inspector-menu-2026-12-04.txt",
+    "eframe-native-inspector-open-2026-12-04.txt",
+    "eframe-native-inspector-tabs-2026-12-04.txt"
+  ],
+  "screenshots": {
+    "help_menu": {
+      "path": "eframe-native-help-menu-open-2026-12-04.png",
+      "sha256": "894b57b050c0c3fc504fdae7d692c388934ea19083a25d8fbb31d5a025ba5ab8"
+    },
+    "editor_help": {
+      "path": "eframe-native-help-window-open-2026-12-04.png",
+      "sha256": "0f9aad5fe79997a10591adef803ba25c84f61162baa8c9fec28855998fa25cb9"
+    },
+    "inspector_menu": {
+      "path": "eframe-native-inspector-menu-open-2026-12-04.png",
+      "sha256": "b40b7553c769091329ca39de8dd5ce836b189a5f853e9ddb344d50a959c00fc3"
+    },
+    "inspector_model": {
+      "path": "eframe-native-inspector-model-2026-12-04.png",
+      "sha256": "9058b2fb1a91952bce0cf22fa6697c42725931edf8e8dc3b66bb2285d457eb91"
+    },
+    "inspector_properties": {
+      "path": "eframe-native-inspector-properties-2026-12-04.png",
+      "sha256": "7bf6f43481b249111b71eb1623657fcbc9d467d291a929790c458a8fb32ddb7f"
+    }
+  },
+  "limits": [
+    "Native visual review used CPU llvmpipe because Xephyr lacks DRI3; physical-GPU quality remains unverified.",
+    "The Inspector workflow was exercised on Linux; macOS/Windows window chrome and file dialogs remain OS-specific checks."
+  ]
+}

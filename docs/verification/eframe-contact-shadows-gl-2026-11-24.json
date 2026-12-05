@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "status": "GL implementation and render validation passed; browser visual parity remains open",
+  "implementation": "WebGL uses a separate depth attachment populated by the shared prepass shader. The forward lighting pass samples it while attaching the regular scene depth. The contact depth target is cached with the same camera/scene key as the normal prepass.",
+  "checks": {
+    "gl": {
+      "command": "WGPU_BACKEND=gl cargo test -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+      "result": "Passed on llvmpipe OpenGL 4.5 (Mesa 25.2.8), with wgpu WebGL2 downlevel limits",
+      "assertions": [
+        "Contact-shadow GL prepass drew geometry",
+        "Repeated stable view reused both scene and contact depth prepasses"
+      ]
+    },
+    "vulkan": {
+      "command": "WGPU_BACKEND=vulkan cargo test -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+      "result": "Passed on llvmpipe Vulkan with contact shadows enabled"
+    },
+    "compile": "cargo check -p rysmo_renderer --tests passed",
+    "format": "cargo fmt --all -- --check passed",
+    "diff_whitespace": "git diff --check passed"
+  },
+  "not_covered": [
+    "Contact-shadow screenshot comparison in Chromium/SwiftShader",
+    "Hardware WebGL drivers other than llvmpipe",
+    "Performance impact during continuous camera movement"
+  ],
+  "working_tree": "dirty; checks ran against the current codex/eframe-prototype source, including uncommitted migration changes"
+}

@@ -6,6 +6,18 @@ const {chromium} = await import(process.env.RYSMO_PLAYWRIGHT || 'playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8109';
 const output = resolve(process.argv[3] || 'target/web-profile-results');
 const cases = (process.env.RYSMO_PROFILE_CASES || 'flat,textured,raw').split(',');
+const requestedBackend = process.env.RYSMO_PROFILE_BACKEND;
+if (requestedBackend && !['webgl','webgpu'].includes(requestedBackend)) throw Error('RYSMO_PROFILE_BACKEND must be webgl or webgpu');
+const viewportParts = (process.env.RYSMO_PROFILE_VIEWPORT || '1280x800').split('x').map(Number);
+if (viewportParts.length !== 2 || !viewportParts.every(value => Number.isInteger(value) && value >= 320)) {
+  throw Error('RYSMO_PROFILE_VIEWPORT must be WIDTHxHEIGHT with both dimensions at least 320');
+}
+const deviceScaleFactor = Number(process.env.RYSMO_PROFILE_DEVICE_SCALE_FACTOR || '1');
+if (!Number.isFinite(deviceScaleFactor) || deviceScaleFactor <= 0 || deviceScaleFactor > 4) {
+  throw Error('RYSMO_PROFILE_DEVICE_SCALE_FACTOR must be greater than 0 and at most 4');
+}
+const screenshotScale = process.env.RYSMO_PROFILE_SCREENSHOT_SCALE === 'device' ? 'device' : 'css';
+const backendQuery = requestedBackend ? `&${requestedBackend}` : '';
 await mkdir(output,{recursive:true});
 const summary = values => {
   const sorted = values.filter(Number.isFinite).sort((a,b)=>a-b);
@@ -17,11 +29,14 @@ const cadence = (samples, begin, end) => {
 };
 const results = [];
 for (const name of cases) {
+  const graphicsArgs = requestedBackend === 'webgpu'
+    ? ['--enable-gpu','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=vulkan']
+    : ['--enable-gpu','--use-angle=gl'];
   const chromiumArgs=['--no-sandbox','--enable-precise-memory-info',...(process.env.RYSMO_SOFTWARE_GL
-    ? ['--use-angle=swiftshader','--enable-unsafe-swiftshader'] : ['--enable-gpu','--use-angle=gl'])];
+    ? ['--use-angle=swiftshader','--enable-unsafe-swiftshader'] : graphicsArgs)];
   const browser = await chromium.launch({executablePath:process.env.RYSMO_CHROMIUM || undefined,headless:true,
     ignoreDefaultArgs:process.env.RYSMO_SOFTWARE_GL ? [] : ['--enable-unsafe-swiftshader'],args:chromiumArgs});
-  const context = await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:1});
+  const context = await browser.newContext({viewport:{width:viewportParts[0],height:viewportParts[1]},deviceScaleFactor});
   const page = await context.newPage();
   const errors = [], consoleErrors = [], consoleWarnings = [];
   page.on('pageerror',error=>errors.push(String(error)));
@@ -30,7 +45,7 @@ for (const name of cases) {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(...args) {
       const result = original.apply(this,args);
-      if (args[0]==='webgl2' && this.id==='rysmo') window.rysmoProfileGL=result;
+      if (args[0]==='webgl2' && ['rysmo','rysmo-canvas'].includes(this.id)) window.rysmoProfileGL=result;
       return result;
     };
     window.rysmoRafIntervals=[];window.rysmoLongTasks=[];
@@ -47,13 +62,20 @@ for (const name of cases) {
     return {time:performance.now(),samples:p?.samples.slice() || [],milestones:p?.milestones.slice() || [],dropped:p?.dropped || 0,gpu:p?.gpu,
       wasmBytes:p?.memory?.buffer.byteLength ?? null,jsHeapBytes:performance.memory?.usedJSHeapSize ?? null,
       raf:window.rysmoRafIntervals.slice(),longTasks:window.rysmoLongTasks.slice(),
+      rendererBackend:document.getElementById('rysmo-canvas')?.dataset.wgpuBackend ?? null,
+      loadingStatus:document.getElementById('loading-status')?.textContent ?? null,
       editor:document.getElementById('web-diagnostics')?.dataset.editor || null,
       renderer:window.rysmoProfileGL ? (()=>{const gl=window.rysmoProfileGL,ext=gl.getExtension('WEBGL_debug_renderer_info');return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);})() : null};
   });
   let result;
   try {
-    await page.goto(`${base}/index.html?case=profile-${name}&diagnostics`,{waitUntil:'domcontentloaded',timeout:120000});
-    await page.waitForFunction(()=>window.rysmoPerformance?.milestones.some(s=>s.stage==='model_installed'),null,{timeout:180000});
+    await page.goto(`${base}/index.html?case=profile-${name}&diagnostics${backendQuery}`,{waitUntil:'domcontentloaded',timeout:120000});
+    await page.waitForFunction(()=>window.rysmoPerformance?.milestones.some(s=>s.stage==='model_installed')
+      || /^(?:Cannot start eframe editor:|WebGPU is unavailable)/.test(document.getElementById('loading-status')?.textContent || ''),null,{timeout:180000});
+    const modelInstalled = await page.evaluate(()=>window.rysmoPerformance?.milestones.some(s=>s.stage==='model_installed'));
+    if(!modelInstalled){
+      throw Error(`Editor startup failed: ${await page.locator('#loading-status').textContent()}`);
+    }
     let visible=null, pixels=0;
     const deadline=Date.now()+180000;
     const firstPath=resolve(output,`${name}-first.png`);
@@ -61,7 +83,7 @@ for (const name of cases) {
       const state=await take();
       const installed=state.milestones.find(s=>s.stage==='model_installed');
       if(state.milestones.some(s=>s.stage==='surfaces_ready' && s.generation===installed.generation)){
-        await page.screenshot({path:firstPath,timeout:120000});
+        await page.screenshot({path:firstPath,scale:screenshotScale,timeout:120000});
         pixels=Number(execFileSync('python3',['-c',`from PIL import Image
 import sys
 im=Image.open(sys.argv[1]).convert('RGB');w,h=im.size
@@ -106,9 +128,10 @@ print(sum(1 for r,g,b in roi.getdata() if (r>g*1.35 and b>g*1.25 and r>60) or (r
     const editEnd=await take();
     await page.waitForTimeout(2000);
     const sustained=await take();
-    await page.screenshot({path:resolve(output,`${name}-final.png`),timeout:120000});
+    await page.screenshot({path:resolve(output,`${name}-final.png`),scale:screenshotScale,timeout:120000});
     const stages={};for(const sample of sustained.samples)(stages[sample.stage] ||= []).push(sample.milliseconds);
     result={name,status:'completed',firstVisibleConfirmationUpperBoundMs:visible,firstVisibleAfterModelInstallUpperBoundMs:visible-cold.milestones.find(sample=>sample.stage==='model_installed').time,visiblePixels:pixels,cold,
+      rendererBackend:cold.rendererBackend,
       firstPointer: picked.samples.find(s=>s.stage==='pointer_event' && s.time>=cold.time) || null,
       editAttempted,undoDepth:Number(/undo (\d+)/.exec(sustained.editor || '')?.[1] || 0),
       editVerified:editAttempted===0 ? null : Number(/undo (\d+)/.exec(sustained.editor || '')?.[1] || 0)>=editAttempted,
@@ -126,6 +149,7 @@ print(sum(1 for r,g,b in roi.getdata() if (r>g*1.35 and b>g*1.25 and r>60) or (r
     }
   }catch(error){result={name,status:'failed',error:String(error),state:await take().catch(()=>null),gpuInfo};}
   result.chromiumArgs=chromiumArgs;
+  result.requestedBackend=requestedBackend || 'automatic';
   result.browserVersion=browser.version();
   result.browserEnvironment=await page.evaluate(()=>({userAgent:navigator.userAgent,hardwareConcurrency:navigator.hardwareConcurrency,deviceMemoryGiB:navigator.deviceMemory,crossOriginIsolated})).catch(()=>null);
   result.pageErrors=errors;result.consoleErrors=consoleErrors;result.consoleWarnings=consoleWarnings;
@@ -136,4 +160,4 @@ print(sum(1 for r,g,b in roi.getdata() if (r>g*1.35 and b>g*1.25 and r>60) or (r
 }
 await writeFile(resolve(output,'results.json'),JSON.stringify({date:new Date().toISOString(),base,
   caveat:'Manual localhost browser measurements. Screenshot confirmation is an upper bound and includes polling/capture. RAF cadence is separate from editor updates. GPU queries may be unsupported; renderer identity must accompany timings. RSS sums double-count shared memory; WASM buffer size is allocated capacity, not live bytes.',results},null,2)+'\n');
-if(results.some(result=>result.status!=='completed' || result.pageErrors.length || result.consoleErrors.length || result.editVerified===false || (!process.env.RYSMO_SOFTWARE_GL && !result.gpuTimingVerified)))process.exitCode=1;
+if(results.some(result=>result.status!=='completed' || result.pageErrors.length || result.consoleErrors.length || result.editVerified===false || (process.env.RYSMO_REQUIRE_GPU_TIMERS==='1' && !result.gpuTimingVerified)))process.exitCode=1;

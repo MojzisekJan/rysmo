@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "test": "rysmo_eframe::viewport_capture::gpu_capture_shared_demo_viewport",
+  "test_result": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "command": "RYSMO_EFRAME_VIEWPORT_DOCUMENT=/home/jan/src/rysmo/target/web-profile-probe/fixtures/profile-raw.rysmo RYSMO_EFRAME_VIEWPORT_FACE_STYLE=textured RYSMO_EFRAME_VIEWPORT_CAPTURE=/home/jan/src/rysmo/target/eframe-native-72k-picker-exact-current-2026-12-05.png WGPU_BACKEND=vulkan CARGO_HOME=/tmp/rysmo-cargo-home cargo test --locked --offline --profile portable -p rysmo_eframe --lib viewport_capture::gpu_capture_shared_demo_viewport -- --ignored --nocapture --test-threads=1",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "bytes": 15070967,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "faces": 72000,
+    "edges": 144000
+  },
+  "adapter": {
+    "backend": "Vulkan",
+    "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "device_type": "CPU",
+    "driver": "Mesa 25.2.8-0ubuntu0.24.04.4 (LLVM 20.1.2)"
+  },
+  "capture": {
+    "width": 1280,
+    "height": 720,
+    "face_style": "Textured",
+    "path": "eframe-native-72k-renderer-picker-fix-exact-current-2026-12-05.png",
+    "bytes": 692078,
+    "sha256": "958a66dd482f7f9cf8b57a5b72327f4746a221d54ba5792797624aebe1f0f8cb"
+  },
+  "log": "eframe-native-72k-renderer-picker-fix-exact-current-2026-12-05.log",
+  "scope": "Exact-current native standalone renderer capture using a headless adapter without opening an OS window. It does not measure editor-window runtime, native UI, physical-GPU performance, or pixel parity with the browser capture; camera framing and dimensions differ."
+}

@@ -1,0 +1,16 @@
+   Compiling rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+   Compiling rysmo_eframe_web v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe_web)
+    Finished `web-release` profile [optimized] target(s) in 2m 00s
+{
+  "profile": "web-release",
+  "elapsed_seconds": 203,
+  "wasm_bytes": 15219154,
+  "wasm_gzip_bytes": 6356620,
+  "runtime_asset_bytes": 22083046,
+  "runtime_asset_gzip_bytes": 7967914,
+  "zip_bytes": 7969280,
+  "wasm_sha256": "e48049352d51a62710907d4c2c588a836493363888f36923c26a8e3362cee804",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "dirty": true,
+  "scope": "Primary Rysmo eframe browser distribution; editor port acceptance remains in progress."
+}

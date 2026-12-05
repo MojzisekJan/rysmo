@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_input_snapshot": {
+    "sha256": "e074eb4c770b57cc9490d65aa832f9dfc27ead8ec68e7bc4b3906cc3d8805da7",
+    "file_count": 654,
+    "working_tree_dirty": true
+  },
+  "builds": {
+    "native": {
+      "clean": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-current-native-pair-2026-12-05 CARGO_BUILD_JOBS=4 cargo build --locked --offline --target-dir /tmp/rysmo-eframe-current-native-pair-2026-12-05 -p rysmo_eframe --bin rysmo --release",
+        "elapsed_seconds": 319.47,
+        "peak_rss_kib": 936420,
+        "log": "eframe-build-native-clean-webgpu-current-2026-12-05.log",
+        "time": "eframe-build-native-clean-webgpu-current-2026-12-05.time"
+      },
+      "incremental": {
+        "command": "same cargo build in the populated native target directory",
+        "elapsed_seconds": 3.82,
+        "peak_rss_kib": 86168,
+        "log": "eframe-build-native-incremental-webgpu-current-2026-12-05.log",
+        "time": "eframe-build-native-incremental-webgpu-current-2026-12-05.time"
+      },
+      "artifact": {
+        "bytes": 44871344,
+        "sha256": "cc9300e78a51b29539760acdb3484f05da7ddd7f2cfec97b60d7decb1f946b5e"
+      },
+      "clean_incremental_output_unchanged": true
+    },
+    "web": {
+      "clean": {
+        "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-current-web-pair-2026-12-05 CARGO_BUILD_JOBS=6 ./scripts/build-eframe-web.sh web-release",
+        "elapsed_seconds": 318.42,
+        "peak_rss_kib": 3379972,
+        "log": "eframe-build-web-clean-webgpu-current-2026-12-05.log",
+        "time": "eframe-build-web-clean-webgpu-current-2026-12-05.time"
+      },
+      "incremental": {
+        "command": "same web-release pipeline in populated wasm target directory",
+        "elapsed_seconds": 92.5,
+        "peak_rss_kib": 945484,
+        "log": "eframe-build-web-incremental-webgpu-current-2026-12-05.log",
+        "time": "eframe-build-web-incremental-webgpu-current-2026-12-05.time"
+      },
+      "wasm_bytes": 15221417,
+      "wasm_gzip_bytes": 6357529,
+      "wasm_sha256": "73ae1559b5afd3d11fee0078331e4c8a15ff093a9770aed4cc091c6fafc73e51",
+      "release_zip_bytes": 7970238,
+      "release_zip_sha256": "d284b0e6f6de48ffeabb0247c86cb6008bb5354dad62b24a7c608ee106b5488f",
+      "clean_incremental_wasm_hash_match": true,
+      "clean_incremental_zip_size_match": true
+    }
+  },
+  "runtime": {
+    "fixture": {
+      "faces": 72000,
+      "edges": 144000,
+      "viewport_px": [
+        1280,
+        800
+      ],
+      "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)"
+    },
+    "native": {
+      "backend": "Vulkan",
+      "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+      "frame_intervals_ms": {
+        "samples": 91,
+        "median": 2.033,
+        "p95_nearest_rank": 3.191
+      },
+      "renderer_encode_ms": {
+        "samples": 91,
+        "median": 0.532,
+        "p95_nearest_rank": 1.032
+      },
+      "process_elapsed_seconds": 5.42,
+      "peak_rss_kib": 418312,
+      "exit_status": 0,
+      "binary_bytes": 44871344,
+      "binary_sha256": "cc9300e78a51b29539760acdb3484f05da7ddd7f2cfec97b60d7decb1f946b5e",
+      "log": "eframe-native-72k-renderer-webgpu-current-2026-12-05.log",
+      "screenshot": "eframe-native-72k-renderer-webgpu-current-2026-12-05.png",
+      "visual_comparisons": [
+        "eframe-native-webgpu-release-visual-compare-current-2026-12-05.json",
+        "eframe-native-webgl-release-visual-compare-current-2026-12-05.json"
+      ]
+    },
+    "webgpu": {
+      "backend": "BrowserWebGpu",
+      "editor_updates_per_second": 58.663,
+      "editor_update_interval_ms": {
+        "count": 183,
+        "median": 16.600000023841858,
+        "p95": 26.80000001192093,
+        "maximum": 40.90000003576279
+      },
+      "browser_raf_interval_ms": {
+        "count": 186,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "maximum": 266.6999999999998
+      },
+      "first_visible_after_install_upper_bound_ms": 2064.7,
+      "model_coloured_pixels": 84741,
+      "wasm_linear_memory_allocated_bytes": 409993216,
+      "javascript_heap_bytes": 3920180,
+      "page_errors": 0,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "raw_report": "eframe-webgpu-72k-release-current-2026-12-05-raw.json"
+    },
+    "webgl_fallback": {
+      "backend": "Gl",
+      "editor_updates_per_second": 55.911,
+      "editor_update_interval_ms": {
+        "count": 181,
+        "median": 16.69999998807907,
+        "p95": 32.69999998807907,
+        "maximum": 81.69999998807907
+      },
+      "browser_raf_interval_ms": {
+        "count": 185,
+        "median": 16.699999999999818,
+        "p95": 33.29999999999927,
+        "maximum": 249.89999999999964
+      },
+      "first_visible_after_install_upper_bound_ms": 2657.4,
+      "model_coloured_pixels": 84747,
+      "wasm_linear_memory_allocated_bytes": 413270016,
+      "javascript_heap_bytes": 4365206,
+      "page_errors": 0,
+      "console_errors": 0,
+      "console_warnings": 0,
+      "raw_report": "eframe-webgl-72k-release-current-2026-12-05-raw.json"
+    },
+    "memory_note": "Native RSS includes the desktop process; browser WASM linear memory and JS heap are separate measurements and exclude GPU allocations. Chromium browser RSS and GPU timestamps were unavailable."
+  },
+  "visual_quality": {
+    "webgpu": "eframe-native-webgpu-release-visual-compare-current-2026-12-05.json",
+    "webgl": "eframe-native-webgl-release-visual-compare-current-2026-12-05.json",
+    "note": "Matching release build and 72k fixture; scene-core and silhouette metrics are more representative than whole-screen values because browser diagnostics and status bars differ."
+  },
+  "test_evidence": {
+    "renderer": "cargo test --locked --offline -p rysmo_renderer: 62 passed; 8 manual GPU tests ignored",
+    "eframe_host": "cargo test --locked --offline -p rysmo_eframe: 71 library tests passed, 5 binary tests passed, 2 ignored; localhost MCP test rerun outside sandbox because restricted sandbox denies bind()",
+    "format": "cargo fmt --all --check and git diff --check passed"
+  },
+  "remaining_scope": "This establishes matching-source native/web release sizes, clean and incremental compile times, one native Vulkan and two browser backend runtime profiles, and screenshot comparison. Remaining migration checklist items for platform integration/runtime and broader feature parity are still open."
+}

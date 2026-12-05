@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8",
+    "bytes": 15216224,
+    "gzip_bytes": 6356604,
+    "distribution_archive": {
+      "path": "target/eframe-web.zip",
+      "bytes": 7967355,
+      "sha256": "169c9e5a95070b913e3458b36aacebbc1b8b39583d2ce0ad8f819d9f65e4e56e"
+    }
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "render_mode": "SwiftShader WebGL2"
+  },
+  "suite": {
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs",
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 447556.250456,
+    "longest_scenario": {
+      "name": "dirty document survives reload through IndexedDB recovery",
+      "duration_ms": 65721.322598
+    },
+    "page_errors": 0,
+    "console_errors": 0,
+    "coverage": [
+      "startup, document save/reopen, tabs, dirty guards, recovery and settings",
+      "six face styles and renderer settings",
+      "editor tools, selection, inference, annotations, camera and scenes",
+      "touch workspace activation and multi-touch UI cancellation",
+      "clipboard, undo/redo, components, terrain, materials and texture position",
+      "OBJ/DXF/GLB imports and OBJ/SKP/3DS/FBX/KMZ/STL/3MF/COLLADA/DXF/glTF/SVG/PDF exports"
+    ]
+  },
+  "exact_result_log": "eframe-web-acceptance-final-touch-2026-12-04.log",
+  "notes": [
+    "This full acceptance run exercised the final Clippy-clean WASM SHA listed above; it closes the previous report gap where the full run used the behavior-equivalent 25-byte-earlier artifact.",
+    "The suite binds only an HTTP server to 127.0.0.1 and runs Chromium with SwiftShader; it does not validate physical GPU WebGPU or native GPU rendering."
+  ],
+  "package_verification": {
+    "result": "passed",
+    "report": "eframe-web-package-final-touch-2026-12-04.json",
+    "archive_bytes": 7967355,
+    "archive_sha256": "169c9e5a95070b913e3458b36aacebbc1b8b39583d2ce0ad8f819d9f65e4e56e",
+    "members": 13,
+    "staged_members_match_archive": true,
+    "license_and_renderer_notices": "present",
+    "main_wasm_sha256": "3fc1531530a790df1055952efdd4360ca15fe92c4a92cc297bc9c56909c1d0a8"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native_binary": {
+    "path": "target/release/rysmo",
+    "sha256": "5e7573343383d77e751b316341e1bfe7a1abf700c7b3c9e0b8266393df784133",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "display": {
+    "server": "Xephyr :109",
+    "resolution": [
+      1280,
+      800
+    ],
+    "presentation": "CPU llvmpipe; Xephyr did not expose DRI3 presentation"
+  },
+  "fixture": {
+    "path": "target/web-test/grid-flat-100.rysmo",
+    "sha256": "2efcf200869806ede6c98ea57444bd6a515e0e29cd2f69a30ba833791ad07793"
+  },
+  "workflows": {
+    "file_settings": "Passed: opened File > Settings from the native editor; Appearance was selected and centered.",
+    "appearance_scroll": "Passed: scrolling reveals Tone mapping, Anti-aliasing, Texture filtering, render scale, and maximum texture size; the Settings title bar remains fixed.",
+    "resize": "Passed: dragged the bottom-right resize handle from approximately (1018,679) to (1180,760) in the 1280x800 client area. The dialog remained inside the client area and the search field expanded with the width; compact dropdowns retain their content width.",
+    "quality_undo": "Passed visually: Quality preset changes Lighting from Flat to Sun, enables Shadows, and changes renderer options; Ctrl+Z returns Lighting to Flat and restores the original Tone mapping/Anti-aliasing controls."
+  },
+  "screenshots": {
+    "settings_open": {
+      "path": "eframe-native-settings-open-final-2026-12-04.png",
+      "sha256": "63a8d7adfde038f9ac85fc77701deecc3d289a93afed9169d65348acf66869a8",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "settings_scrolled": {
+      "path": "eframe-native-settings-scrolled-final-2026-12-04.png",
+      "sha256": "856f9498037364ad15542ab83f774f71ee9c0be0042b39dc583d968d243f4eca",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "quality_preset": {
+      "path": "eframe-native-quality-preset-final-2026-12-04.png",
+      "sha256": "318abca9f72d52895dadeece86ca3a1448f59f5b445850109aeebb4b30c8386c",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "quality_undo": {
+      "path": "eframe-native-quality-undo-final-2026-12-04.png",
+      "sha256": "f46bc62b1f822c2facb1c0a355850d73d3b6a4f63932c3c20202a44038b0ed09",
+      "dimensions": [
+        1280,
+        800
+      ]
+    },
+    "settings_resized": {
+      "path": "eframe-native-settings-resized-final-2026-12-04.png",
+      "sha256": "55bffb31b1d8b552520d416e180a8a53008671545a8ef4d0fd0237fb1661a6f3",
+      "dimensions": [
+        1280,
+        800
+      ]
+    }
+  },
+  "replay_scripts": [
+    "eframe-native-settings-ui-final-2026-12-04.txt",
+    "eframe-native-settings-resize-final-2026-12-04.txt"
+  ],
+  "limitations": [
+    "This uses CPU llvmpipe, not a physical GPU.",
+    "The preset and Undo were verified in the native UI screenshots; this replay did not byte-compare a post-Undo saved project.",
+    "macOS traffic-light chrome and Windows/macOS native file dialogs remain OS-specific checks."
+  ]
+}

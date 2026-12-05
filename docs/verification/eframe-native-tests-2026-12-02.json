@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f",
+  "working_tree_dirty": true,
+  "environment": "Linux sandbox; localhost TCP bind denied by sandbox policy",
+  "web_target_check": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --target wasm32-unknown-unknown -p rysmo_eframe_web",
+    "result": "passed",
+    "elapsed_seconds": 143
+  },
+  "shared_application": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_app -p rysmo_eframe -p rysmo_renderer --lib --no-default-features -- --skip authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+    "passed": 218,
+    "failed": 0,
+    "ignored": 3,
+    "result": "passed"
+  },
+  "camera_history_test": {
+    "name": "previous_view_restores_distinct_cameras_in_reverse_order",
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_app --lib --no-default-features camera_history_tests",
+    "passed": 1,
+    "failed": 0
+  },
+  "eframe_host": {
+    "passed": 48,
+    "failed": 0,
+    "ignored": 2,
+    "filtered_out": 1,
+    "result": "passed; the live TCP MCP test is filtered because localhost listeners are denied in this sandbox"
+  },
+  "live_tcp_mcp": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --lib authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+    "result": "failed before test assertions",
+    "error": "Runtime::start_mcp could not bind an ephemeral localhost port: PermissionDenied (Operation not permitted)",
+    "interpretation": "This sandbox run provides no evidence for the live TCP MCP workflow. The test must be rerun in an environment that permits localhost listeners."
+  },
+  "warnings": [
+    "Cargo reports the existing unused workspace.package.repository field."
+  ],
+  "renderer": {
+    "passed": 60,
+    "failed": 0,
+    "ignored": 0,
+    "result": "passed"
+  },
+  "test_profile_elapsed_seconds": 1.72
+}

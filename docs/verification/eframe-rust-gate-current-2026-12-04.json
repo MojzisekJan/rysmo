@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": "Linux x86_64; Cargo 1.100.0; offline dependencies",
+  "checks": [
+    {
+      "command": "cargo fmt --all --check",
+      "result": "passed"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked --offline -- -D warnings",
+      "result": "passed"
+    },
+    {
+      "command": "cargo test --lib -p rysmo_math -p rysmo_mesh -p rysmo_model -p rysmo_infer -p rysmo_tools -p rysmo_io -p rysmo_mcp -p rysmo_library -p rysmo_worker --locked --offline",
+      "result": "passed",
+      "passed": 842,
+      "ignored": 2
+    },
+    {
+      "command": "cargo test -p rysmo_mcp --test stdio --locked --offline",
+      "result": "passed",
+      "passed": 2
+    },
+    {
+      "command": "cargo test --lib -p rysmo_app --profile portable --locked --offline",
+      "result": "passed",
+      "passed": 239,
+      "ignored": 3
+    },
+    {
+      "command": "cargo test --lib -p rysmo_eframe --profile portable --locked --offline -- --skip authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+      "result": "passed_with_environment_limited_test_filtered",
+      "passed": 69,
+      "ignored": 2,
+      "filtered": 1
+    },
+    {
+      "command": "cargo test --lib -p rysmo_renderer --profile portable --locked --offline",
+      "result": "passed",
+      "passed": 60
+    },
+    {
+      "command": "cargo check -p rysmo_eframe_web -p rysmo_worker --target wasm32-unknown-unknown --profile web-release --locked --offline",
+      "result": "passed"
+    }
+  ],
+  "passed_tests_total": 1212,
+  "ignored_manual_tests_total": 7,
+  "network_limited_tests": {
+    "count": 3,
+    "result": "not_verified",
+    "reason": "Socket bind on localhost returns PermissionDenied in this sandbox.",
+    "tests": [
+      "rysmo_mcp::tests/live::requests_without_the_token_are_refused",
+      "rysmo_mcp::tests/live::the_bridge_adds_the_token",
+      "rysmo_eframe::live_mcp_tests::authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread"
+    ]
+  },
+  "scope_limit": "This is the Linux offline Rust gate; it does not replace native OS/device runtime or interactive GPU validation."
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-05",
+  "source_input_snapshot": {
+    "sha256": "e074eb4c770b57cc9490d65aa832f9dfc27ead8ec68e7bc4b3906cc3d8805da7",
+    "files": 654,
+    "working_tree_dirty": true
+  },
+  "build": {
+    "profile": "web-dev",
+    "wasm_sha256": "ac758cde9003cfa1cdc2ea4345ae7e51ef3749bf88c41e8f0bf934f4cf6c38f8",
+    "wasm_bytes": 32425860,
+    "command": "scripts/build-eframe-web.sh web-dev"
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "backend": "BrowserWebGpu",
+    "adapter": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv-26.2.7)",
+    "chromium_args": [
+      "--no-sandbox",
+      "--enable-precise-memory-info",
+      "--enable-gpu",
+      "--enable-unsafe-webgpu",
+      "--enable-features=Vulkan",
+      "--use-angle=vulkan"
+    ],
+    "url_query": "?case=profile-raw&diagnostics&webgpu"
+  },
+  "fixture": {
+    "faces": 72000,
+    "edges": 144000,
+    "viewport_px": [
+      1280,
+      800
+    ],
+    "visible_model_coloured_pixels": 84741,
+    "first_visible_after_model_install_upper_bound_ms": 1788.7999999523163
+  },
+  "runtime": {
+    "editor_updates_per_second": 57.96362941538965,
+    "editor_update_interval_p95_ms": 21.399999976158142,
+    "browser_raf_interval_p95_ms": 16.800000000000182,
+    "allocated_wasm_linear_memory_bytes": 409141248,
+    "javascript_heap_bytes": 4368325,
+    "gpu_timing_queries_supported": false
+  },
+  "errors": {
+    "page": 0,
+    "console": 0,
+    "console_warnings": 0
+  },
+  "artifacts": {
+    "raw_run_json": "eframe-webgpu-large-scene-current-2026-12-05-raw.json",
+    "screenshot": "eframe-webgpu-large-scene-current-2026-12-05.png",
+    "screenshot_sha256": "6d00b937e59e2432ed64e20d49bc6b2794d67c32334b3dfee91ff0621960dd3d"
+  },
+  "reproduction": "Serve target/web-profile-probe on localhost:8133, then set RYSMO_PROFILE_BACKEND=webgpu, RYSMO_PROFILE_CASES=raw, RYSMO_PROFILE_EDITS=0 and run scripts/profile-web.mjs with Chromium 157 using --enable-unsafe-webgpu --enable-features=Vulkan --use-angle=vulkan. Do not pass --disable-vulkan-surface.",
+  "limitations": "Manual single-run WebGPU profile on one Radeon 610M system. WASM allocated capacity and JS heap do not include GPU memory; GPU timestamp queries are unavailable. This is not a clean/incremental native-versus-web build comparison."
+}

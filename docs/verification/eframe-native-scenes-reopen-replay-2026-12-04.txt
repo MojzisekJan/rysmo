@@ -1,0 +1,7 @@
+open /tmp/eframe-native-scenes-restored.rysmo
+wait 120
+log scene-reopened
+save /tmp/eframe-native-scenes-reopened.rysmo
+wait 120
+log scene-reopened-saved
+exit

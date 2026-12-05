@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "scope": "Compare atmospheric sky after replacing inverse-view-projection ray reconstruction with direct camera-basis reconstruction.",
+  "change": "The sky shader now builds perspective rays from normalized camera forward/right/up axes and the existing projection scales. Orthographic rays use camera forward directly. This avoids subtracting two far-plane world positions in f32 and follows the editor camera ray convention.",
+  "commands": [
+    "WGPU_BACKEND=vulkan RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-ray-vulkan cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture",
+    "WGPU_BACKEND=gl RYSMO_RENDERER_SHOTS=/tmp/rysmo-sky-ray-gl cargo test --locked --offline -p rysmo_renderer --test headless gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload -- --ignored --nocapture"
+  ],
+  "adapters": [
+    "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+    "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2"
+  ],
+  "results": {
+    "vulkan": "passed; perspective sky centre [212, 221, 231], orthographic [212, 221, 230]",
+    "opengl": "passed; perspective sky centre [212, 221, 231], orthographic [212, 221, 230]"
+  },
+  "comparisons": {
+    "perspective": {
+      "resolution": [
+        192,
+        192
+      ],
+      "mean_absolute_rgb_error_0_255": 0.0005967881944444445,
+      "maximum_channel_error": 1,
+      "pixels_with_any_channel_error_over_3": 0,
+      "rows_with_error_over_3": null,
+      "center_rgb_vulkan": [
+        212,
+        221,
+        231
+      ],
+      "center_rgb_opengl": [
+        212,
+        221,
+        231
+      ]
+    },
+    "orthographic": {
+      "resolution": [
+        192,
+        192
+      ],
+      "mean_absolute_rgb_error_0_255": 0.0,
+      "maximum_channel_error": 0,
+      "pixels_with_any_channel_error_over_3": 0,
+      "rows_with_error_over_3": null,
+      "center_rgb_vulkan": [
+        212,
+        221,
+        230
+      ],
+      "center_rgb_opengl": [
+        212,
+        221,
+        230
+      ]
+    },
+    "previous_perspective_mean_absolute_error": 1.1348289207175926
+  },
+  "artifacts": {
+    "eframe-atmospheric-sky-camera-rays-vulkan-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-camera-rays-vulkan-2026-12-03.png",
+      "sha256": "e969acaeccdbc1276519f174a419d96fce206e4fdc481a07147ae5d38c792a98"
+    },
+    "eframe-atmospheric-sky-camera-rays-gl-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-camera-rays-gl-2026-12-03.png",
+      "sha256": "6ca0291147e040177a7b9d38f948111445f73e44c3e037f6d91d5fb643ba6bbc"
+    },
+    "eframe-atmospheric-sky-camera-rays-orthographic-vulkan-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-camera-rays-orthographic-vulkan-2026-12-03.png",
+      "sha256": "ddd4555b90ddd42913411a0321d7f6f86abd8a6c504d196c6214d3685926b0d7"
+    },
+    "eframe-atmospheric-sky-camera-rays-orthographic-gl-2026-12-03.png": {
+      "path": "eframe-atmospheric-sky-camera-rays-orthographic-gl-2026-12-03.png",
+      "sha256": "ddd4555b90ddd42913411a0321d7f6f86abd8a6c504d196c6214d3685926b0d7"
+    }
+  },
+  "limits": [
+    "Both adapters are llvmpipe software rendering; physical GPU driver parity remains untested.",
+    "Vulkan/OpenGL software outputs now agree, but this is not cross-vendor GPU acceptance."
+  ],
+  "web_release": {
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "elapsed_seconds": 209,
+    "wasm_bytes": 15212930,
+    "wasm_gzip_bytes": 6355639,
+    "runtime_asset_bytes": 22065964,
+    "runtime_asset_gzip_bytes": 7964890,
+    "zip_bytes": 7966256,
+    "wasm_sha256": "ebcaa9129cda4a5333ba2a3da2d31a934f00b2816531aa4ab55428a9f4acdfa9",
+    "browser": "Chromium 157 / SwiftShader WebGL2",
+    "acceptance_command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "acceptance_result": "passed; all 62 Chromium browser acceptance scenarios on the current optimized WASM hash, including From Scratch terrain generation, editing tools, save/reopen, imports/exports and recovery; elapsed 292.05 seconds",
+    "limits": [
+      "WASM disables atmospheric scattering by platform policy; WebGL exercised the shader with the regular sky background, while atmospheric scattering itself was validated on native GL and Vulkan."
+    ],
+    "full_suite_scenarios": 62,
+    "full_suite_passed": 62,
+    "full_suite_failed": 0,
+    "full_suite_elapsed_seconds": 292.045568,
+    "full_suite_date": "2026-12-03",
+    "test_harness_adjustment": "Two animation frames now settle pointer and Enter events in measured Offset and Move flows; full-suite runs before this adjustment intermittently saved before the edit was applied."
+  }
+}

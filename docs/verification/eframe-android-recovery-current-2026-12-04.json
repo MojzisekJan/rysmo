@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_change": "Enabled private workspace recovery and its Settings interval for the eframe Android host. An observed focused-to-unfocused transition requests an asynchronous immediate snapshot; a request arriving during an older write schedules a fresh snapshot after it. Recovery uses Android internal app storage. iOS remains excluded.",
+  "checks": [
+    {
+      "command": "cargo test --locked --offline -p rysmo_app --lib native_recovery::tests::",
+      "result": "passed",
+      "passed": 9,
+      "failed": 0,
+      "scope": "Desktop-host recovery integration tests for timed snapshot, immediate lifecycle flush, newer edits during an older in-flight write, restore, workspace tabs, late-result guards, close flush, disable cleanup and discard handling. Android-specific lifecycle delivery is not executed by these host tests."
+    },
+    {
+      "command": "cargo check --locked --offline -p rysmo_eframe_android --target aarch64-linux-android",
+      "result": "passed",
+      "scope": "Android ARM64 eframe application and recovery code compile."
+    },
+    {
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_BUILD_JOBS=6 scripts/build-android-apk.sh arm64-v8a",
+      "result": "passed",
+      "cargo_release_compile_seconds": 182,
+      "android_build_tools": "35.0.0",
+      "artifact": {
+        "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+        "bytes": 13341211,
+        "sha256": "b51446d1e3c61f194142ddea3d2cde98061011fd45579a0c0e87ae3d8f5c254f",
+        "abi": "arm64-v8a",
+        "minimum_sdk": 26,
+        "target_sdk": 35,
+        "package": "cz.rysmo.editor",
+        "activity": "android.app.NativeActivity",
+        "verified_signature_schemes": [
+          "v2",
+          "v3"
+        ]
+      },
+      "native_library": {
+        "path": "target/aarch64-linux-android/release/librysmo_eframe_android.so",
+        "bytes": 35550008,
+        "sha256": "8bf7f02ffa8f5f1827eda5bd869840b6c02ef9d17cb73f4bc65c113ad959603f",
+        "android_main_exported": true
+      }
+    },
+    {
+      "command": "cargo clippy --locked --offline -p rysmo_eframe_android --target aarch64-linux-android -- -D warnings",
+      "result": "passed",
+      "scope": "Android ARM64 app, shared application and renderer lint checks."
+    },
+    {
+      "command": "cargo check --locked --offline -p rysmo_mobile --target aarch64-apple-ios",
+      "result": "passed",
+      "scope": "Confirmed the iOS eframe target remains compilable while Android recovery is enabled; iOS recovery itself remains excluded."
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib lifecycle_focus_tests",
+      "result": "passed",
+      "passed": 1,
+      "failed": 0,
+      "scope": "A known focused-to-unfocused transition requests recovery; unknown, unchanged, or unfocused states do not."
+    }
+  ],
+  "device_probe": {
+    "result": "blocked",
+    "detail": "ADB daemon could not bind its local port 5037: Operation not permitted in this sandbox. Device/emulator install, launch, recovery after process kill, and touch UX remain unverified."
+  },
+  "limits": [
+    "Android requests the asynchronous flush when an unfocused transition is observed; the OS may suspend or kill the process before the worker finishes, so this is best-effort.",
+    "No physical Android device or usable emulator is available in this environment.",
+    "iOS recovery remains unsupported and unverified."
+  ]
+}

@@ -1,0 +1,15 @@
+   Compiling pin-project-lite v0.2.19
+   Compiling rysmo_infer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_infer)
+   Compiling rysmo_io v0.1.0 (/home/jan/src/rysmo/crates/rysmo_io)
+   Compiling rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+   Compiling tracing v0.1.44
+   Compiling winit v0.30.13
+   Compiling rysmo_tools v0.1.0 (/home/jan/src/rysmo/crates/rysmo_tools)
+   Compiling rysmo_ui v0.1.0 (/home/jan/src/rysmo/crates/rysmo_ui)
+   Compiling egui-wgpu v0.37.0
+   Compiling egui-winit v0.37.0
+   Compiling rysmo_mcp v0.1.0 (/home/jan/src/rysmo/crates/rysmo_mcp)
+   Compiling eframe v0.37.0
+   Compiling rysmo_app v0.1.0 (/home/jan/src/rysmo/crates/rysmo_app)
+   Compiling rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `release` profile [optimized] target(s) in 2m 25s

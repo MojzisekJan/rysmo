@@ -19,8 +19,8 @@ for path in dist.iterdir():
         shutil.copytree(path, assets / path.name)
     elif path.suffix in ('.js', '.mjs', '.wasm', '.css', '.png', '.svg', '.woff2'):
         shutil.copy2(path, assets / path.name)
-modules = list(assets.glob('rysmo-*.js'))
-wasms = list(assets.glob('*.wasm'))
+modules = [path for path in assets.glob('rysmo*.js') if 'worker' not in path.name]
+wasms = [path for path in assets.glob('*.wasm') if 'worker' not in path.name]
 assert len(modules) == len(wasms) == 1, 'Use a clean isolated build directory'
 files = list(assets.glob('snippets/*/src/web_files.js'))
 assert len(files) == 1
@@ -54,8 +54,8 @@ for face in model['faces']: face['material'] = 30_000_000
 model['style'] = dict(lighting='flat',anti_aliasing='fxaa',render_scale=1.0,edges=False)
 (fixtures / 'profile-raw.rysmo').write_text(json.dumps(model,separators=(',',':')))
 html = '''<!doctype html><html lang="en"><meta charset="utf-8"><title>Rysmo performance probe</title><link rel="icon" href="data:,">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#d6e3f0}#rysmo{display:block;width:100%;height:100%;touch-action:none}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#d6e3f0;z-index:30}</style>
-<canvas id="rysmo" tabindex="0" role="application"></canvas><div id="loading">Starting isolated performance probe…</div>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242b}#rysmo-canvas{display:block;width:100%;height:100%;touch-action:none}#loading-status{position:fixed;bottom:3px;left:8px;pointer-events:none;background:#20242bcc;padding:3px 8px;border-radius:3px}#loading-status[data-model]{display:none}</style>
+<canvas id="rysmo-canvas" tabindex="0" role="application"></canvas><div id="loading-status">Starting isolated performance probe…</div>
 <script type="module">import init from MODULE;import './assets/web_diagnostics.mjs';
 try{const wasm=await init({module_or_path:WASM});dispatchEvent(new CustomEvent('TrunkApplicationStarted',{detail:{wasm}}));}
 catch(error){document.getElementById('loading').textContent=String(error.stack||error);}</script></html>'''

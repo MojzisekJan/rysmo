@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "scope": "Atmospheric multiple-scattering LUT and renderer integration",
+  "implementation": {
+    "lookup": "32x32 Earth-scale LUT, direction-averaged over 64 rays with 20 integration steps per ray",
+    "lifecycle": "Generated on the first atmosphere-enabled frame; reused for sky capture, visible sky and image-based lighting",
+    "model": "Bevy 0.20 default Earth-medium scattering and absorption coefficients, normalized exponential Rayleigh/Mie profiles, 60 km atmosphere, tent ozone absorption, 0.3 ground albedo; LUT still uses Rysmo numerical integration"
+  },
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_renderer atmosphere::tests",
+      "result": "3 passed, including checks against Bevy 0.20 density samples at ground, one scale height and atmosphere top"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_renderer --test headless msaa_resolve_changes_edge_coverage -- --ignored --nocapture",
+      "adapter": "llvmpipe Vulkan, Mesa 25.2.8; atmosphere enabled in Material mode",
+      "result": "passed; renderer pipeline/layout creation, IBL sky capture, atmospheric sampling and MSAA edge-coverage comparison all ran"
+    },
+    {
+      "command": "WGPU_BACKEND=gl CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_renderer --test headless msaa_resolve_changes_edge_coverage -- --ignored --nocapture",
+      "adapter": "llvmpipe OpenGL 4.5, Mesa 25.2.8 with downlevel WebGL2 limits; atmosphere enabled in Material mode",
+      "result": "passed; renderer pipeline/layout creation, IBL sky capture, atmospheric sampling and MSAA edge-coverage comparison all ran"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_eframe --all-targets",
+      "result": "37 passed"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --profile web-release --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed after matching Bevy default medium profiles and corrected normalized exponential falloff"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target ./scripts/build-eframe-web.sh web-dev",
+      "result": "passed in 28s; wasm 32,363,072 bytes (9,462,472 gzip), runtime assets 39,691,286 bytes (11,356,497 gzip)",
+      "browser_smoke": "not run; sandbox denied binding the local preview server port, Chromium system connection and desktop browser session unavailable",
+      "wasm_sha256": "68f8360e958f987c23cea2917996c4438bc552a5189596cccfeaf4204fb94cd3"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --profile web-release --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed after matching Bevy default medium profiles and corrected normalized exponential falloff"
+    }
+  ],
+  "limits": [
+    "The renderer uses Bevy 0.20 default Earth-medium coefficients and density profiles, but its compact multiple-scattering integration and analytic direct-sun transmittance are not Bevy LUT implementations.",
+    "GPU integration was run on llvmpipe software rendering, not a hardware GPU.",
+    "No live browser or desktop session was available for runtime capture; this sandbox denied opening a preview server port and Chromium could not connect to its required system service.",
+    "No pixel comparison against the Bevy host was performed."
+  ]
+}

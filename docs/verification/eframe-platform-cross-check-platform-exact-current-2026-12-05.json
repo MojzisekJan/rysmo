@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "e259c53445addf3be6f02b718b23f2ad22e77d604b6f15260014d9a4bab33645",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "CARGO_HOME=/tmp/rysmo-cargo-home cargo check --locked --offline --profile portable --target TARGET -p rysmo_eframe",
+  "targets": {
+    "wasm32-unknown-unknown": {
+      "result": "passed"
+    },
+    "aarch64-linux-android": {
+      "result": "passed",
+      "android_activity_host_check": "passed",
+      "android_activity_host_command": "CARGO_HOME=/tmp/rysmo-cargo-home cargo check --locked --offline --profile portable --target aarch64-linux-android -p rysmo_eframe_android",
+      "android_activity_host_result": "passed"
+    },
+    "aarch64-apple-ios": {
+      "result": "passed"
+    },
+    "aarch64-apple-darwin": {
+      "result": "passed"
+    },
+    "x86_64-pc-windows-gnu": {
+      "result": "passed"
+    },
+    "x86_64-pc-windows-msvc": {
+      "result": "passed",
+      "warning": "Windows icon resources need Windows SDK or MinGW windres; compile check succeeds."
+    }
+  },
+  "log": "eframe-platform-cross-check-platform-exact-current-2026-12-05.log",
+  "limitations": [
+    "Cross-target checks prove compilation only; they do not prove packaging, launch, OS dialogs, input or rendering on those systems."
+  ],
+  "android_apk": {
+    "path": "target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "43e38bc1fb79bbc8d2a31645882a9f2fa83df313671e0c93425338b252136804",
+    "application_id": "cz.rysmo.editor",
+    "minimum_sdk": 26,
+    "target_sdk": 35,
+    "signed_schemes_verified": [
+      "v2",
+      "v3"
+    ],
+    "embedded_arm64_library_sha256": "ace0e451411fc5a20a63931dc6a542d67221153980a4ac706b151c08ee849d4a",
+    "build_log": "eframe-android-apk-platform-exact-current-2026-12-05.log",
+    "runtime_device_attached": false,
+    "embedded_arm64_library_matches_build": true,
+    "adb_devices": "none attached; ADB server was unavailable inside the sandbox and the permitted read-only query returned no devices",
+    "emulator_installed": false
+  }
+}

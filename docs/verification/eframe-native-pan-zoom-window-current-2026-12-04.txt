@@ -1,0 +1,14 @@
+wait 60
+click 66 68
+drag 600 400 670 430 8
+pause 250
+save /tmp/rysmo-native-pan-current.rysmo
+pause 500
+click 138 68
+drag 350 260 900 620 8
+pause 250
+save /tmp/rysmo-native-zoom-window-current.rysmo
+pause 1200
+shot /tmp/rysmo-native-pan-zoom-window-current.png
+pause 160
+exit

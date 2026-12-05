@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "eb99ee7ab0ac9a607ab4f30d0192036bd277fa37950ee441a94a7d1cdcc3548d",
+  "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+  "fixture": {
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "viewport_css_pixels": [
+      1280,
+      800
+    ]
+  },
+  "environment": {
+    "browser": "Chromium 157.0.8103.38",
+    "display_type": "ANGLE_SWIFTSHADER",
+    "backend": "WebGL2",
+    "renderer_reported_by_webgl": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv)",
+    "renderer_interpretation": "Software ANGLE/SwiftShader; Chromium GPU info reports driverVendor=SwANGLE and displayType=ANGLE_SWIFTSHADER despite the AMD adapter name in the renderer string.",
+    "gpu_timestamps_supported": false
+  },
+  "startup": {
+    "first_visible_model_confirmation_upper_bound_ms": 4849.2,
+    "upper_bound_after_model_install_ms": 2252,
+    "model_open_ms": 636.6,
+    "visible_model_pixels": 84751
+  },
+  "pointer_phase": {
+    "samples": 90,
+    "editor_updates_per_second": 57.04,
+    "editor_interval_ms": {
+      "median": 16.8,
+      "p95": 22.7,
+      "maximum": 147.1
+    },
+    "raf_interval_ms": {
+      "median": 16.7,
+      "p95": 16.7,
+      "maximum": 150.1
+    }
+  },
+  "memory": {
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 4010638,
+    "browser_process_rss": "Unavailable in this Chromium process namespace; CDP returned zero."
+  },
+  "runtime_errors": {
+    "page_errors": [],
+    "console_errors": [],
+    "console_warnings": [
+      "No available adapters."
+    ]
+  },
+  "screenshot": "eframe-web-72k-runtime-current-pin-project-lite-2026-12-05.png",
+  "screenshot_sha256": "085f1d1654ebe4864492d12fd2f2d20d907edb6791036d4380709c989c4bab33",
+  "command": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_SOFTWARE_GL=1 RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_EDITS=0 node scripts/profile-web.mjs http://127.0.0.1:8109 /tmp/rysmo-runtime-current-2026-12-05/web",
+  "limits": [
+    "This is a current web runtime profile only; the native runtime could not be captured because no X display is reachable from this task sandbox.",
+    "Software-renderer timing does not represent hardware WebGL performance.",
+    "Browser process RSS is unavailable; WASM linear memory is allocated capacity rather than live model memory.",
+    "The pointer phase tests cursor movement over a static large model, not geometry editing."
+  ]
+}

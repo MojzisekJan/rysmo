@@ -1,0 +1,13 @@
+wait 2
+log pacing-smoke-ready
+sample 420 300 pacing-001
+pause 16
+sample 427 311 pacing-002
+pause 16
+sample 434 322 pacing-003
+pause 16
+sample 441 333 pacing-004
+pause 16
+sample 448 344 pacing-005
+shot docs/verification/eframe-native-72k-amdgpu-pacing-smoke-2026-12-04.png
+exit

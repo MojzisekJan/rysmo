@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native interactive circle creation and curve-associated diameter dimension with save, undo and redo.",
+  "native": {
+    "binary": "../../target/release/rysmo",
+    "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "display": "Xephyr :121, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-radial-current-2026-12-04.txt",
+      "sha256": "3dfe6512fdede73d95e0c4ff559ba358106457579b369cf6f76d89fbbf075986"
+    },
+    "source_document": {
+      "path": "eframe-native-radial-source-2026-12-04.rysmo",
+      "sha256": "8118060932b005d151222963978bdb92d89a06b250c1d0331d8c8f4f53321f0b",
+      "curves": 0,
+      "faces": 0
+    },
+    "created_document": {
+      "path": "eframe-native-radial-created-2026-12-04.rysmo",
+      "sha256": "93cef5e70fa7d809294a5b41149c8cc7efa45a081c90d0087aecd5ea7b965155",
+      "curves": 1,
+      "faces": 1,
+      "dimensions": 1,
+      "measure": "diameter attached to analytic circle curve 50",
+      "radius_m": 0.8059642930259979,
+      "diameter_label": "Ø 1.6119 m",
+      "offset_m": 0.5,
+      "undo_label": "Dimension"
+    },
+    "undo_document": {
+      "path": "eframe-native-radial-undo-2026-12-04.rysmo",
+      "sha256": "05660ab99df1ec4cd06bb870eb3c8cdc0b1b46666c777a0114b381a89919a5ab",
+      "curves": 1,
+      "faces": 1,
+      "dimensions": 0,
+      "undo_label": "Circle"
+    },
+    "redo_document": {
+      "path": "eframe-native-radial-redo-2026-12-04.rysmo",
+      "sha256": "93cef5e70fa7d809294a5b41149c8cc7efa45a081c90d0087aecd5ea7b965155",
+      "curves": 1,
+      "faces": 1,
+      "dimensions": 1,
+      "matches_created_document": true
+    },
+    "screenshot": {
+      "path": "eframe-native-radial-current-2026-12-04.png",
+      "sha256": "e91f2c760a66574450bf6810d168f979908d315de68598af7a768b9c7a228310",
+      "description": "Native eframe viewport shows the circle and its curve-associated diameter annotation."
+    },
+    "result": "Passed. Native pointer input created the circle, selected its analytic curve, and committed a 0.5 m offset diameter. The undo snapshot retains the circle while removing the annotation; redo restores a document byte-identical to the created state."
+  },
+  "limitations": [
+    "The Xephyr server uses software rendering through llvmpipe; this replay validates interaction and visible output, not physical-GPU quality or native/browser pixel parity."
+  ]
+}

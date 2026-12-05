@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Same fixture and 90-point input path on the current native release binary and current optimized browser artifact.",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "instances": 0,
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280, with a 16 ms scheduled pause between points"
+  },
+  "native": {
+    "binary": "target/release/rysmo",
+    "binary_bytes": 43942176,
+    "binary_sha256": "09b6893140faccdd42e5c448bb9b1757e8d3fa23212042b37634fa8cf8494a70",
+    "command": "timeout 120s /usr/bin/time -v -o /tmp/rysmo-native-72k-matched-2026-12-04-time.txt env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-profile-2026-12-03.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-2026-12-04/preferences-matched.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "result": "passed; model loaded, 90 pointer samples processed, screenshot captured, normal exit",
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "process_elapsed_seconds": 9.36,
+    "process_peak_rss_kib": 410376,
+    "frame_interval_ms": {
+      "samples": 90,
+      "median": 39.6495,
+      "p95": 47.934,
+      "minimum": 17.213,
+      "maximum": 63.698
+    },
+    "renderer_encode_ms": {
+      "samples": 90,
+      "median": 1.2265,
+      "p95": 2.11,
+      "minimum": 0.899,
+      "maximum": 5.282
+    },
+    "command_recording_ms": {
+      "samples": 90,
+      "median": 1.131,
+      "p95": 2.019,
+      "minimum": 0.816,
+      "maximum": 4.486
+    },
+    "requested_window_pixels": [
+      1280,
+      800
+    ],
+    "screenshot_actual_pixels": [
+      1280,
+      800
+    ],
+    "screenshot": "eframe-native-72k-current-2026-12-04.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "web": {
+    "wasm_sha256": "eac49c4de565c23ffd02762a23f721f3dffb4f123146d88c492ef99597744bad",
+    "wasm_bytes": 15216032,
+    "browser": "Headless Chromium 157.0.8103.38",
+    "adapter": "AMD Radeon 610M through ANGLE OpenGL 4.6 (Mesa 26.2.7)",
+    "backend": "WebGL2 / wgpu Gl",
+    "browser_viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "profile": "eframe-web-profile-webgl-final/raw.json",
+    "result": "passed; same model and 90 pointer coordinates, no page or console errors",
+    "first_visible_confirmation_upper_bound_ms": 5504,
+    "pointer_editor_updates_per_second": 19.215,
+    "pointer_editor_interval_ms": {
+      "samples": 120,
+      "median": 62.1,
+      "p95": 84.7,
+      "maximum": 130.3
+    },
+    "pointer_raf_interval_ms": {
+      "samples": 123,
+      "median": 50.1,
+      "p95": 83.3,
+      "maximum": 266.7
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 3395018,
+    "gpu_timestamps_supported": false,
+    "screenshot": "eframe-web-72k-current-2026-12-04.png",
+    "screenshot_sha256": "02a0949c33f6d7aaa9b56487bddf4e45d7463e8f2326948409a4440767693e48"
+  },
+  "comparison": {
+    "same_fixture": true,
+    "same_pointer_coordinates": true,
+    "same_gpu_model": true,
+    "backend_difference": "Native Vulkan/RADV versus browser WebGL2/ANGLE OpenGL.",
+    "visual_review": "Both captures use a 1280x800 viewport and show the same pink 72,000-face plane, axes and matching On Edge cursor inference. The browser screenshot retains the temporary profiling overlay and its buttons at bottom right; these are not editor chrome. Vulkan versus ANGLE OpenGL can still change shading and antialiasing.",
+    "runtime_interpretation": "Native frame intervals are 39.65 ms median / 47.93 ms p95. Browser editor updates are 19.22/s with 62.1 ms median / 84.7 ms p95 event intervals, while RAF intervals have 50.1 ms median / 83.3 ms p95. These counters measure different host stages; the browser run also has the diagnostics panel active, so timings are indicative rather than direct frame-time parity.",
+    "memory_interpretation": "Native peak process RSS is 414360 KiB. Browser WASM memory is allocated linear capacity and JS heap excludes GPU memory; browser RSS and GPU VRAM were unavailable, so memory values are not directly comparable."
+  },
+  "limitations": [
+    "Both requested and captured viewports are 1280x800; native used per-process WINIT_X11_SCALE_FACTOR=1 while the browser used 1280x800 CSS pixels at deviceScaleFactor 1.",
+    "Chromium GPU timestamps, process RSS and GPU VRAM are unavailable in this run.",
+    "The browser profile includes a visible diagnostics panel and buttons. They are part of the profiling harness, not product UI, and their overhead may affect main-thread or rendering measurements.",
+    "A single AMD integrated GPU does not establish cross-vendor GPU compatibility."
+  ]
+}

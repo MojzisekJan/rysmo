@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Current shared editor, native eframe host and standalone renderer checks after the bloom resolve fix.",
+  "commands": [
+    {
+      "command": "scripts/build-eframe-web.sh web-release",
+      "result": "passed",
+      "incremental_elapsed_seconds_including_wasm_opt_and_packaging": 210,
+      "wasm_bytes": 15214227,
+      "wasm_gzip_bytes": 6355928,
+      "runtime_asset_bytes": 22067723,
+      "runtime_asset_gzip_bytes": 7965217,
+      "distribution_zip_bytes": 7966583,
+      "wasm_sha256": "3ed97e306cfa27947101b0cafa86db7b87988fbde570fccd4eb770ce741aa4fd"
+    },
+    {
+      "command": "Serve target/eframe-web with Python HTTP server and open it in the Codex in-app Chromium browser.",
+      "result": "editor started",
+      "http": "index.html, wasm-bindgen JS, snippets and optimized WASM returned HTTP 200",
+      "accessibility_snapshot": "Web area title Rysmo; canvas accessible name Untitled - Rysmo",
+      "scope": "Startup check; the subsequent editing smoke is recorded separately below."
+    },
+    {
+      "command": "In a fresh localhost origin, create a millimetre model, draw a rectangle on the ground, press Ctrl+Z, then Ctrl+Y.",
+      "result": "passed",
+      "observed": [
+        "Rectangle geometry appeared and the document title became dirty.",
+        "Ctrl+Z removed the face and returned the Rectangle tool to its first-corner state.",
+        "Ctrl+Y restored the face and dirty title."
+      ],
+      "scope": "Current optimized WASM e2e smoke test. Save As was attempted afterwards, but no completed save or browser download was observed; save and reopen are still unverified in this run."
+    },
+    {
+      "command": "Click Welcome > Open model... in the current eframe web build.",
+      "result": "picker request reached; file selection unverified",
+      "observed": "The welcome screen displayed 'Choose a .rysmo file.' A Playwright filechooser event did not arrive within 12 seconds in the Codex in-app browser; Escape cleared the request and left the document unchanged.",
+      "scope": "The browser's native picker was not accessible through the in-app tab. This does not establish a failure in normal browser file selection."
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_app --lib --no-default-features",
+      "result": "passed",
+      "passed": 232,
+      "failed": 0,
+      "ignored": 3
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_eframe --lib",
+      "result": "passed with loopback permission for the MCP integration test",
+      "passed": 58,
+      "failed": 0,
+      "ignored": 2
+    },
+    {
+      "command": "cargo test --locked --offline -p rysmo_renderer",
+      "result": "passed",
+      "passed": 60,
+      "failed": 0,
+      "ignored": 8
+    },
+    {
+      "command": "WGPU_BACKEND=vulkan cargo test --locked --offline -p rysmo_renderer --test headless gpu_bloom_spreads_emission_outside_the_surface -- --ignored --nocapture",
+      "adapter": "llvmpipe Vulkan; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "assertions": [
+        "Bloom adds visible RGB outside an emissive surface over an opaque background.",
+        "Bloom adds visible alpha outside an emissive surface over a transparent background."
+      ],
+      "test_seconds": 34.92
+    },
+    {
+      "command": "WGPU_BACKEND=gl cargo test --locked --offline -p rysmo_renderer --test headless gpu_bloom_spreads_emission_outside_the_surface -- --ignored --nocapture",
+      "adapter": "llvmpipe OpenGL 4.5 Core; Mesa 25.2.8, LLVM 20.1.2",
+      "result": "passed",
+      "assertions": [
+        "Bloom adds visible RGB outside an emissive surface over an opaque background.",
+        "Bloom adds visible alpha outside an emissive surface over a transparent background."
+      ],
+      "test_seconds": 82.79
+    },
+    {
+      "command": "cargo fmt --all -- --check && git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "cargo tree --locked --offline -p rysmo_eframe",
+      "result": "passed; no Bevy dependency resolved"
+    }
+  ],
+  "latest_full_browser_acceptance": {
+    "artifact_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "working_directory": "tests/web",
+    "result": "passed",
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 519.347,
+    "browser_page_errors": [],
+    "evidence_directory": "target/eframe-web-tests",
+    "notes": [
+      "The full serial Playwright suite was rerun against the exact optimized WASM artifact listed above.",
+      "The browser diagnostics scenario also verifies no more than five eframe updates over 3.2 idle seconds and repaint within 750 ms after pointer motion; measured three idle updates.",
+      "This proves the tested browser workflows for this dirty source artifact, not native portal behavior or physical-GPU quality.",
+      "A separate screenshot was captured while the viewport context menu was open and is stored in verification/eframe-web-context-menu-open-2026-12-03.png."
+    ],
+    "context_menu_open_screenshot": "verification/eframe-web-context-menu-open-2026-12-03.png"
+  },
+  "limits": [
+    "The two GPU checks use llvmpipe and do not establish physical-GPU quality or performance.",
+    "Native Open/Save As portal interaction remains unverified while the active desktop session is locked.",
+    "The full browser suite runs in Chromium's software-rendered test environment and does not establish physical-GPU quality or performance.",
+    "The migration remains incomplete; open milestones are tracked in docs/eframe-migration.md."
+  ],
+  "context_menu_visual_followup": {
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='viewport context menu opens and exposes model actions' editor.test.mjs",
+    "working_directory": "tests/web",
+    "result": "passed",
+    "passed": 1,
+    "failed": 0,
+    "duration_seconds": 4.493,
+    "screenshot": "verification/eframe-web-context-menu-open-2026-12-03.png",
+    "note": "Waits two animation frames after opening the context menu, captures the fully rendered popup with the menu bar and toolbars still visible, then selects Zoom Extents."
+  }
+}

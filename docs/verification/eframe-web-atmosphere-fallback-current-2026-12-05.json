@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "scenario": "Open a saved native project with Atmosphere enabled in the eframe WebGL host.",
+  "browser": "Chromium / SwiftShader WebGL2",
+  "artifact": {
+    "wasm_sha256": "049895a6b4d0ccb5a1ba653b071ed141a77b2d973a34901a230b0503b7760026",
+    "zip_sha256": "d44f49da85d75fc8e9c2544b5c30ba19554a559e4b8a20b71d298df3453ae4b8",
+    "zip_bytes": 7968790,
+    "package_verifier": "passed; 13 archive members match the staged distribution"
+  },
+  "test": {
+    "command": "node --test --test-concurrency=1 --test-name-pattern='Atmosphere is unavailable in eframe WebGL renderer' tests/web/editor.test.mjs",
+    "result": "passed; 1 test, 0 failures, no page or console errors",
+    "elapsed_seconds": 5.825
+  },
+  "visual_result": "The saved Atmosphere setting remains true in the document while the WebGL renderer displays the smooth procedural fallback.",
+  "screenshot": {
+    "path": "eframe-web-atmosphere-fallback-current-2026-12-05.png",
+    "sha256": "3317bbf80b584a0e91f236422d35a160cb229986fa44a532175f052737b20398"
+  },
+  "limitations": [
+    "SwiftShader software rendering, not a physical GPU driver.",
+    "Targeted atmosphere workflow, not the full editor acceptance suite."
+  ]
+}

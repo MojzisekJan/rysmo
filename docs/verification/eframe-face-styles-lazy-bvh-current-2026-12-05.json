@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40",
+    "bytes": 15218671
+  },
+  "evidence_source": "The six Face Style scenarios are included in the exact-current 84/84 Chromium acceptance report eframe-web-acceptance-lazy-bvh-current-2026-12-05.json.",
+  "browser": "Chromium 157.0.8103.38; ANGLE OpenGL / AMD Radeon 610M verified by eframe-webgl-adapter-lazy-bvh-current-2026-12-05.json.",
+  "fixture": "Same recessed-top box, alternating warm/cool materials, visible topology edges and profiles; same camera and viewport in all six captures.",
+  "viewport_crop": {
+    "x0": 95,
+    "y0": 134,
+    "x1": 1280,
+    "y1": 759,
+    "pixels": 740625
+  },
+  "method": "Pillow RGB screenshot comparison; no resampling or color correction. Adjacent style pairs count cropped viewport pixels with any RGB-channel difference greater than 8.",
+  "modes": [
+    {
+      "mode": "textured",
+      "screenshot": "eframe-face-style-textured-lazy-bvh-current-2026-12-05.png",
+      "sha256": "0c5e3e0a2e462d1386d94eb507bd525b741e586328b80711e608edd71c596b8a",
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "mode": "shaded",
+      "screenshot": "eframe-face-style-shaded-lazy-bvh-current-2026-12-05.png",
+      "sha256": "e3f4fdbe43aefe5230746e91b545ac1a27bb9106e8e475924cb44210a03ba2d2",
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "mode": "monochrome",
+      "screenshot": "eframe-face-style-monochrome-lazy-bvh-current-2026-12-05.png",
+      "sha256": "cb14bd0d7992d84314618057576cd36a4851d194b29777cdccca883428a1b676",
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "mode": "hidden_line",
+      "screenshot": "eframe-face-style-hidden_line-lazy-bvh-current-2026-12-05.png",
+      "sha256": "11ee6fff730c69eb6978ec7dadc6bd0b39598f55d3209789576bb81229de1af0",
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "mode": "wireframe",
+      "screenshot": "eframe-face-style-wireframe-lazy-bvh-current-2026-12-05.png",
+      "sha256": "047393dcc76df5d9ab868fba07e20240d65bf4b94cce06019a350951dc3e36b6",
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "mode": "x_ray",
+      "screenshot": "eframe-face-style-x_ray-lazy-bvh-current-2026-12-05.png",
+      "sha256": "95f4e7c86eba1535a4405c1e54a7ec27f804a5695422d48c7a35f907e32618f5",
+      "size": [
+        1280,
+        800
+      ]
+    }
+  ],
+  "adjacent_differences": [
+    {
+      "left": "textured",
+      "right": "shaded",
+      "pixels_with_any_channel_difference_over_8": 100739,
+      "pixel_count": 740625
+    },
+    {
+      "left": "shaded",
+      "right": "monochrome",
+      "pixels_with_any_channel_difference_over_8": 100739,
+      "pixel_count": 740625
+    },
+    {
+      "left": "monochrome",
+      "right": "hidden_line",
+      "pixels_with_any_channel_difference_over_8": 731601,
+      "pixel_count": 740625
+    },
+    {
+      "left": "hidden_line",
+      "right": "wireframe",
+      "pixels_with_any_channel_difference_over_8": 3273,
+      "pixel_count": 740625
+    },
+    {
+      "left": "wireframe",
+      "right": "x_ray",
+      "pixels_with_any_channel_difference_over_8": 732670,
+      "pixel_count": 740625
+    }
+  ],
+  "limitations": [
+    "This validates visibly distinct output for one fixture and browser/GPU backend, not parity with the legacy host or correctness across all materials and scenes.",
+    "A native six-mode capture of the same fixture is available from llvmpipe/Vulkan at 1280\u00d7720 in eframe-native-face-styles-lazy-bvh-current-2026-12-05/. The browser capture uses Radeon 610M/ANGLE at 1280\u00d7800; the differing backend and viewport mean this is not pixel-exact parity evidence.",
+    "Other GPU vendors and physical native adapters remain unverified."
+  ]
+}

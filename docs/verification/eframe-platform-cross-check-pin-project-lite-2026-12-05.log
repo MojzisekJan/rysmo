@@ -1,0 +1,54 @@
+    Building arm64-v8a (aarch64-linux-android)
+    Checking pin-project-lite v0.2.19
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking tracing v0.1.44
+    Checking winit v0.30.13
+    Checking egui-winit v0.37.0
+    Checking egui-wgpu v0.37.0
+    Checking eframe v0.37.0
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Checking rysmo_eframe_android v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe_android)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 3.87s
+android_arm64_seconds=4.02
+    Checking pin-project-lite v0.2.19
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking tracing v0.1.44
+    Checking winit v0.30.13
+    Checking egui-winit v0.37.0
+    Checking egui-wgpu v0.37.0
+    Checking eframe v0.37.0
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Checking rysmo_mobile v0.1.0 (/home/jan/src/rysmo/crates/rysmo_mobile)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 3.85s
+ios_arm64_seconds=3.89
+    Checking pin-project-lite v0.2.19
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking tracing v0.1.44
+    Checking winit v0.30.13
+    Checking egui-winit v0.37.0
+    Checking egui-wgpu v0.37.0
+    Checking eframe v0.37.0
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 5.30s
+macos_arm64_seconds=5.36
+    Checking pin-project-lite v0.2.19
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+    Checking tracing v0.1.44
+    Checking winit v0.30.13
+    Checking egui-wgpu v0.37.0
+    Checking egui-winit v0.37.0
+    Checking eframe v0.37.0
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4.29s
+windows_gnu_seconds=4.34
+    Checking pin-project-lite v0.2.19
+    Checking rysmo_renderer v0.1.0 (/home/jan/src/rysmo/crates/rysmo_renderer)
+warning: rysmo_eframe@0.1.0: Windows icon resources require a native Windows SDK or the x86_64 MinGW windres tool.
+    Checking tracing v0.1.44
+    Checking winit v0.30.13
+    Checking egui-wgpu v0.37.0
+    Checking egui-winit v0.37.0
+    Checking eframe v0.37.0
+    Checking rysmo_eframe v0.1.0 (/home/jan/src/rysmo/crates/rysmo_eframe)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4.29s
+windows_msvc_seconds=4.33

@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "purpose": "Compare native repaint pacing with renderer sleeping enabled and disabled using the same large model and replay.",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "faces": 72000,
+    "edges": 144000,
+    "vertices": 96000,
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d"
+  },
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44948064,
+    "sha256": "de6d582f3607223dbda75cfe3d1743def8a6bdd493a28fd4753a4c38969a5c89"
+  },
+  "environment": {
+    "display": "Xephyr :101, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "host": "Linux x86_64",
+    "limitation": "Xephyr reported no DRI3 support; presentation used software Vulkan/llvmpipe, not Radeon hardware."
+  },
+  "replay": {
+    "path": "/tmp/rysmo-pacing-comparison-2026-12-04/replay.txt",
+    "sha256": "8b8ba082d5bd5babdf480667859fca929b57cdc1441e08194579880aa8686732",
+    "samples_per_mode": 6,
+    "action": "Open same 72k-face file, record six frame/pacing samples, save screenshot and exit."
+  },
+  "sleep_renderer_true": {
+    "preferences": "sleep-on/preferences.json",
+    "log": "eframe-native-72k-renderer-sleep-on-xephyr-2026-12-04.log",
+    "frame_interval_ms": [
+      13.003,
+      12.495,
+      118.458,
+      117.823,
+      120.956,
+      116.529
+    ],
+    "median_ms": 117.176,
+    "p95_nearest_rank_ms": 118.458,
+    "render_encode_ms": [
+      0.491,
+      0.491,
+      105.569,
+      105.411,
+      108.35,
+      104.027
+    ],
+    "render_encode_median_ms": 104.719
+  },
+  "sleep_renderer_false": {
+    "preferences": "sleep-off/preferences.json",
+    "log": "eframe-native-72k-renderer-sleep-off-xephyr-2026-12-04.log",
+    "frame_interval_ms": [
+      116.873,
+      117.667,
+      118.233,
+      117.122,
+      118.636,
+      117.768
+    ],
+    "median_ms": 117.718,
+    "p95_nearest_rank_ms": 118.233,
+    "render_encode_ms": [
+      104.418,
+      105.014,
+      105.824,
+      104.213,
+      103.496,
+      105.062
+    ],
+    "render_encode_median_ms": 104.716
+  },
+  "interpretation": "The approximately one-second frame interval previously observed on Radeon/Vulkan is not reproduced on this Xephyr run. Sleeping on/off is inconclusive here because llvmpipe takes about 105 ms to encode each rendered frame; intervals track the software render cost. This does not resolve or invalidate the physical Radeon pacing anomaly.",
+  "limits": [
+    "Software adapter, so this is not physical-GPU performance evidence.",
+    "Six frames per setting are diagnostic samples, not sustained benchmarks.",
+    "No memory profile was collected."
+  ]
+}

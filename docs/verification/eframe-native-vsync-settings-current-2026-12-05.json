@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "native_binary": {
+    "path": "target/release/rysmo",
+    "sha256": "d84f48da96fce02ec63f3d76db106e110ed674c6e7718f1a29c0408e4683843b"
+  },
+  "display": {
+    "server": "Xephyr :111 and :112",
+    "resolution": [
+      1280,
+      800
+    ],
+    "backend": "Vulkan / llvmpipe",
+    "presentation": "CPU rendering; Xephyr reports no DRI3 support"
+  },
+  "fixture": {
+    "path": "target/web-test/grid-flat-100.rysmo",
+    "sha256": "2efcf200869806ede6c98ea57444bd6a515e0e29cd2f69a30ba833791ad07793"
+  },
+  "workflow": [
+    {
+      "step": "Fresh profile",
+      "result": "Passed: File > Settings > Application shows Synchronize viewport with display (VSync) unchecked. The editor writes vsync:false to its private preferences file.",
+      "preferences_sha256": "60c8d14325c86cbf200a588e5a6a79a45ac0eb4b946cc06bac4af3564f06ebc9",
+      "screenshot": "eframe-native-vsync-settings-default-current-2026-12-05.png",
+      "screenshot_sha256": "08c09f382e5aef008c1e6fb440067cfeb58c1f6425630110258168028860d756"
+    },
+    {
+      "step": "Toggle on",
+      "result": "Passed: clicking the displayed VSync checkbox immediately updates the effective eframe surface configuration; after the idle save delay the persisted preferences contain vsync:true.",
+      "preferences_sha256": "8f1bfb6374ae11561d1554c3245281afd2b883f08b962ba5f5e1d88b27c1870e",
+      "screenshot": "eframe-native-vsync-settings-current-2026-12-05.png",
+      "screenshot_sha256": "aa050f6ee58772211d4cd26337dcb6c4f5a9b0143da7d2f59e90ed1e022abc50"
+    },
+    {
+      "step": "Relaunch",
+      "result": "Passed: a second editor process using the same private configuration directory opens Settings with the checkbox still checked; persisted preferences still contain vsync:true.",
+      "screenshot": "eframe-native-vsync-settings-reopened-current-2026-12-05.png",
+      "screenshot_sha256": "5e3c72780a2abebe6ed18f5e929134d0d2b37d37438a79b7882889b6ea9e744a"
+    }
+  ],
+  "replay_scripts": [
+    {
+      "path": "eframe-native-vsync-settings-default-current-2026-12-05.txt",
+      "sha256": "6bf46aa6691a0dce427e418d3bdb1d9c48c83b4aac69d1272308bc829b6cb3aa"
+    },
+    {
+      "path": "eframe-native-vsync-settings-current-2026-12-05.txt",
+      "sha256": "66b5e893f27691f81c89fcba86d00254817283f790c78afeba0d061e69c39267"
+    }
+  ],
+  "related_unit_test": "cargo test --locked --offline -p rysmo_eframe --lib renderer_configuration_tests; 5 passed including surface_present_mode_follows_the_vsync_preference.",
+  "limitations": [
+    "Xephyr is a software-rendered display and does not verify physical display presentation.",
+    "The physical AMD Radeon 610M VSync-on/off pacing measurements are separately documented in eframe-native-72k-vsync-off-current-2026-12-04.json."
+  ]
+}

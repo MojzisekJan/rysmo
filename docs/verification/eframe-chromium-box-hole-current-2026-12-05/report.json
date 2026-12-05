@@ -1,0 +1,48 @@
+{
+  "checked_at_utc": "2026-12-05T03:22:17.012Z",
+  "wasm": {
+    "bytes": 15218286,
+    "sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf"
+  },
+  "fixture": {
+    "path": "/home/jan/src/rysmo/docs/verification/eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+    "sha256": "8297f7d7e7a2ea4ba02ecb327683381e4c93c3f70557945e26790670752a7b9d",
+    "faces": 7,
+    "edges": 16
+  },
+  "launch_backend_request": "swiftshader",
+  "url": "http://127.0.0.1:37067/index.html?demo&diagnostics",
+  "stage": "fixture-rendered",
+  "browser": "157.0.8103.38",
+  "state": {
+    "status": "ready · 40 triangles · 18 frames",
+    "dataset": {
+      "model": "eframe-cross-browser-box-hole-current-2026-12-05.rysmo",
+      "tool": "Select",
+      "faceStyle": "textured",
+      "dirty": "false",
+      "cameraYaw": "-0.9",
+      "cameraDistance": "4",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "editor": "Model: 7 faces / 16 edges\nTool: Select\nHistory: undo 0 / redo false / dirty false",
+    "rendererBackend": "Gl",
+    "glRenderer": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv)",
+    "canvas": {
+      "width": 1280,
+      "height": 800
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "actual_gl_renderer": "ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 610M (RADV RAPHAEL_MENDOCINO) (0x00001506)), radv)",
+  "page_errors": [],
+  "console_errors": [],
+  "screenshot": "/home/jan/src/rysmo/docs/verification/eframe-chromium-box-hole-current-2026-12-05/chromium-fixture.png",
+  "screenshot_sha256": "8b240cdee5560635ff96454f942253d23be7a501fdd955152426ca51682baca4",
+  "status": "passed"
+}

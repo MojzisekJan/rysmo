@@ -1,0 +1,44 @@
+{
+  "initial": {
+    "target": [
+      1,
+      1,
+      0.5
+    ],
+    "distance": 9,
+    "yaw": -1.1,
+    "pitch": 0.5,
+    "fov_y": 0.610865238,
+    "parallel": false,
+    "eye_base_z": 0,
+    "roll": 0
+  },
+  "moved": {
+    "target": [
+      1.194590167,
+      0.506911469,
+      0.248903158
+    ],
+    "distance": 4.331393846,
+    "yaw": -2.06,
+    "pitch": 0.94,
+    "fov_y": 0.610865238,
+    "parallel": false,
+    "eye_base_z": 0,
+    "roll": 0
+  },
+  "reopened": {
+    "target": [
+      1.194590167,
+      0.506911469,
+      0.248903158
+    ],
+    "distance": 4.331393846,
+    "yaw": -2.06,
+    "pitch": 0.94,
+    "fov_y": 0.610865238,
+    "parallel": false,
+    "eye_base_z": 0,
+    "roll": 0
+  }
+}

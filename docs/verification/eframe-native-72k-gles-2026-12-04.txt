@@ -1,0 +1,23 @@
+log large-model-loaded
+sample 420 300 pointer-001
+pause 16
+sample 427 311 pointer-002
+pause 16
+sample 434 322 pointer-003
+pause 16
+sample 441 333 pointer-004
+pause 16
+sample 448 344 pointer-005
+pause 16
+sample 455 355 pointer-006
+pause 16
+sample 462 366 pointer-007
+pause 16
+sample 469 377 pointer-008
+pause 16
+sample 476 388 pointer-009
+pause 16
+sample 483 399 pointer-010
+pause 16
+shot /tmp/rysmo-native-72k-gl-short-2026-12-04.png
+exit

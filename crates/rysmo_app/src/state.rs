@@ -2,13 +2,11 @@
 
 use std::path::PathBuf;
 
-use bevy::prelude::*;
 use rysmo_math::{DVec2, DVec3, OrbitCamera, View};
 use rysmo_model::Editor;
 use rysmo_tools::gesture::Gestures;
 use rysmo_tools::{Ctx, Modifiers, ToolBox, ToolKind};
 
-#[derive(Resource)]
 pub struct App3d {
     #[cfg(target_arch = "wasm32")]
     pub web_open: crate::web::OpenState,
@@ -23,6 +21,8 @@ pub struct App3d {
     pub tools: ToolBox,
     pub camera: OrbitCamera,
     pub path: Option<PathBuf>,
+    /// Host-provided sandbox directory for mobile preferences and app-private files.
+    pub platform_data_dir: Option<PathBuf>,
     /// Text typed into the VCB.
     pub vcb: String,
     /// A message for the status bar that outlives the tool's own (file errors).
@@ -82,7 +82,7 @@ pub struct App3d {
     pub left_down: bool,
     pub show_about: bool,
     pub help: crate::help::HelpState,
-    pub volume_cache: crate::panels::VolumeCache,
+    pub(crate) volume_cache: crate::panels::VolumeCache,
     pub unsaved: crate::unsaved::Guard,
     pub command_search: crate::command_search::SearchState,
     pub show_materials: bool,
@@ -90,8 +90,12 @@ pub struct App3d {
     pub show_settings: bool,
     pub settings_tab: usize,
     pub settings_filter: String,
-    #[cfg(target_arch = "wasm32")]
-    pub autosave_settings: crate::autosave::Settings,
+    #[cfg(any(
+        target_arch = "wasm32",
+        target_os = "android",
+        all(not(target_os = "android"), not(target_os = "ios"))
+    ))]
+    pub(crate) autosave_settings: crate::autosave::Settings,
     pub measurement_edit_revision: Option<u64>,
     pub show_sections: bool,
     pub show_scenes: bool,
@@ -106,6 +110,7 @@ pub struct App3d {
     pub object_clipboard: Option<crate::object_clipboard::Contents>,
     pub paste_place: Option<crate::object_clipboard::Placement>,
     pub document_generation: u64,
+    model_geometry_counts: Option<(u64, u64, rysmo_model::GeometryCounts)>,
     pub component_place: Option<crate::component_panel::Placement>,
     pub selected_scene: Option<u64>,
     pub scene_update: Option<(u64, rysmo_model::scenes::SceneProperties)>,
@@ -155,6 +160,70 @@ pub struct TouchState {
 }
 
 impl App3d {
+    pub(crate) fn model_geometry_counts(&mut self) -> Result<rysmo_model::GeometryCounts, String> {
+        let generation = self.document_generation;
+        let revision = self.editor.content_revision();
+        if let Some((cached_generation, cached_revision, counts)) = self.model_geometry_counts
+            && cached_generation == generation
+            && cached_revision == revision
+        {
+            return Ok(counts);
+        }
+        let counts = self.editor.doc().geometry_counts()?;
+        self.model_geometry_counts = Some((generation, revision, counts));
+        Ok(counts)
+    }
+
+    /// Return the host window title for the active document.
+    pub fn document_title(&self) -> String {
+        crate::files::title(self.path.as_deref(), &self.editor)
+    }
+
+    /// Load persisted host preferences and apply the UI state shared by all hosts.
+    pub fn load_host_preferences(&mut self, directory: Option<PathBuf>) {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.preferences = if let Some(path) = directory.as_deref() {
+                crate::preferences::Preferences::load_from_data_dir(path)
+            } else {
+                crate::preferences::Preferences::load()
+            };
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.preferences = crate::preferences::Preferences::load();
+        }
+
+        self.platform_data_dir = directory;
+        #[cfg(all(not(target_arch = "wasm32"), not(target_os = "ios")))]
+        {
+            self.autosave_settings = crate::autosave::Settings {
+                enabled: self.preferences.recovery_enabled,
+                minutes: self.preferences.recovery_minutes,
+            };
+        }
+        self.touch.enabled |= self.preferences.touch;
+        self.show_entity_info |= self.preferences.remember_layout && self.preferences.inspector;
+        self.inspector_tab = self.preferences.inspector_tab;
+        if self.preferences.remember_layout {
+            let panels = self.preferences.panels;
+            self.show_materials |= panels[0];
+            self.show_tags |= panels[1];
+            self.show_sections |= panels[2];
+            self.show_scenes |= panels[3];
+            self.show_components |= panels[4];
+        }
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        {
+            self.recent = self.preferences.recent.clone();
+        }
+    }
+
+    /// Configure the host's private storage and load its saved editor preferences.
+    pub fn set_platform_data_dir(&mut self, directory: Option<PathBuf>) {
+        self.load_host_preferences(directory);
+    }
+
     pub fn new(editor: Editor) -> Self {
         let camera = editor.doc().camera.unwrap_or_default();
         let touch_forced = std::env::var_os("RYSMO_TOUCH").is_some_and(|v| !v.is_empty() && v != "0");
@@ -164,6 +233,7 @@ impl App3d {
             tools: ToolBox::new(),
             camera,
             path: None,
+            platform_data_dir: None,
             vcb: String::new(),
             message: None,
             canvas: None,
@@ -233,7 +303,11 @@ impl App3d {
             show_settings: false,
             settings_tab: 0,
             settings_filter: String::new(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(any(
+                target_arch = "wasm32",
+                target_os = "android",
+                all(not(target_os = "android"), not(target_os = "ios"))
+            ))]
             autosave_settings: Default::default(),
             measurement_edit_revision: None,
             show_sections: false,
@@ -249,6 +323,7 @@ impl App3d {
             object_clipboard: None,
             paste_place: None,
             document_generation: crate::documents::generation(),
+            model_geometry_counts: None,
             component_place: None,
             selected_scene: None,
             scene_update: None,
@@ -272,7 +347,12 @@ impl App3d {
 
     /// Whether a screen point is over a panel.
     /// A late startup snapshot must not replace a chosen document or edited model.
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(any(
+        target_arch = "wasm32",
+        target_os = "android",
+        all(not(target_os = "android"), not(target_os = "ios")),
+        test
+    ))]
     pub fn accepts_recovery(&self, startup_generation: u64) -> bool {
         self.document_generation == startup_generation && self.path.is_none() && !self.editor.is_dirty()
     }
@@ -672,11 +752,6 @@ impl App3d {
             None => self.camera.frame(DVec3::splat(-1.0), DVec3::splat(1.0)),
         }
     }
-}
-
-/// Model coordinates (Z up, metres) to Bevy's (Y up).
-pub fn to_bevy(p: DVec3) -> Vec3 {
-    Vec3::new(p.x as f32, p.z as f32, -p.y as f32)
 }
 
 #[cfg(test)]
@@ -1194,5 +1269,83 @@ mod recovery_startup_tests {
         assert!(!app.accepts_recovery(startup));
         crate::files::new(&mut app);
         assert!(!app.accepts_recovery(startup));
+    }
+}
+
+#[cfg(test)]
+mod camera_history_tests {
+    use super::*;
+
+    #[test]
+    fn previous_view_restores_distinct_cameras_in_reverse_order() {
+        let mut app = App3d::new(Editor::new());
+        let first = app.camera;
+        app.remember_view();
+
+        app.camera.yaw += 0.4;
+        let second = app.camera;
+        app.remember_view();
+        app.remember_view();
+        assert_eq!(app.camera_history.len(), 2, "duplicate camera states are not added");
+
+        app.camera.distance *= 0.5;
+        app.previous_view();
+        assert_eq!(app.camera, second);
+
+        app.previous_view();
+        assert_eq!(app.camera, first);
+        assert!(app.camera_history.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod model_geometry_counts_tests {
+    use super::*;
+
+    fn rectangle_mesh() -> rysmo_model::Mesh {
+        let mut editor = Editor::new();
+        editor
+            .apply(rysmo_model::Command::DrawRectangle { corner: DVec3::ZERO, u: DVec3::X, v: DVec3::Y, facing: None })
+            .unwrap();
+        editor.mesh().clone()
+    }
+
+    fn instance(definition: u64) -> rysmo_model::Instance {
+        rysmo_model::Instance {
+            definition: rysmo_model::DefinitionId(definition),
+            transform: rysmo_math::DMat4::IDENTITY,
+            name: String::new(),
+            tag: None,
+            material: None,
+            hidden: false,
+            glued_to: None,
+            attributes: Default::default(),
+        }
+    }
+
+    #[test]
+    fn inspector_model_counts_include_components_and_refresh_after_geometry_edits() {
+        let mesh = rectangle_mesh();
+        let mut doc = rysmo_model::Document::new();
+        doc.root_mut().mesh = mesh.clone();
+        let component = rysmo_model::Definition { mesh, ..rysmo_model::Definition::default() };
+        doc.definitions.insert(rysmo_model::DefinitionId(1), component.into());
+        doc.root_mut().instances.insert(rysmo_model::InstanceId(10), instance(1));
+        doc.root_mut().instances.insert(rysmo_model::InstanceId(11), instance(1));
+
+        let mut app = App3d::new(Editor::with_document(doc));
+        let expected = rysmo_model::GeometryCounts { faces: 3, edges: 12 };
+        assert_eq!(app.model_geometry_counts().unwrap(), expected);
+
+        app.editor.enter(rysmo_model::InstanceId(10)).unwrap();
+        let added = rysmo_model::Command::DrawRectangle {
+            corner: DVec3::new(2., 0., 0.),
+            u: DVec3::X,
+            v: DVec3::Y,
+            facing: None,
+        };
+        app.editor.apply(added).unwrap();
+
+        assert_eq!(app.model_geometry_counts().unwrap(), rysmo_model::GeometryCounts { faces: 5, edges: 20 });
     }
 }

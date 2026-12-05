@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_change_scope": "Clippy cleanup in shared app input/UI, renderer cache and overlay iteration; named renderer adapter/cache types; renderer configuration input struct; wasm-only mutable-reference correction. No intended user-visible behavior changes.",
+  "quality_checks": {
+    "rustfmt": "cargo fmt --all -- --check passed",
+    "diff_check": "git diff --check passed",
+    "clippy": {
+      "command": "cargo clippy --locked --offline -p rysmo_eframe -p rysmo_renderer --all-targets -- -D warnings",
+      "result": "passed"
+    },
+    "tests": {
+      "rysmo_app": {
+        "command": "cargo test --locked --offline -p rysmo_app --lib -- --skip live_mcp",
+        "passed": 234,
+        "failed": 0,
+        "ignored": 3
+      },
+      "rysmo_eframe": {
+        "command": "cargo test --locked --offline -p rysmo_eframe --lib -- --skip live_mcp",
+        "passed": 63,
+        "failed": 0,
+        "ignored": 2
+      },
+      "rysmo_renderer": {
+        "command": "cargo test --locked --offline -p rysmo_renderer --lib",
+        "passed": 60,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    "clippy_wasm": {
+      "command": "cargo clippy --locked --offline -p rysmo_eframe --target wasm32-unknown-unknown --all-targets -- -D warnings",
+      "result": "passed"
+    }
+  },
+  "incremental_release_pair": {
+    "native": {
+      "command": "/usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+      "wall_seconds": 125.67,
+      "peak_rss_kib": 828520,
+      "binary_bytes": 43947568,
+      "binary_sha256": "00bd6a0231b61445a53a0899a2ea172d2c77b4597c20cb5651e21e646c5ea60d"
+    },
+    "web": {
+      "command": "/usr/bin/time -v scripts/build-eframe-web.sh web-release",
+      "wall_seconds": 205.86,
+      "max_rss_kib": 3378736,
+      "wasm_bytes": 15215639,
+      "wasm_gzip_bytes": 6356394,
+      "runtime_asset_bytes": 22069766,
+      "runtime_asset_gzip_bytes": 7965770,
+      "distribution_zip_bytes": 7967136,
+      "wasm_sha256": "67118889800eb4e94f4a1cabbed5ac7493e8257566fdc6f6809861648fe9b72e"
+    },
+    "comparison_limits": [
+      "Both release artifacts were built from this same dirty source snapshot; native and web packaging work differs.",
+      "These are incremental rebuilds, not clean-build measurements. Clean-build results for the immediately preceding source snapshot remain in eframe-exact-current-build-comparison-2026-12-04.json.",
+      "The browser distribution ZIP and Linux ELF are different delivery formats; report their sizes separately."
+    ]
+  },
+  "browser_acceptance": {
+    "working_directory": "tests/web",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "browser": "Chromium 157.0.8103.38 / ANGLE SwiftShader WebGL2",
+    "wasm_sha256": "67118889800eb4e94f4a1cabbed5ac7493e8257566fdc6f6809861648fe9b72e",
+    "tests": 73,
+    "passed": 73,
+    "failed": 0,
+    "duration_ms": 389789.59
+  },
+  "web_runtime_profile": {
+    "command": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw RYSMO_PROFILE_BACKEND=webgl /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/profile-web.mjs http://127.0.0.1:8132 target/eframe-web-profile-clippy-current-2026-12-04",
+    "browser": "Chromium 157.0.8103.38",
+    "renderer_backend": "WebGL2 / ANGLE OpenGL",
+    "adapter": "AMD Radeon 610M via Mesa radeonsi",
+    "fixture": {
+      "faces": 72000,
+      "edges": 144000,
+      "viewport_css_pixels": [
+        1280,
+        800
+      ]
+    },
+    "first_visible_confirmation_upper_bound_ms": 8612.7,
+    "visible_after_model_install_upper_bound_ms": 3859.0,
+    "model_coloured_pixels": 84747,
+    "pointer_editor_updates_per_second": 26.3356,
+    "pointer_editor_interval_ms": {
+      "median": 57.1,
+      "p95": 83.0,
+      "maximum": 108.6
+    },
+    "pointer_raf_interval_ms": {
+      "median": 33.3,
+      "p95": 66.8,
+      "maximum": 150.0
+    },
+    "steady_raf_interval_ms": {
+      "median": 16.7,
+      "p95": 66.7,
+      "maximum": 3216.5
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_bytes": {
+      "after_model_settle": 3434061,
+      "after_profile": 4524237
+    },
+    "process_rss": "unavailable in the Chromium PID namespace",
+    "gpu_timestamps": "unsupported",
+    "page_errors": [],
+    "console_errors": [],
+    "screenshot_paths": [
+      "eframe-web-72k-clippy-current-2026-12-04.png",
+      "eframe-web-72k-clippy-current-final-2026-12-04.png"
+    ],
+    "limitations": [
+      "The native app cannot connect to display :0. Xephyr has no DRI3 presentation and forces CPU llvmpipe, so current native/web GPU frame times are not equivalent.",
+      "WASM linear memory and JS heap are not directly comparable to native process RSS.",
+      "The screenshot confirmation time is an upper bound including polling and screenshot capture; RAF and editor update intervals measure different scheduling stages."
+    ]
+  }
+}

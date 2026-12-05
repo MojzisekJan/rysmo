@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native face-attached leader text and double-click area labels, including save, undo and redo.",
+  "native": {
+    "binary": "../../target/release/rysmo",
+    "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "display": "Xephyr :122, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-attached-text-current-2026-12-04.txt",
+      "sha256": "3d320fa3e42a6e7bc0ed9530cdc5cf41ded45af26d61b9851a002669533a54d6"
+    },
+    "source_document": {
+      "path": "eframe-native-text-source-2026-12-04.rysmo",
+      "sha256": "8118060932b005d151222963978bdb92d89a06b250c1d0331d8c8f4f53321f0b",
+      "texts": 0
+    },
+    "face_document": {
+      "path": "eframe-native-attached-text-face-2026-12-04.rysmo",
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+      "faces": 1,
+      "edges": 4,
+      "dimensions_m": [
+        2.0,
+        1.0
+      ]
+    },
+    "leader": {
+      "created_document": {
+        "path": "eframe-native-leader-created-2026-12-04.rysmo",
+        "sha256": "bfd4ece7a01ea4866d4308db43100c8804edd45ae50335e900f52ac723ecdede"
+      },
+      "undo_document": {
+        "path": "eframe-native-leader-undo-2026-12-04.rysmo",
+        "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f"
+      },
+      "redo_document": {
+        "path": "eframe-native-leader-redo-2026-12-04.rysmo",
+        "sha256": "bfd4ece7a01ea4866d4308db43100c8804edd45ae50335e900f52ac723ecdede"
+      },
+      "text": "Face leader",
+      "placement": "attached to face 9 with a view-based leader",
+      "anchor_reference": "face vertices 1, 2 and 4",
+      "redo_matches_created_document": true
+    },
+    "area_label": {
+      "created_document": {
+        "path": "eframe-native-area-label-created-2026-12-04.rysmo",
+        "sha256": "099bfbb130430d75d2940119fed842e417e0bb0b1b15f24412397a8a7be8d683"
+      },
+      "undo_document": {
+        "path": "eframe-native-area-label-undo-2026-12-04.rysmo",
+        "sha256": "bfd4ece7a01ea4866d4308db43100c8804edd45ae50335e900f52ac723ecdede"
+      },
+      "redo_document": {
+        "path": "eframe-native-area-label-redo-2026-12-04.rysmo",
+        "sha256": "099bfbb130430d75d2940119fed842e417e0bb0b1b15f24412397a8a7be8d683"
+      },
+      "text": "2.000 m\u00b2",
+      "placement": "attached to face without a leader",
+      "undo_preserves_leader": true,
+      "redo_matches_created_document": true
+    },
+    "screenshot": {
+      "path": "eframe-native-attached-text-current-2026-12-04.png",
+      "sha256": "0d35a2999c8a552a63560ae4c811f222c15c10f4a71a35a907cd04980180ae47",
+      "description": "The native viewport shows both the face leader and the area text on the same planar model."
+    },
+    "result": "Passed. Native viewport input created each text placement type and saved the expected face/leader associations. The area-label Undo removes only the label and leaves the leader; Redo restores the exact created document."
+  },
+  "limitations": [
+    "The Xephyr server uses software rendering through llvmpipe; this replay validates interaction and visible output, not physical-GPU quality or native/browser pixel parity."
+  ]
+}

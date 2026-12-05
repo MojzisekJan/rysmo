@@ -1,0 +1,125 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling windows-link v0.2.1
+   Compiling thiserror v2.0.21
+   Compiling foldhash v0.2.0
+   Compiling smallvec v1.16.3
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.34
+   Compiling cfg_aliases v0.2.2
+   Compiling equivalent v1.0.2
+   Compiling arrayvec v0.7.8
+   Compiling hashbrown v0.17.1
+   Compiling once_cell v1.21.4
+   Compiling zerocopy v0.8.62
+   Compiling syn v3.0.8
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling parking_lot_core v0.9.12
+   Compiling allocator-api2 v0.2.21
+   Compiling hashbrown v0.16.1
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling serde_core v1.0.229
+   Compiling parking_lot v0.12.5
+   Compiling windows-strings v0.5.1
+   Compiling windows-result v0.4.1
+   Compiling raw-window-handle v0.6.2
+   Compiling profiling v1.0.18
+   Compiling khronos_api v3.1.0
+   Compiling polycool v0.4.0
+   Compiling simd-adler32 v0.3.10
+   Compiling crc32fast v1.5.2
+   Compiling kurbo v0.13.1
+   Compiling euclid v0.22.14
+   Compiling indexmap v2.14.2
+   Compiling serde v1.0.229
+   Compiling rustc-hash v1.1.0
+   Compiling adler2 v2.0.1
+   Compiling xml-rs v0.8.29
+   Compiling version_check v0.9.5
+   Compiling linebender_resource_handle v0.1.1
+   Compiling rustc-hash v2.1.3
+   Compiling guillotiere v0.7.0
+   Compiling ahash v0.8.12
+   Compiling gl_generator v0.14.0
+   Compiling naga v30.0.1
+   Compiling windows-threading v0.2.1
+   Compiling libloading v0.8.9
+   Compiling fearless_simd v0.4.1
+   Compiling libc v0.2.190
+   Compiling bit-vec v0.9.1
+   Compiling unicode-width v0.2.2
+   Compiling ash v0.38.0+1.3.281
+   Compiling unicode-general-category v1.1.0
+   Compiling glutin_wgl_sys v0.6.1
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.10.0
+   Compiling glam v0.33.12
+   Compiling miniz_oxide v0.9.1
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling static_assertions v1.1.0
+   Compiling khronos-egl v6.0.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling earcut v0.4.11
+   Compiling wgpu-hal v30.0.1
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling unicode-properties v0.1.4
+   Compiling uuid v1.28.0
+   Compiling epaint_default_fonts v0.37.0
+   Compiling either v1.19.0
+   Compiling nohash-hasher v0.2.0
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling self_cell v1.3.0
+   Compiling presser v0.3.1
+   Compiling itertools v0.15.0
+   Compiling bytemuck v1.25.2
+   Compiling font-types v0.12.6
+   Compiling color v0.3.3
+   Compiling naga-types v30.0.1
+   Compiling peniko v0.6.1
+   Compiling read-fonts v0.41.0
+   Compiling vello_common v0.2.0
+   Compiling emath v0.37.0
+   Compiling ecolor v0.37.0
+   Compiling wgpu-types v30.0.1
+   Compiling zerocopy-derive v0.8.62
+   Compiling windows-interface v0.59.3
+   Compiling windows-implement v0.60.2
+   Compiling vello_cpu v0.2.0
+   Compiling harfrust v0.12.0
+   Compiling windows-core v0.62.2
+error: failed to write /tmp/rysmo-windows-gnu-current-2026-12-04/x86_64-pc-windows-gnu/portable/build/ash/6f84b079c688e4e1/out/rustcByPtN9/lib.rmeta: No space left on device (os error 28)
+
+error: could not compile `ash` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Command exited with non-zero status 101
+	Command being timed: "cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo"
+	User time (seconds): 280.64
+	System time (seconds): 19.12
+	Percent of CPU this job got: 511%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:58.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 922448
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1111
+	Minor (reclaiming a frame) page faults: 3762080
+	Voluntary context switches: 19062
+	Involuntary context switches: 7332
+	Swaps: 0
+	File system inputs: 293336
+	File system outputs: 1129440
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 101

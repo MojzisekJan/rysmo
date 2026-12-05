@@ -1,0 +1,188 @@
+{
+  "checked_at_utc": "2026-12-05T03:05:48.521941+00:00",
+  "browser": "Mozilla Firefox 159.0",
+  "dist": "/home/jan/src/rysmo/target/eframe-web",
+  "wasm_bytes": 15218286,
+  "wasm_sha256": "b672e8e1706d1e2d888149dd23e5a2f4b0fce0baa2570daa9373cc8186defcdf",
+  "screenshot": "/home/jan/src/rysmo/docs/verification/eframe-firefox-web-smoke-current-2026-12-05/firefox-editor.png",
+  "firefox_log": "/home/jan/src/rysmo/docs/verification/eframe-firefox-web-smoke-current-2026-12-05/firefox.log",
+  "marionette": {
+    "applicationType": "gecko",
+    "marionetteProtocol": 3
+  },
+  "window_rect": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 886
+  },
+  "url": "http://127.0.0.1:37879/index.html?diagnostics",
+  "welcome_state": {
+    "title": "Rysmo",
+    "status": "ready · 0 triangles · 8 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Select",
+      "faceStyle": "textured",
+      "dirty": "false",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "canvas": true,
+    "canvasSize": {
+      "width": 1280,
+      "height": 800
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 0 faces / 0 edges\nTool: Select\nHistory: undo 0 / redo false / dirty false"
+  },
+  "welcome_screenshot_sha256": "0822c4b307070b1605ceddb6c2305ec19b53d9c0daaaa34203076f09600b9b43",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "new_model_click": {
+    "template": "Metres",
+    "coordinates": {
+      "x": 640,
+      "y": 372
+    },
+    "state": {
+      "status": "ready · 0 triangles · 17 frames",
+      "dataset": {
+        "model": "Untitled",
+        "tool": "Select",
+        "faceStyle": "textured",
+        "dirty": "false",
+        "cameraYaw": "-1.1",
+        "cameraDistance": "9",
+        "contextMenu": "closed",
+        "eguiKeyboardCapture": "false",
+        "eguiFocus": "None"
+      },
+      "rendererBackend": "Gl"
+    }
+  },
+  "rectangle_tool": {
+    "status": "ready · 0 triangles · 24 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Rectangle",
+      "faceStyle": "textured",
+      "dirty": "false",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 0 faces / 0 edges\nTool: Rectangle\nHistory: undo 0 / redo false / dirty false"
+  },
+  "rectangle": {
+    "status": "ready · 4 triangles · 39 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Rectangle",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 1 faces / 4 edges\nTool: Rectangle\nHistory: undo 1 / redo false / dirty true"
+  },
+  "rectangle_triangles": 4,
+  "rectangle_screenshot_sha256": "c70b761aeacf52eeb3d05a060a1abb87ae7306a78f71e84beb8a88f34b0b5b14",
+  "push_pull_tool": {
+    "status": "ready · 4 triangles · 39 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Push/Pull",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 1 faces / 4 edges\nTool: PushPull\nHistory: undo 1 / redo false / dirty true"
+  },
+  "box": {
+    "status": "ready · 24 triangles · 60 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Push/Pull",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 6 faces / 12 edges\nTool: PushPull\nHistory: undo 2 / redo false / dirty true"
+  },
+  "box_triangles": 24,
+  "undo": {
+    "status": "ready · 4 triangles · 64 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Push/Pull",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 1 faces / 4 edges\nTool: PushPull\nHistory: undo 1 / redo true / dirty true"
+  },
+  "redo": {
+    "status": "ready · 24 triangles · 68 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Push/Pull",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "9",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 6 faces / 12 edges\nTool: PushPull\nHistory: undo 2 / redo false / dirty true"
+  },
+  "box_screenshot_sha256": "92d051d613157206021317aef341960b43f7f99250452df37fbd7f6b97f4b7b0",
+  "zoom_extents": {
+    "status": "ready · 24 triangles · 69 frames",
+    "dataset": {
+      "model": "Untitled",
+      "tool": "Push/Pull",
+      "faceStyle": "textured",
+      "dirty": "true",
+      "cameraYaw": "-1.1",
+      "cameraDistance": "4.480190806933884",
+      "contextMenu": "closed",
+      "eguiKeyboardCapture": "false",
+      "eguiFocus": "None"
+    },
+    "rendererBackend": "Gl",
+    "editor": "Model: 6 faces / 12 edges\nTool: PushPull\nHistory: undo 2 / redo false / dirty true"
+  },
+  "screenshot_sha256": "51dab46fd23a91f9cca494b7af04c06a2b79e4d4d56d57e90243740b2183619a",
+  "screenshot_bytes": 247832,
+  "status": "passed"
+}

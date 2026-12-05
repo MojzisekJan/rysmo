@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15218825,
+    "sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6"
+  },
+  "distribution_archive": {
+    "path": "target/eframe-web.zip",
+    "bytes": 7968750,
+    "sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a"
+  },
+  "browser": {
+    "name": "Chromium headless",
+    "renderer": "SwiftShader WebGL2",
+    "page_errors": 0,
+    "console_errors": 0
+  },
+  "suite": {
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_DIST=/home/jan/src/rysmo/target/eframe-web /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs",
+    "tests": 82,
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 341196.154563,
+    "coverage_additions": [
+      "Command search activates every editor tool and checks the document is unchanged.",
+      "Command search Make Group, Undo and Redo preserve exact document states.",
+      "Selection-modifier browser checks wait until the eframe diagnostics report the completed model update before saving."
+    ]
+  },
+  "focused_registry_tests": {
+    "command_search_module": "7 passed",
+    "covers_every_file_command_and_editor_panel_exactly_once": "passed",
+    "covers_tools_and_shared_actions_and_rechecks_selection_before_execution": "passed"
+  },
+  "limitations": [
+    "Browser rendering uses SwiftShader software WebGL2; physical-GPU WebGPU and other browser engines are not covered by this acceptance run.",
+    "The working tree was dirty; the recorded artifact hash identifies the exact WASM binary exercised."
+  ]
+}

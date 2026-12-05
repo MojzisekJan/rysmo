@@ -1,0 +1,335 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "f464e37dd7c3b649e5341f46e451cc30186bd837c5d5cd3bd148bc595b1080a8",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "binary": {
+    "path": "target/release/rysmo",
+    "bytes": 44858208,
+    "sha256": "97def9b0d195f366cf1321aeafc6d2f956a61d42f6a1f029c24859ce3f4f4f9e"
+  },
+  "environment": {
+    "host": "Linux x86_64",
+    "display": "Xephyr 1280x800 nested on Xorg :0",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "camera_tools": {
+    "result": "passed",
+    "elapsed_time": "eframe-native-camera-tools-exact-current-2026-12-05.time",
+    "log": "eframe-native-camera-tools-exact-current-2026-12-05.log",
+    "script": "eframe-native-camera-tools-current-2026-12-04.txt",
+    "screenshot": "eframe-native-camera-tools-exact-current-2026-12-05.png",
+    "documents": [
+      {
+        "path": "eframe-native-camera-positioned-exact-current-2026-12-05.rysmo",
+        "sha256": "0a31129bd1d2c742061aa7451bea20d4794c40c22530a2a0f842500fd7b42eef",
+        "camera": {
+          "target": [
+            0.328923716,
+            0.440480621,
+            1.6764
+          ],
+          "distance": 1.0,
+          "yaw": -1.1,
+          "pitch": 0.0,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      {
+        "path": "eframe-native-camera-look-around-exact-current-2026-12-05.rysmo",
+        "sha256": "b96df7bae8ecedd6532bb4fd16fdd90d65b1a46be6f77e0f132e90176e7145c0",
+        "camera": {
+          "target": [
+            1.013342233,
+            0.456259416,
+            1.324125767
+          ],
+          "distance": 1.0,
+          "yaw": -1.82,
+          "pitch": 0.36,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      {
+        "path": "eframe-native-camera-walk-exact-current-2026-12-05.rysmo",
+        "sha256": "3d19d9dd8325d50dc759584cfdd7387781eab29c0fb4c3d0526a2062475bd3d8",
+        "camera": {
+          "target": [
+            1.216450899,
+            0.220370925,
+            1.324125767
+          ],
+          "distance": 1.0,
+          "yaw": -1.82,
+          "pitch": 0.36,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      }
+    ]
+  },
+  "standard_views": {
+    "result": "passed",
+    "elapsed_time": "eframe-native-standard-views-exact-current-2026-12-05.time",
+    "log": "eframe-native-standard-views-exact-current-2026-12-05.log",
+    "script": "eframe-native-standard-views-all-current-2026-12-04.txt",
+    "screenshot": "eframe-native-standard-views-exact-current-2026-12-05.png",
+    "views": {
+      "top": {
+        "path": "eframe-native-view-top-exact-current-2026-12-05.rysmo",
+        "sha256": "849b456a7bbe57a9e3d4fe634eccb5ce8d3ac962973920a7a7b78ec75bf1cb8c",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -1.570796327,
+          "pitch": 1.570796327,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "bottom": {
+        "path": "eframe-native-view-bottom-exact-current-2026-12-05.rysmo",
+        "sha256": "09247bec1e2a5f1ea3ccc6763ba9cd6ac520aef1eee4883e15a746a3c5a7eebb",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -1.570796327,
+          "pitch": -1.570796327,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "front": {
+        "path": "eframe-native-view-front-exact-current-2026-12-05.rysmo",
+        "sha256": "02469be8c4fcfe86b33db0a1a5da2912441ea0856a4c43805fc0f65ca712e37d",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -1.570796327,
+          "pitch": 0.0,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "back": {
+        "path": "eframe-native-view-back-exact-current-2026-12-05.rysmo",
+        "sha256": "3461d6296e900d1397e8f5836912323473c94e640651cac1f8d7a07894ec2672",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": 1.570796327,
+          "pitch": 0.0,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "left": {
+        "path": "eframe-native-view-left-exact-current-2026-12-05.rysmo",
+        "sha256": "28b3e764c7ad0492d4362a6e6420273e2a3273b4014219290c396dcfbfb15fe1",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": 3.141592654,
+          "pitch": 0.0,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "right": {
+        "path": "eframe-native-view-right-exact-current-2026-12-05.rysmo",
+        "sha256": "880d2608455eb8590d4f13afce80c29c5f94954dab2a3c6927cec95d33e9a13c",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      },
+      "iso": {
+        "path": "eframe-native-view-iso-exact-current-2026-12-05.rysmo",
+        "sha256": "b6481882e461a32e0defc657a5f66dcfe4f0a7f84bae3a66f682f4df034e84d9",
+        "camera": {
+          "target": [
+            1.0,
+            1.0,
+            0.5
+          ],
+          "distance": 9.0,
+          "yaw": -0.785398163,
+          "pitch": 0.615479709,
+          "fov_y": 0.610865238,
+          "parallel": false,
+          "eye_base_z": 0.0,
+          "roll": 0.0
+        },
+        "vertices": 0,
+        "edges": 0,
+        "faces": 0
+      }
+    }
+  },
+  "pan_zoom_window": {
+    "result": "passed",
+    "elapsed_time": "eframe-native-pan-zoom-window-exact-current-2026-12-05.time",
+    "log": "eframe-native-pan-zoom-window-exact-current-2026-12-05.log",
+    "script": "eframe-native-pan-zoom-window-current-2026-12-04.txt",
+    "screenshot": "eframe-native-pan-zoom-window-exact-current-2026-12-05.png",
+    "pan_document": {
+      "path": "eframe-native-pan-exact-current-2026-12-05.rysmo",
+      "sha256": "30659bd6659856d2af25f771dfbb14afd17fcfd17e3145bb1d6cba4537d4e2be",
+      "camera": {
+        "target": [
+          0.41102154,
+          0.838168801,
+          0.725027693
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "vertices": 0,
+      "edges": 0,
+      "faces": 0
+    },
+    "zoom_window_document": {
+      "path": "eframe-native-zoom-window-exact-current-2026-12-05.rysmo",
+      "sha256": "c21540a1ad375819e223ec9209f4fa2272f716c61917e8ec98179ddac15382f0",
+      "camera": {
+        "target": [
+          -0.039042294,
+          0.54472864,
+          0.62001477
+        ],
+        "distance": 4.879518072,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "vertices": 0,
+      "edges": 0,
+      "faces": 0
+    }
+  },
+  "copy_paste_undo_redo_save": {
+    "result": "passed",
+    "elapsed_time": "eframe-native-copy-paste-exact-current-2026-12-05.time",
+    "log": "eframe-native-copy-paste-exact-current-2026-12-05.log",
+    "script": "eframe-native-copy-paste-exact-current-2026-12-05.txt",
+    "screenshot": "eframe-native-copy-paste-exact-current-2026-12-05.png",
+    "saved_document": {
+      "path": "eframe-native-copy-paste-exact-current-2026-12-05.rysmo",
+      "sha256": "f9e90e3ea74cee519c8127e0f3d464ee2d2c253e799cf976cedbeb3a41147cd0",
+      "camera": {
+        "target": [
+          1.0,
+          1.0,
+          0.5
+        ],
+        "distance": 9.0,
+        "yaw": -1.1,
+        "pitch": 0.5,
+        "fov_y": 0.610865238,
+        "parallel": false,
+        "eye_base_z": 0.0,
+        "roll": 0.0
+      },
+      "vertices": 8,
+      "edges": 8,
+      "faces": 2
+    },
+    "expected_counts": {
+      "vertices": 8,
+      "edges": 8,
+      "faces": 2
+    },
+    "observed": "Ctrl+C reports Copied objects; Ctrl+V previews/places second rectangle; Ctrl+Z returns to 1 face; Ctrl+Y returns to 2; Ctrl+S clears dirty state."
+  },
+  "limitations": [
+    "Xephyr uses software Vulkan/llvmpipe. Physical Radeon native performance and browser rendering are reported separately.",
+    "These replays verify selected native interactions, not every menu, picker, accessibility path, GPU or operating system."
+  ]
+}

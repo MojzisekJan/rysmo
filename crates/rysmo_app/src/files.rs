@@ -211,17 +211,14 @@ mod imp {
         let path = match (&app.path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
-                let Some(mut p) = rfd::FileDialog::new()
+                let Some(p) = rfd::FileDialog::new()
                     .add_filter("Rysmo model", &["rysmo"])
                     .set_file_name(format!("{}.rysmo", stem(app)))
                     .save_file()
                 else {
                     return;
                 };
-                if p.extension().is_none() {
-                    p.set_extension("rysmo");
-                }
-                p
+                crate::features::data_files::required_extension(p, "rysmo")
             }
         };
         crate::native_files::save(app, path);
@@ -239,14 +236,11 @@ mod imp {
     }
 
     fn export_target(app: &App3d, ext: &str, name: &str) -> Option<PathBuf> {
-        let mut p = rfd::FileDialog::new()
+        let p = rfd::FileDialog::new()
             .add_filter(name, &[ext])
             .set_file_name(format!("{}.{ext}", stem(app)))
             .save_file()?;
-        if p.extension().is_none() {
-            p.set_extension(ext);
-        }
-        Some(p)
+        Some(crate::features::data_files::required_extension(p, ext))
     }
 
     pub fn export_obj(app: &mut App3d) {
@@ -310,6 +304,34 @@ mod imp {
             assert!(directory.is_dir());
             assert!(app.editor.is_dirty());
             assert_eq!(app.path, Some("original.rysmo".into()));
+        }
+
+        #[test]
+        fn save_and_export_dialog_paths_always_use_the_selected_format_extension() {
+            assert_eq!(
+                crate::features::data_files::required_extension("model".into(), "rysmo"),
+                PathBuf::from("model.rysmo")
+            );
+            assert_eq!(
+                crate::features::data_files::required_extension("model.txt".into(), "rysmo"),
+                PathBuf::from("model.rysmo")
+            );
+            assert_eq!(
+                crate::features::data_files::required_extension("model.RYSMO".into(), "rysmo"),
+                PathBuf::from("model.RYSMO")
+            );
+            assert_eq!(
+                crate::features::data_files::required_extension("scene.obj".into(), "dae"),
+                PathBuf::from("scene.dae")
+            );
+            assert_eq!(
+                crate::features::data_files::required_extension("scene.DAE".into(), "dae"),
+                PathBuf::from("scene.DAE")
+            );
+            assert_eq!(
+                crate::features::data_files::required_extension("trailing.".into(), "dxf"),
+                PathBuf::from("trailing.dxf")
+            );
         }
     }
 }
@@ -448,8 +470,6 @@ pub fn title(path: Option<&Path>, editor: &Editor) -> String {
 
 /// Validate the image with the same decoder used by the renderer before importing it.
 pub fn import_texture_bytes(app: &mut App3d, name: &str, bytes: Vec<u8>) -> Result<(), String> {
-    use bevy::asset::RenderAssetUsages;
-    use bevy::image::{CompressedImageFormats, Image, ImageSampler, ImageType};
     let mime = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         "image/png"
     } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
@@ -457,17 +477,8 @@ pub fn import_texture_bytes(app: &mut App3d, name: &str, bytes: Vec<u8>) -> Resu
     } else {
         return Err("Choose a PNG or JPEG image.".into());
     };
-    let decoded = Image::from_buffer(
-        &bytes,
-        ImageType::MimeType(mime),
-        CompressedImageFormats::NONE,
-        true,
-        ImageSampler::default(),
-        RenderAssetUsages::default(),
-    )
-    .map_err(|e| format!("Cannot read texture: {e}"))?;
-    let width = decoded.texture_descriptor.size.width;
-    let height = decoded.texture_descriptor.size.height;
+    let decoded = image::load_from_memory(&bytes).map_err(|e| format!("Cannot read texture: {e}"))?;
+    let (width, height) = (decoded.width(), decoded.height());
     let material_name =
         Path::new(name).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Texture".into());
     let out = app

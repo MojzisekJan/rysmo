@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "host": "native rysmo_eframe Runtime",
+  "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline -p rysmo_eframe --lib authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread",
+  "result": "passed",
+  "test_elapsed_seconds": 0.01,
+  "checks": [
+    "Started the real localhost MCP TCP listener on an OS-assigned port",
+    "Rejected a tools/list request without the per-server token with JSON-RPC error -32001",
+    "Accepted authenticated draw_rectangle and created one face and four edges in the active eframe document",
+    "Accepted authenticated describe_model and returned the edited face/edge counts",
+    "Accepted authenticated undo and restored the empty document"
+  ],
+  "limits": [
+    "Runs the host runtime and service on a real localhost socket without creating a native OS window",
+    "Browser and mobile builds intentionally do not open a TCP listener; this test does not provide a browser MCP transport"
+  ]
+}

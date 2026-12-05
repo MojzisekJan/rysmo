@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "build": {
+    "report": "eframe-paired-build-picker-fix-exact-current-2026-12-05.json",
+    "wasm_bytes": 15227121,
+    "wasm_gzip_bytes": 6359338,
+    "wasm_sha256": "59de8d2ea3558830291bd986c267874dc5b56d73ecc98a8bd7b762b14f13633e",
+    "zip_bytes": 7972124,
+    "zip_sha256": "05498c0644744b874581a2290958a9a4dc1b6082193583a91d8b7ca4bc2eb3fc",
+    "package_integrity_report": "eframe-web-package-picker-fix-exact-current-2026-12-05.json"
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "requested_backend": "ANGLE GL",
+    "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/home/jan/src/rysmo/target/eframe-web-tests-picker-fix-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 tests/web/editor.test.mjs tests/web/bloom.test.mjs",
+    "result": {
+      "tests": 85,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_seconds": 443.926,
+      "exit_code": 0
+    },
+    "loopback": "The first sandboxed launch failed because binding the test server to 127.0.0.1 returned EPERM. The same command then ran successfully with loopback permission.",
+    "artifacts": "target/eframe-web-tests-picker-fix-2026-12-05"
+  },
+  "coverage": [
+    "editor startup, command search and tool activation",
+    "rendering modes, renderer settings, bloom and accessibility",
+    "camera, selection, editing tools, Undo/Redo and clipboard",
+    "components, Outliner, dimensions, annotations, scenes and recovery",
+    "import and export flows for supported formats",
+    "document tabs, dirty-close handling and browser reload recovery"
+  ],
+  "limitations": [
+    "Chromium acceptance only; other browsers and screen readers remain open.",
+    "Native picker UI after the latest path-normalization source change remains unverified; see eframe-native-file-picker-fix-exact-current-2026-12-05.json.",
+    "No CI was added."
+  ]
+}

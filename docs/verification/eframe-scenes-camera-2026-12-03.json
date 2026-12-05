@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "wasm_sha256": "cf524ac0c17e48d90dc44b3e961d66800097e69460951296b7ab587b91adddb8",
+  "browser": "Chromium 157 / SwiftShader WebGL2",
+  "test": {
+    "name": "Scenes restore their saved camera view",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Scenes restore their saved camera view' editor.test.mjs",
+    "working_directory": "tests/web",
+    "passed": 1,
+    "failed": 0,
+    "assertions": [
+      "The Scenes panel adds a saved scene from the current view.",
+      "The saved scene camera matches the document camera within 1e-8 for numeric fields.",
+      "Orbiting changes the active camera.",
+      "Clicking the scene tab restores the saved camera within 1e-8.",
+      "A renderer preset changes lighting from the scene style; restoring the scene returns the saved lighting style."
+    ]
+  },
+  "browser_acceptance_context": {
+    "full_suite_command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "full_suite_result": "The current optimized WASM artifact passed the complete 61-scenario browser acceptance suite, including this scene capture, lighting change, camera restore and style restore workflow."
+  },
+  "limits": [
+    "This covers browser scene capture and camera restore, not every saved-scene property or native scene manager interaction.",
+    "The browser run uses SwiftShader WebGL2 and does not establish hardware-driver visual parity."
+  ]
+}

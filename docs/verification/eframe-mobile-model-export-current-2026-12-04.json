@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "test": "portable_files::tests::prepared_model_export_saves_its_complete_zip_payload_without_marking_the_model_saved",
+  "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features portable_files::tests::prepared_model_export_saves_its_complete_zip_payload_without_marking_the_model_saved -- --exact",
+  "result": {
+    "passed": 1,
+    "failed": 0
+  },
+  "checks": [
+    "prepared ZIP bytes are written intact with the .zip extension",
+    "export does not mark the editable model saved or change its path"
+  ],
+  "android_target_check": {
+    "command": "cargo check --locked --offline --target aarch64-linux-android -p rysmo_eframe_android",
+    "result": "passed"
+  },
+  "ios_target_check": {
+    "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_eframe",
+    "result": "passed"
+  },
+  "flow": "The existing 3DS/FBX model export panel prepares a Download payload; packaged exports pass it to shared data_files::save, whose Android/iOS implementation opens the app-private DataExport ZIP dialog. No separate mobile 3DS/FBX exporter was needed.",
+  "limitation": "System document picker/share sheet and real-device interaction remain unverified."
+}

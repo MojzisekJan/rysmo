@@ -1,5 +1,4 @@
 //! Shared embedded branding. No asset server or network request is needed in the editor.
-use bevy_egui::egui;
 
 fn decode(bytes: &[u8]) -> (Vec<u8>, u32, u32) {
     let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().expect("embedded brand PNG");
@@ -28,33 +27,4 @@ pub fn image(ui: &mut egui::Ui, size: f32) -> egui::Response {
         texture
     });
     ui.image((texture.id(), egui::vec2(size, size)))
-}
-
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-pub fn window_icon(_main_thread: bevy::ecs::system::NonSendMarker, mut done: bevy::prelude::Local<bool>) {
-    if *done {
-        return;
-    }
-    // Bevy 0.20 keeps native windows in thread-local storage, not an ECS resource.
-    bevy::winit::WINIT_WINDOWS.with_borrow(|windows| {
-        if windows.windows.is_empty() {
-            return;
-        }
-        let (rgba, width, height) = decode(include_bytes!("../brand/icon-64.png"));
-        let icon = winit::window::Icon::from_rgba(rgba, width, height).expect("embedded window icon");
-        for window in windows.windows.values() {
-            window.set_window_icon(Some(icon.clone()));
-        }
-        *done = true;
-    });
-}
-
-#[cfg(all(test, not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))))]
-mod tests {
-    #[test]
-    fn icon_system_can_wait_for_window_creation_without_a_non_send_resource() {
-        let mut app = bevy::prelude::App::new();
-        app.add_systems(bevy::prelude::Update, super::window_icon);
-        app.update();
-    }
 }

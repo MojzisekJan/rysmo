@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot": {
+    "file_count": 589,
+    "sha256": "ed5b20a703a820000c1ff5ce7576d6e103cd38a99a78f38bda2276824cbcb72e",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, with NUL separators; includes Cargo manifests/lock, Rust/build sources under crates and vendor, .cargo if present, rust-toolchain files if present, and scripts/build-eframe-web.sh; excludes target, dist, docs and tests."
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "build_jobs": 6,
+    "dependencies": "locked and offline",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "wasm_bindgen": "0.2.129",
+    "wasm_opt": "123"
+  },
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "target_dir": "/tmp/rysmo-eframe-paired-native-amdgpu-final-2026-12-04",
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-native-amdgpu-final-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v cargo build --locked --offline --release -p rysmo_eframe --bin rysmo",
+    "clean": {
+      "wall_seconds": 222.92000000000002,
+      "max_rss_kib": 963548
+    },
+    "incremental": {
+      "same_command_target_and_source": true,
+      "wall_seconds": 0.47,
+      "max_rss_kib": 86536
+    },
+    "artifact": {
+      "bytes": 44946792,
+      "sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+      "clean_incremental_hashes_match": true
+    },
+    "logs": [
+      "eframe-build-native-clean-amdgpu-final-2026-12-04.log",
+      "eframe-build-native-incremental-amdgpu-final-2026-12-04.log"
+    ]
+  },
+  "web": {
+    "target": "wasm32-unknown-unknown",
+    "profile": "web-release",
+    "target_dir": "/tmp/rysmo-eframe-paired-web-amdgpu-final-2026-12-04",
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-paired-web-amdgpu-final-2026-12-04 CARGO_BUILD_JOBS=6 /usr/bin/time -v scripts/build-eframe-web.sh web-release",
+    "clean": {
+      "wall_seconds": 276.59000000000003,
+      "max_rss_kib": 3379356,
+      "cargo_compile_and_link_seconds": 210
+    },
+    "incremental": {
+      "same_command_target_and_source": true,
+      "wall_seconds": 66.11,
+      "max_rss_kib": 957076,
+      "cargo_compile_and_link_seconds": 0.42
+    },
+    "wasm": {
+      "bytes": 15218825,
+      "gzip_bytes": 6356998,
+      "sha256": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6"
+    },
+    "runtime_distribution": {
+      "asset_bytes": 22080975,
+      "asset_gzip_bytes": 7967384,
+      "zip_bytes": 7968750,
+      "zip_sha256": "2243066271fdce4712fc5067742f57d093581f6ca5a0482cbfe4ba836bbafc9a"
+    },
+    "clean_incremental_hashes_match": true,
+    "logs": [
+      "eframe-build-web-clean-amdgpu-final-2026-12-04.log",
+      "eframe-build-web-incremental-amdgpu-final-2026-12-04.log"
+    ]
+  },
+  "same_snapshot": {
+    "native_clean_started_before_web_clean": true,
+    "no_source_content_changes_between_clean_and_incremental_builds": true,
+    "native_artifact_sha256_matches_runtime_profile": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "wasm_sha256_matches_runtime_profile": "9de69dfc5027962ad29b872a8de625ab803ecfd06f4b448c45fce1ff065004e6"
+  },
+  "comparison_limits": [
+    "Native ELF size and web ZIP size describe different delivery formats.",
+    "Web build time includes wasm-bindgen, wasm-opt -Oz and ZIP packaging; native time ends after the executable is linked.",
+    "Build time/RSS measurements apply to this Linux host, Rust/Cargo 1.100.0 and six build jobs; they are not cross-machine estimates.",
+    "This compares native and web eframe targets, not Bevy versus eframe."
+  ]
+}

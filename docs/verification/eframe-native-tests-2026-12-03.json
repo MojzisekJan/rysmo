@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "environment": "Linux x86_64; locked offline dependencies; tests use /tmp/rysmo-eframe-native-target.",
+  "eframe_host": {
+    "command": "CARGO_BUILD_JOBS=6 CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_TEST_INCREMENTAL=false cargo test --locked --offline --workspace",
+    "result": "passed as part of the full workspace run",
+    "passed": 58,
+    "failed": 0,
+    "ignored": 2,
+    "network_access": "Authenticated MCP listener test passed when localhost binding was enabled for the workspace run.",
+    "test_count": 60,
+    "filtered_out": 0,
+    "latest_scope": "Full eframe workspace run; includes the authenticated localhost MCP integration and native window-title dirty-state workflow.",
+    "latest_addition": "Native window title follows the active filename and dirty marker, clears the marker after save, and emits no redundant title command."
+  },
+  "shared_editor_without_bevy": {
+    "command": "CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_app --lib --no-default-features",
+    "result": "passed",
+    "passed": 231,
+    "failed": 0,
+    "ignored": 3,
+    "test_count": 234,
+    "latest_addition": [
+      "The egui close-dialog Discard button is exercised with pointer move, press and release events; the model remains dirty and close readiness is accepted. This does not verify physical mouse delivery through a native window manager.",
+      "Native file worker Save/Open round-trip preserves closed geometry, material assignment, saved scene, path, clean state and camera.",
+      "Portable device-workspace 3MF export of a printable PushPull box verifies package entries, millimetre units, triangle count, and that export does not mark the editable document saved."
+    ]
+  },
+  "renderer": {
+    "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target CARGO_BUILD_JOBS=6 cargo test --locked --offline -p rysmo_renderer --lib",
+    "result": "passed",
+    "passed": 60,
+    "failed": 0,
+    "ignored": 0
+  },
+  "limitations": [
+    "Unit and renderer tests do not prove full interactive native GUI parity.",
+    "The two ignored eframe-host tests are a manual microbenchmark and manual GPU viewport capture."
+  ]
+}

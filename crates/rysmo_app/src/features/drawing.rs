@@ -1,5 +1,4 @@
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::drawing::{Options, Orientation};
 #[derive(Default)]
 pub struct State {

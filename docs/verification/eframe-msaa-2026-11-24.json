@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-24",
+  "branch": "codex/eframe-prototype",
+  "scope": "Native eframe MSAA 4x rendering and edge-coverage check",
+  "source_state": "Working tree contains the active eframe migration changes.",
+  "implementation": {
+    "native": "Four-sample forward HDR, reflectivity and depth attachments resolve into the existing single-sample post-processing targets.",
+    "fallbacks": "Ambient occlusion and temporal accumulation disable MSAA; their configured FXAA/TAA paths remain active.",
+    "web": "MSAA remains unavailable on wasm targets."
+  },
+  "commands": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_renderer --test headless msaa_resolve_changes_edge_coverage -- --ignored --nocapture",
+      "adapter": "llvmpipe Vulkan, Mesa 25.2.8",
+      "result": "passed; material-mode MSAA output differs from single-sample output, confirming edge-coverage changes"
+    },
+    {
+      "command": "WGPU_BACKEND=gl CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_renderer --test headless msaa_resolve_changes_edge_coverage -- --ignored --nocapture",
+      "adapter": "llvmpipe OpenGL 4.5, Mesa 25.2.8",
+      "result": "passed; material-mode MSAA output differs from single-sample output, confirming edge-coverage changes"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_eframe --all-targets",
+      "result": "37 passed"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo test --locked --offline --profile portable -p rysmo_app --no-default-features --lib",
+      "result": "213 passed, 3 ignored"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/rysmo-eframe-web-target cargo check --locked --offline --profile web-release --target wasm32-unknown-unknown -p rysmo_eframe_web",
+      "result": "passed"
+    }
+  ],
+  "native_gui": {
+    "command": "RYSMO_DEMO=1 CARGO_TARGET_DIR=/tmp/rysmo-eframe-native-target cargo run --locked --offline --profile portable -p rysmo_eframe --example rysmo-eframe",
+    "result": "binary built, but window startup could not connect to X display (:0); no native UI screenshot was captured"
+  },
+  "limits": [
+    "GPU evidence uses llvmpipe software rendering, not a hardware GPU.",
+    "The edge check proves the output changes with multisampling; it is not a visual parity comparison against Bevy."
+  ]
+}

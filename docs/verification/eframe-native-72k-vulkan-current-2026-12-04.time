@@ -1,0 +1,23 @@
+	Command being timed: "env -u WGPU_BACKEND DISPLAY=:113 WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-vulkan-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-native-profile-geometry-counts-clean/preferences.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo"
+	User time (seconds): 75.78
+	System time (seconds): 1.58
+	Percent of CPU this job got: 33%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:48.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 775016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 129
+	Minor (reclaiming a frame) page faults: 244843
+	Voluntary context switches: 55733
+	Involuntary context switches: 16572
+	Swaps: 0
+	File system inputs: 16592
+	File system outputs: 1736
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

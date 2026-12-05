@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "application_artifact": {
+    "path": "target/eframe-web/rysmo_eframe_web_bg.wasm",
+    "bytes": 15218671,
+    "sha256": "95cf309df7e637d2f1ade55b7824dca602508aa3dce651bb73c72bd2d9f8fe40"
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38",
+    "actual_adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "adapter_evidence": "eframe-webgl-adapter-lazy-bvh-current-2026-12-05.json"
+  },
+  "command": "RYSMO_WEBGL_BACKEND=angle-gl RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_WEB_TEST_ARTIFACTS=/tmp/rysmo-eframe-core-workflows-current-2026-12-05 /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern='copy and paste duplicate geometry and remain undoable|dirty tab close can be canceled or discarded' tests/web/editor.test.mjs",
+  "result": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 9075.314454,
+    "exit_code": 0
+  },
+  "scenarios": [
+    {
+      "name": "copy and paste duplicate geometry and remain undoable",
+      "result": "passed",
+      "screenshot": "eframe-web-copy-paste-lazy-bvh-current-2026-12-05.png",
+      "checks": [
+        "Rectangle geometry was selected and copied with Control+A and Control+C.",
+        "Control+V duplicated the geometry into a second face with eight edges and eight vertices.",
+        "Undo restored the original one-face model."
+      ]
+    },
+    {
+      "name": "dirty tab close can be canceled or discarded",
+      "result": "passed",
+      "screenshot": "eframe-web-dirty-tab-close-lazy-bvh-current-2026-12-05.png",
+      "checks": [
+        "A dirty tab remained open after canceling its close prompt.",
+        "Discarding the dirty tab then returned to the untitled document."
+      ]
+    }
+  ],
+  "test_harness_sha256": "13c86e43056fe237bae0f8b4522189af4685c6dd83ac9f3375f61341b216a287",
+  "limitations": [
+    "These are browser workflows on the web target; they do not prove native OS clipboard integration.",
+    "The browser's internal object clipboard is used. Interchange with the system clipboard or other modeling apps is not implemented."
+  ]
+}

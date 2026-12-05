@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "target": "x86_64-pc-windows-gnu",
+  "profile": "portable",
+  "host": "Linux x86_64",
+  "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks CARGO_BUILD_JOBS=2 CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc cargo build --locked --offline --target x86_64-pc-windows-gnu --profile portable -p rysmo_eframe --bin rysmo",
+  "result": "passed",
+  "elapsed_seconds": 21.83,
+  "artifact": {
+    "path": "target/eframe-cross-target-checks/x86_64-pc-windows-gnu/portable/rysmo.exe",
+    "format": "PE32+ x86-64 Windows executable",
+    "size_bytes": 73375933,
+    "sha256": "5ff4be4aea81c5437efc25fc8144d6372c3e862d2a69aadbafed4263a4b67d6a"
+  },
+  "icon": {
+    "source": "crates/rysmo_app/brand/favicon.ico",
+    "source_sha256": "fb4f280743220ed8a14d91cb220fb54b9443fcd0220a042573288a8065ffcab7",
+    "resource_section": ".rsrc (0x8400 bytes)",
+    "resource_ids": {
+      "icon": 3,
+      "group_icon": 14
+    },
+    "verification": "x86_64-w64-mingw32-objdump -x reports icon type ID 3 with five image representations and group-icon type ID 14"
+  },
+  "format_check": "file identifies a PE32+ x86-64 executable for MS Windows",
+  "runtime_imports": {
+    "external_mingw_runtime_required": false,
+    "verification": "The PE import table contains Windows system DLLs only; no libgcc, libstdc++, or libwinpthread runtime DLLs are imported."
+  },
+  "source_changes": [
+    "crates/rysmo_eframe/build.rs embeds the ICO through rc.exe on native Windows or MinGW windres for x86_64 GNU cross-builds",
+    "crates/rysmo_app/build.rs limits legacy icon linking to the optional Bevy host and uses the matching Windows resource compiler"
+  ],
+  "limitations": [
+    "The produced Windows executable was not run on Windows",
+    "Windows system dialogs, MSVC build and packaging, signing and installer behavior remain unverified",
+    "The measured 21.85 seconds is a warm incremental cross-build, not a clean build"
+  ],
+  "follow_up": "Resource compiler selection is based on target ABI: native Windows MSVC uses rc.exe; x86_64 GNU uses windres, including when built from a native Windows GNU host. GNU cross-build was repeated after this adjustment.",
+  "build_script_host_branch_smoke_test": {
+    "result": "passed",
+    "simulated_host": "x86_64-pc-windows-gnu",
+    "target": "x86_64-pc-windows-gnu",
+    "windres_override": "/usr/bin/x86_64-w64-mingw32-windres",
+    "checks": [
+      "The eframe build script selected the windres path and emitted a COFF .rsrc object linked to the rysmo binary.",
+      "The optional legacy app build script selected the windres path and emitted a COFF .rsrc object linked to the rysmo-bevy-reference binary."
+    ],
+    "limitation": "This runs the build scripts with a simulated Cargo HOST value on Linux; it does not replace a real Windows GNU or MSVC host build."
+  }
+}

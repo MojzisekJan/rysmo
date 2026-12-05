@@ -1,0 +1,7 @@
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+vulkan: No DRI3 support detected - required for presentation
+Note: you can probably enable DRI3 in your Xorg config
+[before-discard] adapter="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan frame_interval_ms=18.501 stable_dt_ms=18.501 render_encode_ms=84.786 command_recording_ms=84.678 target_setup_ms=0.002 frame_setup_ms=0.004 draws=1 prepass_draws=0 chunks=1 dirty=true path=Some("/tmp/rysmo-native-close-discard-exact-2026-12-05.rysmo") tool=Rectangle selected=0 faces=1 edges=4 instances=0 undo=Some("Rectangle") measure="" unsaved_active=false close_ready=false message=None
+[discard-dialog] adapter="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan frame_interval_ms=22.506 stable_dt_ms=22.506 render_encode_ms=84.786 command_recording_ms=84.678 target_setup_ms=0.002 frame_setup_ms=0.004 draws=1 prepass_draws=0 chunks=1 dirty=true path=Some("/tmp/rysmo-native-close-discard-exact-2026-12-05.rysmo") tool=Rectangle selected=0 faces=1 edges=4 instances=0 undo=Some("Rectangle") measure="" unsaved_active=true close_ready=false message=None
+input script: saved screenshot /tmp/rysmo-native-close-discard-current-2026-12-05.png

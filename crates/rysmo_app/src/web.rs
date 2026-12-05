@@ -9,7 +9,6 @@
 
 use std::cell::RefCell;
 
-use bevy::prelude::*;
 use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -95,13 +94,25 @@ enum Arrived {
 
 thread_local! {
     static ARRIVED: RefCell<Vec<Arrived>> = const { RefCell::new(Vec::new()) };
+    static REPAINT_CONTEXT: RefCell<Option<egui::Context>> = const { RefCell::new(None) };
+}
+
+/// Register the eframe context so asynchronous browser operations can wake the UI.
+pub fn set_repaint_context(ctx: egui::Context) {
+    REPAINT_CONTEXT.with_borrow_mut(|current| *current = Some(ctx));
 }
 
 fn arrive(a: Arrived) {
     ARRIVED.with(|q| q.borrow_mut().push(a));
+    REPAINT_CONTEXT.with_borrow(|ctx| {
+        if let Some(ctx) = ctx {
+            ctx.request_repaint();
+        }
+    });
 }
 
-#[derive(Resource, Default)]
+#[derive(Default)]
+
 struct Autosave {
     /// Capture the session generation; its initial value is not a sentinel.
     startup_generation: u64,
@@ -117,28 +128,10 @@ struct Autosave {
     flush: bool,
 }
 
-pub fn plugin(app: &mut App) {
-    app.init_resource::<Autosave>()
-        .add_systems(Startup, start)
-        .add_systems(Update, (take_arrived, autosave_now, hide_loader, unload_guard).chain())
-        .add_systems(Last, render_diagnostics);
-    if let Some(render) = app.get_sub_app_mut(bevy::render::RenderApp) {
-        use bevy::render::{Render, RenderSystems};
-        render.add_systems(
-            Render,
-            (
-                gpu_begin.before(RenderSystems::PrepareAssets),
-                gpu_assets.after(RenderSystems::PrepareMeshes).before(RenderSystems::CreateViews),
-                gpu_end.after(RenderSystems::Render).before(RenderSystems::Cleanup),
-            ),
-        );
-    }
-}
-
 /// Opt-in phase timings. Normal sessions do not allocate samples or touch JS.
 pub(crate) struct ProfileSpan {
     stage: &'static str,
-    start: Option<bevy::platform::time::Instant>,
+    start: Option<web_time::Instant>,
     generation: u64,
     revision: u64,
 }
@@ -148,7 +141,7 @@ fn profile_enabled() -> bool {
 }
 impl ProfileSpan {
     pub(crate) fn new(stage: &'static str, generation: u64, revision: u64) -> Self {
-        Self { stage, start: profile_enabled().then(bevy::platform::time::Instant::now), generation, revision }
+        Self { stage, start: profile_enabled().then(web_time::Instant::now), generation, revision }
     }
 }
 impl Drop for ProfileSpan {
@@ -163,20 +156,21 @@ pub(crate) fn profile_mark(stage: &str, generation: u64, revision: u64) {
         profile_sample(stage, 0., generation, revision);
     }
 }
-fn gpu_begin() {
-    if profile_enabled() {
-        profile_gpu_begin();
+
+pub(crate) fn profile_eframe_frame(app: &App3d) {
+    if !profile_enabled() {
+        return;
     }
-}
-fn gpu_assets() {
-    if profile_enabled() {
-        profile_gpu_assets();
-    }
-}
-fn gpu_end() {
-    if profile_enabled() {
-        profile_gpu_end();
-    }
+    profile_mark("editor_update", app.document_generation, app.editor.revision());
+    set_render_diagnostics(&format!(
+        "Model: {} faces / {} edges\nTool: {:?}\nHistory: undo {} / redo {} / dirty {}",
+        app.editor.mesh().face_count(),
+        app.editor.mesh().edge_count(),
+        app.tools.active(),
+        app.editor.undo_depth(),
+        app.editor.redo_label().is_some(),
+        app.editor.is_dirty(),
+    ));
 }
 
 /// Whether the page's address has `?name` (or `&name`) in its query.
@@ -185,12 +179,6 @@ pub fn query_has(name: &str) -> bool {
         .and_then(|w| w.location().search().ok())
         .and_then(|s| web_sys::UrlSearchParams::new_with_str(&s).ok())
         .is_some_and(|p| p.has(name))
-}
-
-/// Whether the browser runs on a touch screen, such as an iPad (which reports itself as
-/// a Mac but has touch points), so the tablet layout can start before the first touch.
-pub fn touch_device() -> bool {
-    field(&field(&js_sys::global(), "navigator"), "maxTouchPoints").as_f64().is_some_and(|n| n > 0.)
 }
 
 /// Whether the browser runs on a Mac, iPad or iPhone, where shortcuts read Cmd.
@@ -216,9 +204,7 @@ fn pair(v: &JsValue) -> Option<(String, String)> {
     Some((a.get(0).as_string()?, a.get(1).as_string()?))
 }
 
-/// Brings back the document from the last visit (unless the address asks for the demo)
-/// and the recent list.
-fn start(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>) {
+fn start_core(app: &mut App3d, auto: &mut Autosave) {
     let settings = js_sys::Array::from(&get_autosave_settings());
     app.autosave_settings = crate::autosave::Settings {
         enabled: settings.get(0).as_bool().unwrap_or(true),
@@ -349,7 +335,7 @@ impl OpenState {
     }
 }
 
-pub fn open_indicator(ui: &mut bevy_egui::egui::Ui, app: &mut App3d) {
+pub fn open_indicator(ui: &mut egui::Ui, app: &mut App3d) {
     if app.web_open.busy() {
         ui.spinner();
         ui.label("Opening model…");
@@ -380,8 +366,8 @@ fn poll_open(app: &mut App3d) {
     app.message = Some(result.unwrap_or_else(|error| format!("Cannot open {}: {error}", pending.name)));
 }
 
-fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Time<Real>>) {
-    poll_open(&mut app);
+fn take_arrived_core(app: &mut App3d, auto: &mut Autosave, time: f64) {
+    poll_open(app);
     let arrived: Vec<Arrived> = ARRIVED.with(|q| q.borrow_mut().drain(..).collect());
     for a in arrived {
         match a {
@@ -404,7 +390,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
                 }
                 let mut chosen = None;
                 for (id, name, text, dirty, token) in documents {
-                    match files::open_text(&mut app, &text, &name) {
+                    match files::open_text(app, &text, &name) {
                         Ok(_) => {
                             accept_open_file(token);
                             if dirty {
@@ -422,7 +408,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
                     }
                 }
                 if let Some(id) = chosen {
-                    crate::documents::switch(&mut app, id);
+                    crate::documents::switch(app, id);
                 }
                 if !failed {
                     app.message = Some("Restored document workspace from the last visit.".into());
@@ -431,7 +417,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
             Arrived::Restored { name, text, dirty, token }
                 if app.web_open.request == 0 && app.accepts_recovery(auto.startup_generation) =>
             {
-                match files::open_text(&mut app, &text, &name) {
+                match files::open_text(app, &text, &name) {
                     Ok(_) => {
                         accept_open_file(token);
                         if dirty {
@@ -480,7 +466,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
                             session.editor.mark_saved();
                         }
                         session.path = Some(name.into());
-                        persist_tabs(&app);
+                        persist_tabs(app);
                     }
                     continue;
                 }
@@ -509,7 +495,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
                     auto.written_dirty = Some(dirty);
                     auto.written_library = Some(library_version);
                 } else {
-                    auto.timer.retry(time.elapsed_secs_f64());
+                    auto.timer.retry(time);
                     app.message = Some(
                         "Browser recovery could not be saved. Use Save to keep a model file; recovery will retry."
                             .into(),
@@ -522,12 +508,12 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
                 if purpose != crate::features::data_files::Purpose::Collection && current != version {
                     app.message = Some("The model changed while choosing an import. Choose the file again.".into());
                 } else {
-                    crate::features::data_files::receive(&mut app, purpose, name, bytes);
+                    crate::features::data_files::receive(app, purpose, name, bytes);
                 }
             }
             Arrived::DataError(error) => app.message = Some(error),
             Arrived::Texture { name, bytes } => {
-                app.message = Some(match files::import_texture_bytes(&mut app, &name, bytes) {
+                app.message = Some(match files::import_texture_bytes(app, &name, bytes) {
                     Ok(()) => format!("Loaded texture {name}."),
                     Err(e) => e,
                 });
@@ -536,8 +522,7 @@ fn take_arrived(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
     }
 }
 
-/// Keeps an independent recovery snapshot without postponing continuous edits.
-fn autosave_now(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Time<Real>>) {
+fn autosave_now_core(app: &mut App3d, auto: &mut Autosave, time: f64) {
     if app.welcome
         && app.path.is_none()
         && app.accepts_recovery(auto.startup_generation)
@@ -559,7 +544,7 @@ fn autosave_now(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
         || auto.written_dirty != Some(app.editor.is_dirty())
         || auto.written_library != Some(app.features.library.recovery_version());
     auto.flush &= pending;
-    let due = auto.timer.due(time.elapsed_secs_f64(), pending, app.document_generation, settings);
+    let due = auto.timer.due(time, pending, app.document_generation, settings);
     if due || (auto.flush && settings.enabled) {
         auto.flush = false;
         let name = app
@@ -570,7 +555,7 @@ fn autosave_now(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
             .unwrap_or_else(|| "Untitled.rysmo".into());
         let camera = app.camera;
         app.editor.set_camera(camera);
-        let snapshot = recovery_snapshot(&app);
+        let snapshot = recovery_snapshot(app);
         let text = snapshot.active_text.clone();
         let dirty = app.editor.is_dirty();
         let library_version = app.features.library.recovery_version();
@@ -581,16 +566,6 @@ fn autosave_now(mut app: ResMut<App3d>, mut auto: ResMut<Autosave>, time: Res<Ti
             let success = workspace_saved && single;
             arrive(Arrived::Autosaved { version, camera, dirty, library_version, success });
         });
-    }
-}
-
-/// Removes the loading screen once the first frames are drawn.
-fn hide_loader(mut frames: Local<u32>) {
-    *frames += 1;
-    if *frames == 3
-        && let Some(el) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id("loading"))
-    {
-        el.remove();
     }
 }
 
@@ -605,53 +580,6 @@ pub fn pick_texture() {
             }
         }
     });
-}
-
-fn unload_guard(app: Res<App3d>) {
-    set_unsaved_changes(app.editor.is_dirty() || app.documents.dirty() || app.features.library.modified);
-}
-
-/// Measure completed editor updates separately from browser animation callbacks.
-fn render_diagnostics(
-    app: Res<App3d>,
-    time: Res<Time<Real>>,
-    cameras: Query<&Transform, With<crate::viewport::MainCamera>>,
-    meshes: Query<&Mesh3d>,
-    mut enabled: Local<Option<bool>>,
-    mut sample: Local<(u64, f64, u64)>,
-) {
-    if !*enabled.get_or_insert_with(|| query_has("diagnostics")) {
-        return;
-    }
-    profile_mark("editor_update", app.document_generation, app.editor.revision());
-    sample.0 += 1;
-    let now = time.elapsed_secs_f64();
-    let elapsed = now - sample.1;
-    if elapsed < 1. {
-        return;
-    }
-    let camera_synced = cameras
-        .single()
-        .is_ok_and(|camera| camera.translation.distance(crate::state::to_bevy(app.camera.eye())) < 0.01);
-    set_render_diagnostics(&format!(
-        "Editor updates: {:.1} FPS\nEditor frame: {} / revision {}\nRoot instances: {} / mesh entities: {}\nCamera synced: {} / 3D scale: {:.0}%\nModel: {} faces / {} edges\nTool: {:?} / welcome: {}\nHistory: undo {} / redo {} / dirty {}",
-        (sample.0 - sample.2) as f64 / elapsed,
-        sample.0,
-        app.editor.revision(),
-        app.editor.doc().root.instances.len(),
-        meshes.iter().count(),
-        camera_synced,
-        app.editor.doc().style.render_scale * 100.,
-        app.editor.mesh().face_count(),
-        app.editor.mesh().edge_count(),
-        app.tools.active(),
-        app.welcome,
-        app.editor.undo_depth(),
-        app.editor.redo_label().is_some(),
-        app.editor.is_dirty(),
-    ));
-    sample.1 = now;
-    sample.2 = sample.0;
 }
 
 pub fn pick_data(purpose: crate::features::data_files::Purpose, version: DocumentVersion) {
@@ -708,4 +636,24 @@ pub fn persist_tabs(app: &App3d) {
 
 pub fn forget_tab(id: u64) {
     forget_document(id as f64);
+}
+
+/// Browser persistence and worker polling for hosts without an ECS schedule.
+#[derive(Default)]
+pub struct BrowserRuntime {
+    autosave: Autosave,
+    started: bool,
+}
+impl BrowserRuntime {
+    pub fn tick(&mut self, app: &mut App3d, time: f64) {
+        if !self.started {
+            start_core(app, &mut self.autosave);
+            self.started = true;
+        }
+        take_arrived_core(app, &mut self.autosave, time);
+        autosave_now_core(app, &mut self.autosave, time);
+        set_unsaved_changes(
+            app.editor.is_dirty() || app.documents.first_dirty().is_some() || app.features.library.modified,
+        );
+    }
 }

@@ -1,0 +1,52 @@
+[package]
+name = "rysmo_eframe"
+autobins = false
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Rysmo desktop editor powered by a reusable wgpu renderer"
+[lib]
+crate-type = ["rlib"]
+[[bin]]
+name = "rysmo"
+path = "src/main.rs"
+[dependencies]
+rysmo_app = { path = "../rysmo_app", default-features = false, features = ["live-mcp"] }
+rysmo_ui = { path = "../rysmo_ui" }
+eframe = {version="=0.37.0",default-features=false,features=["default_fonts","wgpu_no_default_features"]}
+rysmo_renderer = {path="../rysmo_renderer"}
+rysmo_model.workspace = true
+rysmo_io.workspace = true
+rysmo_math.workspace = true
+rysmo_mesh.workspace = true
+rysmo_tools.workspace = true
+image = {version="0.25.10",default-features=false,features=["png","jpeg"]}
+web-time = "1"
+[dev-dependencies]
+pollster = "0.4"
+rysmo_mcp.workspace = true
+serde_json.workspace = true
+[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android"), not(target_os = "ios")))'.dependencies]
+eframe = {version="=0.37.0",default-features=false,features=["x11","wayland"]}
+wgpu = {version="30.0",default-features=false,features=["std","wgsl","vulkan","gles","metal","dx12"]}
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = {version="=0.37.0",default-features=false,features=["android-native-activity"]}
+[target.'cfg(target_os = "ios")'.dependencies]
+# egui-winit's iOS safe-area code iterates UIApplication.connectedScenes().
+# Enable NSSet's NSEnumerator-backed iterator because egui-winit disables defaults.
+objc2-foundation = {version="0.3.2",default-features=false,features=["std","NSSet","NSEnumerator"]}
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+eframe = {version="=0.37.0",default-features=false,features=["web_screen_reader"]}
+wgpu = {version="30.0",default-features=false,features=["std","wgsl","webgpu","webgl","fragile-send-sync-non-atomic-wasm"]}
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = {version="0.3",features=["Window","Document","HtmlCanvasElement","HtmlInputElement","File","FileList","Event","Element","HtmlAnchorElement","BeforeUnloadEvent","Blob","BlobPropertyBag","Url"]}
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+eframe = {version="=0.37.0",default-features=false,features=["accesskit"]}
+[lints]
+workspace = true

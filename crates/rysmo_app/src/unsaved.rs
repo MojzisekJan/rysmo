@@ -1,7 +1,5 @@
 //! Guard destructive file actions and operating-system close requests.
 use crate::{files, state::App3d};
-use bevy::prelude::*;
-use bevy_egui::egui;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
@@ -27,6 +25,11 @@ pub struct Guard {
 impl Guard {
     pub fn active(&self) -> bool {
         self.pending.is_some()
+    }
+
+    #[cfg(any(target_arch = "wasm32", not(target_os = "ios")))]
+    pub(crate) fn collection_discarded(&self, version: (u64, bool)) -> bool {
+        self.discarded_collection == Some(version)
     }
 }
 
@@ -97,32 +100,23 @@ fn decisions_changed(app: &App3d) -> bool {
             && app.unsaved.discarded_collection != Some(app.features.library.recovery_version()))
 }
 
-pub fn close_requests(
-    mut requests: MessageReader<bevy::window::WindowCloseRequested>,
-    mut app: ResMut<App3d>,
-    mut exit: MessageWriter<AppExit>,
-) {
-    if requests.read().next().is_some() {
-        request(&mut app, Action::Close);
+/// Revalidate a close decision after asynchronous saves or UI commands.
+pub(crate) fn ready_to_close(app: &mut App3d) -> bool {
+    if !app.unsaved.close_ready {
+        return false;
     }
-    if app.unsaved.close_ready {
-        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-        if crate::native_files::saving(&app) {
-            app.unsaved.close_ready = false;
-            app.message = Some("Wait for background saves to finish before closing the application.".into());
-            return;
-        }
-        // Work completing or another main-thread system can change a document
-        // after the close decision. Never exit on an obsolete clean/discard state.
-        if decisions_changed(&app) {
-            app.unsaved.close_ready = false;
-            request(&mut app, Action::Close);
-            return;
-        }
-        crate::preferences::flush(&mut app);
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    if crate::native_files::saving(app) {
         app.unsaved.close_ready = false;
-        exit.write(AppExit::Success);
+        app.message = Some("Wait for background saves to finish before closing the application.".into());
+        return false;
     }
+    if decisions_changed(app) {
+        app.unsaved.close_ready = false;
+        request(app, Action::Close);
+        return false;
+    }
+    true
 }
 
 pub fn panel(ctx: &egui::Context, app: &mut App3d) {
@@ -291,32 +285,6 @@ fn choose(app: &mut App3d, choice: Choice) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn edits_after_a_close_decision_reopen_the_guard_before_app_exit() {
-        let mut state = App3d::new(rysmo_model::Editor::new());
-        request(&mut state, Action::Close);
-        assert!(state.unsaved.close_ready);
-        let mut app = App::new();
-        app.insert_resource(state)
-            .add_message::<AppExit>()
-            .add_message::<bevy::window::WindowCloseRequested>()
-            .add_systems(Update, |mut state: ResMut<App3d>| {
-                state
-                    .editor
-                    .apply(rysmo_model::Command::DrawLines {
-                        lines: vec![[rysmo_math::DVec3::ZERO, rysmo_math::DVec3::X]],
-                        facing: None,
-                    })
-                    .unwrap();
-            })
-            .add_systems(Last, close_requests);
-        app.update();
-        let state = app.world().resource::<App3d>();
-        assert!(state.unsaved.active());
-        assert!(!state.unsaved.close_ready);
-        assert!(state.editor.is_dirty());
-        assert!(app.world().resource::<Messages<AppExit>>().is_empty());
-    }
 
     #[test]
     fn collection_discard_is_accepted_only_for_its_current_recovery_version() {
@@ -416,6 +384,9 @@ mod tests {
     }
     fn frame(app: &mut App3d, events: Vec<egui::Event>) {
         let ctx = egui::Context::default();
+        frame_with(&ctx, app, events);
+    }
+    fn frame_with(ctx: &egui::Context, app: &mut App3d, events: Vec<egui::Event>) {
         let mut output = ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.))),
@@ -425,6 +396,48 @@ mod tests {
             |ui| panel(ui.ctx(), app),
         );
         output.textures_delta.clear();
+    }
+    #[test]
+    fn native_close_dialog_discard_button_keeps_the_model_unsaved() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.editor
+            .apply(rysmo_model::Command::DrawRectangle {
+                corner: rysmo_math::DVec3::ZERO,
+                u: rysmo_math::DVec3::X,
+                v: rysmo_math::DVec3::Y,
+                facing: None,
+            })
+            .unwrap();
+        let original = app.editor.doc().clone();
+        request(&mut app, Action::Close);
+        let ctx = egui::Context::default();
+        frame_with(&ctx, &mut app, vec![]);
+        let at = egui::Pos2::new(284., 338.);
+        frame_with(&ctx, &mut app, vec![egui::Event::PointerMoved(at)]);
+        frame_with(
+            &ctx,
+            &mut app,
+            vec![egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        frame_with(
+            &ctx,
+            &mut app,
+            vec![egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert_eq!(app.editor.doc(), &original);
+        assert!(app.editor.is_dirty());
+        assert!(app.unsaved.close_ready);
+        assert!(!app.unsaved.active());
     }
     #[test]
     fn escape_cancels_close_without_losing_changes() {
@@ -459,26 +472,6 @@ mod tests {
         frame(&mut app, vec![]);
         assert!(!app.unsaved.active());
         assert!(app.unsaved.close_ready);
-    }
-    #[test]
-    fn operating_system_close_request_does_not_exit_a_dirty_model() {
-        let mut app = App::new();
-        let mut model = App3d::new(rysmo_model::Editor::new());
-        model.editor.mark_dirty();
-        app.insert_resource(model)
-            .add_message::<bevy::window::WindowCloseRequested>()
-            .add_message::<AppExit>()
-            .add_systems(Update, close_requests);
-        let window = app.world_mut().spawn_empty().id();
-        app.world_mut().write_message(bevy::window::WindowCloseRequested { window });
-        app.update();
-        assert!(app.world().resource::<App3d>().unsaved.active());
-        assert!(app.world().resource::<Messages<AppExit>>().is_empty());
-        app.world_mut().resource_mut::<App3d>().unsaved.pending = None;
-        app.world_mut().resource_mut::<App3d>().editor.mark_saved();
-        app.world_mut().write_message(bevy::window::WindowCloseRequested { window });
-        app.update();
-        assert!(!app.world().resource::<Messages<AppExit>>().is_empty());
     }
 }
 

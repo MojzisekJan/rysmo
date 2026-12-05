@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-04",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "cargo_seconds": 6.6
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "cargo_seconds": 1.99
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 2.66
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 5.08,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "cargo_seconds": 4.78,
+      "warning": "Windows icon resources are embedded on the native Windows build host."
+    }
+  ],
+  "device_probe": {
+    "command": "/home/jan/Android/Sdk/platform-tools/adb devices -l",
+    "result": "passed; no devices attached",
+    "emulator_executable": "not installed",
+    "install_or_runtime_check": "not available in this environment"
+  },
+  "scope_and_limits": [
+    "These are Linux cross-target type checks using the current dirty source tree, not native builds on the target operating systems.",
+    "No macOS or Windows runtime, file-dialog, GPU, signing, installer or store-package behavior was exercised.",
+    "No Android device or emulator was available for installation or rendering validation.",
+    "iOS packaging and signing require macOS and Xcode."
+  ],
+  "source_change_recheck": {
+    "change": "Pure extraction of the eframe style-to-renderer settings conversion, with native/web/photo/studio settings unit tests, followed by routing native input-script Open/Save actions through the host file-worker API and limiting that desktop-only harness to desktop targets.",
+    "result": "All five cross-target checks were rerun against the current source and passed: Android arm64, iOS arm64, macOS arm64, Windows GNU x86_64, Windows MSVC x86_64.",
+    "desktop_harness_cfg_recheck": [
+      {
+        "target": "aarch64-linux-android",
+        "command": "cargo check --locked --offline --target aarch64-linux-android -p rysmo_eframe_android",
+        "result": "passed",
+        "cargo_seconds": 1.11
+      },
+      {
+        "target": "aarch64-apple-ios",
+        "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_eframe",
+        "result": "passed",
+        "cargo_seconds": 3.74
+      },
+      {
+        "target": "aarch64-apple-darwin",
+        "command": "cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "cargo_seconds": 56.18
+      },
+      {
+        "target": "x86_64-pc-windows-gnu",
+        "command": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "cargo_seconds": 39.82,
+        "warning": "Windows icon resources are embedded on the native Windows build host."
+      },
+      {
+        "target": "x86_64-pc-windows-msvc",
+        "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+        "result": "passed",
+        "cargo_seconds": 39.88,
+        "warning": "Windows icon resources are embedded on the native Windows build host."
+      },
+      {
+        "target": "wasm32-unknown-unknown",
+        "command": "cargo check --locked --offline --target wasm32-unknown-unknown -p rysmo_eframe_web",
+        "result": "passed",
+        "cargo_seconds": 0.88
+      }
+    ],
+    "replay_tests": "9 passed, including explicit path parsing for open/save",
+    "android_device_runtime": "Still unavailable; adb reports no connected device and no emulator is installed."
+  }
+}

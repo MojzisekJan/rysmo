@@ -1,6 +1,5 @@
 //! A compact contextual shelf follows the selected tool, without covering the drawing.
 use crate::{state::App3d, theme};
-use bevy_egui::egui;
 use rysmo_tools::ToolKind as T;
 pub fn has_options(app: &App3d) -> bool {
     matches!(
@@ -58,20 +57,35 @@ pub fn application_settings(ui: &mut egui::Ui, app: &mut App3d, ctx: &egui::Cont
                 .on_hover_text(
                     "Render in response to input. A one-second heartbeat keeps recovery and background work running.",
                 );
+            #[cfg(not(target_arch = "wasm32"))]
+            crate::widgets::checkbox(ui, &mut app.preferences.vsync, "Synchronize viewport with display (VSync)")
+                .on_hover_text(
+                    "VSync follows the display refresh and can reduce tearing. Turning it off lowers presentation latency; some displays may show tearing.",
+                );
             if let Some(error) = &app.preference_store.error {
                 ui.colored_label(theme::ACCENT, format!("Preferences could not be saved: {error}"));
             }
             theme::section(ui, "Files", "Save your model file to keep a portable copy.");
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(any(
+                target_arch = "wasm32",
+                target_os = "android",
+                all(not(target_os = "android"), not(target_os = "ios"))
+            ))]
             {
-                crate::widgets::checkbox(ui, &mut app.autosave_settings.enabled, "Enable browser recovery auto-save");
+                crate::widgets::checkbox(ui, &mut app.autosave_settings.enabled, "Enable automatic recovery");
                 theme::field(ui, "Save every", |ui| {
                     ui.add_enabled(
                         app.autosave_settings.enabled,
                         crate::widgets::Number::new(&mut app.autosave_settings.minutes).range(1..=120).suffix(" min"),
                     );
                 });
+                #[cfg(target_arch = "wasm32")]
                 ui.weak("Recovery and recent models are stored in this browser. Storage can be unavailable in private mode.");
+                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(target_os = "android"))]
+                ui.weak("Recovery snapshots stay in this user account and are restored on the next launch.");
+                #[cfg(target_os = "android")]
+                ui.weak("Recovery snapshots stay in this app's private storage and are restored on the next launch.");
             }
             #[cfg(not(target_arch = "wasm32"))]
             ui.weak("Use Save or Save As to write a model to disk.");
@@ -106,6 +120,16 @@ pub fn application_settings(ui: &mut egui::Ui, app: &mut App3d, ctx: &egui::Cont
                 "Tool shortcuts work when Measurements is empty. Typing numbers enters a precise measurement.",
             );
             ui.label("Space Select · L Line · R Rectangle · C Circle · P Push/Pull\nM Move · Q Rotate · S Scale · B Paint Bucket · O Orbit · H Pan\nCtrl+C / V Copy / Paste · Ctrl+D Duplicate · Ctrl+Z Undo\nShift+S Search commands · F1 Tool help · Esc Cancel");
+            #[cfg(target_arch = "wasm32")]
+            {
+                theme::section(ui, "Accessibility", "Experimental browser speech output for focused interface labels.");
+                crate::widgets::checkbox(
+                    ui,
+                    &mut app.preferences.screen_reader,
+                    "Speak interface labels while navigating",
+                );
+                ui.weak("Enable this when using keyboard navigation with a screen reader. Speech uses your browser's built-in voice.");
+            }
             if ui.button("Reset navigation controls").clicked() {
                 let defaults = crate::preferences::Preferences::default();
                 app.preferences.orbit_sensitivity = defaults.orbit_sensitivity;

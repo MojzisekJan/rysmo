@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native screen-anchored text annotation creation, save, undo and redo.",
+  "native": {
+    "binary": "../../target/release/rysmo",
+    "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "display": "Xephyr :122, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-screen-text-current-2026-12-04.txt",
+      "sha256": "76beece648c3c065ee2d9b4b15c0bca9d8bcfa29ce87da5abde4c7416593bef2"
+    },
+    "source_document": {
+      "path": "eframe-native-text-source-2026-12-04.rysmo",
+      "sha256": "8118060932b005d151222963978bdb92d89a06b250c1d0331d8c8f4f53321f0b",
+      "texts": 0
+    },
+    "created_document": {
+      "path": "eframe-native-screen-text-created-2026-12-04.rysmo",
+      "sha256": "24c179cb1e310273f1bf55750e0aba99b295115e7eb30af690f2616d77a5cca3",
+      "text": "Rysmo native note",
+      "placement": "screen",
+      "normalized_position": [
+        0.8481012658227848,
+        0.9126506024096386
+      ],
+      "undo_label": "Text"
+    },
+    "undo_document": {
+      "path": "eframe-native-screen-text-undo-2026-12-04.rysmo",
+      "sha256": "72339648864f96c699df4496fafb7bd297f1d48d4b17fb2e63816bc76dc25ca0",
+      "texts": 0
+    },
+    "redo_document": {
+      "path": "eframe-native-screen-text-redo-2026-12-04.rysmo",
+      "sha256": "24c179cb1e310273f1bf55750e0aba99b295115e7eb30af690f2616d77a5cca3",
+      "texts": 1,
+      "matches_created_document": true
+    },
+    "screenshot": {
+      "path": "eframe-native-screen-text-current-2026-12-04.png",
+      "sha256": "7c8ef6a30b4062a266a1fa0640460c975ff64894e31cee0e5c5a0b1baf31165f",
+      "description": "The native screen-anchored note is visible near the lower-right viewport corner."
+    },
+    "result": "Passed. Native viewport input opened the text editor, created a screen note, and Undo/Redo removed and restored it."
+  },
+  "limitations": [
+    "The Xephyr server uses software rendering through llvmpipe; this replay validates interaction and visible output, not physical-GPU quality or native/browser pixel parity."
+  ]
+}

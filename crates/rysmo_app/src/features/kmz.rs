@@ -1,6 +1,5 @@
 //! Explicit geographic placement for a self-contained model export.
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::kmz::{AltitudeMode, Placement};
 
 #[derive(Clone, PartialEq)]

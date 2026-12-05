@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "source_snapshot_sha256": "a5ea69a728a94823ce3dcc9078a533131c0a5188e3f4bdfa403201237c05722b",
+  "source_file_count": 654,
+  "command": "ANDROID_SDK_ROOT=/home/jan/Android/Sdk ANDROID_HOME=/home/jan/Android/Sdk CARGO_BUILD_JOBS=4 ./scripts/build-android-apk.sh arm64-v8a",
+  "environment": {
+    "host": "Linux x86_64",
+    "target": "aarch64-linux-android",
+    "api_min": 26,
+    "compile_target": 35,
+    "dependencies": "locked/offline"
+  },
+  "build": {
+    "result": "passed",
+    "elapsed_seconds": 136.14,
+    "max_rss_kib": 785756,
+    "log": "eframe-android-apk-cavity-current-2026-12-05.log"
+  },
+  "apk": {
+    "path": "../../target/android-apk/arm64-v8a/rysmo-arm64-v8a-debug.apk",
+    "bytes": 13328923,
+    "sha256": "31033c2812fc6fd0312529519ab84db22d676a7c7c2e3aa8f7250ad950f339d5",
+    "package": "cz.rysmo.editor",
+    "version": "0.1.0",
+    "application_label": "Rysmo",
+    "activity": "android.app.NativeActivity",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "debuggable": true,
+    "icon": "res/mipmap-xxxhdpi-v4/ic_launcher.png",
+    "signature_schemes": {
+      "v2": true,
+      "v3": true,
+      "v1": false,
+      "v4": false
+    },
+    "signers": 1
+  },
+  "native_library": {
+    "path": "../../target/aarch64-linux-android/release/librysmo_eframe_android.so",
+    "bytes": 35520896,
+    "sha256": "a0fea1d16e025af732aca1e5f9b8dbb9dabd57487bb4dc2913f9f0098b2da805",
+    "architecture": "AArch64 ELF shared object",
+    "android_main_exported": true
+  },
+  "package_integrity": {
+    "embedded_library_sha256_matches_build": true,
+    "apksigner_verify": "passed",
+    "adb_devices": "No devices attached"
+  },
+  "limitations": [
+    "This creates and signature-verifies a debug APK; no Android device/emulator is attached, so install, launch, rendering, touch, recovery, picker and export UX remain unverified.",
+    "The debug keystore is local and is not suitable for production signing."
+  ]
+}

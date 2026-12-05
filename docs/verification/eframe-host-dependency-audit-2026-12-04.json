@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "checks": [
+    {
+      "host": "native",
+      "package": "rysmo_eframe",
+      "target": "host",
+      "command": "cargo tree --locked --offline -p rysmo_eframe",
+      "result": "passed",
+      "bevy_packages_resolved": []
+    },
+    {
+      "host": "web",
+      "package": "rysmo_eframe_web",
+      "target": "wasm32-unknown-unknown",
+      "command": "cargo tree --locked --offline -p rysmo_eframe_web --target wasm32-unknown-unknown",
+      "result": "passed",
+      "bevy_packages_resolved": []
+    },
+    {
+      "host": "android",
+      "package": "rysmo_eframe_android",
+      "target": "aarch64-linux-android",
+      "command": "cargo tree --locked --offline -p rysmo_eframe_android --target aarch64-linux-android",
+      "result": "passed",
+      "bevy_packages_resolved": []
+    },
+    {
+      "host": "ios",
+      "package": "rysmo_mobile",
+      "target": "aarch64-apple-ios",
+      "command": "cargo tree --locked --offline -p rysmo_mobile --target aarch64-apple-ios",
+      "result": "passed",
+      "bevy_packages_resolved": []
+    }
+  ],
+  "note": "This verifies Cargo dependency resolution, not platform runtime or packaging."
+}

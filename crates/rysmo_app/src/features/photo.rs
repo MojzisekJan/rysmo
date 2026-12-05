@@ -1,5 +1,4 @@
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_math::{DVec2, OrbitCamera};
 use rysmo_model::{Command, ImageId, photo::Setup};
 #[derive(Default)]

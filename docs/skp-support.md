@@ -13,7 +13,7 @@ Changing the model, camera or chosen version invalidates a prepared export. Desk
 and export preparation run on background threads. Browser parsing/encoding uses
 the same portable Rust implementation in a dedicated WASM worker. Closing the
 dialog terminates its worker; document transfer and applying results still happen
-on the main thread. Build the web editor with `scripts/build-web.sh`, which includes
+on the main thread. Build the web editor with `scripts/build-eframe-web.sh web-release`, which includes
 the worker assets.
 
 The implementation uses pinned Skpwright 0.6.1, not an external converter or an

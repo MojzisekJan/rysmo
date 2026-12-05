@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "wasm_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4",
+  "fixture": {
+    "path": "target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "instances": 0,
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280; approximately 16 ms interval"
+  },
+  "native": {
+    "binary": "/tmp/rysmo-eframe-native-clean-idle-2026-12-03/release/rysmo",
+    "binary_sha256": "c8c3b7a43f9786327d8cf6abf100030a2e491bbd57b231e39e7bc1ce6f8b0573",
+    "command": "timeout 120s /usr/bin/time -f 'elapsed_seconds=%e max_rss_kib=%M exit=%x' -o /tmp/rysmo-native-72k-idle-current-time.txt env DISPLAY=:0 WGPU_BACKEND=vulkan RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-profile-2026-12-03.txt RYSMO_WINDOW_SIZE=1280x800 /tmp/rysmo-eframe-native-clean-idle-2026-12-03/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "result": "passed; model loaded, 90 pointer samples processed, screenshot captured, process exited 0",
+    "gpu": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "binary_bytes": 43942136,
+    "process_elapsed_seconds": 12.65,
+    "process_peak_rss_kib": 416356,
+    "pointer_frame_interval_ms": {
+      "samples": 90,
+      "median": 43.21,
+      "p95": 60.012
+    },
+    "renderer_encode_ms": {
+      "median": 1.5105,
+      "p95": 2.434
+    },
+    "command_recording_ms": {
+      "median": 1.3625,
+      "p95": 2.331
+    },
+    "requested_window_pixels": [
+      1280,
+      800
+    ],
+    "screenshot_actual_pixels": [
+      1920,
+      1080
+    ],
+    "screenshot": "eframe-native-72k-current-2026-12-03.png",
+    "screenshot_sha256": "c474545a907b0fe7cca40602081a4849151642b02d36af90452cba7f6bbaae2e"
+  },
+  "web": {
+    "command": "RYSMO_CHROMIUM=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs RYSMO_PROFILE_CASES=raw node scripts/profile-web.mjs http://127.0.0.1:8109 target/eframe-web-profile-idle-current",
+    "result": "passed; same fixture and 90 coordinate samples, no page or console errors",
+    "browser": "Chromium 157.0.8103.38 headless",
+    "gpu": "AMD Radeon 610M through ANGLE OpenGL 4.6 (Mesa 26.2.7)",
+    "backend": "WebGL2 / ANGLE OpenGL",
+    "browser_viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "wasm_bytes": 15214454,
+    "wasm_gzip_bytes": 6355981,
+    "runtime_zip_bytes": 7966636,
+    "model_install_to_surfaces_visible_upper_bound_ms": 2097.7,
+    "pointer_editor_updates_per_second": 27.147,
+    "pointer_editor_interval_ms": {
+      "samples": 182,
+      "median": 54.7,
+      "p95": 83.5,
+      "maximum": 178.1
+    },
+    "browser_raf_interval_ms": {
+      "median": 16.8,
+      "p95": 66.6
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 4012003,
+    "browser_process_rss": "unavailable from this Chromium session",
+    "gpu_timer_queries": "unsupported",
+    "screenshot": "eframe-web-72k-current-2026-12-03.png",
+    "screenshot_sha256": "69679d28e3b0b0904046c94951def4a120e540ed2a4b0548d2221979eb565268"
+  },
+  "comparison": {
+    "same_fixture": true,
+    "same_gpu_model": true,
+    "backend_difference": "Native Vulkan/RADV versus browser WebGL2/ANGLE OpenGL.",
+    "visual_review": "Both screenshots show the same pink 72,000-face plane, axes and editor layout. Native capture is 1920x1080 physical pixels despite the 1280x800 requested window; browser is 1280x800 CSS pixels. The cursor snap marker/tool tip differs, so these captures are a visual sanity check rather than pixel-level UI parity.",
+    "runtime_interpretation": "Native pointer frame intervals are 43.21 ms median / 60.01 ms p95. Browser editor update intervals are 54.7 ms median / 83.5 ms p95 while browser requestAnimationFrame intervals are 16.8 ms median / 66.6 ms p95. These counters measure different host stages and do not establish direct frame-time parity.",
+    "memory_interpretation": "Native process peak RSS is 416356 KiB. Browser WASM linear memory is 413270016 bytes allocated and JavaScript heap is 4012003 bytes; browser process RSS and GPU VRAM were unavailable, so these are not equivalent memory measures."
+  },
+  "limits": [
+    "Native logical viewport size was not independently verified; display capture is 1920x1080.",
+    "GPU timestamps were unsupported in Chromium; browser RAF includes presentation scheduling, not GPU-only timing.",
+    "Native frame timing includes host event and presentation scheduling; browser editor-update cadence is a separate counter.",
+    "One integrated AMD GPU and one software browser environment do not establish cross-vendor compatibility."
+  ]
+}

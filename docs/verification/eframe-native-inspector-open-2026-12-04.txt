@@ -1,0 +1,8 @@
+# Native eframe Inspector workflow, 1280x800.
+wait 120
+click 277 22       # Window menu
+wait 10
+click 321 357      # Inspector toggle
+wait 40
+shot docs/verification/eframe-native-inspector-open-2026-12-04.png
+exit

@@ -1,6 +1,5 @@
 use super::data_files::{self, Purpose};
 use crate::state::App3d;
-use bevy_egui::egui;
 use rysmo_io::collection::{Asset, Collection};
 use rysmo_math::{DVec2, OrbitCamera};
 use rysmo_model::{Document, clipboard::Clipboard};
@@ -99,8 +98,11 @@ impl Preview {
     }
 }
 pub fn thumbnail(ui: &mut egui::Ui, preview: &Preview) {
+    thumbnail_with_height(ui, preview, 145.);
+}
+pub fn thumbnail_with_height(ui: &mut egui::Ui, preview: &Preview, height: f32) {
     let (rect, _) =
-        ui.allocate_exact_size(egui::vec2(ui.available_width().clamp(120., 300.), 145.), egui::Sense::hover());
+        ui.allocate_exact_size(egui::vec2(ui.available_width().clamp(120., 300.), height), egui::Sense::hover());
     if !ui.is_rect_visible(rect) {
         return;
     }
@@ -217,7 +219,7 @@ impl State {
         (self.revision, self.modified)
     }
 
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(any(target_arch = "wasm32", not(target_os = "ios"), test))]
     pub fn recovery(&self) -> serde_json::Value {
         serde_json::json!({ "collection": self.collection, "modified": self.modified, "open": self.open })
     }
@@ -230,7 +232,7 @@ impl State {
     }
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", not(target_os = "ios"), test))]
 pub fn restore(state: &mut State, value: serde_json::Value) -> Result<(), String> {
     if state.revision != 0 || state.modified || value.is_null() {
         return Ok(());

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_inputs": {
+    "file_count": 468,
+    "sha256": "1dfcac2f917ae261344df28e414c2b9802eb625e452ac6470001017ff96ed682",
+    "algorithm": "SHA-256 over sorted relative paths and file bytes, each separated by NUL bytes"
+  },
+  "command": "cargo check --locked --offline --target <target> -p <package>",
+  "results": [
+    {"target": "aarch64-linux-android", "package": "rysmo_eframe", "result": "passed", "duration": "1m 58s"},
+    {"target": "aarch64-linux-android", "package": "rysmo_eframe_android", "result": "passed", "duration": "1.11s"},
+    {"target": "aarch64-apple-ios", "package": "rysmo_eframe", "result": "passed", "duration": "1m 04s"},
+    {"target": "aarch64-apple-ios", "package": "rysmo_mobile", "result": "passed", "duration": "4.43s"},
+    {"target": "aarch64-apple-darwin", "package": "rysmo_eframe", "result": "passed", "duration": "1m 18s"},
+    {"target": "x86_64-pc-windows-gnu", "package": "rysmo_eframe", "result": "passed", "duration": "1m 05s"},
+    {"target": "x86_64-pc-windows-msvc", "package": "rysmo_eframe", "result": "passed", "duration": "47.61s"}
+  ],
+  "log": "eframe-cross-target-picker-fix-exact-current-2026-12-05.log",
+  "scope": "Compile checks only. They do not prove packaging, installation, runtime, native dialogs, device input, or graphics behavior on Android, iOS, macOS, or Windows."
+}

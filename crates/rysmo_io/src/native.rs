@@ -20,8 +20,9 @@ use rysmo_mesh::{
 use rysmo_model::{Definition, Document, Guide, Image, Instance, Material, Style, Tag, Texture, Units};
 use serde::{Deserialize, Serialize};
 
-// TODO: Profile remaining parser allocations on large projects and reduce peak
-// memory without weakening input validation. See docs/performance.md.
+// TODO: Attribute parser allocations and reduce peak memory without weakening input
+// validation. A process-RSS baseline now exists, but allocation-level attribution is
+// still open; see docs/performance.md.
 use crate::IoError;
 
 pub const FORMAT: &str = "rysmo";
@@ -345,6 +346,12 @@ impl SavedText {
 
     pub fn text(&self) -> &std::sync::Arc<String> {
         &self.text
+    }
+
+    /// Reduce allocator overcapacity when retaining this text under a memory budget.
+    /// The camera byte range is unaffected because shrinking does not change contents.
+    pub fn shrink_to_fit(&mut self) {
+        std::sync::Arc::make_mut(&mut self.text).shrink_to_fit();
     }
 
     pub fn with_camera(&self, camera: OrbitCamera) -> Self {
@@ -971,6 +978,21 @@ mod tests {
         let mut empty = JsonOutput(Vec::new());
         section(&mut empty, "empty", std::iter::empty::<u64>(), false);
         assert_eq!(empty.0, b"\"empty\": [],\n");
+    }
+
+    #[test]
+    fn saved_text_can_drop_overcapacity_without_invalidating_camera_range() {
+        let mut saved = SavedText::new(&Document::default());
+        let expected = saved.text().to_string();
+        std::sync::Arc::make_mut(&mut saved.text).reserve(4096);
+        assert!(saved.text().capacity() > expected.len() + 1024);
+
+        saved.shrink_to_fit();
+
+        assert_eq!(saved.text().as_str(), expected);
+        assert!(saved.text().capacity() < expected.len() + 1024);
+        let updated = saved.with_camera(OrbitCamera::default());
+        assert!(load(updated.text()).is_ok());
     }
 
     #[test]

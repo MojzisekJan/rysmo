@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "profile": "portable",
+  "dependencies": "locked and offline",
+  "suites": [
+    {
+      "package": "rysmo_app",
+      "command": "CARGO_TARGET_DIR=target/portable cargo test --locked --offline --profile portable -p rysmo_app --lib",
+      "total": 244,
+      "passed": 241,
+      "failed": 0,
+      "ignored": 3,
+      "result": "passed"
+    },
+    {
+      "package": "rysmo_renderer",
+      "command": "CARGO_TARGET_DIR=target/portable cargo test --locked --offline --profile portable -p rysmo_renderer --lib",
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "ignored": 0,
+      "result": "passed"
+    },
+    {
+      "package": "rysmo_eframe",
+      "command": "CARGO_TARGET_DIR=target/portable cargo test --locked --offline --profile portable -p rysmo_eframe --lib",
+      "total": 73,
+      "passed": 71,
+      "failed": 0,
+      "ignored": 2,
+      "result": "passed"
+    }
+  ],
+  "sandbox_behavior": "The first eframe-host run had one PermissionDenied in the live MCP integration test because sandbox mode denied binding 127.0.0.1. Rerunning the same suite with permission for an ephemeral localhost port passed the live test.",
+  "limits": [
+    "The two ignored eframe tests are manual GPU/capture checks.",
+    "These unit and host tests do not replace device runtime or cross-OS GUI checks."
+  ]
+}

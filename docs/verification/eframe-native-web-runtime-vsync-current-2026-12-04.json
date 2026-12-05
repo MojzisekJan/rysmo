@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "git_head": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "source_snapshot_sha256": "fbfc312f182d3bfe7196d48270cce0c799fe855c022f39c1b9494fe2ba24de70",
+  "fixture": {
+    "sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "vertices": 96000,
+    "edges": 144000,
+    "faces": 72000,
+    "instances": 0,
+    "viewport_css_pixels": [
+      1280,
+      800
+    ],
+    "pointer_samples": 90,
+    "pointer_path": "x=420+(i*7)%460, y=300+(i*11)%280"
+  },
+  "native": {
+    "command": "/usr/bin/time -v env DISPLAY=:0 WGPU_BACKEND=vulkan WINIT_X11_SCALE_FACTOR=1 RYSMO_INPUT_SCRIPT=docs/verification/eframe-native-72k-pointer-current-2026-12-04.txt RYSMO_WINDOW_SIZE=1280x800 RYSMO_PREFERENCES_PATH=/tmp/rysmo-paired-runtime-current-2026-12-04/preferences-vsync-off.json target/release/rysmo target/web-profile-probe/fixtures/profile-raw.rysmo",
+    "binary_sha256": "d84f48da96fce02ec63f3d76db106e110ed674c6e7718f1a29c0408e4683843b",
+    "binary_bytes": 44862936,
+    "adapter": "AMD Radeon 610M (RADV RAPHAEL_MENDOCINO)",
+    "backend": "Vulkan",
+    "vsync": false,
+    "fixture_sha256": "500117f7a242d17166c147eab7647bf6d35176188e84545509e42726ee5da20d",
+    "fixture_faces": 72000,
+    "fixture_edges": 144000,
+    "fixture_vertices": 96000,
+    "pointer_samples": 90,
+    "frame_interval_ms": {
+      "median": 10.577,
+      "p95_nearest_rank": 12.651,
+      "min": 2.275,
+      "max": 13.117
+    },
+    "renderer_encode_ms": {
+      "median": 0.5155,
+      "p95_nearest_rank": 0.947,
+      "min": 0.385,
+      "max": 1.617
+    },
+    "command_recording_ms": {
+      "median": 0.4295,
+      "p95_nearest_rank": 0.842,
+      "min": 0.328,
+      "max": 1.397
+    },
+    "elapsed_wall_seconds": 5.11,
+    "maximum_rss_kib": 415236,
+    "exit_status": 0,
+    "raw_log": "eframe-native-72k-vsync-off-current-2026-12-04.log",
+    "raw_log_sha256": "34b0ff1eec6acc9df53e4914480b2d9531d1f6c376fa6b50250614d07dff559c",
+    "screenshot": "eframe-native-72k-vsync-off-current-2026-12-04.png",
+    "screenshot_sha256": "872daf4e463c3c15850eb27288ae28fecc1786f620126901cd276b11aa704077"
+  },
+  "web": {
+    "status": "completed",
+    "wasm_sha256": "049895a6b4d0ccb5a1ba653b071ed141a77b2d973a34901a230b0503b7760026",
+    "browser": "157.0.8103.38",
+    "adapter": "ANGLE (AMD, AMD Radeon 610M (radeonsi raphael_mendocino ACO), OpenGL 4.6)",
+    "backend": "Gl",
+    "first_visible_confirmation_upper_bound_ms": 4164.099999964237,
+    "first_visible_after_model_install_upper_bound_ms": 1932.0999999642372,
+    "visible_model_pixels": 84747,
+    "pointer_editor_updates_per_second": 57.729722833321155,
+    "pointer_editor_interval_ms": {
+      "count": 181,
+      "median": 16.599999964237213,
+      "p95": 19.80000001192093,
+      "maximum": 152.10000002384186
+    },
+    "pointer_raf_interval_ms": {
+      "count": 191,
+      "median": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "maximum": 150
+    },
+    "sustained_raf_interval_ms": {
+      "count": 345,
+      "median": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "maximum": 2199.9
+    },
+    "wasm_linear_memory_allocated_bytes": 413270016,
+    "javascript_heap_used_bytes": 4358443,
+    "process_rss": "Unavailable from Chromium process namespace; CDP returned zero for each process.",
+    "gpu_timestamps_supported": false,
+    "page_errors": [],
+    "console_errors": [],
+    "raw_profile": "eframe-web-72k-vsync-off-current-2026-12-04.json",
+    "screenshot": "eframe-web-72k-vsync-off-current-2026-12-04.png"
+  },
+  "rendering_comparison": {
+    "report": "eframe-72k-vsync-current-render-comparison-2026-12-04.json",
+    "scene_core_mean_absolute_channel_error": 0.021036,
+    "scene_core_exact_pixel_fraction": 0.978615,
+    "scene_core_fraction_channels_within_8": 0.999329,
+    "model_silhouette_intersection_over_union": 0.999807,
+    "limitations": [
+      "Native Vulkan and web ANGLE/WebGL2 are different APIs.",
+      "Web capture contains a diagnostics overlay and restore notification; status-bar and cursor/inference pixels affect broader-region metrics.",
+      "Pixel comparison measures this fixture and configuration only; it is not full visual acceptance across workflows or GPUs."
+    ]
+  },
+  "comparison_limits": [
+    "Native renderer encode time and browser RAF/editor update cadence measure different pipeline stages and should not be read as a direct FPS benchmark.",
+    "The WebAssembly linear memory value is allocated capacity, not live model memory.",
+    "Browser process RSS is unavailable in this execution namespace.",
+    "The native test used VSync off because VSync on causes approximately one-second frame intervals on this display/driver combination."
+  ]
+}

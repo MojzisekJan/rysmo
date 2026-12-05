@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_input_sha256": "eb99ee7ab0ac9a607ab4f30d0192036bd277fa37950ee441a94a7d1cdcc3548d",
+  "crate": {
+    "name": "rysmo_renderer",
+    "version": "0.1.0",
+    "package_command": "cargo package --locked --offline --allow-dirty -p rysmo_renderer",
+    "result": "passed; Cargo packaged 66 files and compiled the extracted package",
+    "archive_bytes": 529050,
+    "archive_sha256": "a8b81b01fba17878df2118f8dbdb6c4811bdffcf66ddb5183b32e15793f7d5fe",
+    "lockfile_update": "pin-project-lite 0.2.17 (yanked) -> 0.2.19",
+    "package_warning": "None after the lockfile update."
+  },
+  "normal_dependencies": ["bytemuck", "half", "web-time", "wgpu"],
+  "external_consumer": {
+    "command": "WGPU_BACKEND=vulkan CARGO_TARGET_DIR=/tmp/rysmo-renderer-package-current cargo run --locked --offline --manifest-path target/package/rysmo_renderer-0.1.0/Cargo.toml --example offscreen -- /tmp/rysmo-renderer-package-current.png",
+    "result": "passed from the extracted archive outside the Rysmo workspace",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits), Vulkan, CPU",
+    "image": {
+      "path": "eframe-renderer-package-offscreen-current-2026-12-05.png",
+      "sha256": "ab5b6c4cacbdb488a32804a1110cff176f84bc411d93e4aedd2c4db3dedc0c0f",
+      "dimensions": [640, 480],
+      "non_background_pixels": 78643,
+      "result": "The rendered blue triangle is visible against the background."
+    }
+  },
+  "change": "Corrected the example triangle winding to agree with its +Z normal and print the selected adapter. Before the fix, the command returned success but the PNG was a uniform background.",
+  "limitations": [
+    "Runtime uses llvmpipe software Vulkan, not a physical GPU.",
+    "This smoke test exercises the example consumer, not a complete host integration."
+  ]
+}

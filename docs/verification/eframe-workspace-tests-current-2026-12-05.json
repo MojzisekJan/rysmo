@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "build_input_sha256": "2cc99afb999bf004711d63df5eb12bde73f62f9478e80b4e53c5bcc5ed4c5cbf",
+  "working_tree_dirty": true,
+  "command": "CARGO_BUILD_JOBS=1 cargo test --locked --offline --workspace",
+  "localhost_access": "enabled for the authenticated TCP MCP integration test",
+  "profile": "test (optimized workspace dependencies)",
+  "test_targets": 34,
+  "passed": 1227,
+  "failed": 0,
+  "ignored": 15,
+  "doc_test_targets": 13,
+  "doc_tests": "all targets passed; no documentation tests are defined",
+  "elapsed_seconds": 611.41,
+  "maximum_rss_kib": 2567224,
+  "notes": [
+    "Includes all default-feature workspace crates; the optional legacy Bevy host is not enabled.",
+    "Ignored tests are explicitly documented manual benchmarks or GPU checks and are not counted as passes.",
+    "The source input hash is computed by scripts/hash-eframe-build-inputs.py and identifies the application build inputs, not docs or tests."
+  ]
+}

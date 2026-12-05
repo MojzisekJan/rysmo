@@ -1,0 +1,900 @@
+{
+  "date": "2026-12-03",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "build": {
+    "profile": "web-release",
+    "wasm_bytes": 15214454,
+    "wasm_gzip_bytes": 6355981,
+    "runtime_asset_bytes": 22067950,
+    "runtime_asset_gzip_bytes": 7965270,
+    "zip_bytes": 7966636,
+    "wasm_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4",
+    "incremental_release_build_seconds": 193,
+    "incremental_build_command": "scripts/build-eframe-web.sh web-release",
+    "previous_clean_build_comparison": "eframe-current-platform-comparison-2026-12-03.json",
+    "build_command": "scripts/build-eframe-web.sh web-release",
+    "scope_note": "Fresh optimized eframe browser artifact built from dirty source revision 559841f63a3566b2395010e3c5ff932e681f9cb2; editor port acceptance remains in progress."
+  },
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.38 (recorded by prior matching Chromium environment)",
+    "backend": "SwiftShader WebGL2",
+    "viewport_css_pixels": [
+      1280,
+      800
+    ]
+  },
+  "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+  "working_directory": "tests/web",
+  "elapsed_seconds": 519.347,
+  "result": "passed",
+  "test_count": 73,
+  "browser_page_errors": [],
+  "tests": [
+    {
+      "name": "demo boots and saves a valid model",
+      "result": "passed",
+      "checks": [
+        "Canvas initialized at 1280×800",
+        "File > Save As emitted a .rysmo download",
+        "Captured Save As Blob parsed as a Rysmo document containing faces"
+      ]
+    },
+    {
+      "name": "viewport context menu opens and exposes model actions",
+      "result": "passed",
+      "checks": [
+        "Opened the viewport context menu with a real secondary pointer click in Chromium",
+        "Captured the rendered Model menu above the viewport and verified it visually",
+        "Chose Zoom Extents and verified the popup closed while the empty document remained saveable"
+      ]
+    },
+    {
+      "name": "open draw undo redo save and reopen preserve actual geometry",
+      "result": "passed",
+      "checks": [
+        "Opened an empty .rysmo document through the HTML file chooser",
+        "Drew a 2×1 rectangle and checked its one face, four edges, four vertices and edge lengths",
+        "Undo and redo restored the expected dirty/clean states",
+        "Save As output reopened through the file chooser and preserved vertices, edges and faces"
+      ]
+    },
+    {
+      "name": "Settings applies and undoes renderer quality presets",
+      "result": "passed",
+      "checks": [
+        "Opened File > Settings through command search and selected the Performance renderer preset",
+        "Verified Flat lighting, disabled shadows, 75% render scale, 1024 px texture limit, trilinear filtering and disabled antialiasing in the saved document",
+        "Undo restored the original project style and redo restored the Performance preset"
+      ]
+    },
+    {
+      "name": "F1 opens searchable editor help without editing the model",
+      "result": "passed",
+      "checks": [
+        "F1 opens the current Select tool topic",
+        "Search filters the guide to the exact Rotated Rectangle topic and displays its instructions",
+        "Opening and searching Help leave the saved document unchanged"
+      ]
+    },
+    {
+      "name": "Atmosphere is unavailable in the eframe WebGL renderer",
+      "result": "passed",
+      "checks": [
+        "Atmosphere control is disabled in the WebGL renderer",
+        "Native MSAA 4x document setting is preserved and visibly mapped to TAA",
+        "Opening a project with Atmosphere enabled preserves its stored setting",
+        "WebGL renders the regular sky fallback for that project"
+      ]
+    },
+    {
+      "name": "Inspector visibility persists across a browser reload",
+      "result": "passed",
+      "checks": [
+        "Opened Inspector through command search and waited for the device preference to persist",
+        "Reloaded the browser editor and confirmed remembered-layout and Inspector preferences remained enabled",
+        "Inspected the post-reload capture and verified the Inspector panel was restored in the workspace"
+      ]
+    },
+    {
+      "name": "Camera tools position, look, walk, pan and zoom the viewport",
+      "result": "passed",
+      "checks": [
+        "Position Camera snaps to the ground inference, changes the saved eye and activates Look Around",
+        "Look Around rotates the camera in place",
+        "Walk changes the camera position",
+        "Pan changes the view target",
+        "Zoom Window changes the saved camera framing"
+      ]
+    },
+    {
+      "name": "First touch activates and remembers the tablet workspace",
+      "result": "passed",
+      "checks": [
+        "Used a Chromium context with touch input and sent a real touchscreen tap into the eframe canvas",
+        "Verified the application switched to tablet chrome and persisted the touch-layout preference",
+        "Reloaded the page and visually confirmed the tablet toolbar, vertical tool rail and selection actions were restored"
+      ]
+    },
+    {
+      "name": "New document preserves the prior model in a separate tab",
+      "result": "passed",
+      "checks": [
+        "Created a line in a named document opened through the browser file chooser",
+        "Ran File > New from command search and verified the new document was empty",
+        "Switched back to the original document tab and verified its edge and vertex records were unchanged"
+      ]
+    },
+    {
+      "name": "Make Component moves selected geometry into a reusable definition",
+      "result": "passed",
+      "checks": [
+        "Selected all geometry in a two-face fixture and invoked Make Component with the G shortcut",
+        "Verified the saved document contains one instance and one reusable definition owning all original mesh records",
+        "Undo removed the component instance and definition and restored the original mesh records"
+      ]
+    },
+    {
+      "name": "Outliner hides and shows an instance and offers rename",
+      "result": "passed",
+      "checks": [
+        "Opened the Inspector Model tab and created a component for the Outliner",
+        "Hide set the component instance hidden flag; Show restored the default visible state",
+        "Used the Outliner context menu Rename dialog and verified the saved instance name is Renamed Part"
+      ]
+    },
+    {
+      "name": "Dimensions creates an associated edge measurement and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Opened a split-plane model and activated Dimensions from the top toolbar",
+        "Selected both endpoints of a 2 m edge with a 150 ms settling interval between pointer clicks and entered a 0.5 m offset",
+        "Verified a saved linear dimension measures exactly 2 m, has a 0.5 m offset and retains live references to both endpoint vertices",
+        "Undo removed the annotation and redo restored the exact saved dimension"
+      ]
+    },
+    {
+      "name": "From Scratch creates an editable terrain grid in one undo step",
+      "result": "passed",
+      "checks": [
+        "Opened Model > Terrain > From Scratch through command search.",
+        "Created a 2 × 1 m terrain with default spacing and verified its instance/definition, two triangle faces, five edges and four vertices.",
+        "Verified Undo removes the complete grid and Redo restores it."
+      ]
+    },
+    {
+      "name": "Dimensions creates an associated diameter from a circular edge",
+      "result": "passed",
+      "checks": [
+        "Created a circular face with an analytic 24-segment circle curve",
+        "Activated Dimensions and clicked the interior of a circular edge segment for the quick radial dimension",
+        "Verified the saved radial reference points to the original curve, preserves its radius, uses diameter mode and has an exact 0.5 m offset",
+        "Undo removed the annotation and redo restored the exact saved dimension"
+      ]
+    },
+    {
+      "name": "Text creates screen annotations and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Activated Text and placed a screen annotation in the empty viewport",
+        "Entered Rysmo note in the New text dialog and verified normalized screen placement",
+        "Undo removed the annotation and redo restored its exact content and placement"
+      ]
+    },
+    {
+      "name": "3D Text creates editable geometry and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Opened 3D Text through command search and entered Rysmo",
+        "Placed generated editable mesh and verified added vertices, edges, faces and instance in the saved document",
+        "Undo restored the original geometry and Redo restored the created geometry"
+      ]
+    },
+    {
+      "name": "Text attaches a leader annotation to a face and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Created a rectangular face, then dragged a Text leader from the face to its label position",
+        "Verified saved text content, face reference and non-empty leader placement",
+        "Undo removed the annotation and redo restored its exact content and attachment"
+      ]
+    },
+    {
+      "name": "Text double-click creates an area label attached to a face",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 face and double-clicked it with the Text tool",
+        "Verified the formatted 2.000 m² label is attached to the face without a leader",
+        "Undo removed the area label and redo restored its exact saved annotation"
+      ]
+    },
+    {
+      "name": "PushPull turns a drawn rectangle into a closed box",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle through the eframe browser viewport",
+        "Activated Push/Pull with its keyboard shortcut and extruded the face by 1 unit",
+        "Saved document contained six faces, twelve edges and eight vertices",
+        "Undo restored the rectangle and redo restored the box"
+      ]
+    },
+    {
+      "name": "PushPull through a face cuts a hole through a closed solid",
+      "result": "passed",
+      "checks": [
+        "Opened and verified a 1×1×1 solid with an inset top face",
+        "Pushed the inset face through the solid by exactly 1 unit",
+        "Saved document contained ten faces, twenty-four edges, sixteen vertices and holes in both end faces",
+        "Undo restored the seven-face starting solid; redo restored the through-hole"
+      ]
+    },
+    {
+      "name": "Follow Me sweeps a selected profile along an edge path",
+      "result": "passed",
+      "checks": [
+        "Opened a document with a profile face and separate straight path edge",
+        "Selected the path, activated Follow Me through command search and clicked the profile",
+        "The saved model contained the six faces of the swept profile",
+        "Undo restored the original profile and path; redo restored the sweep"
+      ]
+    },
+    {
+      "name": "Offset expands a face outline and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle and activated Offset with its keyboard shortcut",
+        "Moved outside the face and typed an exact 0.25-unit offset distance",
+        "Saved document contained the expanded face boundary with two faces, eight edges and eight vertices",
+        "Undo restored the original rectangle; redo restored the offset geometry"
+      ]
+    },
+    {
+      "name": "Offset duplicates a preselected edge chain",
+      "result": "passed",
+      "checks": [
+        "Created a standalone edge, selected it and activated Offset",
+        "Entered an exact offset distance for the preselected edge chain",
+        "Saved document contained two parallel edges and four vertices",
+        "Undo restored the original edge; redo restored the offset edge"
+      ]
+    },
+    {
+      "name": "Move translates the selected geometry by an exact distance",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle, selected all geometry and activated Move",
+        "Entered an exact 0.5-unit translation distance",
+        "Verified every vertex received the same 0.5-unit translation and the topology was preserved",
+        "Undo restored the exact original vertex data; redo restored the moved geometry"
+      ]
+    },
+    {
+      "name": "Rotate turns selected geometry by an exact angle",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle, selected all geometry and activated Rotate",
+        "Entered an exact 90-degree rotation around the selected pivot",
+        "Verified the planar bounds swapped from 2×1 to 1×2 while topology stayed the same",
+        "Undo restored the exact original vertex data; redo restored the rotated geometry"
+      ]
+    },
+    {
+      "name": "Scale doubles the selected rectangle dimensions",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle, selected all geometry and activated Scale",
+        "Used a corner scale grip and entered an exact factor of 2",
+        "Verified planar bounds changed from 2×1 to 4×2 with unchanged topology",
+        "Undo restored the exact original vertex data; redo restored the scaled geometry"
+      ]
+    },
+    {
+      "name": "Eraser removes a picked edge and remains undoable",
+      "result": "passed",
+      "checks": [
+        "Created a standalone edge and activated Eraser with its keyboard shortcut",
+        "Erased the edge through the eframe browser viewport",
+        "Verified the saved model contained no faces, edges or orphan vertices",
+        "Undo restored the exact edge; redo erased it again"
+      ]
+    },
+    {
+      "name": "Viewport face selection targets Delete and is undoable",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle and selected its face with a viewport click",
+        "Delete removed the selected face while retaining its boundary edges",
+        "Undo restored the exact face; redo removed it again"
+      ]
+    },
+    {
+      "name": "Window and crossing selection follow drag direction",
+      "result": "passed",
+      "checks": [
+        "Opened a fixture with one short fully enclosed edge and one longer edge crossing the same rectangle",
+        "Dragged left-to-right and verified window selection deleted only the fully enclosed edge",
+        "Undid the deletion, dragged right-to-left and verified crossing selection deleted both edges",
+        "Undo restored both original edges"
+      ]
+    },
+    {
+      "name": "Selection modifier clicks add, toggle and remove geometry",
+      "result": "passed",
+      "checks": [
+        "Ctrl-click added a second independent edge to the active selection",
+        "Shift-click applied the editor selection toggle while selecting a second edge",
+        "Ctrl+Shift-click removed a selected edge without changing the model",
+        "Delete reflected each selection set in saved geometry and undo restored the original edges"
+      ]
+    },
+    {
+      "name": "Double-click selects a connected surface and its boundary",
+      "result": "passed",
+      "checks": [
+        "Opened a coplanar surface split into two triangles by an internal diagonal",
+        "Double-clicked the surface and deleted the selected smooth region",
+        "Verified both faces and the internal diagonal were removed while the four outer boundary edges remained",
+        "Undo restored both original faces"
+      ]
+    },
+    {
+      "name": "Reverse Faces flips the selected face winding without changing topology",
+      "result": "passed",
+      "checks": [
+        "Created a 2×1 rectangle and selected its face through the viewport",
+        "Ran Reverse Faces through command search",
+        "Verified the face winding reversed while vertex and edge records stayed identical",
+        "Undo restored the original face winding; redo restored the reversed face"
+      ]
+    },
+    {
+      "name": "Orient Faces repairs a closed shell from a reference face",
+      "result": "passed",
+      "checks": [
+        "Opened a closed cube with one deliberately reversed side face",
+        "Selected the correctly oriented top face and ran Orient Faces through command search",
+        "Verified all twelve edges have exactly two incident faces with opposite winding; topology stayed unchanged",
+        "Undo restored the mixed orientation; redo restored the repaired shell"
+      ]
+    },
+    {
+      "name": "Circle keeps its analytic curve and segment count through undo and redo",
+      "result": "passed",
+      "checks": [
+        "Created a 24-segment circle through the eframe browser viewport",
+        "Saved document contained one face, twenty-four edges and vertices, and an analytic circle curve",
+        "Undo removed the face and analytic curve; redo restored the circle and its segment count"
+      ]
+    },
+    {
+      "name": "Freehand drag persists an editable polyline and undoes in one step",
+      "result": "passed",
+      "checks": [
+        "Activated Freehand through command search and dragged over the viewport",
+        "Saved the result as one editable polyline with multiple edges and no face",
+        "Undo removed the complete stroke and curve record in one step"
+      ]
+    },
+    {
+      "name": "Polygon creates a closed analytic profile with its configured segments",
+      "result": "passed",
+      "checks": [
+        "Created a polygon from centre and radius points in the browser viewport",
+        "Verified one face and a polygon curve whose segment count matches its edges and vertices",
+        "Undo removed the polygon and its analytic curve"
+      ]
+    },
+    {
+      "name": "Rotated Rectangle creates one planar four-edge face",
+      "result": "passed",
+      "checks": [
+        "Activated Rotated Rectangle, locked the drawing plane and chose three viewport points",
+        "Verified one face, four edges and four vertices",
+        "Undo removed the rectangle"
+      ]
+    },
+    {
+      "name": "Three Point Arc retains its analytic sweep through browser input",
+      "result": "passed",
+      "checks": [
+        "Activated Three Point Arc, locked its drawing plane and selected start, through and end points",
+        "Verified one analytic arc with a non-zero sweep and editable edge geometry",
+        "Undo removed the arc curve"
+      ]
+    },
+    {
+      "name": "Tape Measure creates a construction guide without model edges",
+      "result": "passed",
+      "checks": [
+        "Measured between two viewport points with Tape Measure",
+        "Verified one construction guide and no model faces or edges",
+        "Undo removed the guide"
+      ]
+    },
+    {
+      "name": "Axes tool updates the drawing frame and Undo restores the prior axes",
+      "result": "passed",
+      "checks": [
+        "Activated Axes and selected an origin, red direction and green direction in the viewport",
+        "Verified the saved model axes have a non-default origin and orthogonal normalized directions",
+        "Undo restored the default origin and X/Y axes"
+      ]
+    },
+    {
+      "name": "Protractor can commit an angled guide from its three point workflow",
+      "result": "passed",
+      "checks": [
+        "Activated Protractor, locked the plane and selected an angle vertex, base and sweep point",
+        "Held Ctrl while finishing the angle to create one construction guide without model edges",
+        "Undo removed the guide"
+      ]
+    },
+    {
+      "name": "Center Arc creates a curved edge with an editable sweep",
+      "result": "passed",
+      "checks": [
+        "Activated Center Arc, locked its plane and selected centre, radius/start point and endpoint",
+        "Verified one analytic arc with a non-zero editable sweep and no faces",
+        "Undo removed the arc and its edges"
+      ]
+    },
+    {
+      "name": "Pie creates an analytic sector face and undoes as one operation",
+      "result": "passed",
+      "checks": [
+        "Activated Pie, locked its plane and selected centre, radius/start point and endpoint",
+        "Verified a sector face and its analytic arc with radial edges",
+        "Undo removed the face and curve together"
+      ]
+    },
+    {
+      "name": "viewport orbit and zoom are saved and restored with the document",
+      "result": "passed",
+      "checks": [
+        "Used a 1280×705 CSS viewport to align the browser canvas height with the native capture",
+        "Middle-button drag orbited the eframe browser viewport and mouse wheel changed camera distance",
+        "Captured exact saved yaw, pitch, target, distance and projection values in camera-orbit-result.json",
+        "Reopening the saved file restored identical camera values"
+      ]
+    },
+    {
+      "name": "Arc keeps its analytic sweep through interactive placement and undo/redo",
+      "result": "passed",
+      "checks": [
+        "Placed a 12-segment arc interactively with start, end and bulge points",
+        "Saved document contained the analytic arc radius, nonzero minor sweep, twelve edges and thirteen vertices",
+        "Undo removed the arc; redo restored its analytic kind and segment count"
+      ]
+    },
+    {
+      "name": "copy and paste duplicate geometry and remain undoable",
+      "result": "passed",
+      "checks": [
+        "Selected the rectangle with Ctrl+A and copied it with Ctrl+C",
+        "Placed the Ctrl+V preview as a second rectangle",
+        "Save As contained two faces, eight edges and eight vertices",
+        "Ctrl+Z restored one face and four edges"
+      ]
+    },
+    {
+      "name": "canceling the beforeunload warning keeps a dirty model open",
+      "result": "passed",
+      "checks": [
+        "Created an unsaved line and initiated navigation away",
+        "Observed a beforeunload dialog and dismissed it",
+        "Confirmed navigation was canceled, the model remained dirty, and Save As retained its edge"
+      ]
+    },
+    {
+      "name": "OBJ import worker opens a new document with geometry",
+      "result": "passed",
+      "checks": [
+        "Selected a triangle OBJ through File > Import using the browser file chooser",
+        "Worker parsed the OBJ and displayed an import preview with one occurrence and one face",
+        "Opened the import as a new document and saved it as .rysmo",
+        "Saved document contained exactly three vertices, three edges and one face"
+      ]
+    },
+    {
+      "name": "DXF import worker opens editable linework in a new document",
+      "result": "passed",
+      "checks": [
+        "Selected a compact metre-based ASCII DXF through File > Import > Model or DXF underlay",
+        "Opened the imported file as a new document through the asynchronous browser import worker",
+        "Verified two editable edges, three vertices, no faces and one imported layer tag"
+      ]
+    },
+    {
+      "name": "GLB import worker opens editable mesh geometry in a new document",
+      "result": "passed",
+      "checks": [
+        "Selected a valid binary glTF triangle through File > Import > Model or DXF underlay",
+        "Opened the imported file as a new document through the asynchronous browser import worker",
+        "Verified one editable face, three edges and three vertices"
+      ]
+    },
+    {
+      "name": "OBJ import can be placed into the current document and undone",
+      "result": "passed",
+      "checks": [
+        "Imported an OBJ triangle into the existing demo model through the web worker",
+        "Placement added one component definition and one instance, with three vertices, edges and one face",
+        "Ctrl+Z restored the prior geometry and removed the imported definition and instance"
+      ]
+    },
+    {
+      "name": "OBJ export downloads geometry that the browser importer can reopen",
+      "result": "passed",
+      "checks": [
+        "File > Export > Wavefront OBJ downloaded OBJ and MTL companions",
+        "OBJ contained vertices and face records and MTL contained material records",
+        "Imported the exported OBJ through the browser worker and placed it into the active model",
+        "Saved document contained additional vertices, edges, faces, a definition and an instance"
+      ]
+    },
+    {
+      "name": "SKP export downloads a file that the browser importer can reopen",
+      "result": "passed",
+      "checks": [
+        "Opened File > Export SKP, selected the 2026 container, prepared the export in the browser worker and downloaded Untitled.skp",
+        "Opened the downloaded SKP through File > Import and parsed it with the browser import worker",
+        "Verified the imported document preserves face, edge, vertex, component-definition and instance counts from the source model"
+      ]
+    },
+    {
+      "name": "COLLADA export downloads a valid metre-based scene",
+      "result": "passed",
+      "checks": [
+        "Invoked Export COLLADA through eframe command search and captured the downloaded DAE",
+        "Validated the XML declaration, COLLADA 1.4.1 root, metre units, Y_UP axis and triangle geometry"
+      ]
+    },
+    {
+      "name": "DXF export downloads metre-based 3D face geometry",
+      "result": "passed",
+      "checks": [
+        "Invoked Export DXF through eframe command search and captured the downloaded ASCII DXF",
+        "Validated the HEADER section, $INSUNITS value 6 (metres), 3DFACE entities and complete EOF marker"
+      ]
+    },
+    {
+      "name": "glTF export downloads a valid binary glTF document",
+      "result": "passed",
+      "checks": [
+        "Command search exported Untitled.glb",
+        "Validated GLB magic, version 2, declared total size and JSON chunk",
+        "Parsed glTF metadata and confirmed at least one exported mesh"
+      ]
+    },
+    {
+      "name": "drawing export downloads vector SVG and PDF files",
+      "result": "passed",
+      "checks": [
+        "File > Export drawing opened the drawing setup dialog",
+        "SVG download contained a valid SVG root and vector path elements",
+        "PDF download began with a PDF 1.x header and contained a page object"
+      ]
+    },
+    {
+      "name": "drawing sheets export all PDF pages and selected SVG",
+      "result": "passed",
+      "checks": [
+        "Opened a saved document with two valid paper-space sheet layouts",
+        "Export all sheets PDF downloaded a PDF 1.x document with exactly two pages",
+        "Export selected SVG downloaded the named sheet with vector path elements"
+      ]
+    },
+    {
+      "name": "dirty tab close can be canceled or discarded",
+      "result": "passed",
+      "checks": [
+        "Closed a dirty active document tab and observed the in-app Save changes dialog",
+        "Cancel kept the same document active and dirty",
+        "A second close followed by Don't Save removed the tab and restored the prior document"
+      ]
+    },
+    {
+      "name": "dirty document survives reload through IndexedDB recovery",
+      "result": "passed",
+      "elapsed_explanation": "The default browser recovery interval is one minute; the test waits for IndexedDB to confirm both the active document and workspace snapshot before reloading.",
+      "checks": [
+        "Drew one edge and waited for the active document and recovery snapshot to commit",
+        "Reloaded the page and confirmed the dirty model was restored",
+        "Captured and parsed the recovered document through Save As"
+      ]
+    },
+    {
+      "name": "browser diagnostics expose live frames, WASM memory and a profile download",
+      "result": "passed",
+      "checks": [
+        "Opened an empty document through the HTML file chooser",
+        "Confirmed browser frame cadence, eframe canvas size and allocated WASM memory in ?diagnostics",
+        "Downloaded and parsed the profiling JSON with model-installed and editor-update milestones"
+      ]
+    },
+    {
+      "name": "Paint Bucket assigns an in-model material and Undo restores the face",
+      "result": "passed",
+      "checks": [
+        "Created a planar face and added a model material through the Materials panel",
+        "Activated Paint Bucket and assigned the material to the picked face",
+        "Verified the saved material assignment and that Undo restored both face sides to the default material"
+      ]
+    },
+    {
+      "name": "PNG texture import, positioning, painting and Undo remain editable",
+      "result": "passed",
+      "checks": [
+        "Loaded a PNG through the browser file picker and confirmed an in-model textured material was created",
+        "Painted a face with the imported material and verified the serialized face references it",
+        "Opened Position Texture, inspected its four coloured pins, dragged the face and verified perspective UV pins were saved",
+        "Undo restored the default projection while keeping the painted material assignment",
+        "Captured the textured face and active pin editor in Chromium; opened the same portable file in native Linux eframe"
+      ]
+    },
+    {
+      "name": "Camera menu toggles parallel projection and stores the camera mode",
+      "result": "passed",
+      "checks": [
+        "Opened Camera > Parallel projection and verified the serialized camera mode changed to parallel",
+        "Selected Camera > Standard views > Top and verified the exact orthographic yaw and pitch",
+        "Reopened the saved document and verified both projection mode and camera orientation were preserved"
+      ]
+    },
+    {
+      "name": "Scenes restore their saved camera view",
+      "result": "passed",
+      "checks": [
+        "Captured the current camera into a scene through the Scenes panel.",
+        "Applied the Balanced renderer preset and verified lighting changed to Sun.",
+        "Orbited away, clicked the saved scene tab, and verified camera values return within 1e-8.",
+        "Verified restoring the scene also restores its saved Flat lighting style."
+      ]
+    },
+    {
+      "name": "Appearance settings preserve topology edge display through undo",
+      "result": "passed",
+      "checks": [
+        "Opened a six-face, twelve-edge solid and disabled Edges in Settings > Appearance > Display",
+        "Verified the saved document retained all geometry while disabling topology edges in its display style",
+        "Inspected before/after screenshots: topology edges disappear when disabled and return after Undo",
+        "Verified Undo restores the original edge-display setting"
+      ]
+    },
+    {
+      "name": "Line inference snaps clicks near existing endpoints",
+      "result": "passed",
+      "checks": [
+        "Clicked a few pixels from two existing projected vertices with the Line tool and created a connecting diagonal",
+        "Saved geometry contains the diagonal and split face but retains exactly the original four vertices",
+        "Undo restored the original vertex data and Redo restored the inferred diagonal"
+      ]
+    },
+    {
+      "name": "3DS export prepares and downloads a valid binary model",
+      "result": "passed",
+      "checks": [
+        "Prepared and downloaded model.3ds",
+        "Verified the 0x4d4d main chunk identifier and that its declared length equals the file length"
+      ]
+    },
+    {
+      "name": "FBX export prepares and downloads a valid binary scene",
+      "result": "passed",
+      "checks": [
+        "Prepared and downloaded model.fbx",
+        "Verified the Kaydara binary signature and FBX 7.4 version"
+      ]
+    },
+    {
+      "name": "KMZ export packages its geographic scene and COLLADA model",
+      "result": "passed",
+      "checks": [
+        "Prepared and downloaded model.kmz",
+        "Parsed stored ZIP entries and verified doc.kml links to model.dae",
+        "Verified model.dae is COLLADA 1.4.1"
+      ]
+    },
+    {
+      "name": "STL export warns about open surfaces and can export them anyway",
+      "result": "passed",
+      "checks": [
+        "Drew a 2 by 1 metre open face and launched Export STL from command search",
+        "Printability dialog identified four one-sided edges and the viewport marked them red",
+        "Export anyway downloaded browser-test.stl with the Rysmo binary STL header",
+        "Verified two triangles and the exact binary STL length from the declared triangle count"
+      ],
+      "visual_artifact": "eframe-web-printability-warning-2026-12-03.png"
+    },
+    {
+      "name": "3MF exports a printable PushPull box as a complete millimetre package",
+      "result": "passed",
+      "checks": [
+        "Drew a 2 by 1 metre rectangle and PushPulled it into a closed six-face box",
+        "Saved and reopened the model before invoking the 3MF command through the eframe browser UI",
+        "Verified the complete ZIP package entries: [Content_Types].xml, _rels/.rels and 3D/3dmodel.model",
+        "Verified millimetre units, twelve triangles, eight welded vertices and 2000×1000×1000 mm bounds"
+      ]
+    }
+  ],
+  "test_harness_change": "Playwright tests capture the exact Blob passed to URL.createObjectURL while asserting successful downloads. The .rysmo open helper selects fixture files and waits until the requested filename becomes the active document before returning; import tests wait for asynchronous previews and scroll the dialog to expose its actions. Command search waits for its first rendered frame, and tools that depend on a new inference wait for the renderer to process pointer movement before clicking. The Reverse Faces command test clicks back into the canvas before using keyboard save shortcuts. The drawing-sheets workflow uses the shared RAF-synchronized click helper for export actions. The window-selection scenario uses a deterministic parallel-camera fixture and checks left-to-right containment versus right-to-left intersection, including undo. A second selection scenario verifies Ctrl-add, Shift-toggle, Ctrl+Shift-remove and undo by inspecting saved geometry. A split-plane fixture now checks double-click surface selection, boundary-edge selection, deletion and undo. The New workflow is invoked through command search and checks that a fresh empty tab does not replace the original named document; tab switching is driven by the rendered eframe canvas coordinates. A Make Component workflow verifies that selected mesh records are moved into a reusable definition, that an instance is created, and that Undo restores the original document. The Outliner workflow opens Inspector > Model, exercises Hide/Show, then renames an instance through its context menu and dialog. The Dimensions workflow activates the top-toolbar tool, selects both endpoints of a known 2 m edge with a short input-settling interval, creates an exact 0.5 m offset, and verifies persisted associations and undo/redo. A circular-edge workflow verifies an analytic curve-backed diameter annotation, radius association, exact offset and undo/redo. The Text workflow types into the focused New text draft, creates the annotation through the visible dialog action, and verifies normalized screen placement plus undo/redo. Attached Text coverage now drags a leader from a face and also checks double-click area labels, including face references, placement modes, formatted area and undo/redo. The Settings workflow waits for command-search focus, opens File > Settings, applies the Performance renderer preset, and checks saved style values plus undo/redo. The Workspace workflow opens Inspector through command search, waits for local preference persistence, reloads the browser editor, and verifies that the panel is restored. A touch-capable Chromium context sends a touchscreen tap, checks the saved touch-layout preference, reloads and captures the restored tablet workspace. COLLADA and DXF workflows now capture browser downloads and validate their interchange headers, units, coordinate convention and geometry records. The SKP workflow prepares the 2026 container in the browser worker, captures the download, imports it through the File menu and compares source and restored geometry/component counts. The selection-modifier scenario now removes one edge from a two-edge selection before checking deletion of the remaining edge. The DXF import workflow now opens a metre-based two-line fixture in a new document and verifies its editable topology and imported layer. A minimal valid GLB triangle fixture now verifies browser file selection, asynchronous GLB parsing, and editable imported topology in a separate document. Browser tool coverage now also exercises Freehand polyline creation/undo, analytic Polygon creation/undo, Rotated Rectangle placement, Three Point Arc placement, and Tape Measure guide creation/undo. Axes coverage verifies a three-click drawing-frame update and Undo restoration; Protractor coverage verifies a Ctrl-committed angled guide and Undo. Center Arc coverage verifies its editable analytic sweep, while Pie coverage verifies sector face topology and shared Undo behavior. A viewport context-menu scenario now opens the real Model popup with a secondary click, captures its visible rendering, activates Zoom Extents, and checks that the popup closes and the document remains saveable. The camera orbit scenario uses a 1280×705 viewport and records exact before, after and reopened camera values to support native/browser parity comparison. The camera orbit scenario uses a 1280×705 viewport and records exact before, after and reopened camera values for native/browser parity comparison. A Scenes workflow creates a named view, changes camera and renderer lighting, then restores the saved camera and style through the scene tab. Undo and Redo shortcuts now wait for two requestAnimationFrame callbacks before the next browser action, preventing subsequent Save As input from overtaking eframe under SwiftShader load. This stabilized Dimensions, Push/Pull and Offset history workflows; an earlier full run passed 61 scenarios; subsequent exact-hash runs passed 62 and then 63 after terrain and texture coverage were added. The current build full-suite run also waits two rendered frames after pointer movement and Enter in Offset/Move measurement scenarios; without this, a preexisting dirty flag or delayed pointer event could let Save As race the edit. The From Scratch terrain workflow checks dimensions, topology, grouped storage, and single-step undo/redo. The texture workflow imports a PNG, paints a face, enters Position Texture, drags the face pins, saves the new UV mapping, and uses Undo to restore the prior projection while keeping the material; the captured view exposed and helped correct the eframe Flat-lighting display-mode mapping. The selection-modifier fixture now keeps test edges clear of model axes, and modifier transitions wait for a rendered frame.",
+  "limits": [
+    "File System Access API was disabled to exercise the HTML file-input and download fallback; native picker and write-in-place remain unverified.",
+    "The browser beforeunload guard passed; native OS close-event delivery and its desktop modal remain unverified.",
+    "Uses SwiftShader software WebGL2 for acceptance tests, not a hardware GPU or native desktop rendering path.",
+    "Uses SwiftShader software WebGL2, not a hardware GPU. Atmospheric scattering is platform-disabled in WASM; native Vulkan and OpenGL screenshots validate the atmosphere renderer."
+  ],
+  "visual_artifacts": {
+    "topology_edges_disabled": "eframe-web-topology-edges-hidden-2026-12-03.png",
+    "topology_edges_restored_after_undo": "eframe-web-topology-edges-restored-2026-12-03.png",
+    "context_menu": "eframe-web-context-menu-2026-12-03.png",
+    "camera_orbit": "eframe-web-camera-orbit-2026-12-03.png",
+    "textured_face_web": "eframe-web-textured-face-2026-12-03.png",
+    "texture_position_ui": "eframe-web-texture-position-2026-12-03.png",
+    "textured_face_native": "eframe-native-textured-face-2026-12-03.png",
+    "texture_position_native": "eframe-native-texture-position-2026-12-03.png",
+    "texture_position_native_edited": "eframe-native-texture-position-edited-2026-12-03.png",
+    "texture_position_native_reopened": "eframe-native-texture-position-reopened-2026-12-03.png",
+    "three_d_text_dialog": "eframe-web-3d-text-dialog-2026-12-03.png",
+    "three_d_text_created": "eframe-web-3d-text-created-2026-12-03.png",
+    "three_d_text_sha256": {
+      "dialog": "ee6ab1eb5fe587f08eac5874f375dc6e2ba3fa1e08725229fa10cc717579b431",
+      "created": "634ca57e70a47fe9bbf2cd26c3e2f460a789fc6efb73565dac7ffc61888835e6"
+    },
+    "inference_snap": "eframe-web-inference-snap-2026-12-03.png",
+    "inference_snap_sha256": "a36046d88f002f70efc5997878d0bb26fb783f9fda13e6ab0e67c033e9669a92"
+  },
+  "appearance_workflow_stabilization": "The initial 61-scenario full-suite run had one missed edge-style toggle; increasing frame-settling waits in Appearance settings stabilized that workflow. After history synchronization, terrain coverage, texture rendering correction and selection-fixture cleanup, the exact WASM hash passed 65/65 scenarios.",
+  "build_artifact": "eframe-current-platform-comparison-2026-12-03.json latest_dirty_worktree_build",
+  "history_workflow_stabilization": {
+    "issue": "Under SwiftShader load, a following Save As action could be dispatched before eframe consumed the prior Undo or Redo chord, making some history assertions nondeterministic.",
+    "change": "The shared Playwright historyShortcut helper waits for two animation frames after Control+Z and Control+Shift+Z before allowing the next browser action.",
+    "targeted_scenarios": 5,
+    "targeted_result": "5/5 passed",
+    "full_suite_result": "65/65 passed on WASM hash fcd6a60540857623032d3299b7c7ed3f4581c48007994611de26e39f812d787e",
+    "full_suite_elapsed_seconds": 315.792081
+  },
+  "latest_build_acceptance": {
+    "wasm_sha256": "fcd6a60540857623032d3299b7c7ed3f4581c48007994611de26e39f812d787e",
+    "passed": 70,
+    "failed": 0,
+    "elapsed_seconds": 334.482197,
+    "browser": "Chromium 157 / SwiftShader WebGL2",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "working_directory": "tests/web",
+    "loopback": "127.0.0.1 test server; run with permission to bind a local test port",
+    "browser_page_errors": [],
+    "suite_scenarios": 70,
+    "test_count": 70,
+    "rerun": {
+      "result": "passed",
+      "passed": 70,
+      "failed": 0,
+      "elapsed_seconds": 334.482197
+    }
+  },
+  "texture_rendering_parity": {
+    "issue": "The eframe host mapped Textured + Flat to Solid, which skips the renderer texture stream and leaves only the average image colour.",
+    "fix": "Textured faces now use the Material display mode under Flat lighting; lighting settings still keep the surface unlit.",
+    "verification": "Visible 32x32 PNG icon pattern appears across the painted face in Chromium/SwiftShader and native Linux eframe. The browser also drags the Texture Position face pins, saves the new UV mapping, and undoes back to the default projection.",
+    "visual_artifact": "eframe-web-textured-face-2026-12-03.png",
+    "texture_position_artifact": "eframe-web-texture-position-2026-12-03.png",
+    "native_verification": "The same saved .rysmo fixture renders the repeated texture in the native Linux eframe app on the current release build.",
+    "native_capture_command": "RYSMO_EFRAME_SCREENSHOT=/tmp/rysmo-eframe-textured-face.png target/release/rysmo target/eframe-web-textured-face.rysmo",
+    "native_visual_artifact": "eframe-native-textured-face-2026-12-03.png",
+    "full_suite_result": "70/70 passed on the exact artifact hash recorded above in 334.48 seconds",
+    "native_position_workflow": {
+      "result": "passed",
+      "checks": "Native X.Org replay selected the textured face, entered Position Texture, dragged the face, serialized four perspective UV pins, then used Undo to restore default projection while keeping the painted material.",
+      "initial_ui_screenshot": "eframe-native-texture-position-2026-12-03.png",
+      "edited_face_screenshot": "eframe-native-texture-position-edited-2026-12-03.png",
+      "fixture": "eframe-texture-position-fixture-2026-12-03.rysmo",
+      "fixture_sha256": "ee465f0bd1cb211b130c1fb897a21dc9b4de0dbfed054719ecc6cc8482898ce5",
+      "replay": "eframe-native-texture-position-edit-2026-12-03.txt",
+      "record": "eframe-native-texture-position-2026-12-03.json",
+      "limitation": "The replay harness serializes the edited model directly; native Save As dialog and background file worker remain separately unverified.",
+      "reopened_model_screenshot": "eframe-native-texture-position-reopened-2026-12-03.png"
+    }
+  },
+  "follow_up_scenario_3d_text": {
+    "scenario": "3D Text creates editable geometry and remains undoable",
+    "result": "included in the latest full-suite run",
+    "wasm_sha256": "fcd6a60540857623032d3299b7c7ed3f4581c48007994611de26e39f812d787e",
+    "full_suite_result": "70/70 passed in 334.482197 seconds, including the 3D Text scenario",
+    "record": "eframe-native-3d-text-2026-12-03.json"
+  },
+  "targeted_follow_up_after_full_suite": {
+    "scenario": "Line inference snaps clicks near existing endpoints",
+    "result": "passed in the latest full 70-scenario run; previously also passed targeted 1/1",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 --test-name-pattern='Line inference snaps clicks near existing endpoints' editor.test.mjs",
+    "checks": [
+      "Created a 2 by 1 m face, clicked 4 and 5 px from two existing projected vertices with the Line tool, and committed the connecting diagonal",
+      "Saved geometry contains the additional diagonal and split face but retains exactly the original four vertices, proving endpoint inference reused existing topology",
+      "Undo restored the original vertex data and Redo restored the inferred diagonal"
+    ],
+    "visual_artifact": "eframe-web-inference-snap-2026-12-03.png",
+    "visual_sha256": "a36046d88f002f70efc5997878d0bb26fb783f9fda13e6ab0e67c033e9669a92",
+    "suite_note": "The latest 70-scenario full suite includes this scenario and passed on the same unchanged WASM artifact."
+  },
+  "latest_full_suite_after_export_coverage": {
+    "date": "2026-12-03",
+    "result": "passed",
+    "passed": 70,
+    "failed": 0,
+    "elapsed_seconds": 319.293298,
+    "wasm_sha256": "f950689b09619c4f5a9cb369e23ad9c3d30f7f98468e7d7731809a2927d643c0",
+    "browser": "Chromium 157 / SwiftShader WebGL2",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "working_directory": "tests/web",
+    "browser_page_errors": [],
+    "added_scenarios": [
+      "3DS export prepares and downloads a valid binary model",
+      "FBX export prepares and downloads a valid binary scene",
+      "KMZ export packages its geographic scene and COLLADA model",
+      "STL export warns about open surfaces and can export them anyway",
+      "3MF exports a printable PushPull box as a complete millimetre package",
+      "Canvas accessible name tracks active filename and dirty state through open, edit, Undo/Redo, save and reopen"
+    ],
+    "suite_note": "70/70 passed against the current optimized eframe WASM artifact, including the accessible canvas title workflow."
+  },
+  "focused_title_follow_up": {
+    "date": "2026-12-03",
+    "scenario": "Canvas accessible name tracks active document and unsaved state",
+    "result": "passed",
+    "passed": 1,
+    "failed": 0,
+    "elapsed_seconds": 4.204,
+    "wasm_sha256": "10140cdb76baf9a11616850279a6781ed8a0c56c0684fc36a9cb1f31c7f558a3",
+    "browser": "Chromium / SwiftShader WebGL2",
+    "checks": [
+      "Canvas alt and aria-label track the opened filename",
+      "Unsaved edits add an asterisk; Undo and Save remove it; Redo restores it",
+      "Opening a different document updates the accessible canvas name",
+      "Model geometry remains correct through save and reopen"
+    ],
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-name-pattern='open draw undo redo save and reopen preserve actual geometry' editor.test.mjs",
+    "working_directory": "tests/web",
+    "full_suite_result": "Included in the latest full 73-scenario run; 73/73 passed in 376.477152 seconds."
+  },
+  "suite_note": "73/73 passed against the optimized eframe WASM artifact, including searchable Help, WebGL Atmosphere fallback, and camera positioning/navigation workflows. Browser page errors: none.",
+  "wasm_sha256": "10140cdb76baf9a11616850279a6781ed8a0c56c0684fc36a9cb1f31c7f558a3",
+  "repeat_run_history": {
+    "previous_full_run": {
+      "passed": 72,
+      "failed": 0,
+      "elapsed_seconds": 400.218801
+    },
+    "latest_full_run": {
+      "passed": 73,
+      "failed": 0,
+      "elapsed_seconds": 376.477152
+    },
+    "prior_transient_selection_failure": {
+      "passed": 70,
+      "failed": 1,
+      "scenario": "Selection modifier clicks add, toggle and remove geometry",
+      "follow_up": "The scenario passed six focused repeats, the next full 71-scenario run passed, and the latest 72-scenario run also passed."
+    }
+  },
+  "latest_dirty_source_run": {
+    "artifact_sha256": "ac0bc8ae43885648f56133fd8f779b5c83d301f721eac7f35c7d570bbbd02bb4",
+    "build_report": "target/eframe-web/build-report.json",
+    "command": "RYSMO_CHROMIUM_EXECUTABLE=/home/jan/.local/bin/chromium RYSMO_PLAYWRIGHT_MODULE=/home/jan/src/rysmo/tests/web/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs /home/jan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 editor.test.mjs",
+    "working_directory": "tests/web",
+    "result": "passed",
+    "passed": 73,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_seconds": 519.347,
+    "browser_page_errors": [],
+    "screenshots_directory": "target/eframe-web-tests",
+    "scope_note": "Full serial Playwright suite rerun against the exact current optimized WASM artifact, including the idle repaint regression. This is a dirty-source working-tree result, not a release commit. Chromium software rendering does not establish physical-GPU quality or performance.",
+    "idle_repaint_evidence": "verification/eframe-web-idle-repaint-2026-12-03.json",
+    "visual_evidence_note": "The open-state screenshot waits two animation frames so it includes the fully rendered popup, top menu bar and toolbars. It is stored under verification.",
+    "context_menu_open_screenshot": "verification/eframe-web-context-menu-open-2026-12-03.png"
+  }
+}

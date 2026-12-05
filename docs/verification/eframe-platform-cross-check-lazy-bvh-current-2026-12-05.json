@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-05",
+  "branch": "codex/eframe-prototype",
+  "source_snapshot_sha256": "d1833caf03d8e214416645b367cb3eb15bfa28d3a66aec74248499f16a1e6222",
+  "environment": {
+    "os": "Linux x86_64",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "target_dir": "target/eframe-cross-target-checks",
+    "build_jobs": 4,
+    "dependencies": "locked and offline"
+  },
+  "checks": [
+    {
+      "target": "aarch64-linux-android",
+      "command": "ANDROID_HOME=/home/jan/Android/Sdk ANDROID_SDK_ROOT=/home/jan/Android/Sdk cargo ndk -t arm64-v8a --platform 26 check --locked --offline -p rysmo_eframe_android",
+      "result": "passed",
+      "wall_seconds": 134.92,
+      "max_rss_kib": 636660
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "command": "cargo check --locked --offline --target aarch64-apple-ios -p rysmo_mobile",
+      "result": "passed",
+      "wall_seconds": 81.51,
+      "max_rss_kib": 635796
+    },
+    {
+      "target": "aarch64-apple-ios",
+      "package": "rysmo_eframe --bin rysmo",
+      "command": "CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=target/eframe-cross-target-checks cargo check --locked --offline --target aarch64-apple-ios -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "wall_seconds": 4.89,
+      "max_rss_kib": 223484,
+      "note": "This checks the eframe editor binary; the existing iOS row also checks the rysmo_mobile application crate."
+    },
+    {
+      "target": "aarch64-apple-darwin",
+      "command": "cargo check --locked --offline --target aarch64-apple-darwin -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "wall_seconds": 92.7,
+      "max_rss_kib": 636756
+    },
+    {
+      "target": "x86_64-pc-windows-gnu",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-gnu -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "wall_seconds": 64.13,
+      "max_rss_kib": 975036
+    },
+    {
+      "target": "x86_64-pc-windows-msvc",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc -p rysmo_eframe --bin rysmo",
+      "result": "passed",
+      "wall_seconds": 44.36,
+      "max_rss_kib": 974144
+    }
+  ],
+  "exit_code": 0,
+  "log": "eframe-platform-cross-check-lazy-bvh-current-2026-12-05.log",
+  "limitations": [
+    "Cross-target checks establish compilation only, not installation, signing, UI runtime, system dialogs or rendering on those platforms.",
+    "The host has no macOS or Windows runtime. ADB confirmed no Android devices or emulators attached."
+  ],
+  "platforms_checked": [
+    "Android ARM64 (eframe)",
+    "iOS ARM64 (eframe and mobile host crate)",
+    "macOS ARM64 (eframe)",
+    "Windows GNU x86_64 (eframe)",
+    "Windows MSVC x86_64 (eframe)"
+  ],
+  "ios_safe_area_source_audit": {
+    "result": "source wiring present; runtime remains unverified",
+    "egui_winit_version": "0.37.0",
+    "source": "egui-winit/src/lib.rs handles iOS Resized, ScaleFactorChanged, Focused(true) and Occluded(false) events and sets RawInput.safe_area_insets from UIKit safeAreaInsets.",
+    "eframe_usage": "crates/rysmo_eframe/src/editor_host.rs uses Context::content_rect() for viewport size and pointer coordinate mapping, so editor chrome and viewport use the safe region.",
+    "runtime_limit": "No iOS simulator, signed app or physical iOS device is available in this Linux environment; notch/home-indicator layout and exposed inset background have not been visually checked."
+  }
+}

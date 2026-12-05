@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/eframe-prototype",
+  "source_revision": "559841f63a3566b2395010e3c5ff932e681f9cb2",
+  "working_tree_dirty": true,
+  "scope": "Native viewport context menu on a selected face and its Zoom Extents action.",
+  "native": {
+    "binary": "../../target/release/rysmo",
+    "binary_sha256": "608bec0989256b381ba01a65693e19d74404fcdb6d01e3ecd158b7be669841dc",
+    "display": "Xephyr :123, 1280x800",
+    "backend": "Vulkan",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "workflow_script": {
+      "path": "eframe-native-context-menu-current-2026-12-04.txt",
+      "sha256": "107d7e586426701341240401d96c64add1cd8d6bfd117c9f2bffdfd047ec3556"
+    },
+    "source_document": {
+      "path": "eframe-native-attached-text-face-2026-12-04.rysmo",
+      "sha256": "3819702dca68a52c3d1375cd425be0db88526b690bfa97dd2febf7331daeec6f",
+      "vertices": 4,
+      "edges": 4,
+      "faces": 1
+    },
+    "menu_open": {
+      "selected_entities": 1,
+      "tool": "Select",
+      "document_dirty": false,
+      "screenshot": {
+        "path": "eframe-native-context-menu-open-2026-12-04.png",
+        "sha256": "c5260e3ee1f3f793bf92e93b1551c0c671ca35d28c3c82a5bccc092ed4e6af6e"
+      }
+    },
+    "zoom_extents": {
+      "result_document": {
+        "path": "eframe-native-context-menu-zoomed-2026-12-04.rysmo",
+        "sha256": "632b6d8b1b1ba7bc74d93ccb1715fa05def863641f1bc9eeb3dd496bfbcaba33",
+        "vertices": 4,
+        "edges": 4,
+        "faces": 1,
+        "camera_target": [1.14805832, 0.788268881, 0.0],
+        "camera_distance": 4.089835946,
+        "selection_preserved": true,
+        "document_dirty": false
+      },
+      "screenshot": {
+        "path": "eframe-native-context-menu-zoom-extents-2026-12-04.png",
+        "sha256": "69534ca39d38517977042dc88b48794fc55aaffcef658695578d5f7e9373a43e"
+      }
+    },
+    "result": "Passed. Native right-click selected the face and opened the Selection menu without modifying the model. Zoom Extents closed the menu, framed the face, preserved selection, and saved the resulting camera."
+  },
+  "limitations": [
+    "The Xephyr server uses software rendering through llvmpipe; this replay validates interaction and visible output, not physical-GPU quality or native/browser pixel parity."
+  ]
+}
