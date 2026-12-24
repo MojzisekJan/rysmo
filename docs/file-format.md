@@ -203,10 +203,14 @@ A definition must not contain itself, directly or deeper.
 ## Checks when reading
 
 Rysmo refuses a file, with a message naming the element, when an id is used twice, an
-edge uses a missing vertex or joins a vertex to itself, two edges join the same pair, a
-face step has no edge, a face is not flat or has fewer than three vertices, something
-uses a material, tag or definition that is not defined, a guide line has no direction,
-or a definition contains itself.
+edge or face uses a missing vertex, an edge joins a vertex to itself, two edges join the
+same pair, a face has fewer than three vertices, something uses a material, tag or
+definition that is not defined, a guide line has no direction, or a definition contains
+itself.
+
+Small defects of a face are mended instead: a missing edge is added, a face that is not
+flat is split into triangles, and a face without an area is left out. Saving the model
+writes the mended form.
 
 ## Editing by hand or by program
 

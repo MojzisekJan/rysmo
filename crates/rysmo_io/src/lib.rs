@@ -30,6 +30,7 @@ pub mod kmz;
 pub mod native;
 pub mod obj;
 pub mod print;
+mod repair;
 pub mod skp;
 pub mod three_ds;
 

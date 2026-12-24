@@ -7,7 +7,7 @@
 
 use rysmo_mesh::blocks::BlockMap;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
@@ -587,7 +587,9 @@ pub fn load(text: &str) -> Result<Document, IoError> {
     f.curves.sort_unstable_by_key(|entry| entry.id);
     f.instances.sort_unstable_by_key(|entry| entry.id);
     let mut ids = HashSet::new();
+    let highest = std::cell::Cell::new(0);
     let mut unique = |id: u64| {
+        highest.set(highest.get().max(id));
         if ids.insert(id) { Ok(()) } else { Err(IoError::Format(format!("id {id} is used twice"))) }
     };
     let mut images = BTreeMap::new();
@@ -690,8 +692,27 @@ pub fn load(text: &str) -> Result<Document, IoError> {
         parts.entry(curve.within).or_default().3.insert(curve.id, curve.curve);
     }
     let mut meshes: BTreeMap<In, Mesh> = BTreeMap::new();
-    for (w, (vs, es, fs, curves)) in parts {
-        meshes.insert(w, Mesh::from_blocks_with_curves(vs, es, fs, curves)?);
+    let mut lost_faces = BTreeSet::new();
+    let mut next_id = std::iter::once(highest.get())
+        .chain(f.section_planes.iter().map(|s| s.id))
+        .chain(f.instances.iter().map(|i| i.id.0))
+        .chain(f.guides.iter().map(|g| g.id.0))
+        .chain(f.texts.iter().map(|t| t.id.0))
+        .chain(f.dimensions.iter().map(|d| d.id.0))
+        .chain(f.scenes.iter().map(|s| s.id))
+        .max()
+        .unwrap_or(0)
+        .saturating_add(1);
+    for (w, (vs, mut es, mut fs, curves)) in parts {
+        // Cloning block maps only shares their blocks.
+        let mesh = match Mesh::from_blocks_with_curves(vs.clone(), es.clone(), fs.clone(), curves.clone()) {
+            Ok(mesh) => mesh,
+            Err(_) => {
+                lost_faces.extend(crate::repair::mend(&vs, &mut es, &mut fs, &mut next_id));
+                Mesh::from_blocks_with_curves(vs, es, fs, curves)?
+            }
+        };
+        meshes.insert(w, mesh);
     }
     let mut doc = Document::new();
     doc.materials = materials;
@@ -851,7 +872,7 @@ pub fn load(text: &str) -> Result<Document, IoError> {
         }
         rysmo_model::component_data::validate_attributes(&i.attributes).map_err(|e| IoError::Format(e.to_string()))?;
         let inst = Instance {
-            glued_to: i.glued_to,
+            glued_to: i.glued_to.filter(|face| !lost_faces.contains(face)),
             attributes: i.attributes.clone(),
             definition: i.def,
             transform,
@@ -1247,11 +1268,11 @@ mod tests {
     fn broken_files_are_refused() {
         assert!(matches!(load(r#"{"format":"other","version":1}"#), Err(IoError::Format(_))));
         assert!(matches!(load(r#"{"format":"rysmo","version":99}"#), Err(IoError::Version(99))));
-        let missing_edge = r#"{"format":"rysmo","version":1,
+        let missing_vertex = r#"{"format":"rysmo","version":1,
 "vertices":[{"id":1,"p":[0,0,0]},{"id":2,"p":[1,0,0]},{"id":3,"p":[1,1,0]}],
 "edges":[{"id":4,"v":[1,2]},{"id":5,"v":[2,3]}],
-"faces":[{"id":7,"outer":[1,2,3]}]}"#;
-        assert!(matches!(load(missing_edge), Err(IoError::Mesh(_))));
+"faces":[{"id":7,"outer":[1,2,9]}]}"#;
+        assert!(matches!(load(missing_vertex), Err(IoError::Mesh(_))));
         let dup = r#"{"format":"rysmo","version":1,"vertices":[{"id":1,"p":[0,0,0]},{"id":1,"p":[1,0,0]}]}"#;
         assert!(matches!(load(dup), Err(IoError::Format(_))));
     }

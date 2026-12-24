@@ -78,3 +78,30 @@ fn odd_snapping_steps_axes_and_tiny_curves_do_not_refuse_a_sketchup_file() {
     let tiny = crate::import::read("tiny.skp", &bytes, options).unwrap();
     assert_eq!(tiny.document.root.mesh.edge_count(), 12);
 }
+/// Editing can leave such faces behind; the file must still open.
+#[test]
+fn faces_that_lost_their_shape_are_mended_when_a_model_opens() {
+    let vertex = |id: u64, p: [f64; 3]| serde_json::json!({"id": id, "p": p});
+    let edge = |id: u64, a: u64, b: u64| serde_json::json!({"id": id, "v": [a, b]});
+    let file = |z: f64, y: f64, edges: Vec<serde_json::Value>| {
+        serde_json::json!({"format": "rysmo", "version": 20,
+            "vertices": [vertex(1, [0., 0., 0.]), vertex(2, [2., 0., 0.]), vertex(3, [2., 2. * y, z]), vertex(4, [0., 2. * y, 0.])],
+            "edges": edges,
+            "faces": [{"id": 9, "outer": [1, 2, 3, 4]}],
+            "guides": [{"id": 10, "point": {"p": [1., 1., 1.]}}]})
+        .to_string()
+    };
+    let edges = || vec![edge(5, 1, 2), edge(6, 2, 3), edge(7, 3, 4), edge(8, 4, 1)];
+    let flat = crate::load(&file(0., 1., edges())).unwrap();
+    assert_eq!((flat.root.mesh.face_count(), flat.root.mesh.edge_count()), (1, 4));
+    let bent = crate::load(&file(0.001, 1., edges())).unwrap();
+    assert_eq!((bent.root.mesh.face_count(), bent.root.mesh.edge_count()), (2, 5));
+    assert!(bent.root.mesh.face(FaceId(9)).is_some());
+    let empty = crate::load(&file(0., 0., edges()));
+    assert_eq!(empty.unwrap().root.mesh.face_count(), 0);
+    let open = crate::load(&file(0., 1., edges()[..3].to_vec())).unwrap();
+    assert_eq!((open.root.mesh.face_count(), open.root.mesh.edge_count()), (1, 4));
+    for doc in [bent, open] {
+        assert_eq!(crate::load(&crate::save(&doc)).unwrap(), doc);
+    }
+}
