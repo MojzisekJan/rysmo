@@ -88,6 +88,11 @@ pub(super) fn read(
             uv: None,
             hidden: hidden(face.layer, face.hidden),
         };
+        let corners: Vec<_> = imported.outer.iter().map(|v| vertices[v].pos).collect();
+        if Plane::from_polygon(&corners).is_none() {
+            warnings.insert("Faces without an area were left out; their edges are kept.".into());
+            continue;
+        }
         for (a, b) in imported.loop_edges() {
             let pair = (a.min(b), a.max(b));
             pairs.entry(pair).or_insert_with(|| {
@@ -169,7 +174,7 @@ pub(super) fn read(
             let sweep = (arc.end_rad - arc.start_rad).to_degrees();
             let start = DVec3::from_array(arc.x_axis_m) * arc.start_rad.cos()
                 + DVec3::from_array(arc.y_axis_m) * arc.start_rad.sin();
-            curve = Curve {
+            let arc = Curve {
                 kind: if (sweep.abs() - 360.).abs() < 1e-5 { CurveKind::Circle } else { CurveKind::Arc },
                 centre: DVec3::from_array(arc.center_m) * scale,
                 normal: DVec3::from_array(arc.normal),
@@ -178,6 +183,11 @@ pub(super) fn read(
                 sweep,
                 ..curve
             };
+            if arc.validate().is_ok() {
+                curve = arc;
+            } else {
+                warnings.insert("Curves with an unusable radius or centre were imported as plain polylines.".into());
+            }
         }
         curve.validate().map_err(str::to_owned)?;
         let id = CurveId(doc.reserve_id());
@@ -219,22 +229,23 @@ fn planar_parts(face: Face, vertices: &BTreeMap<VertexId, Vertex>) -> Result<Vec
         .as_chunks::<3>()
         .0
         .iter()
-        .map(|triangle| {
+        .filter_map(|triangle| {
             let mut indices = triangle.map(|i| i as usize);
             if (points[indices[1]] - points[indices[0]]).perp_dot(points[indices[2]] - points[indices[0]]) < 0. {
                 indices.swap(1, 2);
             }
             let outer = indices.map(|i| ids[i]).to_vec();
             let positions: Vec<_> = outer.iter().map(|v| vertices[v].pos).collect();
-            Plane::from_polygon(&positions).ok_or("SKP triangulation produced a degenerate face.")?;
-            Ok(Face {
+            // A triangle without an area covers nothing.
+            Plane::from_polygon(&positions)?;
+            Some(Ok(Face {
                 outer,
                 holes: Vec::new(),
                 material: face.material,
                 back_material: face.back_material,
                 uv: face.uv,
                 hidden: face.hidden,
-            })
+            }))
         })
         .collect()
 }

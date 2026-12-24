@@ -61,3 +61,20 @@ fn a_cutting_component_without_glue_from_sketchup_can_be_saved_and_reopened() {
     doc.def_mut(Some(definition)).unwrap().component.cut_opening = true;
     crate::load(&crate::save(&doc)).unwrap();
 }
+#[test]
+fn odd_snapping_steps_axes_and_tiny_curves_do_not_refuse_a_sketchup_file() {
+    let mut editor = Editor::new();
+    let circle = Command::DrawCircle { centre: DVec3::ZERO, normal: DVec3::Z, radius: 0.5, segments: 12, start: None };
+    editor.apply(circle).unwrap();
+    let mut doc = editor.doc().clone();
+    doc.measurement.angle_snap = Some(0.05);
+    doc.root_mut().axes.x = DVec3::X * 1e200;
+    let bytes = crate::skp::export(&doc, crate::skp::Version::V2017).unwrap().bytes;
+    let imported = crate::import::read("snap.skp", &bytes, Default::default()).unwrap();
+    assert_eq!(imported.document.measurement.angle_snap, None);
+    assert!(imported.document.root.axes.valid());
+    assert_eq!(imported.document.root.mesh.face_count(), 1);
+    let options = crate::import::Options { unit_scale: Some(5e-7), ..Default::default() };
+    let tiny = crate::import::read("tiny.skp", &bytes, options).unwrap();
+    assert_eq!(tiny.document.root.mesh.edge_count(), 12);
+}

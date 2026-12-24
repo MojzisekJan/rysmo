@@ -144,13 +144,22 @@ pub(super) fn read_document(
     doc.measurement.length_snap =
         unit.length_snap.then_some(unit.length_snap_length / units(unit.length_unit).per_metre() * scale);
     if !doc.measurement.valid() {
+        // Snapping is a drawing aid; an odd step is no reason to refuse the model.
+        doc.measurement.angle_snap = None;
+        doc.measurement.length_snap = None;
+        warnings.insert("Unsupported snapping steps were turned off.".into());
+    }
+    if !doc.measurement.valid() {
         return Err("Invalid SKP measurement settings.".into());
     }
     if let Some(rendering) = &source.rendering {
         read_style(&mut doc.style, rendering);
     }
     if let Some(value) = &source.camera {
-        doc.camera = Some(camera(value, scale).ok_or("Invalid SKP camera.")?);
+        doc.camera = camera(value, scale);
+        if doc.camera.is_none() {
+            warnings.insert("The saved camera could not be read; the default view is used.".into());
+        }
         if value.two_point_perspective {
             warnings.insert("Two-point perspective is imported as a regular camera.".into());
         }
@@ -161,7 +170,11 @@ pub(super) fn read_document(
             DVec3::from_array(axes.x),
             DVec3::from_array(axes.y),
         )
-        .ok_or("Invalid SKP model axes.")?;
+        .filter(|axes| axes.valid())
+        .unwrap_or_else(|| {
+            warnings.insert("The saved drawing axes could not be read; the default axes are used.".into());
+            DrawingAxes::default()
+        });
     }
     for value in &source.scenes {
         let view = value.camera.as_ref().and_then(|c| camera(c, scale)).or(doc.camera).unwrap_or_default();
