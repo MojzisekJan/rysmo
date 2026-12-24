@@ -473,3 +473,18 @@ fn gpu_sun_strength_relights_the_atmosphere() {
     renderer.render(&view(&camera, &settings, DisplayMode::Material));
     assert!(!renderer.stats.environment_rebuilt);
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_occlusion_leaves_a_scene_of_only_transparent_surfaces_lit() {
+    let mut renderer = renderer();
+    renderer.scene.upsert(1, &square(0., 32., None, [1.; 3], 0.9), ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    let pixels = [false, true].map(|ambient_occlusion| {
+        let settings = RenderSettings { ambient_occlusion, sun_intensity: 0., ..plain() };
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        center(&renderer)
+    });
+    assert!(pixels[0][0] > 60 && pixels[0][0].abs_diff(pixels[1][0]) < 6, "without and with occlusion: {pixels:?}");
+}

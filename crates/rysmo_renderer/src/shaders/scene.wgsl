@@ -700,7 +700,10 @@ fn fs_forward(in: VertexOut, @builtin(front_facing) front: bool) -> ForwardOut {
     }
     var ao = 1.0;
     var bent=n;
-    if (frame.effects.x > 0.5) {
+    // A see-through surface is not in the prepass: the occlusion at its pixel belongs to
+    // whatever is behind it.
+    let see_through = in.color.a < 1.0 || m.alpha_mode == 2u || m.glass.x > 0.0;
+    if (frame.effects.x > 0.5 && !see_through) {
         let occlusion=occlusion_at(ambient_occlusion,in.clip.xy,depth);
         ao=mix(1.0,occlusion.r,clamp(frame.effects.y,0.0,1.0));
         bent=normalize(mix(n,octahedral_decode(occlusion.zw),clamp(frame.effects.y,0.0,1.0)));

@@ -3032,7 +3032,7 @@ impl Renderer {
                 }
                 stats.prepass_draws = stats.draws - before;
             }
-            if self.gl_compat && contact_shadows_on && !reuse_contact_prepass && has_opaque_or_masked {
+            if self.gl_compat && contact_shadows_on && !reuse_contact_prepass {
                 let contact_depth = targets.contact_depth.as_ref().expect("GL contact depth target");
                 // Read the regular depth target in the forward pass while writing to a
                 // separate depth attachment here; GLES/WebGL reject sampling an image
