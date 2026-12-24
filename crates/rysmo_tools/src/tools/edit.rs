@@ -277,7 +277,8 @@ impl ToolBox {
 
     pub(crate) fn rotate_move(&mut self, editor: &Editor) {
         let Some(inf) = self.inference else { return };
-        let State::Rotating { centre, axis, from, .. } = self.state.clone() else { return };
+        let State::Rotating { centre, axis, from, .. } = &self.state else { return };
+        let (centre, axis, from) = (*centre, *axis, *from);
         let to = project_to_plane(inf.point - centre, axis);
         if to.length() < EPS {
             return;
@@ -452,7 +453,8 @@ impl ToolBox {
 
     pub(crate) fn scale_move(&mut self) {
         let Some(inf) = self.inference else { return };
-        let State::Scaling { grip, fixed, handle, basis, uniform, extent, .. } = self.state.clone() else { return };
+        let State::Scaling { grip, fixed, handle, basis, uniform, extent, .. } = &self.state else { return };
+        let (grip, fixed, handle, basis, uniform, extent) = (*grip, *fixed, *handle, *basis, *uniform, *extent);
         let d = handle - fixed;
         if d.length_squared() < EPS * EPS {
             return;
@@ -601,10 +603,10 @@ impl ToolBox {
     }
 
     pub(crate) fn offset_move(&mut self, editor: &Editor, ctx: &Ctx) {
-        let State::Offsetting { target, edges, .. } = self.state.clone() else { return };
+        let State::Offsetting { target, edges, .. } = &self.state else { return };
         let mesh = editor.mesh();
         let ray = ctx.view.ray(ctx.cursor);
-        let d = match target {
+        let d = match *target {
             OffsetTarget::Face(f) => {
                 let (Some(plane), Some(face)) = (mesh.face_plane(f), mesh.face(f)) else { return };
                 let Some(t) = plane.intersect_ray(&ray).or_else(|| plane.flipped().intersect_ray(&ray)) else { return };
@@ -621,7 +623,7 @@ impl ToolBox {
                 if mesh.face_contains(f, ray.at(t)) { dist } else { -dist }
             }
             OffsetTarget::Chain(n) => {
-                let Some((chain, closed)) = mesh.edge_chain(&edges) else { return };
+                let Some((chain, closed)) = mesh.edge_chain(edges) else { return };
                 let pts = mesh.loop_points(&chain);
                 let plane = Plane::new(n, pts[0]);
                 let Some(t) = plane.intersect_ray(&ray).or_else(|| plane.flipped().intersect_ray(&ray)) else { return };
@@ -719,8 +721,9 @@ impl ToolBox {
     }
 
     pub(crate) fn follow_me_move(&mut self, editor: &Editor, ctx: &Ctx) {
-        let State::Following { face, mut path, automatic, .. } = self.state.clone() else { return };
-        let old = path.clone();
+        let State::Following { face, path, automatic, .. } = &self.state else { return };
+        let (face, automatic, old) = (*face, *automatic, path.clone());
+        let mut path = old.clone();
         match self.pick(editor, ctx) {
             Some(Element::Face(id)) if automatic && id != face => {
                 if let Some(surface) = editor.mesh().face(id) {

@@ -1829,17 +1829,9 @@ impl ToolBox {
             self.dimension_move(editor, ctx);
         }
         let Some(inf) = self.inference else { return };
-        match self.state.clone() {
-            State::PushPull { start, normal, .. } => {
-                if let State::PushPull { distance, .. } = &mut self.state {
-                    *distance = (inf.point - start).dot(normal);
-                }
-            }
-            State::Move { start, .. } => {
-                if let State::Move { offset, .. } = &mut self.state {
-                    *offset = inf.point - start;
-                }
-            }
+        match &mut self.state {
+            State::PushPull { start, normal, distance, .. } => *distance = (inf.point - *start).dot(*normal),
+            State::Move { start, offset, .. } => *offset = inf.point - *start,
             State::Erasing { .. } => {
                 if let Some(e) = self.pick(editor, ctx)
                     && let State::Erasing { marked } = &mut self.state
