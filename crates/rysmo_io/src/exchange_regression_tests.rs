@@ -120,8 +120,10 @@ fn control_characters_in_names_do_not_break_svg_and_3mf() {
 #[test]
 fn a_colour_beyond_the_float_range_cannot_make_a_saved_model_unreadable() {
     let mut editor = Editor::new();
-    material(&mut editor, "Bright", [f32::INFINITY, f32::NAN, 0.5, 1.]);
-    let text = crate::save(editor.doc());
+    let id = material(&mut editor, "Bright", [1., 1., 0.5, 1.]);
+    let mut doc = editor.doc().clone();
+    doc.materials.get_mut(&id).unwrap().color = [f32::INFINITY, f32::NAN, 0.5, 1.];
+    let text = crate::save(&doc);
     let loaded = crate::load(&text).unwrap();
     assert!(loaded.materials.values().next().unwrap().color.iter().all(|c| c.is_finite()));
     let written = text.replace("0.5", "1e300");
