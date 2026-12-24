@@ -3569,7 +3569,7 @@ fn write_vertices(
     if buffer.as_ref().is_none_or(|b| b.size() < needed) {
         *buffer = Some(device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("render_wgpu overlay"),
-            size: needed.next_power_of_two().max(1024),
+            size: scene::grown(needed.next_power_of_two().max(1024), needed, device.limits().max_buffer_size),
             usage: usage | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         }));

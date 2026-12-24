@@ -1051,6 +1051,12 @@ impl RenderScene {
     }
 }
 
+/// The size for a buffer that must hold `needed` bytes and would like `wanted`: the spare
+/// room stops at the largest buffer the device makes.
+pub(crate) fn grown(wanted: u64, needed: u64, largest: u64) -> u64 {
+    wanted.min(largest).max(needed)
+}
+
 /// Writes `data` into `buffer`, growing it (by half again) when it does not fit.
 fn upload(
     device: &wgpu::Device,
@@ -1067,7 +1073,11 @@ fn upload(
     if buffer.as_ref().is_none_or(|b| b.size() < needed) {
         *buffer = Some(device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(label),
-            size: (needed + needed / 2).next_multiple_of(wgpu::COPY_BUFFER_ALIGNMENT),
+            size: grown(
+                (needed + needed / 2).next_multiple_of(wgpu::COPY_BUFFER_ALIGNMENT),
+                needed,
+                device.limits().max_buffer_size,
+            ),
             usage: usage | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         }));
@@ -1632,6 +1642,14 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn spare_buffer_room_stops_at_the_device_limit() {
+        const LIMIT: u64 = 256 << 20;
+        assert_eq!(grown(150, 100, LIMIT), 150);
+        assert_eq!(grown(300 << 20, 200 << 20, LIMIT), LIMIT, "200 MB fit, so they must not fail for the spare");
+        assert_eq!(grown(600 << 20, 400 << 20, LIMIT), 400 << 20);
+    }
 
     #[test]
     fn a_shadowless_object_gets_the_bit_the_shadow_pass_skips() {
