@@ -45,5 +45,17 @@ class VerifyTest(unittest.TestCase):
         self.assertNotIn("noise", result.stdout)
 
 
+class WebProfileTest(unittest.TestCase):
+    def test_startup_errors_reach_the_profiler(self):
+        page = (scripts / "stage-web-profile.py").read_text()
+        text = re.search(r"catch\(error\)\{document\.getElementById\('([^']+)'\)\.textContent='([^']*)'", page)
+        self.assertIsNotNone(text)
+        self.assertIn(f'id="{text[1]}"', page)
+        pattern = re.search(r"/\^(\(\?:Cannot start.*?\))/\.test", (scripts / "profile-web.mjs").read_text())[1]
+        self.assertRegex(text[2], "^" + pattern)
+        self.assertRegex("Cannot start eframe editor: x", "^" + pattern)
+        self.assertRegex("WebGPU is unavailable", "^" + pattern)
+
+
 if __name__ == "__main__":
     unittest.main()

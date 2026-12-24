@@ -71,7 +71,7 @@ for (const name of cases) {
   try {
     await page.goto(`${base}/index.html?case=profile-${name}&diagnostics${backendQuery}`,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.rysmoPerformance?.milestones.some(s=>s.stage==='model_installed')
-      || /^(?:Cannot start eframe editor:|WebGPU is unavailable)/.test(document.getElementById('loading-status')?.textContent || ''),null,{timeout:180000});
+      || /^(?:Cannot start |WebGPU is unavailable)/.test(document.getElementById('loading-status')?.textContent || ''),null,{timeout:180000});
     const modelInstalled = await page.evaluate(()=>window.rysmoPerformance?.milestones.some(s=>s.stage==='model_installed'));
     if(!modelInstalled){
       throw Error(`Editor startup failed: ${await page.locator('#loading-status').textContent()}`);

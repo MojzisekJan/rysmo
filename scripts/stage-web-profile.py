@@ -58,7 +58,7 @@ html = '''<!doctype html><html lang="en"><meta charset="utf-8"><title>Rysmo perf
 <canvas id="rysmo-canvas" tabindex="0" role="application"></canvas><div id="loading-status">Starting isolated performance probe…</div>
 <script type="module">import init from MODULE;import './assets/web_diagnostics.mjs';
 try{const wasm=await init({module_or_path:WASM});dispatchEvent(new CustomEvent('TrunkApplicationStarted',{detail:{wasm}}));}
-catch(error){document.getElementById('loading').textContent=String(error.stack||error);}</script></html>'''
+catch(error){document.getElementById('loading-status').textContent='Cannot start Rysmo: '+(error.stack||error);}</script></html>'''
 html = html.replace('MODULE', json.dumps('./assets/'+modules[0].name)).replace('WASM',json.dumps('./assets/'+wasms[0].name))
 (out / 'index.html').write_text(html)
 print(out)
