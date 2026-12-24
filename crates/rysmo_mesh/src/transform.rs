@@ -850,10 +850,20 @@ impl Mesh {
         }
         let used: BTreeSet<_> =
             self.faces.values().flat_map(|f| f.loop_edges()).map(|(a, b)| crate::mesh::key(a, b)).collect();
+        let mut broken = BTreeSet::new();
         for e in &edges {
             let [a, b] = self.edges[e].v;
             if !used.contains(&crate::mesh::key(a, b)) {
+                if let Some(curve) = self.edges[e].curve {
+                    broken.insert(curve);
+                }
                 self.remove_edge_raw(*e);
+            }
+        }
+        // What is left of a circle or arc is no longer one.
+        for id in broken {
+            if let Some(curve) = self.curves.get_mut(&id) {
+                curve.kind = crate::CurveKind::Polyline;
             }
         }
         self.remove_orphan_vertices();

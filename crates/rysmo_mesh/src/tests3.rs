@@ -56,3 +56,33 @@ fn a_wire_cannot_be_transformed_to_a_point() {
     assert!(m.transform_elements(&[Element::Edge(edge)], |p| p * 1e-9).is_err());
     assert_eq!(m, before);
 }
+
+#[test]
+fn a_circle_missing_the_part_taken_out_is_no_longer_a_circle() {
+    let mut m = Mesh::new();
+    let n = 8;
+    let at = |i: usize| {
+        let a = (i % n) as f64 / n as f64 * std::f64::consts::TAU;
+        v(a.cos(), a.sin(), 0.0)
+    };
+    let edges = m.add_lines(&(0..n).map(|i| (at(i), at(i + 1))).collect::<Vec<_>>(), None).unwrap();
+    m.erase(&[Element::Face(only_face(&m))]);
+    let id = m
+        .register_curve(
+            &edges,
+            Curve {
+                kind: CurveKind::Circle,
+                faceted: false,
+                centre: DVec3::ZERO,
+                normal: DVec3::Z,
+                start: DVec3::X,
+                radius: 1.0,
+                segments: n as u32,
+                sweep: 360.0,
+            },
+        )
+        .unwrap();
+    m.extract(&[Element::Edge(edges[0])]);
+    assert_eq!(m.curve_edges(id).len(), n - 1);
+    assert_eq!(m.curve(id).unwrap().kind, CurveKind::Polyline);
+}
