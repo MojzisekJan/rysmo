@@ -794,6 +794,7 @@ impl Mesh {
                     ));
                 }
             }
+            let existing = existing.as_ref().map(|mesh| (mesh, mesh.view()));
             let remove = self
                 .faces
                 .iter()
@@ -812,8 +813,10 @@ impl Mesh {
                         })?
                     };
                     let mut in_hole = false;
-                    let mut covered =
-                        existing.as_ref().is_some_and(|mesh| mesh.faces().any(|(id, _)| mesh.face_contains(id, point)));
+                    let mut covered = existing.as_ref().is_some_and(|(mesh, view)| {
+                        let near = view.faces_in(mesh, Aabb::at(point).expanded(EPS * 2.0));
+                        near.into_iter().any(|id| mesh.face_contains(id, point))
+                    });
                     for (plane, outer, holes) in &regions {
                         if plane.distance(point).abs() > EPS {
                             continue;

@@ -218,3 +218,23 @@ fn a_face_that_drifted_off_its_plane_is_folded_with_soft_edges() {
     let folds: Vec<_> = mesh.edges().filter(|(id, _)| mesh.faces_of_edge(*id).len() == 2).collect();
     assert!(folds.len() == 1 && folds[0].1.soft && folds[0].1.smooth);
 }
+
+#[test]
+fn copies_over_other_geometry_look_only_at_what_is_near_each_plane() {
+    let mut mesh = Mesh::new();
+    for k in 0..90 {
+        // Boxes turned every way, so hardly any two faces share a plane.
+        let turn = rysmo_math::DQuat::from_rotation_x(k as f64) * rysmo_math::DQuat::from_rotation_y(k as f64 * 1.7);
+        let at = DVec3::new((k % 5) as f64, (k / 5 % 5) as f64, (k / 25) as f64) * 0.9;
+        let mut piece = Mesh::new();
+        rect(&mut piece, 0., 0., 1., 1., 0.);
+        piece.push_pull(only_face(&piece), -1., false).unwrap();
+        mesh.stamp(&Template::whole(&piece), |p| turn * p + at).unwrap();
+    }
+    let all: Vec<_> = mesh.faces().map(|(id, _)| Element::Face(id)).collect();
+    crate::region::EXAMINED.set(0);
+    mesh.copy_elements(&all, DVec3::new(0.31, 0.17, 0.23), 1).unwrap();
+    mesh.validate().unwrap();
+    // Every plane used to look at everything in the box around it, 900 thousand times in all.
+    assert!(crate::region::EXAMINED.get() < 200_000, "{}", crate::region::EXAMINED.get());
+}

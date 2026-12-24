@@ -212,6 +212,19 @@ impl MeshView {
         sorted(found)
     }
 
+    /// Every edge whose box `enter` accepted when it was indexed, in no order and perhaps
+    /// twice or since removed. For callers whose own test is cheaper than checking the box.
+    pub(crate) fn visit_edges(&self, mut enter: impl FnMut(&Aabb) -> bool, mut found: impl FnMut(EdgeId)) {
+        self.base.edge_tree.visit(&mut enter, |id| found(*id));
+        self.edges.visit(&mut enter, |id| found(*id));
+    }
+
+    /// See `visit_edges`.
+    pub(crate) fn visit_faces(&self, mut enter: impl FnMut(&Aabb) -> bool, mut found: impl FnMut(FaceId)) {
+        self.base.face_tree.visit(&mut enter, |id| found(*id));
+        self.faces.visit(&mut enter, |id| found(*id));
+    }
+
     /// The faces with a loop through `v`, in id order.
     pub fn faces_at(&self, mesh: &Mesh, v: VertexId) -> Vec<FaceId> {
         let known = self.base.around().get(&v).into_iter().flatten();

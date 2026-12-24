@@ -238,6 +238,7 @@ impl Mesh {
     pub(crate) fn rebuild_around(&mut self, seeds: &[EdgeId], facing: Option<DVec3>) {
         let view = self.view();
         let mut planes = PlaneSet::default();
+        let mut face_planes: FxHashMap<FaceId, Option<Plane>> = FxHashMap::default();
         for &e in seeds {
             let Some(edge) = self.edges.get(&e) else { continue };
             let [a, b] = edge.v;
@@ -246,7 +247,7 @@ impl Mesh {
             let dir = (pb - pa).normalize();
             // Planes of faces the edge lies in.
             for f in view.faces_in(self, Aabb::of([pa, pb]).expanded(MARGIN)) {
-                if let Some(pl) = self.face_plane(f)
+                if let Some(pl) = *face_planes.entry(f).or_insert_with(|| self.face_plane(f))
                     && pl.contains(pa)
                     && pl.contains(pb)
                 {

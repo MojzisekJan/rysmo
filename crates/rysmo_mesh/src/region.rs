@@ -20,6 +20,12 @@ use crate::mesh::{Face, Mesh};
 use crate::spatial::{Aabb, Bvh};
 use crate::view::MeshView;
 
+#[cfg(test)]
+thread_local! {
+    /// How many edges and faces were tested against a plane.
+    pub(crate) static EXAMINED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 struct OldFace {
     id: FaceId,
     face: Face,
@@ -46,7 +52,7 @@ struct Region {
 #[derive(Default)]
 pub(crate) struct RegionIndex {
     view: Option<MeshView>,
-    added: Vec<FaceId>,
+    added: Vec<(FaceId, Aabb)>,
 }
 
 impl RegionIndex {
@@ -60,8 +66,9 @@ impl RegionIndex {
 
     fn faces(&self, mesh: &Mesh, plane: &Plane, reach: Option<Aabb>) -> Vec<FaceId> {
         let Some(view) = &self.view else { return mesh.faces.keys().copied().collect() };
-        let mut found = reach.map_or_else(|| view.faces_near_plane(mesh, plane), |reach| view.faces_in(mesh, reach));
-        found.extend(self.added.iter().filter(|id| mesh.faces.contains_key(id)));
+        let near = |b: &Aabb| b.near_plane(plane, EPS * 4.0) && reach.is_none_or(|reach| b.overlaps(&reach));
+        let mut found = view.faces_where(mesh, near);
+        found.extend(self.added_near(plane).filter(|id| mesh.faces.contains_key(id)));
         found.sort_unstable();
         found.dedup();
         found
@@ -74,14 +81,59 @@ impl RegionIndex {
         let Some(edge) = mesh.edges.get(&e) else { return found };
         let k = crate::mesh::key(edge.v[0], edge.v[1]);
         let runs_along = |f: &Face| f.loop_edges().iter().any(|(a, b)| crate::mesh::key(*a, *b) == k);
-        found.extend(self.added.iter().filter(|id| mesh.faces.get(id).is_some_and(runs_along)));
+        let side = Aabb::of([mesh.pos(k.0), mesh.pos(k.1)]);
+        let near = self.added.iter().filter(|(_, area)| area.overlaps(&side)).map(|(id, _)| *id);
+        found.extend(near.filter(|id| mesh.faces.get(id).is_some_and(runs_along)));
         found.sort_unstable();
         found.dedup();
         found
     }
 
-    fn note_face(&mut self, id: FaceId) {
-        self.added.push(id);
+    fn note_face(&mut self, mesh: &Mesh, id: FaceId) {
+        if self.view.is_some() {
+            let area = Aabb::of(mesh.faces[&id].outer.iter().map(|v| mesh.pos(*v)));
+            self.added.push((id, area.expanded(EPS * 4.0)));
+        }
+    }
+
+    /// The added faces that may have an edge in `plane`.
+    fn added_near(&self, plane: &Plane) -> impl Iterator<Item = FaceId> {
+        self.added.iter().filter(|(_, area)| area.near_plane(plane, EPS)).map(|(id, _)| *id)
+    }
+
+    /// Whether new edges at `start` leave the faces of `plane` as they are: they close no
+    /// loop in it and no face lying in it is near. Most planes spanned by two edges that
+    /// happen to meet are like this.
+    fn is_idle(&self, mesh: &Mesh, plane: &Plane, start: &[EdgeId]) -> bool {
+        let Some(view) = &self.view else { return false };
+        let in_plane = |v: &VertexId| plane.contains(mesh.pos(*v));
+        let mut seen = BTreeSet::new();
+        let mut reached = BTreeSet::new();
+        for id in start {
+            let Some(edge) = mesh.edges.get(id).filter(|e| e.v.iter().all(in_plane)) else { continue };
+            if seen.contains(id) {
+                continue;
+            }
+            reached.insert(edge.v[0]);
+            let mut pending = vec![edge.v[0]];
+            while let Some(v) = pending.pop() {
+                for id in mesh.vertex_edges.get(&v).into_iter().flatten() {
+                    let [a, b] = mesh.edges[id].v;
+                    let other = if a == v { b } else { a };
+                    if !in_plane(&other) || !seen.insert(*id) {
+                        continue;
+                    }
+                    if !reached.insert(other) {
+                        return false;
+                    }
+                    pending.push(other);
+                }
+            }
+        }
+        let reach = Aabb::of(reached.iter().map(|v| mesh.pos(*v))).expanded(EPS * 2.0);
+        let faces = view.faces_where(mesh, |b| b.overlaps(&reach) && b.near_plane(plane, EPS * 4.0));
+        let mut faces = faces.into_iter().chain(self.added_near(plane));
+        !faces.any(|id| mesh.faces.get(&id).is_some_and(|f| f.loops().flatten().all(in_plane)))
     }
 
     /// The edges of `plane` a change at `start` can matter to, and the box around them:
@@ -89,11 +141,16 @@ impl RegionIndex {
     /// of their regions or hold them inside one of its own. `None` without a view.
     fn plane_part(&self, mesh: &Mesh, plane: &Plane, start: &[EdgeId]) -> Option<(Vec<EdgeId>, Aabb)> {
         let view = self.view.as_ref()?;
-        let in_plane =
-            |id: &EdgeId| mesh.edges.get(id).is_some_and(|e| e.v.iter().all(|v| plane.contains(mesh.pos(*v))));
+        let in_plane = |id: &EdgeId| {
+            #[cfg(test)]
+            EXAMINED.set(EXAMINED.get() + 1);
+            mesh.edges.get(id).is_some_and(|e| e.v.iter().all(|v| plane.contains(mesh.pos(*v))))
+        };
         let mut pending: Vec<EdgeId> = start.iter().copied().filter(|id| in_plane(id)).collect();
         let mut seen = BTreeSet::new();
+        let mut seen_faces = BTreeSet::new();
         let mut area = Aabb::EMPTY;
+        let mut searched = None;
         loop {
             while let Some(id) = pending.pop() {
                 if !seen.insert(id) {
@@ -106,14 +163,35 @@ impl RegionIndex {
                 pending.extend(neighbours.filter(|n| !seen.contains(n) && in_plane(n)));
             }
             let reach = area.expanded(EPS * 2.0);
-            pending.extend(view.edges_in(mesh, reach).into_iter().filter(|id| !seen.contains(id) && in_plane(id)));
-            for face in view.faces_in(mesh, reach).into_iter().chain(self.added.iter().copied()) {
-                let Some(f) = mesh.faces.get(&face) else { continue };
-                let edges = f.loop_edges().into_iter().filter_map(|(a, b)| mesh.edge_between(a, b));
-                pending.extend(edges.filter(|id| !seen.contains(id) && in_plane(id)));
-            }
-            if pending.is_empty() {
+            // The area can span the whole model, but only what is near the plane has an edge in it.
+            let near = |b: &Aabb| b.overlaps(&reach) && b.near_plane(plane, EPS * 4.0);
+            if searched.replace(area) == Some(area) {
                 return Some((seen.into_iter().collect(), reach));
+            }
+            // Most of what the trees find crosses the plane, so test that before anything else.
+            view.visit_edges(near, |id| {
+                if in_plane(&id)
+                    && !seen.contains(&id)
+                    && Aabb::of(mesh.edges[&id].v.map(|v| mesh.pos(v))).overlaps(&reach)
+                {
+                    pending.push(id);
+                }
+            });
+            let mut faces: Vec<_> = self.added_near(plane).collect();
+            view.visit_faces(near, |id| {
+                if mesh.faces.get(&id).is_some_and(|f| Aabb::of(f.outer.iter().map(|v| mesh.pos(*v))).overlaps(&reach))
+                {
+                    faces.push(id);
+                }
+            });
+            for face in faces {
+                #[cfg(test)]
+                EXAMINED.set(EXAMINED.get() + 1);
+                let Some(f) = mesh.faces.get(&face).filter(|_| seen_faces.insert(face)) else { continue };
+                let sides = f.loops().flat_map(|l| l.iter().copied().zip(l.iter().copied().cycle().skip(1)));
+                let sides = sides.filter(|(a, b)| plane.contains(mesh.pos(*a)) && plane.contains(mesh.pos(*b)));
+                let edges = sides.filter_map(|(a, b)| mesh.edge_between(a, b));
+                pending.extend(edges.filter(|id| !seen.contains(id)));
             }
         }
     }
@@ -152,6 +230,9 @@ impl Mesh {
         index: &mut RegionIndex,
         start: &[EdgeId],
     ) {
+        if !seeds.is_empty() && !start.is_empty() && index.is_idle(self, plane, start) {
+            return;
+        }
         let in_plane = |m: &Mesh, v: VertexId| plane.contains(m.pos(v));
         let part = if start.is_empty() { None } else { index.plane_part(self, plane, start) };
         let reach = part.as_ref().map(|(_, reach)| *reach);
@@ -363,7 +444,7 @@ impl Mesh {
                 }
                 _ => self.raw_face(face),
             };
-            index.note_face(id);
+            index.note_face(self, id);
         }
     }
 
