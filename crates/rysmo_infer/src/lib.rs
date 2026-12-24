@@ -701,9 +701,6 @@ fn edge_snap(q: &Query) -> Option<Inference> {
             }
             let Some((s, _)) = closest_line_ray(a, dir / len, &ray) else { continue };
             let p = a + dir / len * s.clamp(0.0, len);
-            if q.occluded(p) {
-                continue;
-            }
             if best.as_ref().is_some_and(|(distance, existing)| {
                 if (d - distance).abs() <= 1e-6 {
                     (p - ray.origin).dot(ray.dir) >= (existing.point - ray.origin).dot(ray.dir)
@@ -711,6 +708,10 @@ fn edge_snap(q: &Query) -> Option<Inference> {
                     d >= *distance
                 }
             }) {
+                continue;
+            }
+            // Last: it casts a ray through the model.
+            if q.occluded(p) {
                 continue;
             }
             let mut inf = base(p, Kind::OnEdge);
