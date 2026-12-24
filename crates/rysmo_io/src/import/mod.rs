@@ -55,13 +55,17 @@ pub fn read(name: &str, bytes: &[u8], options: Options) -> Result<Imported> {
     }
     let extension = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
     let mut imported = match extension.as_str() {
-        "obj" => {
-            obj::read(std::str::from_utf8(bytes).map_err(|_| ImportError("OBJ must be UTF-8 text.".into()))?, options)
-        }
-        "dxf" => dxf::read(
-            std::str::from_utf8(bytes).map_err(|_| ImportError("Use an ASCII/UTF-8 DXF, not binary DXF.".into()))?,
-            options,
-        ),
+        // Numbers and keywords are ASCII; names and comments may use any code page.
+        "obj" => obj::read(&String::from_utf8_lossy(bytes), options),
+        "dxf" => match std::str::from_utf8(bytes) {
+            Ok(text) => dxf::read(text, options),
+            // Files before 2007 use a national code page. One character per byte keeps
+            // block and layer names distinct.
+            Err(_) => dxf::read(&bytes.iter().map(|b| *b as char).collect::<String>(), options).map(|mut imported| {
+                imported.warnings.push("The DXF is not UTF-8; accented names may be wrong.".into());
+                imported
+            }),
+        },
         "glb" => glb::read(bytes, options),
         "skp" => crate::skp::read(bytes, options),
         "rysmo" => Ok(Imported {

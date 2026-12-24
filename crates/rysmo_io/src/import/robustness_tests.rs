@@ -1,8 +1,18 @@
 use super::*;
+use rysmo_math::DVec3;
 use serde_json::{Value, json};
 
 const Z_UP: Options = Options { unit_scale: None, obj_up: UpAxis::Z, curve_segments: 24 };
 
+fn dxf(blocks: &str, entities: &str) -> String {
+    format!("0 SECTION 2 BLOCKS {blocks} 0 ENDSEC 0 SECTION 2 ENTITIES {entities} 0 ENDSEC 0 EOF ")
+        .split_whitespace()
+        .map(|word| format!("{word}\n"))
+        .collect()
+}
+fn bounds(imported: &Imported) -> (DVec3, DVec3) {
+    imported.document.definition_bounds(None).unwrap()
+}
 fn glb(json: &Value, binary: &[u8]) -> Vec<u8> {
     let mut text = json.to_string().into_bytes();
     while !text.len().is_multiple_of(4) {
@@ -52,6 +62,26 @@ fn obj_records_continue_after_a_backslash() {
     let text = b"v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 \\\r\n 3 \\\n4\n";
     assert_eq!(read("panel.obj", text, Z_UP).unwrap().document.root.mesh.faces().next().unwrap().1.outer.len(), 4);
     assert!(read("end.obj", b"v 0 0 0\nv 1 0 0\nv 1 1 0\nf 1 2 3 \\", Z_UP).is_ok());
+}
+#[test]
+fn text_files_in_a_national_code_page_open() {
+    assert!(read("panel.obj", b"# st\xecna\nv 0 0 0\nv 1 0 0\nv 1 1 0\nusemtl b\xedl\xe1\nf 1 2 3\n", Z_UP).is_ok());
+    // Two block names that differ only in accented letters stay apart.
+    let text = dxf(
+        "0 BLOCK 2 @ 0 LINE 8 0 10 0 20 0 11 1 21 0 0 ENDBLK 0 BLOCK 2 $ 0 LINE 8 0 10 0 20 0 11 7 21 0 0 ENDBLK",
+        "0 INSERT 2 @ 8 0 10 0 20 0",
+    );
+    let bytes: Vec<u8> = text
+        .bytes()
+        .map(|b| match b {
+            b'@' => 0xe8,
+            b'$' => 0xf8,
+            _ => b,
+        })
+        .collect();
+    let imported = read("plan.dxf", &bytes, Options::default()).unwrap();
+    assert!((bounds(&imported).1.x - 1.).abs() < 1e-9);
+    assert!(imported.warnings.iter().any(|w| w.contains("UTF-8")));
 }
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
