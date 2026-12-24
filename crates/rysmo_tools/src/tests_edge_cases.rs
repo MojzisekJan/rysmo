@@ -207,6 +207,21 @@ fn a_triple_click_reaches_the_whole_of_a_long_chain_quickly() {
 }
 
 #[test]
+fn softening_a_group_with_the_eraser_adds_no_undo_step() {
+    let mut r = boxed(ToolKind::Eraser);
+    r.editor.select_all();
+    let elements = r.editor.selected();
+    r.editor.apply(Command::MakeGroup { elements }).unwrap();
+    let depth = r.editor.undo_depth();
+    r.mods.ctrl = true;
+    r.click(v(1.0, 0.5, 1.0));
+    assert_eq!(r.editor.undo_depth(), depth);
+    r.mods.ctrl = false;
+    r.click(v(1.0, 0.5, 1.0));
+    assert_eq!(r.editor.undo_depth(), depth + 1);
+}
+
+#[test]
 fn changing_the_style_does_not_end_an_operation() {
     let mut r = boxed(ToolKind::Move);
     r.click(v(0.6, 0.3, 1.0));

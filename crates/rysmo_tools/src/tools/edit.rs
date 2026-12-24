@@ -1048,6 +1048,10 @@ impl ToolBox {
         let edges: Vec<EdgeId> =
             marked.iter().filter_map(|e| if let Element::Edge(x) = e { Some(*x) } else { None }).collect();
         let m = ctx.modifiers;
+        if edges.is_empty() && (m.ctrl || m.shift) {
+            // Softening and hiding work on edges only.
+            return;
+        }
         let cmd = match (m.ctrl, m.shift) {
             (true, true) => Command::SetEdges { edges, soft: Some(false), smooth: Some(false), hidden: None },
             (true, false) => Command::SetEdges { edges, soft: Some(true), smooth: Some(true), hidden: None },
