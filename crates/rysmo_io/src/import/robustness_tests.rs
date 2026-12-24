@@ -118,6 +118,12 @@ fn dxf_spline_control_points_are_not_drawn() {
     );
     assert_eq!(bounds(&read("spline.dxf", text.as_bytes(), Options::default()).unwrap()).1, DVec3::new(1., 1., 0.));
 }
+#[test]
+fn dxf_blank_lines_after_the_end_are_ignored() {
+    let text = dxf("", "0 LINE 8 0 10 0 20 0 11 1 21 1") + "\n";
+    read("line.dxf", text.as_bytes(), Options::default()).unwrap();
+    assert!(read("cut.dxf", text.trim_end().trim_end_matches("EOF").as_bytes(), Options::default()).is_err());
+}
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
     for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {

@@ -274,7 +274,13 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
     if text.starts_with("AutoCAD Binary DXF") {
         return error("Binary DXF is not supported. Export ASCII DXF.");
     }
-    let lines: Vec<_> = text.trim_start_matches('\u{feff}').lines().collect();
+    let mut lines: Vec<_> = text.trim_start_matches('\u{feff}').lines().collect();
+    // Blank lines after the end-of-file record are not part of a pair.
+    if let Some(last) = lines.iter().rposition(|line| !line.trim().is_empty())
+        && lines[last].trim() == "EOF"
+    {
+        lines.truncate(last + 1);
+    }
     if !lines.len().is_multiple_of(2) {
         return error("DXF has an incomplete group-code pair.");
     }
