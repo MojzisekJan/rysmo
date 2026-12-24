@@ -18,14 +18,25 @@ pub(super) fn check(bytes: &[u8]) -> Result<(), String> {
         skpwright::Container::Unknown => return Err("The file is not a recognized SKP container.".into()),
         skpwright::Container::Zip => {}
     }
-    let invalid = || "Invalid or unsupported SKP archive directory.".to_owned();
-    let end = (bytes.len().saturating_sub(65_557)..bytes.len().saturating_sub(21))
-        .rev()
-        .find(|&i| {
-            long(bytes, i) == Some(0x0605_4b50)
-                && word(bytes, i + 20).is_some_and(|n| i + 22 + usize::from(n) == bytes.len())
-        })
-        .ok_or_else(invalid)?;
+    // An archive comment can hold a second directory record, and the parser may pick
+    // either of them, so each one has to pass.
+    let mut found = false;
+    for end in bytes.len().saturating_sub(65_557)..bytes.len().saturating_sub(21) {
+        if long(bytes, end) == Some(0x0605_4b50)
+            && word(bytes, end + 20).is_some_and(|n| end + 22 + usize::from(n) == bytes.len())
+        {
+            check_directory(bytes, end)?;
+            found = true;
+        }
+    }
+    if found { Ok(()) } else { Err(invalid()) }
+}
+
+fn invalid() -> String {
+    "Invalid or unsupported SKP archive directory.".into()
+}
+
+fn check_directory(bytes: &[u8], end: usize) -> Result<(), String> {
     let count = word(bytes, end + 10).ok_or_else(invalid)?;
     let directory_size = long(bytes, end + 12).ok_or_else(invalid)?;
     let directory_offset = long(bytes, end + 16).ok_or_else(invalid)?;

@@ -174,6 +174,12 @@ fn rejects_bad_containers_and_excessive_declared_archive_expansion() {
     bytes[directory + 24..directory + 28].copy_from_slice(&u32::MAX.to_le_bytes());
     let error = read(&bytes, Options::default()).err().unwrap().to_string();
     assert!(error.contains("expansion"), "{error}");
+    // An empty directory record in the archive comment does not hide the real one.
+    bytes[end + 20..end + 22].copy_from_slice(&22u16.to_le_bytes());
+    bytes.extend_from_slice(b"PK\x05\x06");
+    bytes.extend_from_slice(&[0; 18]);
+    let error = read(&bytes, Options::default()).err().unwrap().to_string();
+    assert!(error.contains("expansion"), "{error}");
     let options = Options { unit_scale: Some(f64::NAN), ..Default::default() };
     assert!(read(SHARED, options).is_err());
 }
