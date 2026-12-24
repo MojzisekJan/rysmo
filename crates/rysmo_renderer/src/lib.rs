@@ -534,6 +534,8 @@ enum FrameOutput {
 /// The running average of an offline render, at the output's size.
 struct Accumulation {
     size: (u32, u32),
+    /// Which [`Targets`] `from_sample` reads.
+    generation: u64,
     textures: [wgpu::Texture; 2],
     views: [wgpu::TextureView; 2],
     from_average: [wgpu::BindGroup; 2],
@@ -3363,39 +3365,13 @@ impl Renderer {
             if restart { 0 } else { self.accumulation.as_ref().filter(|a| a.size == size).map_or(0, |a| a.samples) };
         self.render_frame(&ViewParams { sample: Some(index), ..*view }, FrameOutput::HdrSample);
         let targets = self.targets.as_ref().expect("rendered");
-        if self.accumulation.as_ref().is_none_or(|a| a.size != targets.size) {
-            let textures = std::array::from_fn(|_| {
-                self.device.create_texture(&wgpu::TextureDescriptor {
-                    label: Some("32-bit HDR average"),
-                    size: wgpu::Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
-                    mip_level_count: 1,
-                    sample_count: 1,
-                    dimension: wgpu::TextureDimension::D2,
-                    format: self.accumulation_format,
-                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT
-                        | wgpu::TextureUsages::TEXTURE_BINDING
-                        | wgpu::TextureUsages::COPY_SRC,
-                    view_formats: &[],
-                })
-            });
-            let views = std::array::from_fn(|i| textures[i].create_view(&Default::default()));
-            let entry =
-                |binding, view| wgpu::BindGroupEntry { binding, resource: wgpu::BindingResource::TextureView(view) };
-            let from_average = std::array::from_fn(|i| {
-                self.device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("HDR average display"),
-                    layout: &self.pipelines.accumulate_layout,
-                    entries: &[
-                        entry(4, &self.tony_view),
-                        wgpu::BindGroupEntry {
-                            binding: 5,
-                            resource: wgpu::BindingResource::Sampler(&self.linear_sampler),
-                        },
-                        entry(8, &views[i]),
-                    ],
-                })
-            });
-            let from_sample = std::array::from_fn(|i| {
+        let size = targets.size;
+        fn entry(binding: u32, view: &wgpu::TextureView) -> wgpu::BindGroupEntry<'_> {
+            wgpu::BindGroupEntry { binding, resource: wgpu::BindingResource::TextureView(view) }
+        }
+        // What a sample is averaged from: the frame's targets and the average so far.
+        let from_sample = |views: &[wgpu::TextureView; 2]| {
+            std::array::from_fn(|i| {
                 self.device.create_bind_group(&wgpu::BindGroupDescriptor {
                     label: Some("HDR sample and previous average"),
                     layout: &self.pipelines.resolve_layout,
@@ -3413,11 +3389,58 @@ impl Renderer {
                         entry(9, &targets.ssr),
                         entry(10, &self.matcap_view),
                         entry(11, &targets.normals),
+                        wgpu::BindGroupEntry {
+                            binding: 12,
+                            resource: wgpu::BindingResource::Sampler(&self.shadow_sampler),
+                        },
+                    ],
+                })
+            })
+        };
+        if self.accumulation.as_ref().is_none_or(|a| a.size != size) {
+            let textures = std::array::from_fn(|_| {
+                self.device.create_texture(&wgpu::TextureDescriptor {
+                    label: Some("32-bit HDR average"),
+                    size: wgpu::Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format: self.accumulation_format,
+                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT
+                        | wgpu::TextureUsages::TEXTURE_BINDING
+                        | wgpu::TextureUsages::COPY_SRC,
+                    view_formats: &[],
+                })
+            });
+            let views = std::array::from_fn(|i| textures[i].create_view(&Default::default()));
+            let from_average = std::array::from_fn(|i| {
+                self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some("HDR average display"),
+                    layout: &self.pipelines.accumulate_layout,
+                    entries: &[
+                        entry(4, &self.tony_view),
+                        wgpu::BindGroupEntry {
+                            binding: 5,
+                            resource: wgpu::BindingResource::Sampler(&self.linear_sampler),
+                        },
+                        entry(8, &views[i]),
                     ],
                 })
             });
-            self.accumulation =
-                Some(Accumulation { size, textures, views, from_average, from_sample, current: 0, samples: 0 });
+            self.accumulation = Some(Accumulation {
+                size,
+                generation: targets.generation,
+                from_sample: from_sample(&views),
+                textures,
+                views,
+                from_average,
+                current: 0,
+                samples: 0,
+            });
+        } else if let Some(average) = self.accumulation.as_mut().filter(|a| a.generation != targets.generation) {
+            // Other effects brought new targets of the same size.
+            average.from_sample = from_sample(&average.views);
+            average.generation = targets.generation;
         }
         let average = self.accumulation.as_mut().expect("made above");
         average.samples = index + 1;
@@ -3480,16 +3503,28 @@ impl Renderer {
             return None;
         }
         let mut pixels = Vec::with_capacity(average.size.0 as usize * average.size.1 as usize * 4);
-        self.read_texture_rows(&average.textures[average.current], average.size, 16, |row| {
-            for pixel in row.as_chunks::<16>().0 {
-                let rgba: [f32; 4] = std::array::from_fn(|i| {
-                    f32::from_le_bytes(pixel[i * 4..i * 4 + 4].try_into().expect("four bytes"))
-                });
-                let alpha = rgba[3].clamp(0.0, 1.0);
-                pixels.extend(rgba[..3].iter().map(|v| if alpha > 1e-6 { v / alpha } else { 0.0 }));
-                pixels.push(alpha);
-            }
-        })?;
+        let mut push = |rgba: [f32; 4]| {
+            let alpha = rgba[3].clamp(0.0, 1.0);
+            pixels.extend(rgba[..3].iter().map(|v| if alpha > 1e-6 { v / alpha } else { 0.0 }));
+            pixels.push(alpha);
+        };
+        let texture = &average.textures[average.current];
+        // GL averages in half floats: it cannot render to 32-bit ones everywhere.
+        if self.accumulation_format == wgpu::TextureFormat::Rgba16Float {
+            self.read_texture_rows(texture, average.size, 8, |row| {
+                for pixel in row.as_chunks::<8>().0 {
+                    push(std::array::from_fn(|i| half::f16::from_le_bytes([pixel[i * 2], pixel[i * 2 + 1]]).to_f32()));
+                }
+            })?;
+        } else {
+            self.read_texture_rows(texture, average.size, 16, |row| {
+                for pixel in row.as_chunks::<16>().0 {
+                    push(std::array::from_fn(|i| {
+                        f32::from_le_bytes(pixel[i * 4..i * 4 + 4].try_into().expect("four bytes"))
+                    }));
+                }
+            })?;
+        }
         Some((average.size.0, average.size.1, pixels))
     }
 
@@ -3503,7 +3538,7 @@ impl Renderer {
         let row = (width * bytes_per_pixel).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("render_wgpu readback"),
-            size: u64::from(row * height),
+            size: u64::from(row) * u64::from(height),
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -3532,7 +3567,7 @@ impl Renderer {
         self.wait_idle();
         let data = slice.get_mapped_range().ok()?;
         for y in 0..height {
-            let start = (y * row) as usize;
+            let start = y as usize * row as usize;
             read_row(&data[start..start + (width * bytes_per_pixel) as usize]);
         }
         drop(data);

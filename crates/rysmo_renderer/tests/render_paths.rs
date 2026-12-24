@@ -396,3 +396,30 @@ fn gpu_parallel_view_gathers_a_temporal_history() {
     let sharp = contrast(&renderer);
     assert!(sharp > 150 && filtered > sharp - 12, "strips stay blurred: contrast {filtered} of {sharp}");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_offline_average_follows_effects_and_reads_back() {
+    let mut renderer = renderer();
+    renderer.scene.upsert(1, &square(0., 32., None, [1.; 3], 1.), ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    let settings = plain();
+    for sample in 0..3 {
+        renderer.accumulate(&ViewParams { sample: Some(sample), ..view(&camera, &settings, DisplayMode::Solid) });
+    }
+    let solid = center(&renderer);
+    let (width, height, hdr) = renderer.read_hdr().unwrap();
+    assert_eq!((width, height, hdr.len()), (SIDE, SIDE, (SIDE * SIDE * 4) as usize));
+    let at = ((SIDE / 2 * SIDE + SIDE / 2) * 4) as usize;
+    assert!(hdr[at] > 0.1 && hdr[at] < 4. && hdr[at + 3] == 1., "{:?}", &hdr[at..at + 4]);
+    assert!(solid[0] > 60, "{solid:?}");
+    // Another set of effects reallocates the targets the average reads.
+    renderer.scene.upsert(1, &square(0., 32., None, [0.; 3], 1.), ObjectState::default());
+    renderer.scene.finish();
+    let occluded = RenderSettings { bloom: true, ..settings.clone() };
+    renderer.accumulate(&ViewParams { sample: Some(0), ..view(&camera, &occluded, DisplayMode::Material) });
+    renderer.accumulate(&ViewParams { sample: Some(0), ..view(&camera, &settings, DisplayMode::Solid) });
+    let black = center(&renderer);
+    assert!(black[0] < 30, "the average still reads the old targets: {black:?}");
+}
