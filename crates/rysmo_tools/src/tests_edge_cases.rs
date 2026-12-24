@@ -58,6 +58,18 @@ fn a_plain_side_count_is_exact_in_every_unit() {
 }
 
 #[test]
+fn an_arc_chord_of_zero_is_refused_and_keeps_the_operation() {
+    let mut r = Rig::new(ToolKind::Arc);
+    r.click(v(0.0, 0.0, 0.0));
+    r.hover(v(1.0, 0.0, 0.0));
+    assert!(r.type_vcb("0").is_err());
+    r.type_vcb("1m").unwrap();
+    r.hover(v(0.5, 0.3, 0.0));
+    r.type_vcb("250").unwrap();
+    assert_eq!(r.editor.mesh().edge_count(), 12);
+}
+
+#[test]
 fn a_decimal_comma_scales_one_axis() {
     for text in ["1,5", "1.5", "3m", "3,0m", "9' 10 1/9\""] {
         let mut r = boxed(ToolKind::Scale);

@@ -1383,6 +1383,9 @@ impl ToolBox {
             }
             (State::ArcChord { start, plane }, VcbInput::Lengths(v)) => {
                 let len = first(&v)?;
+                if len.abs() <= EPS {
+                    return Err("Enter a nonzero chord length.".into());
+                }
                 let dir = self.current_dir(start).ok_or("Move the cursor to show the direction first.")?;
                 let end = plane.project(start + dir * len);
                 self.state = State::ArcBulge { start, end, plane, bulge: 0.0 };
