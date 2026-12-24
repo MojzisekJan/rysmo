@@ -82,7 +82,13 @@ pub(crate) fn fit(
         (lo.y() - eye.y()).max(eye.y() - hi.y()).max(0.0),
         (lo.z() - eye.z()).max(eye.z() - hi.z()).max(0.0),
     );
-    let nearest = crate::math::vec::length(gap);
+    // In a parallel view what is nearest may lie far to the side, so there the depth
+    // along the view decides; a perspective view sees nothing that close and that far out.
+    let nearest = if camera.orthographic_height.is_some() {
+        corners.iter().map(|c| crate::math::vec::dot(*c - eye, forward)).fold(f64::MAX, f64::min).max(0.0)
+    } else {
+        crate::math::vec::length(gap)
+    };
     let near =
         camera.near.max(0.1).max(if nearest > 1.0 { 2f64.powf((nearest.log2() * 4.0).floor() / 4.0) } else { 0.0 });
     let near = near.min(reach / 4.0);
@@ -399,6 +405,29 @@ mod tests {
             let later = at(512.0 + step as f32 * 3.0);
             assert_eq!(first.matrices, later.matrices, "step {step}");
             assert_eq!(first.bias, later.bias, "step {step}");
+        }
+    }
+
+    #[test]
+    fn a_parallel_view_shadows_what_is_near_its_plane_and_far_to_the_side() {
+        let camera = Camera3d { orthographic_height: Some(2000.0), ..Default::default() };
+        let (right, up, forward) = (camera.right(), camera.up(), camera.direction());
+        // In the corner of the view, and the farther end of the same building.
+        let near = camera.position + forward * 10.0 + right * 900.0 + up * 900.0;
+        let far = camera.position + forward * 3000.0 + right * 950.0 + up * 950.0;
+        let bounds = (
+            std::array::from_fn(|i| near.v[i].min(far.v[i]) as f32 - 1.0),
+            std::array::from_fn(|i| near.v[i].max(far.v[i]) as f32 + 1.0),
+        );
+        // A sun across the direction in which the point lies from the view axis.
+        let aside = right * 900.0 + up * 900.0 - forward * 1300.0;
+        let across = crate::math::vec::cross(aside, Vec3d::new(0.0, 0.0, 1.0));
+        let light = crate::math::vec::normalize(crate::math::vec::cross(across, aside));
+        let f = fit(&camera, &camera.projection_matrix(800, 800), light.v, bounds, 2048, 1.0);
+        let m = f.matrices[0];
+        for axis in 0..2 {
+            let at = (0..3).map(|i| f64::from(m[i][axis]) * near.v[i]).sum::<f64>() + f64::from(m[3][axis]);
+            assert!(at.abs() <= 1.0, "outside the first cascade's map: {at}");
         }
     }
 
