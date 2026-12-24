@@ -49,9 +49,27 @@ impl DrawingAxes {
     }
     pub fn rect_axes(self, plane: &Plane) -> (DVec3, DVec3) {
         let n = plane.normal;
-        let axis =
-            [self.x, self.y, self.z()].into_iter().min_by(|a, b| a.dot(n).abs().total_cmp(&b.dot(n).abs())).unwrap();
+        let axes = [self.x, self.y, self.z()];
+        // As in `model_axes`, roundoff in the normal must not decide between equal axes.
+        let least = axes.iter().map(|axis| axis.dot(n).abs()).fold(f64::INFINITY, f64::min);
+        let axis = axes.into_iter().find(|axis| axis.dot(n).abs() <= least + 1e-12).unwrap_or(self.x);
         let u = (axis - n * axis.dot(n)).normalize();
         (u, n.cross(u))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn roundoff_in_the_normal_does_not_turn_the_rectangle_axes() {
+        let axes = DrawingAxes::default();
+        let n = DVec3::new(1.0, 1.0, 0.5).normalize();
+        let first = axes.rect_axes(&Plane::new(DVec3::new(0.6, 0.6, 0.8), DVec3::ZERO)).0;
+        for normal in [DVec3::new(0.6 + 1e-15, 0.6, 0.8), DVec3::new(0.6, 0.6 + 1e-15, 0.8)] {
+            assert!(axes.rect_axes(&Plane::new(normal, DVec3::ZERO)).0.distance(first) < 1e-9);
+        }
+        assert!(axes.rect_axes(&Plane::new(n, DVec3::ZERO)).0.dot(n).abs() < 1e-12);
     }
 }
