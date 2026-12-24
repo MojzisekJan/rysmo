@@ -374,6 +374,14 @@ impl Command {
                 if sources.contains(&Element::Instance(target)) {
                     return invalid("terrain cannot also be the stamp source");
                 }
+                // A group is edited on its own, as when it is opened. Components share edits.
+                let shared =
+                    doc.def(def).unwrap().instances.get(&target).map(|instance| instance.definition).is_some_and(
+                        |id| doc.definitions.get(&id).is_some_and(|d| d.group) && doc.instance_count(id) > 1,
+                    );
+                if shared {
+                    make_unique(doc, def, target)?;
+                }
                 let parent = doc.def(def).unwrap();
                 let instance = parent
                     .instances

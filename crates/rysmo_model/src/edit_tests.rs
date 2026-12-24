@@ -29,6 +29,33 @@ fn material(e: &mut Editor) -> MaterialId {
 }
 
 #[test]
+fn stamping_one_copy_of_a_terrain_group_leaves_the_other_alone() {
+    let mut e = Editor::new();
+    let made = e
+        .apply(Command::CreateTerrainGrid { origin: DVec3::ZERO, u: DVec3::X * 6., v: DVec3::Y * 6., spacing: 1. })
+        .unwrap();
+    let Element::Instance(terrain) = made.created[0] else { panic!() };
+    let copied = e
+        .apply(Command::Copy { elements: vec![Element::Instance(terrain)], offset: DVec3::X * 20., copies: 1 })
+        .unwrap();
+    let Element::Instance(copy) = copied.created[0] else { panic!() };
+    let source = rectangle(&mut e, 2., 2., 2., 2., 5.);
+    let before = e.doc().clone();
+    e.apply(Command::StampTerrainInstance {
+        sources: vec![Element::Face(source)],
+        target: terrain,
+        offset: 0.5,
+        height: 2.,
+    })
+    .unwrap();
+    let mesh = |doc: &Document, id| doc.definitions[&doc.root.instances[&id].definition].mesh.clone();
+    assert_ne!(mesh(e.doc(), terrain), mesh(&before, terrain));
+    assert_eq!(mesh(e.doc(), copy), mesh(&before, copy));
+    e.undo();
+    assert_eq!(e.doc(), &before);
+}
+
+#[test]
 fn an_environment_a_scene_still_uses_is_kept() {
     let mut e = Editor::new();
     let environment =
