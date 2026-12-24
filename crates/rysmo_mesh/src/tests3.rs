@@ -36,6 +36,19 @@ fn a_corner_moved_onto_another_leaves_no_spike_in_the_face() {
 }
 
 #[test]
+fn a_wire_moved_along_another_shares_the_part_they_overlap() {
+    let mut m = Mesh::new();
+    m.add_line(v(0.0, 0.0, 0.0), v(2.0, 0.0, 0.0), None).unwrap();
+    let moved = m.add_line(v(1.0, 1.0, 0.0), v(3.0, 1.0, 0.0), None).unwrap();
+    m.move_elements(&[Element::Edge(moved[0])], v(0.0, -1.0, 0.0)).unwrap();
+    m.validate().unwrap();
+    assert_eq!(m.edge_count(), 3, "{:?}", segments(&m));
+    for x in 0..3 {
+        assert!(has_segment(&m, v(x as f64, 0.0, 0.0), v(x as f64 + 1.0, 0.0, 0.0)));
+    }
+}
+
+#[test]
 fn a_wire_cannot_be_transformed_to_a_point() {
     let mut m = Mesh::new();
     let edge = m.add_line(v(0.0, 0.0, 0.0), v(2.0, 0.0, 0.0), None).unwrap()[0];

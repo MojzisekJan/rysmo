@@ -4,7 +4,7 @@
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::collections::{BTreeMap, BTreeSet};
 
-use rysmo_math::{DVec3, EPS, Plane, closest_on_segment, segment_intersection};
+use rysmo_math::{DVec3, EPS, Plane, closest_on_segment, parallel, segment_intersection};
 
 use crate::curves::on_segment;
 use crate::ids::{EdgeId, Element, FaceId, MaterialId, VertexId};
@@ -384,7 +384,13 @@ impl Mesh {
                     continue;
                 }
                 let (c, d) = self.edge_points(other);
-                if let Some((t, _)) = segment_intersection(a, b, c, d) {
+                if parallel((b - a).normalize_or_zero(), (d - c).normalize_or_zero()) {
+                    // Where edges overlap, each splits at the ends of the other.
+                    let inside =
+                        |p: DVec3, q: DVec3, x: DVec3| on(p, q, x) && x.distance(p) > EPS && x.distance(q) > EPS;
+                    crossings.extend([c, d].into_iter().filter(|x| inside(a, b, *x)).map(|x| (*id, other, x)));
+                    crossings.extend([a, b].into_iter().filter(|x| inside(c, d, *x)).map(|x| (*id, other, x)));
+                } else if let Some((t, _)) = segment_intersection(a, b, c, d) {
                     let point = a + (b - a) * t;
                     let interior = (point.distance(a) > EPS && point.distance(b) > EPS)
                         || (point.distance(c) > EPS && point.distance(d) > EPS);
