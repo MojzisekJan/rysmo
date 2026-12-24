@@ -236,3 +236,28 @@ fn gpu_blended_surfaces_draw_back_to_front() {
         assert!(pixel[near] > pixel[far].saturating_add(50), "near {near} over far {far}: {pixel:?}");
     }
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_transparent_surface_lets_a_plain_background_through() {
+    let mut renderer = renderer();
+    renderer.scene.upsert(1, &square(0., 32., None, [0.; 3], 0.5), ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    // Half-clear black over white is mid grey; the background is a display colour.
+    for (mode, temporal_antialiasing) in
+        [(DisplayMode::Solid, false), (DisplayMode::Solid, true), (DisplayMode::XRay, false)]
+    {
+        let settings = RenderSettings { background_color: [1.; 3], xray_opacity: 1., temporal_antialiasing, ..plain() };
+        renderer.render(&view(&camera, &settings, mode));
+        let pixel = center(&renderer);
+        assert!(pixel[0].abs_diff(128) < 4, "{mode:?}: half-clear black over white: {pixel:?}");
+    }
+    // White over white stays white in X-ray.
+    renderer.scene.upsert(1, &square(0., 32., None, [1.; 3], 1.), ObjectState::default());
+    renderer.scene.finish();
+    let settings = RenderSettings { background_color: [1.; 3], xray_opacity: 0.5, ..plain() };
+    renderer.render(&view(&camera, &settings, DisplayMode::XRay));
+    let pixel = center(&renderer);
+    assert!(pixel[0] > 250, "white X-ray face darkened a white background: {pixel:?}");
+}

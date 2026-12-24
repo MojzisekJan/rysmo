@@ -124,7 +124,7 @@ fn scene_light(p: vec2<i32>, uv: vec2<f32>) -> vec4<f32> {
         // Bevy's from_visibility_squared uses the revised Koschmieder contrast
         // threshold (2% transmission at the requested visibility distance).
         let transmission = exp(-3.912023 * ratio * ratio);
-        light = vec4<f32>(mix(frame.fog.rgb, light.rgb, transmission), light.a);
+        light = vec4<f32>(mix(frame.fog.rgb * light.a, light.rgb, transmission), light.a);
     }
     // Unless the temporal filter's output, which this reads then, has them already.
     if (frame.reflection.x > 0.0 && frame.taa.z < 0.5) {
@@ -157,7 +157,7 @@ fn blur_radius(z: f32) -> f32 {
     return frame.dof.z * clamp(error / max(z, 1.0), 0.0, 1.0) * frame.viewport.y / 1080.0;
 }
 
-// A 32-tap disc gather in linear HDR light, before the tone map; a sharper foreground
+// A 32-tap disc gather in linear HDR light and coverage, before the tone map; a sharper foreground
 // sample is kept out of a blurred background (the GL renderer's rule). The disc turns
 // with each accumulation sample, so an offline render converges to a smooth bokeh.
 fn depth_of_field(p: vec2<i32>, uv: vec2<f32>, light: vec4<f32>) -> vec4<f32> {
@@ -167,7 +167,7 @@ fn depth_of_field(p: vec2<i32>, uv: vec2<f32>, light: vec4<f32>) -> vec4<f32> {
         return light;
     }
     let size = vec2<i32>(textureDimensions(hdr));
-    var sum = light.rgb;
+    var sum = light;
     var weight = 1.0;
     let turn = frame.misc.z * 2.39996323;
     for (var i = 0; i < 32; i += 1) {
@@ -180,10 +180,10 @@ fn depth_of_field(p: vec2<i32>, uv: vec2<f32>, light: vec4<f32>) -> vec4<f32> {
         if (sample_depth < z * 0.98) {
             accept = smoothstep(r * radius - 0.5, r * radius + 0.5, blur_radius(sample_depth));
         }
-        sum += scene_light(q, (vec2<f32>(q) + 0.5) * frame.viewport.zw).rgb * accept;
+        sum += scene_light(q, (vec2<f32>(q) + 0.5) * frame.viewport.zw) * accept;
         weight += accept;
     }
-    return vec4<f32>(sum / weight, light.a);
+    return sum / weight;
 }
 
 fn lens_offset(uv: vec2<f32>) -> vec2<f32> {
@@ -268,6 +268,23 @@ fn matcap_grid(pixel: vec2<i32>) -> f32 {
     let dy = select(down, up, dot(up,up) < dot(down,down));
     return surface_grid_coverage(p, cross(dx,dy), dx, dy);
 }
+// Scene light that covers only part of a pixel (a see-through surface, an antialiased
+// silhouette), over the opaque editor background. The light is premultiplied, the
+// background a display colour, so the surface is tone mapped on its own and mixed in.
+fn over_background(light: vec4<f32>, uv: vec2<f32>) -> vec3<f32> {
+    let coverage = clamp(light.a, 0.0, 1.0);
+    var glow = vec3<f32>(0.0);
+    var behind = frame.background.rgb;
+    if (frame.post.y > 0.0) {
+        // Bloom also lights the pixels round a surface, which no geometry covers.
+        glow = textureSampleLevel(bloom, post_sampler, uv, 0.0).rgb * frame.post.y;
+        behind = clamp(behind + linear_to_srgb(tonemap(glow)), vec3<f32>(0.0), vec3<f32>(1.0));
+    }
+    if (coverage <= 1e-6) { return behind; }
+    let surface = max(light.rgb - glow, vec3<f32>(0.0)) / coverage + glow;
+    return mix(behind, linear_to_srgb(tonemap(surface)), coverage);
+}
+
 fn resolved_color(p: vec2<i32>, uv: vec2<f32>) -> vec4<f32> {
     let transparent = frame.background.w < 0.5;
     if (frame.matcap.x > 0.5 && textureLoad(depth, p, 0) > 0.0) {
@@ -294,29 +311,21 @@ fn resolved_color(p: vec2<i32>, uv: vec2<f32>) -> vec4<f32> {
             if (alpha <= 1e-6) { return vec4<f32>(0.0); }
             return vec4<f32>(linear_to_srgb(tonemap(light.rgb / alpha)) * alpha, alpha);
         }
-        return vec4<f32>(mix(frame.background.rgb, linear_to_srgb(tonemap(light.rgb)), light.a), 1.0);
+        return vec4<f32>(over_background(light, uv), 1.0);
     }
     // The cleared HDR target already records coverage in alpha. Use it to identify
     // background pixels instead of sampling depth: GL drivers can return a small
     // nonzero value for a cleared depth texture, which otherwise bypasses the
     // background composite and turns the opaque editor background black.
-    if (light.a <= 1e-6 && frame.params1.y < 0.5) {
-        if (transparent) {
-            let alpha = max(clamp(light.a, 0.0, 1.0), bloom_alpha(uv));
+    if (frame.params1.y < 0.5) {
+        if (!transparent && light.a < 1.0) {
+            return vec4<f32>(over_background(light, uv), 1.0);
+        }
+        if (transparent && light.a <= 1e-6) {
+            let alpha = bloom_alpha(uv);
             if (alpha <= 1e-6) { return vec4<f32>(0.0); }
             return vec4<f32>(linear_to_srgb(tonemap(light.rgb / alpha)) * alpha, alpha);
         }
-        // Bloom can illuminate pixels where the scene target has no geometry. Keep
-        // those pixels in the opaque background instead of bypassing the glow with
-        // the fast background return below.
-        if (frame.post.y > 0.0) {
-            let glow = linear_to_srgb(tonemap(light.rgb));
-            return vec4<f32>(clamp(frame.background.rgb + glow, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
-        }
-        if (light.a > 0.0) {
-            return vec4<f32>(mix(frame.background.rgb, linear_to_srgb(tonemap(light.rgb)), light.a), 1.0);
-        }
-        return vec4<f32>(frame.background.rgb, 1.0);
     }
     let alpha = select(1.0, clamp(light.a, 0.0, 1.0), transparent);
     if (transparent && alpha < 1.0) {
