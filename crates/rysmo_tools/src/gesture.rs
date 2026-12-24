@@ -130,6 +130,11 @@ impl Gestures {
                         let (centre, dist) = self.pair();
                         self.state = State::Two { centre, dist };
                     }
+                    (_, State::Two { .. }) => {
+                        // The new finger may take a place in the pair; start from there.
+                        let (centre, dist) = self.pair();
+                        self.state = State::Two { centre, dist };
+                    }
                     _ => {}
                 }
             }
@@ -173,7 +178,8 @@ impl Gestures {
                     State::Dragging => out.push(Gesture::DragCancel),
                     _ => {}
                 }
-                self.moved |= f.pos.distance(f.start) > SLOP;
+                // A cancelled finger was not a tap, so neither was the group.
+                self.moved |= phase == Phase::Cancel || f.pos.distance(f.start) > SLOP;
                 if self.fingers.is_empty()
                     && phase == Phase::End
                     && self.most >= 2
@@ -215,6 +221,33 @@ mod tests {
 
     fn p(x: f64, y: f64) -> DVec2 {
         DVec2::new(x, y)
+    }
+
+    #[test]
+    fn a_third_finger_does_not_move_the_view() {
+        let mut g = Gestures::new();
+        g.touch(5, Phase::Start, p(100.0, 100.0), 0.0);
+        g.touch(6, Phase::Start, p(200.0, 100.0), 0.0);
+        g.touch(1, Phase::Start, p(600.0, 500.0), 0.1);
+        for id in [5, 6] {
+            let at = if id == 5 { p(100.0, 100.0) } else { p(200.0, 100.0) };
+            assert_eq!(
+                g.touch(id, Phase::Move, at, 0.2)
+                    .iter()
+                    .filter(|g| matches!(g, Gesture::PanZoom { pan, zoom, .. } if pan.length() > 0.0 || *zoom != 1.0))
+                    .count(),
+                0
+            );
+        }
+    }
+
+    #[test]
+    fn a_cancelled_finger_is_not_part_of_a_tap() {
+        let mut g = Gestures::new();
+        g.touch(1, Phase::Start, p(100.0, 100.0), 0.0);
+        g.touch(2, Phase::Start, p(200.0, 100.0), 0.0);
+        assert!(g.touch(1, Phase::Cancel, p(100.0, 100.0), 0.1).is_empty());
+        assert!(g.touch(2, Phase::End, p(200.0, 100.0), 0.1).is_empty());
     }
 
     #[test]
