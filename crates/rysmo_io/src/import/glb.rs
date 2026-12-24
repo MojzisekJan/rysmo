@@ -336,15 +336,14 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
         if image_bytes > 64 * 1024 * 1024 {
             return error("Embedded images exceed 64 MiB.");
         }
-        let mime = image["mimeType"].as_str().unwrap_or(if bytes.starts_with(b"\x89PNG") {
-            "image/png"
-        } else {
-            "image/jpeg"
-        });
-        if !["image/png", "image/jpeg"].contains(&mime) {
-            return error("GLB textures must be embedded PNG or JPEG images.");
-        }
+        // The contents decide the type: the declared one is sometimes wrong, and a
+        // surface map that is not PNG or JPEG would make the saved model unreadable.
         let format = image::guess_format(&bytes).map_err(|e| ImportError(e.to_string()))?;
+        let mime = match format {
+            image::ImageFormat::Png => "image/png",
+            image::ImageFormat::Jpeg => "image/jpeg",
+            _ => return error("GLB textures must be embedded PNG or JPEG images."),
+        };
         let (w, h) = image::ImageReader::with_format(std::io::Cursor::new(&bytes), format)
             .into_dimensions()
             .map_err(|e| ImportError(e.to_string()))?;

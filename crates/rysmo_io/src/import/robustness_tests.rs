@@ -163,6 +163,13 @@ fn image_uri(format: image::ImageFormat, mime: &str) -> Value {
     json!([{"uri": format!("data:{mime};base64,{data}"), "mimeType": mime}])
 }
 #[test]
+fn glb_image_type_comes_from_its_contents() {
+    let bytes = triangle_glb(image_uri(image::ImageFormat::Png, "image/jpeg"), |_| {});
+    let imported = read("panel.glb", &bytes, Options::default()).unwrap();
+    assert_eq!(imported.document.images.values().next().unwrap().mime, "image/png");
+    crate::load(&crate::save(&imported.document)).unwrap();
+}
+#[test]
 fn a_flat_glb_triangle_is_skipped_with_a_warning() {
     let bytes = triangle_glb(image_uri(image::ImageFormat::Png, "image/png"), |json| {
         let index =
