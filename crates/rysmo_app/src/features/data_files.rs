@@ -190,6 +190,40 @@ pub(crate) fn required_extension(mut path: std::path::PathBuf, extension: &str) 
     path
 }
 
+/// Ask where to save. The system dialog confirms replacing only the name it
+/// returned, so ask again when the corrected extension names another existing file.
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+pub(crate) fn save_target(name: &str, filter: &str, extension: &str) -> Option<std::path::PathBuf> {
+    confirmed_target(extension, |previous| {
+        let mut dialog = rfd::FileDialog::new().add_filter(filter, &[extension]).set_file_name(name);
+        if let Some(previous) = previous {
+            if let Some(directory) = previous.parent() {
+                dialog = dialog.set_directory(directory);
+            }
+            if let Some(name) = previous.file_name() {
+                dialog = dialog.set_file_name(name.to_string_lossy());
+            }
+        }
+        dialog.save_file()
+    })
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+fn confirmed_target(
+    extension: &str,
+    mut ask: impl FnMut(Option<&std::path::Path>) -> Option<std::path::PathBuf>,
+) -> Option<std::path::PathBuf> {
+    let mut offered = None;
+    loop {
+        let selected = ask(offered.as_deref())?;
+        let target = required_extension(selected.clone(), extension);
+        if target == selected || offered.as_ref() == Some(&target) || !target.exists() {
+            return Some(target);
+        }
+        offered = Some(target);
+    }
+}
+
 pub fn save(app: &mut App3d, name: &str, extension: &'static str, bytes: &[u8], mime: &str) -> bool {
     let name = format!("{}.{extension}", safe_name(name));
     #[cfg(target_arch = "wasm32")]
@@ -201,11 +235,7 @@ pub fn save(app: &mut App3d, name: &str, extension: &'static str, bytes: &[u8], 
     #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
     {
         let _ = mime;
-        let Some(path) = rfd::FileDialog::new().set_file_name(&name).add_filter(extension, &[extension]).save_file()
-        else {
-            return false;
-        };
-        let path = required_extension(path, extension);
+        let Some(path) = save_target(&name, extension, extension) else { return false };
         match rysmo_io::atomic::write(&path, bytes) {
             Ok(()) => {
                 app.message = Some(format!("Saved {}.", path.display()));
@@ -241,6 +271,31 @@ mod tests {
         ] {
             assert_eq!(required_extension(PathBuf::from(selected), extension), PathBuf::from(expected));
         }
+    }
+
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[test]
+    fn corrected_extension_never_replaces_a_file_the_dialog_did_not_confirm() {
+        let directory = std::env::temp_dir().join(format!(
+            "rysmo-save-target-{}-{}",
+            std::process::id(),
+            crate::documents::generation()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        let existing = directory.join("house.rysmo");
+        std::fs::write(&existing, "model").unwrap();
+        let mut offers = Vec::new();
+        let mut answers = vec![directory.join("house"), directory.join("cottage")].into_iter();
+        let chosen = super::confirmed_target("rysmo", |offered| {
+            offers.push(offered.map(std::path::Path::to_path_buf));
+            answers.next()
+        });
+        assert_eq!(offers, [None, Some(existing.clone())]);
+        assert_eq!(chosen, Some(directory.join("cottage.rysmo")));
+        // The second dialog showed this exact name, even if it appended the extension again.
+        let mut answers = vec![directory.join("house"), directory.join("house.rysmo.rysmo")].into_iter();
+        assert_eq!(super::confirmed_target("rysmo", |_| answers.next()), Some(existing));
+        std::fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

@@ -211,14 +211,8 @@ mod imp {
         let path = match (&app.path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
-                let Some(p) = rfd::FileDialog::new()
-                    .add_filter("Rysmo model", &["rysmo"])
-                    .set_file_name(format!("{}.rysmo", stem(app)))
-                    .save_file()
-                else {
-                    return;
-                };
-                crate::features::data_files::required_extension(p, "rysmo")
+                let Some(p) = export_target(app, "rysmo", "Rysmo model") else { return };
+                p
             }
         };
         crate::native_files::save(app, path);
@@ -236,11 +230,7 @@ mod imp {
     }
 
     fn export_target(app: &App3d, ext: &str, name: &str) -> Option<PathBuf> {
-        let p = rfd::FileDialog::new()
-            .add_filter(name, &[ext])
-            .set_file_name(format!("{}.{ext}", stem(app)))
-            .save_file()?;
-        Some(crate::features::data_files::required_extension(p, ext))
+        crate::features::data_files::save_target(&format!("{}.{ext}", stem(app)), name, ext)
     }
 
     pub fn export_obj(app: &mut App3d) {
