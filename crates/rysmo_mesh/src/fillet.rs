@@ -122,7 +122,9 @@ impl Mesh {
         if let Some(style) = plan.face {
             let old_normal =
                 rysmo_math::Plane::from_polygon(&self.loop_points(&style.outer)).ok_or("Invalid face plane.")?.normal;
-            for (_, face) in result.faces.iter_mut().filter(|(id, _)| !faces_before.contains(id)) {
+            let made: Vec<_> = result.faces.keys().copied().filter(|id| !faces_before.contains(id)).collect();
+            for id in made {
+                let face = result.faces.get_mut(&id).expect("just listed");
                 let new_normal = rysmo_math::Plane::from_polygon(
                     &face.outer.iter().map(|v| result.vertices[v].pos).collect::<Vec<_>>(),
                 )
