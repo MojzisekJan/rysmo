@@ -147,9 +147,7 @@ impl Mesh {
 
     /// Draw all parallel boundaries, splitting the face or adding exterior rings.
     pub fn offset_face(&mut self, f: FaceId, distance: f64) -> Result<Vec<EdgeId>, MeshError> {
-        if distance.abs() < EPS {
-            return Err(MeshError::ZeroDistance);
-        }
+        crate::ops::check_distance(distance)?;
         let loops = self.offset_face_loops(f, distance).ok_or(MeshError::OffsetTooLarge)?;
         let lines: Vec<_> =
             loops.iter().flat_map(|pts| (0..pts.len()).map(move |i| (pts[i], pts[(i + 1) % pts.len()]))).collect();
@@ -192,9 +190,7 @@ impl Mesh {
     /// Offsets a chain of coplanar edges by `distance` to the left of its direction of
     /// travel, seen from `normal`.
     pub fn offset_chain(&mut self, edges: &[EdgeId], normal: DVec3, distance: f64) -> Result<Vec<EdgeId>, MeshError> {
-        if distance.abs() < EPS {
-            return Err(MeshError::ZeroDistance);
-        }
+        crate::ops::check_distance(distance)?;
         let (chain, closed) = self.edge_chain(edges).ok_or(MeshError::NotAChain)?;
         let pts = self.loop_points(&chain);
         let pts = offset_polyline(&pts, normal, distance, closed).ok_or(MeshError::OffsetTooLarge)?;

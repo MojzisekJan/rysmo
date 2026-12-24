@@ -27,6 +27,9 @@ impl Mesh {
     pub fn add_lines(&mut self, lines: &[(DVec3, DVec3)], facing: Option<DVec3>) -> Result<Vec<EdgeId>, MeshError> {
         let mut new_edges = Vec::new();
         for (p, q) in lines {
+            if !p.is_finite() || !q.is_finite() {
+                return Err(MeshError::Invalid("a line needs finite ends".into()));
+            }
             if p.distance(*q) < EPS {
                 return Err(MeshError::ZeroLength);
             }
@@ -299,7 +302,7 @@ struct PlaneSet {
 impl PlaneSet {
     fn push(&mut self, plane: Plane, seed: EdgeId) {
         let bucket = (plane.d.abs() / (EPS * 10.0)).floor() as i64;
-        let known = (bucket - 1..=bucket + 1)
+        let known = (bucket.saturating_sub(1)..=bucket.saturating_add(1))
             .filter_map(|b| self.buckets.get(&b))
             .flatten()
             .copied()

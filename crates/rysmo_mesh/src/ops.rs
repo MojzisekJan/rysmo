@@ -17,6 +17,17 @@ pub struct PushPullResult {
     pub sides: Vec<FaceId>,
 }
 
+/// Refuses a push/pull or offset by nothing, or by a number that is not one.
+pub(crate) fn check_distance(distance: f64) -> Result<(), MeshError> {
+    if !distance.is_finite() {
+        return Err(MeshError::Invalid("the distance is not finite".into()));
+    }
+    if distance.abs() < EPS {
+        return Err(MeshError::ZeroDistance);
+    }
+    Ok(())
+}
+
 impl Mesh {
     /// Whether `p` lies inside a face's region (on its plane, inside the outline and
     /// outside its holes). Points on the boundary count as inside.
@@ -180,9 +191,7 @@ impl Mesh {
     /// into it; and a face pushed onto an opposite face it fits inside cuts a hole
     /// through.
     pub fn push_pull(&mut self, f: FaceId, distance: f64, keep_base: bool) -> Result<PushPullResult, MeshError> {
-        if distance.abs() < EPS {
-            return Err(MeshError::ZeroDistance);
-        }
+        check_distance(distance)?;
         let plane = self.face_plane(f).ok_or(MeshError::Missing(f.0))?;
         let offset = plane.normal * distance;
         if !keep_base && let Some(result) = self.collapse_extrusion(f, offset) {

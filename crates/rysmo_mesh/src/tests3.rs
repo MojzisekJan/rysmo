@@ -86,3 +86,18 @@ fn a_circle_missing_the_part_taken_out_is_no_longer_a_circle() {
     assert_eq!(m.curve_edges(id).len(), n - 1);
     assert_eq!(m.curve(id).unwrap().kind, CurveKind::Polyline);
 }
+
+#[test]
+fn invalid_numbers_are_refused_without_changing_the_mesh() {
+    let mut m = Mesh::new();
+    let edges = rect(&mut m, 0.0, 0.0, 1.0, 1.0, 0.0);
+    let face = only_face(&m);
+    let before = m.clone();
+    for bad in [f64::NAN, f64::INFINITY] {
+        assert!(m.push_pull(face, bad, false).is_err());
+        assert!(m.offset_face(face, bad).is_err());
+        assert!(m.offset_chain(&edges[..2], DVec3::Z, bad).is_err());
+        assert!(m.add_line(DVec3::ZERO, v(bad, 0.0, 0.0), None).is_err());
+    }
+    assert_eq!(m, before);
+}
