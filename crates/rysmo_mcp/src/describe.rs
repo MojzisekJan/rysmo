@@ -1,5 +1,7 @@
 //! `describe_model`: what an agent needs to know to refer to things.
 
+use std::collections::HashMap;
+
 use rysmo_math::DVec3;
 use rysmo_model::{Editor, Guide};
 use serde_json::{Value, json};
@@ -95,12 +97,16 @@ pub fn full(editor: &Editor, limit: usize) -> (String, Value) {
             j
         })
         .collect();
+    // Many instances share a definition: walk each one's geometry once.
+    let mut local_bounds = HashMap::new();
     let instances: Vec<Value> = active
         .instances
         .iter()
         .map(|(id, i)| {
             let def = doc.definitions.get(&i.definition);
-            let bounds = doc.definition_bounds(Some(i.definition)).map(|(lo, hi)| {
+            let local =
+                *local_bounds.entry(i.definition).or_insert_with(|| doc.definition_bounds(Some(i.definition)));
+            let bounds = local.map(|(lo, hi)| {
                 let c = rysmo_model::corners(lo, hi).map(|p| i.transform.transform_point3(p));
                 let (mut a, mut b) = (c[0], c[0]);
                 for p in c {
@@ -117,10 +123,14 @@ pub fn full(editor: &Editor, limit: usize) -> (String, Value) {
             })
         })
         .collect();
+    let mut uses = HashMap::new();
+    for i in std::iter::once(&doc.root).chain(doc.definitions.values()).flat_map(|d| d.instances.values()) {
+        *uses.entry(i.definition).or_insert(0usize) += 1;
+    }
     let definitions: Vec<Value> = doc
         .definitions
         .iter()
-        .map(|(id, d)| json!({"id": id.0, "name": d.name, "group": d.group, "faces": d.mesh.face_count(), "instances": doc.instance_count(*id)}))
+        .map(|(id, d)| json!({"id": id.0, "name": d.name, "group": d.group, "faces": d.mesh.face_count(), "instances": uses.get(id).copied().unwrap_or(0)}))
         .collect();
     let guides: Vec<Value> = active
         .guides

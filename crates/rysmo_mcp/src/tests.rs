@@ -375,3 +375,41 @@ fn painting_faces_and_groups_together_is_one_undo_step() {
     ok(&call(&mut s, 6, "undo", json!({})));
     assert_eq!(s.editor.doc(), &before);
 }
+
+#[test]
+fn describing_many_definitions_counts_their_uses_once() {
+    use rysmo_math::{DMat4, DVec3};
+    use rysmo_model::{Definition, DefinitionId, Document, Instance, InstanceId};
+    let mut doc = Document::new();
+    let n = 20_000;
+    for id in 1..=n {
+        doc.definitions.insert(DefinitionId(id), Definition::default().into());
+        let instance = Instance {
+            definition: DefinitionId(id),
+            transform: DMat4::from_translation(DVec3::X * id as f64),
+            name: String::new(),
+            tag: None,
+            material: None,
+            hidden: false,
+            glued_to: None,
+            attributes: Default::default(),
+        };
+        doc.root_mut().instances.insert(InstanceId(100_000 + id), instance);
+    }
+    let mut s = Session::new();
+    s.editor.replace_document(doc);
+    let start = std::time::Instant::now();
+    let r = call(&mut s, 1, "describe_model", json!({}));
+    let took = start.elapsed();
+    let definitions = ok(&r)["definitions"].as_array().unwrap();
+    assert_eq!(definitions.len(), n as usize);
+    assert!(definitions.iter().all(|d| d["instances"] == 1));
+    // Walking every instance for every definition would take at least this long; a
+    // sample of the walks keeps the test short and shares its load on the machine.
+    let start = std::time::Instant::now();
+    for id in 1..=n / 40 {
+        assert_eq!(std::hint::black_box(s.editor.doc().instance_count(DefinitionId(id))), 1);
+    }
+    let walks = start.elapsed() * 40;
+    assert!(took < walks / 2, "{took:?}, walks {walks:?}");
+}
