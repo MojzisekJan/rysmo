@@ -33,7 +33,22 @@ fn linear_depth(d: f32) -> f32 {
     if (d <= 0.0) {
         return FAR_DEPTH;
     }
+    if (parallel_projection()) {
+        return min((frame.proj[3][2] - d) / frame.proj[2][2], FAR_DEPTH);
+    }
     return min(frame.proj[3][2] / (d + frame.proj[2][2]), FAR_DEPTH);
+}
+
+// The view depth a point had last frame, from its clip position then. In perspective
+// that is w; a parallel projection keeps it in z, scaled by the length of the matrix's
+// z row and counted from the near plane.
+fn previous_depth(clip: vec4<f32>) -> f32 {
+    if (parallel_projection()) {
+        let m = frame.prev_view_proj;
+        let near = (frame.proj[3][2] - 1.0) / frame.proj[2][2];
+        return near + (1.0 - clip.z) / length(vec3<f32>(m[0][2], m[1][2], m[2][2]));
+    }
+    return clip.w;
 }
 
 @vertex
@@ -168,7 +183,7 @@ fn fs_taa(in: FullscreenOut) -> TaaOut {
     var samples = 0.0;
     var previous = vec4<f32>(0.0);
     if (all(history_uv >= vec2<f32>(0.0)) && all(history_uv <= vec2<f32>(1.0))) {
-        let expected = select(min(before.w, FAR_DEPTH), FAR_DEPTH, nearest <= 0.0);
+        let expected = select(min(previous_depth(before), FAR_DEPTH), FAR_DEPTH, nearest <= 0.0);
         let tolerance = 0.005 * expected + 0.75 * depth_range + 0.25;
         let corner = vec2<i32>(floor(history_uv * vec2<f32>(size) - 0.5));
         var closest = 1e30;

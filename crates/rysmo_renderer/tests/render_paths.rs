@@ -356,3 +356,43 @@ fn gpu_emptied_object_disappears_and_leaves_the_shadows_finite() {
     assert!(center(&renderer)[0] < 5, "the emptied object is still drawn");
     assert_eq!(renderer.stats.cascades_drawn, 0, "nothing is left to cast a shadow");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_parallel_view_gathers_a_temporal_history() {
+    let mut renderer = renderer();
+    // Alternating strips a pixel wide: a history keeps them apart, the filter for new pixels
+    // blurs them together.
+    let mut triangles = Vec::new();
+    for i in 0..64 {
+        let shade = if i % 2 == 0 { [1.; 3] } else { [0.; 3] };
+        for mut triangle in square(0., 32., None, shade, 1.) {
+            for p in &mut triangle.positions {
+                *p = Vec3d::new(f64::from(i) + p.x() / 64., p.y(), 0.);
+            }
+            triangles.push(triangle);
+        }
+    }
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    // Far down the depth range, where reversed parallel depth is well below one.
+    let camera = Camera3d {
+        position: Vec3d::new(32., 32., 900.),
+        far: 1000.,
+        orthographic_height: Some(f64::from(SIDE)),
+        ..top()
+    };
+    let settings = RenderSettings { temporal_antialiasing: true, ..plain() };
+    for frame in 0..12 {
+        renderer.render(&ViewParams { continuing: frame > 0, ..view(&camera, &settings, DisplayMode::Solid) });
+    }
+    let contrast = |renderer: &Renderer| {
+        let (_, _, pixels) = renderer.read_output().unwrap();
+        let row = &pixels.as_chunks::<4>().0[(SIDE / 2 * SIDE + 40) as usize..][..48];
+        row.iter().map(|p| p[0]).max().unwrap() - row.iter().map(|p| p[0]).min().unwrap()
+    };
+    let filtered = contrast(&renderer);
+    renderer.render(&view(&camera, &plain(), DisplayMode::Solid));
+    let sharp = contrast(&renderer);
+    assert!(sharp > 150 && filtered > sharp - 12, "strips stay blurred: contrast {filtered} of {sharp}");
+}
