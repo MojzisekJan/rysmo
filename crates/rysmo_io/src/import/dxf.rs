@@ -35,6 +35,7 @@ struct Reader {
     layers: BTreeMap<String, Geometry>,
     hidden: BTreeSet<String>,
     ignored: BTreeSet<String>,
+    paper_space: bool,
     remaining: usize,
     segments: u32,
 }
@@ -103,6 +104,13 @@ impl Reader {
             i += 1;
             let name = r.text(8).unwrap_or("0");
             let layer = if name == "0" { inherited } else { name };
+            if r.number(67, 0.)? != 0. {
+                self.paper_space = true;
+                if r.kind == "POLYLINE" || r.kind == "INSERT" && r.number(66, 0.)? != 0. {
+                    i = end_of_sequence(records, i);
+                }
+                continue;
+            }
             match r.kind.as_str() {
                 "LINE" => self.line(layer, transform, r.point(10)?, r.point(11)?)?,
                 "LWPOLYLINE" => {
@@ -188,6 +196,11 @@ impl Reader {
                         .get(name)
                         .ok_or_else(|| ImportError(format!("DXF block {name} is missing.")))?
                         .clone();
+                    // Attributes attached to the insert follow it, up to SEQEND.
+                    if r.number(66, 0.)? != 0. && records.get(i).is_some_and(|next| next.kind == "ATTRIB") {
+                        self.ignored.insert("ATTRIB".into());
+                        i = end_of_sequence(records, i);
+                    }
                     let scale = DVec3::new(r.number(41, 1.)?, r.number(42, 1.)?, r.number(43, 1.)?);
                     if scale.abs().min_element() < 1e-12 {
                         return error("DXF INSERT has zero scale.");
@@ -229,6 +242,12 @@ impl Reader {
         }
         Ok(())
     }
+}
+/// The index after the SEQEND that closes the records attached to an entity.
+fn end_of_sequence(records: &[Record], from: usize) -> usize {
+    let attached = records[from..].iter().take_while(|r| matches!(r.kind.as_str(), "ATTRIB" | "VERTEX" | "MTEXT"));
+    let end = from + attached.count();
+    end + usize::from(records.get(end).is_some_and(|r| r.kind == "SEQEND"))
 }
 struct Arc {
     centre: DVec3,
@@ -314,6 +333,7 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
         layers: BTreeMap::new(),
         hidden: BTreeSet::new(),
         ignored: BTreeSet::new(),
+        paper_space: false,
         remaining: 400_000,
         segments: options.curve_segments,
     };
@@ -350,6 +370,7 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
     }
     reader.records(&entities, DMat4::from_scale(DVec3::splat(scale)), "0", 0)?;
     let mut document = Document::new();
+    let skipped: usize = reader.layers.values().map(|geometry| geometry.skipped).sum();
     for (layer, geometry) in reader.layers {
         let mesh = geometry.finish()?;
         if mesh.vertex_count() == 0 {
@@ -380,6 +401,12 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
     let mut warnings = Vec::new();
     if unit == 0 && options.unit_scale.is_none() {
         warnings.push("DXF has no units; metres were assumed. Choose source units if necessary.".into());
+    }
+    if skipped > 0 {
+        warnings.push(format!("{skipped} faces without an area were skipped."));
+    }
+    if reader.paper_space {
+        warnings.push("Paper-space layout entities were not imported.".into());
     }
     if !reader.ignored.is_empty() {
         warnings.push(format!(

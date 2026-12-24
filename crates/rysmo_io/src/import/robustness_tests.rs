@@ -83,6 +83,27 @@ fn text_files_in_a_national_code_page_open() {
     assert!((bounds(&imported).1.x - 1.).abs() < 1e-9);
     assert!(imported.warnings.iter().any(|w| w.contains("UTF-8")));
 }
+#[test]
+fn dxf_inserts_with_attributes_open() {
+    let text = dxf(
+        "0 BLOCK 2 DOOR 0 LINE 8 0 10 0 20 0 11 1 21 0 0 ENDBLK",
+        "0 INSERT 2 DOOR 8 0 66 1 10 5 20 0 0 ATTRIB 8 0 10 0 20 0 1 D1 0 SEQEND 8 0 0 LINE 8 0 10 0 20 0 11 0 21 3",
+    );
+    let imported = read("door.dxf", text.as_bytes(), Options::default()).unwrap();
+    assert_eq!(bounds(&imported), (DVec3::ZERO, DVec3::new(6., 3., 0.)));
+}
+#[test]
+fn dxf_paper_space_stays_out_of_the_model() {
+    let text = dxf(
+        "0 BLOCK 2 A 0 LINE 8 0 10 0 20 0 11 1 21 0 0 ENDBLK",
+        "0 LINE 8 0 10 0 20 0 11 1 21 1 0 LINE 8 0 67 1 10 0 20 0 11 900 21 0 \
+0 POLYLINE 8 0 67 1 0 VERTEX 8 0 10 0 20 0 0 VERTEX 8 0 10 800 20 0 0 SEQEND \
+0 INSERT 2 A 8 0 67 1 66 1 10 700 20 0 0 ATTRIB 8 0 10 0 20 0 0 SEQEND",
+    );
+    let imported = read("sheet.dxf", text.as_bytes(), Options::default()).unwrap();
+    assert_eq!(bounds(&imported).1, DVec3::new(1., 1., 0.));
+    assert!(imported.warnings.iter().any(|w| w.contains("Paper-space")));
+}
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
     for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {
