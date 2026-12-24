@@ -434,11 +434,14 @@ impl Command {
                     if selected.is_empty() {
                         continue;
                     }
-                    let mut members = BTreeSet::new();
-                    for edge in &selected {
-                        let endpoints = source.mesh.edge(*edge).unwrap().v.map(|id| source.mesh.pos(id) - origin);
-                        members.extend(mesh.edges_along(endpoints[0], endpoints[1]));
-                    }
+                    let segments: Vec<_> = selected
+                        .iter()
+                        .map(|edge| {
+                            let (a, b) = source.mesh.edge_points(*edge);
+                            (a - origin, b - origin)
+                        })
+                        .collect();
+                    let members: BTreeSet<_> = mesh.edges_along_each(&segments).into_iter().flatten().collect();
                     if members.is_empty() {
                         continue;
                     }

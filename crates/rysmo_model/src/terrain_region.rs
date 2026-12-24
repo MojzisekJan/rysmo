@@ -112,18 +112,25 @@ pub fn replace(source: &Mesh, region: &Mesh, replacement: &Mesh) -> Result<Mesh,
     for (id, _) in region.faces() {
         faces.remove(&id);
     }
-    let external_edges =
-        source.edges().filter(|(id, _)| region.edge(*id).is_none()).map(|(_, edge)| edge.clone()).collect::<Vec<_>>();
+    // What the geometry outside the region uses.
+    let mut shared_edges = BTreeSet::<EdgeId>::new();
+    let mut shared_vertices = BTreeSet::<VertexId>::new();
+    for (id, face) in &faces {
+        shared_edges.extend(source.face_edges(*id));
+        shared_vertices.extend(face.loops().flatten());
+    }
+    for (_, edge) in source.edges().filter(|(id, _)| region.edge(*id).is_none()) {
+        shared_vertices.extend(edge.v);
+    }
     for (id, _) in region.edges() {
-        let shared = faces.keys().any(|face| source.face_edges(*face).contains(&id));
+        let shared = shared_edges.contains(&id);
         if shared && replacement.edge(id) != region.edge(id) {
             return Err("Stamp would split a boundary shared with other geometry. Group the terrain first.".into());
         }
         edges.remove(&id);
     }
     for (id, _) in region.vertices() {
-        let shared = external_edges.iter().any(|edge| edge.v.contains(&id))
-            || faces.values().any(|face| face.outer.contains(&id) || face.holes.iter().any(|ring| ring.contains(&id)));
+        let shared = shared_vertices.contains(&id);
         if shared && replacement.vertex(id) != source.vertex(id) {
             return Err("Stamp would move a vertex shared with other geometry. Group the terrain first.".into());
         }
@@ -134,7 +141,8 @@ pub fn replace(source: &Mesh, region: &Mesh, replacement: &Mesh) -> Result<Mesh,
     vertices.extend(replacement.vertices().map(|(id, value)| (id, value.clone())));
     edges.extend(replacement.edges().map(|(id, value)| (id, value.clone())));
     faces.extend(replacement.faces().map(|(id, value)| (id, value.clone())));
-    curves.retain(|id, _| edges.values().any(|edge| edge.curve == Some(*id)));
+    let used: BTreeSet<_> = edges.values().filter_map(|edge| edge.curve).collect();
+    curves.retain(|id, _| used.contains(id));
     curves.extend(replacement.curves().map(|(id, value)| (id, *value)));
     Mesh::from_parts_with_curves(vertices, edges, faces, curves).map_err(|e| e.to_string())
 }
@@ -144,8 +152,7 @@ pub fn with_curves(source: &Mesh, region: Mesh) -> Result<Mesh, String> {
     let mut edges = region.edges().map(|(id, value)| (id, value.clone())).collect::<BTreeMap<_, _>>();
     let mut curves = BTreeMap::new();
     for (id, curve) in source.curves() {
-        let members =
-            source.edges().filter(|(_, edge)| edge.curve == Some(id)).map(|(edge, _)| edge).collect::<Vec<_>>();
+        let members = source.curve_edges(id);
         if members.iter().all(|edge| edges.contains_key(edge)) {
             for edge in members {
                 edges.get_mut(&edge).unwrap().curve = Some(id);
