@@ -532,6 +532,15 @@ impl Document {
     /// The bounding box of a definition's geometry, in its own coordinates, including
     /// nested instances.
     pub fn definition_bounds(&self, def: Option<DefinitionId>) -> Option<(DVec3, DVec3)> {
+        self.bounds_knowing(def, &mut BTreeMap::new())
+    }
+
+    /// `definition_bounds`, working each nested definition out once.
+    fn bounds_knowing(
+        &self,
+        def: Option<DefinitionId>,
+        known: &mut BTreeMap<DefinitionId, Option<(DVec3, DVec3)>>,
+    ) -> Option<(DVec3, DVec3)> {
         let d = self.def(def)?;
         let mut vertices = std::collections::BTreeSet::new();
         for (_, face) in d.mesh.faces().filter(|(_, f)| self.style.show_hidden_geometry || !f.hidden) {
@@ -574,7 +583,15 @@ impl Document {
             }
         }
         for inst in d.instances.values().filter(|instance| !instance.hidden) {
-            if let Some((lo, hi)) = self.definition_bounds(Some(inst.definition)) {
+            let bounds = match known.get(&inst.definition) {
+                Some(bounds) => *bounds,
+                None => {
+                    let bounds = self.bounds_knowing(Some(inst.definition), known);
+                    known.insert(inst.definition, bounds);
+                    bounds
+                }
+            };
+            if let Some((lo, hi)) = bounds {
                 for corner in corners(lo, hi) {
                     let p = inst.transform.transform_point3(corner);
                     acc = Some(match acc {
