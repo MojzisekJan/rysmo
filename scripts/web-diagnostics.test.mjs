@@ -11,6 +11,7 @@ function fixture(supported = true) {
     const document = {
         body: { append() {} },
         addEventListener() {},
+        getElementById: id => id === 'rysmo-canvas' ? { dataset: { wgpuBackend: 'Gl' } } : null,
         createElement(tag) {
             const element = { tag, style: {}, dataset: {}, setAttribute() {}, append() {}, remove() {},
                 addEventListener(name, callback) { this[name] = callback; }, click() {}, showModal() { this.modal = true; } };
@@ -43,6 +44,7 @@ test('profile export bounds long tasks and excludes WASM objects from JSON', asy
     assert.equal(report.longTasks.length, 4096);
     assert.equal(report.droppedLongTasks, 4);
     assert.equal(report.wasmBytes, 65536);
+    assert.equal(report.rendererBackend, 'Gl');
     assert.deepEqual(report.samples, [{ stage: 'test' }]);
     assert.equal(report.memory, undefined);
 });
