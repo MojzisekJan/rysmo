@@ -488,3 +488,13 @@ fn gpu_occlusion_leaves_a_scene_of_only_transparent_surfaces_lit() {
     });
     assert!(pixels[0][0] > 60 && pixels[0][0].abs_diff(pixels[1][0]) < 6, "without and with occlusion: {pixels:?}");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_view_larger_than_the_device_allows_is_clamped() {
+    let mut renderer = renderer();
+    let (camera, settings) = (top(), plain());
+    renderer.render(&ViewParams { size: (1 << 20, 0), ..view(&camera, &settings, DisplayMode::Material) });
+    let output = renderer.output().unwrap();
+    assert!(output.width() < 1 << 20 && output.height() == 1);
+}

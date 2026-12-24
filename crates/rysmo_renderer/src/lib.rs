@@ -2235,6 +2235,12 @@ impl Renderer {
         }))
     }
 
+    /// The view's size as the device can draw it: at least a pixel, at most its largest texture.
+    fn target_size(&self, view: &ViewParams<'_>) -> (u32, u32) {
+        let limit = self.device.limits().max_texture_dimension_2d;
+        (view.size.0.clamp(1, limit), view.size.1.clamp(1, limit))
+    }
+
     /// Draws a frame into [`Renderer::output`] and submits it. Sync the scene first.
     pub fn render(&mut self, view: &ViewParams<'_>) {
         self.render_frame(view, FrameOutput::Display);
@@ -2251,7 +2257,7 @@ impl Renderer {
         self.textured =
             matches!(view.mode, DisplayMode::Material | DisplayMode::XRay) && !view.settings.matcap.enabled();
         self.textures_changed = self.textured && self.scene.stream(&used);
-        let size = (view.size.0.max(1), view.size.1.max(1));
+        let size = self.target_size(view);
         let s = view.settings;
         if s.atmosphere {
             self.atmosphere.ensure_ready(&self.queue);
@@ -3360,12 +3366,11 @@ impl Renderer {
     /// radiance and coverage are averaged before exposure, tone mapping and dithering.
     pub fn accumulate(&mut self, view: &ViewParams<'_>) {
         let restart = view.sample.unwrap_or(0) == 0;
-        let size = (view.size.0.max(1), view.size.1.max(1));
+        let size = self.target_size(view);
         let index =
             if restart { 0 } else { self.accumulation.as_ref().filter(|a| a.size == size).map_or(0, |a| a.samples) };
         self.render_frame(&ViewParams { sample: Some(index), ..*view }, FrameOutput::HdrSample);
         let targets = self.targets.as_ref().expect("rendered");
-        let size = targets.size;
         fn entry(binding: u32, view: &wgpu::TextureView) -> wgpu::BindGroupEntry<'_> {
             wgpu::BindGroupEntry { binding, resource: wgpu::BindingResource::TextureView(view) }
         }
