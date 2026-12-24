@@ -107,6 +107,9 @@ application's server behaves.
 - **Context**: tools work in the context being edited, the model or a group or
   component opened with `edit_component`, in that context's own coordinates.
   `describe_model` reports the open path. `close_component` goes back out.
+- **Limits**: numbers go up to 1e9 either way, circles, polygons and arcs up to 4096
+  segments, and copies up to 10,000. An argument of the wrong type is an error, never
+  replaced by the default.
 
 ## Tools
 

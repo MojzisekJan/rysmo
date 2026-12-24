@@ -230,3 +230,69 @@ fn lines_without_a_readable_token_never_pass() {
     }
     assert_eq!(check_token("", "secret"), Gate::Reject(None));
 }
+
+#[test]
+fn side_counts_are_checked_before_drawing() {
+    let mut s = Session::new();
+    let before = s.editor.doc().clone();
+    // 4294967299 is 3 in the low 32 bits.
+    for n in [json!(4294967299u64), json!(4097), json!(0), json!(-3), json!(5.5), json!("6")] {
+        for (tool, key, args) in [
+            ("draw_circle", "segments", json!({"centre": [0, 0, 0], "radius": 1})),
+            ("draw_polygon", "sides", json!({"centre": [0, 0, 0], "radius": 1})),
+            ("draw_arc", "segments", json!({"start": [0, 0, 0], "end": [1, 0, 0], "bulge": 0.2})),
+        ] {
+            let mut args = args;
+            args[key] = n.clone();
+            let r = call(&mut s, 1, tool, args);
+            assert_eq!(r["result"]["isError"], true, "{tool} {n}: {r}");
+            assert_eq!(s.editor.doc(), &before);
+        }
+    }
+}
+
+#[test]
+fn huge_numbers_never_reach_the_model() {
+    let mut s = Session::new();
+    for (tool, args) in [
+        ("draw_line", json!({"points": [[0, 0, 0], [1e200, 0, 0]]})),
+        ("draw_line", json!({"points": [[1e308, 0, 0], [-1e308, 0, 0]]})),
+        ("draw_rectangle", json!({"corner": [1e308, 0, 0], "u": [1e308, 0, 0], "v": [0, 1, 0]})),
+        ("draw_circle", json!({"centre": [0, 0, 0], "radius": 1e300})),
+        ("add_guide", json!({"point": [1e300, 0, 0]})),
+    ] {
+        let r = call(&mut s, 1, tool, args);
+        assert_eq!(r["result"]["isError"], true, "{tool}: {r}");
+        assert_eq!(s.editor.undo_depth(), 0, "{tool}");
+    }
+    let r = call(&mut s, 2, "draw_line", json!({"points": [[0, 0, 0], [1e6, 0, 0]]}));
+    ok(&r);
+    let text = ok(&call(&mut s, 3, "get_document_text", json!({})))["text"].as_str().unwrap().to_string();
+    assert_eq!(&rysmo_io::load(&text).unwrap(), s.editor.doc());
+}
+
+#[test]
+fn arguments_of_the_wrong_type_are_refused() {
+    let mut s = Session::new();
+    let face = ok(&call(&mut s, 1, "draw_rectangle", json!({"corner": [0, 0, 0], "width": 1, "depth": 1})))["faces"][0]
+        .clone();
+    ok(&call(&mut s, 2, "add_tag", json!({"name": "Walls"})));
+    let before = s.editor.doc().clone();
+    for (tool, args) in [
+        ("draw_line", json!({"points": [[5, 0, 0], [6, 0, 0], [6, 1, 0]], "closed": "yes"})),
+        ("draw_rectangle", json!({"corner": [5, 0, 0], "u": [1, 0, 0], "width": 2, "depth": 2})),
+        ("push_pull", json!({"face": face, "distance": -1, "keep_base": 1})),
+        ("paint", json!({"elements": [face], "material": null, "back": "true"})),
+        ("set_tag", json!({"tag": "Walls", "visible": "no"})),
+        ("set_tag", json!({"tag": "Walls", "name": 5})),
+        ("make_component", json!({"elements": [face], "name": 5})),
+        ("describe_model", json!({"detail": "brief"})),
+        ("describe_model", json!({"limit": "10"})),
+        ("describe_model", json!({"limit": -1})),
+        ("new_document", json!({"units": 1, "discard_changes": true})),
+    ] {
+        let r = call(&mut s, 3, tool, args);
+        assert_eq!(r["result"]["isError"], true, "{tool}: {r}");
+        assert_eq!(s.editor.doc(), &before, "{tool}");
+    }
+}

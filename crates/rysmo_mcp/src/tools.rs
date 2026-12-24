@@ -90,21 +90,21 @@ pub fn tool_definitions() -> Vec<Value> {
             "draw_circle",
             "Circle",
             "Draw a circle as a polygon of segments, 24 by default.",
-            json!({"centre": vec3_schema("Centre."), "radius": {"type": "number"}, "segments": {"type": "integer"}, "normal": normal.clone(), "face": face_plane.clone()}),
+            json!({"centre": vec3_schema("Centre."), "radius": {"type": "number"}, "segments": {"type": "integer", "maximum": 4096}, "normal": normal.clone(), "face": face_plane.clone()}),
             &["centre", "radius"],
         ),
         tool(
             "draw_polygon",
             "Polygon",
             "Draw a regular polygon inscribed in a circle of the given radius.",
-            json!({"centre": vec3_schema("Centre."), "radius": {"type": "number"}, "sides": {"type": "integer"}, "normal": normal.clone(), "face": face_plane.clone()}),
+            json!({"centre": vec3_schema("Centre."), "radius": {"type": "number"}, "sides": {"type": "integer", "minimum": 3, "maximum": 4096}, "normal": normal.clone(), "face": face_plane.clone()}),
             &["centre", "radius", "sides"],
         ),
         tool(
             "draw_arc",
             "Arc",
             "Draw a 2-point arc from start to end that bulges by `bulge` metres to the left of the chord, seen from the plane's normal. bulge = half the chord is a half circle.",
-            json!({"start": vec3_schema("Start."), "end": vec3_schema("End."), "bulge": {"type": "number"}, "segments": {"type": "integer"}, "normal": normal, "face": face_plane}),
+            json!({"start": vec3_schema("Start."), "end": vec3_schema("End."), "bulge": {"type": "number"}, "segments": {"type": "integer", "maximum": 4096}, "normal": normal, "face": face_plane}),
             &["start", "end", "bulge"],
         ),
         tool(
@@ -267,15 +267,45 @@ fn get<'a>(args: &'a Value, key: &str) -> Option<&'a Value> {
     args.get(key).filter(|v| !v.is_null())
 }
 
+/// The largest number accepted, a million kilometres as a coordinate. Points further
+/// out are too coarse for the model's tolerance, and squares of huge ones overflow.
+const MAX_NUMBER: f64 = 1e9;
+/// Sides a circle, polygon or arc may have.
+const MAX_SEGMENTS: u32 = 4096;
+
+fn number(v: &Value, key: &str) -> Result<f64, String> {
+    let n = v.as_f64().ok_or_else(|| format!("`{key}` must be a number"))?;
+    if n.abs() <= MAX_NUMBER { Ok(n) } else { Err(format!("`{key}` must be between -1e9 and 1e9")) }
+}
+
 fn num(args: &Value, key: &str) -> Result<f64, String> {
-    get(args, key).and_then(Value::as_f64).ok_or_else(|| format!("`{key}` must be a number"))
+    opt_num(args, key)?.ok_or_else(|| format!("`{key}` must be a number"))
 }
 
 fn opt_num(args: &Value, key: &str) -> Result<Option<f64>, String> {
-    match get(args, key) {
-        None => Ok(None),
-        Some(v) => v.as_f64().map(Some).ok_or_else(|| format!("`{key}` must be a number")),
-    }
+    get(args, key).map(|v| number(v, key)).transpose()
+}
+
+fn opt_bool(args: &Value, key: &str) -> Result<bool, String> {
+    get(args, key).map_or(Ok(false), |v| v.as_bool().ok_or_else(|| format!("`{key}` must be true or false")))
+}
+
+fn opt_str<'a>(args: &'a Value, key: &str) -> Result<Option<&'a str>, String> {
+    get(args, key).map(|v| v.as_str().ok_or_else(|| format!("`{key}` must be a string"))).transpose()
+}
+
+fn text<'a>(args: &'a Value, key: &str) -> Result<&'a str, String> {
+    opt_str(args, key)?.ok_or_else(|| format!("`{key}` is missing"))
+}
+
+fn segment_count(args: &Value, key: &str, least: u32) -> Result<Option<u32>, String> {
+    let count = |v: &Value| {
+        v.as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .filter(|n| (least..=MAX_SEGMENTS).contains(n))
+            .ok_or_else(|| format!("`{key}` must be an integer from {least} to {MAX_SEGMENTS}"))
+    };
+    get(args, key).map(count).transpose()
 }
 
 fn int(args: &Value, key: &str) -> Result<u64, String> {
@@ -284,8 +314,7 @@ fn int(args: &Value, key: &str) -> Result<u64, String> {
 
 fn vec3(v: &Value, key: &str) -> Result<DVec3, String> {
     let a = v.as_array().filter(|a| a.len() == 3).ok_or_else(|| format!("`{key}` must be [x, y, z]"))?;
-    let f = |i: usize| a[i].as_f64().ok_or_else(|| format!("`{key}` must hold numbers"));
-    Ok(DVec3::new(f(0)?, f(1)?, f(2)?))
+    Ok(DVec3::new(number(&a[0], key)?, number(&a[1], key)?, number(&a[2], key)?))
 }
 
 fn arg_vec3(args: &Value, key: &str) -> Result<DVec3, String> {
@@ -473,7 +502,7 @@ fn ring(centre: DVec3, n: DVec3, radius: f64, sides: u32) -> Vec<DVec3> {
 }
 
 fn units(args: &Value) -> Result<Option<Units>, String> {
-    match get(args, "units").and_then(Value::as_str) {
+    match opt_str(args, "units")? {
         None => Ok(None),
         Some("mm") => Ok(Some(Units::Millimetres)),
         Some("m") => Ok(Some(Units::Metres)),
@@ -526,8 +555,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         }
         "export" => {
             let path = std::path::PathBuf::from(get(args, "path").and_then(Value::as_str).ok_or("`path` is missing")?);
-            let format = get(args, "format")
-                .and_then(Value::as_str)
+            let format = opt_str(args, "format")?
                 .map(str::to_string)
                 .or_else(|| path.extension().map(|e| e.to_string_lossy().to_lowercase()))
                 .ok_or("give `format` (obj, glb, stl or 3mf)")?;
@@ -566,8 +594,15 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             }))
         }
         "describe_model" => {
-            let limit = get(args, "limit").and_then(Value::as_u64).unwrap_or(500) as usize;
-            let summary_only = get(args, "detail").and_then(Value::as_str) == Some("summary");
+            let limit = match get(args, "limit") {
+                None => 500,
+                Some(v) => v.as_u64().ok_or("`limit` must be a whole number")? as usize,
+            };
+            let summary_only = match opt_str(args, "detail")? {
+                Some("summary") => true,
+                None | Some("full") => false,
+                Some(other) => return Err(format!("unknown detail \"{other}\"; use summary or full")),
+            };
             let (text, data) =
                 if summary_only { describe::summary(&s.editor) } else { describe::full(&s.editor, limit) };
             Ok(Some(ToolOutput { text, data }))
@@ -583,7 +618,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
                 return Err("give at least two points".into());
             }
             let mut lines: Vec<[DVec3; 2]> = pts.windows(2).map(|w| [w[0], w[1]]).collect();
-            if get(args, "closed").and_then(Value::as_bool).unwrap_or(false) && pts.len() > 2 {
+            if opt_bool(args, "closed")? && pts.len() > 2 {
                 lines.push([pts[pts.len() - 1], pts[0]]);
             }
             run(s, Command::DrawLines { lines, facing: None })
@@ -592,7 +627,8 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             let corner = arg_vec3(args, "corner")?;
             let (u, v) = match (opt_vec3(args, "u")?, opt_vec3(args, "v")?) {
                 (Some(u), Some(v)) => (u, v),
-                _ => {
+                (Some(_), None) | (None, Some(_)) => return Err("give both `u` and `v`".into()),
+                (None, None) => {
                     let n = plane_normal(s, args)?;
                     let (a, b) = plane_axes(n);
                     (a * num(args, "width")?, b * num(args, "depth")?)
@@ -604,16 +640,13 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         "draw_circle" => {
             let centre = arg_vec3(args, "centre")?;
             let normal = plane_normal(s, args)?;
-            let segments = get(args, "segments").and_then(Value::as_u64).unwrap_or(24) as u32;
+            let segments = segment_count(args, "segments", 3)?.unwrap_or(24);
             run(s, Command::DrawCircle { centre, normal, radius: num(args, "radius")?, segments, start: None })
         }
         "draw_polygon" => {
             let centre = arg_vec3(args, "centre")?;
             let n = plane_normal(s, args)?;
-            let sides = int(args, "sides")? as u32;
-            if sides < 3 {
-                return Err("a polygon needs at least 3 sides".into());
-            }
+            let sides = segment_count(args, "sides", 3)?.ok_or("`sides` is missing")?;
             let pts = ring(centre, n, num(args, "radius")?, sides);
             let lines = (0..pts.len()).map(|i| [pts[i], pts[(i + 1) % pts.len()]]).collect();
             let mut out = run(s, Command::DrawLines { lines, facing: Some(n) })?;
@@ -624,7 +657,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         }
         "draw_arc" => {
             let normal = plane_normal(s, args)?;
-            let segments = get(args, "segments").and_then(Value::as_u64).unwrap_or(12) as u32;
+            let segments = segment_count(args, "segments", 1)?.unwrap_or(12);
             run(
                 s,
                 Command::DrawArc {
@@ -638,7 +671,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         }
         "push_pull" => {
             let f = face(s, int(args, "face")?)?;
-            let keep_base = get(args, "keep_base").and_then(Value::as_bool).unwrap_or(false);
+            let keep_base = opt_bool(args, "keep_base")?;
             run(s, Command::PushPull { face: f, distance: num(args, "distance")?, keep_base })
         }
         "move" => {
@@ -707,7 +740,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         }
         "make_component" => {
             let el = elements(s, args, "elements")?;
-            let name = get(args, "name").and_then(Value::as_str).map(str::to_string);
+            let name = opt_str(args, "name")?.map(str::to_string);
             let mut out = run(s, Command::MakeComponent { elements: el, name })?;
             // Say which definition it made, for place_component.
             if let Some(o) = &mut out
@@ -752,7 +785,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             }))
         }
         "add_material" => {
-            let name = get(args, "name").and_then(Value::as_str).ok_or("`name` is missing")?.to_string();
+            let name = text(args, "name")?.to_string();
             let c = get(args, "color").and_then(Value::as_array).ok_or("`color` must be [r, g, b] or [r, g, b, a]")?;
             let c: Vec<f32> = c
                 .iter()
@@ -774,7 +807,7 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
         "paint" => {
             let el = elements(s, args, "elements")?;
             let m = material(s, args.get("material").filter(|v| !v.is_null()))?;
-            let back = get(args, "back").and_then(Value::as_bool).unwrap_or(false);
+            let back = opt_bool(args, "back")?;
             let faces: Vec<FaceId> =
                 el.iter().filter_map(|e| if let Element::Face(f) = e { Some(*f) } else { None }).collect();
             let insts: Vec<InstanceId> =
@@ -792,13 +825,13 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             Ok(last)
         }
         "add_tag" => {
-            let name = get(args, "name").and_then(Value::as_str).ok_or("`name` is missing")?.to_string();
+            let name = text(args, "name")?.to_string();
             run(s, Command::AddTag { name })
         }
         "set_tag" => {
             let t = tag(s, get(args, "tag"))?.ok_or("`tag` is missing")?;
-            let name = get(args, "name").and_then(Value::as_str).map(str::to_string);
-            let visible = get(args, "visible").and_then(Value::as_bool);
+            let name = opt_str(args, "name")?.map(str::to_string);
+            let visible = get(args, "visible").map(|_| opt_bool(args, "visible")).transpose()?;
             run(s, Command::SetTag { tag: t, name, visible })
         }
         "assign_tag" => {
