@@ -18,6 +18,49 @@ fn material(editor: &mut Editor, name: &str, color: [f32; 4]) -> MaterialId {
     editor.apply(Command::AddMaterial { name: name.into(), color, texture: None }).unwrap().material.unwrap()
 }
 #[test]
+fn obj_materials_whose_names_clash_keep_their_own_colours() {
+    let mut editor = Editor::new();
+    let colors = [("Red oak", [1., 0., 0., 1.]), ("Red_oak", [0., 1., 0., 1.]), ("Default", [0., 0., 1., 1.])];
+    for (i, (name, color)) in colors.into_iter().enumerate() {
+        let face = rectangle(&mut editor, DVec3::X * 3. * i as f64, 1.);
+        let material = material(&mut editor, name, color);
+        editor.apply(Command::Paint { faces: vec![face], material: Some(material), back: false }).unwrap();
+    }
+    rectangle(&mut editor, DVec3::X * 9., 1.);
+    let export = crate::obj::export(editor.doc(), "m.mtl");
+    let used: Vec<_> = export.obj.lines().filter_map(|line| line.strip_prefix("usemtl ")).collect();
+    let kd = |name: &str| {
+        let mut lines = export.mtl.lines().skip_while(|line| *line != format!("newmtl {name}"));
+        lines.nth(1).unwrap().to_owned()
+    };
+    let seen: Vec<_> = used.iter().map(|name| kd(name)).collect();
+    assert_eq!(seen, ["Kd 1 0 0", "Kd 0 1 0", "Kd 0 0 1", "Kd 1 1 1"], "{}", export.mtl);
+    let mut names: Vec<_> = export.mtl.lines().filter(|line| line.starts_with("newmtl ")).collect();
+    names.sort();
+    names.dedup();
+    assert_eq!(names.len(), 4);
+}
+#[test]
+fn obj_texture_is_tinted_only_when_the_material_says_so() {
+    let mut editor = Editor::new();
+    let image = editor
+        .apply(Command::AddImage { name: "a.png".into(), mime: "image/png".into(), data: vec![1] })
+        .unwrap()
+        .image
+        .unwrap();
+    let texture = Some(rysmo_model::Texture { image, size: [1., 1.] });
+    let id = editor
+        .apply(Command::AddMaterial { name: "Brick".into(), color: [0.5, 0.25, 0.75, 1.], texture })
+        .unwrap()
+        .material
+        .unwrap();
+    assert!(crate::obj::export(editor.doc(), "m.mtl").mtl.contains("newmtl Brick\nKd 1 1 1\n"));
+    let mut pbr = editor.doc().materials[&id].pbr;
+    pbr.tint_texture = true;
+    editor.apply(Command::SetMaterialPbr { material: id, pbr }).unwrap();
+    assert!(crate::obj::export(editor.doc(), "m.mtl").mtl.contains("newmtl Brick\nKd 0.5 0.25 0.75\n"));
+}
+#[test]
 fn a_colour_beyond_the_float_range_cannot_make_a_saved_model_unreadable() {
     let mut editor = Editor::new();
     material(&mut editor, "Bright", [f32::INFINITY, f32::NAN, 0.5, 1.]);

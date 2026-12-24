@@ -4,10 +4,10 @@
 //! OBJ has no holes. Each face gets its normal, and texture coordinates where its
 //! material is textured. Materials go to a companion MTL file, their images beside it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-use rysmo_mesh::{VertexId, triangulate_face};
+use rysmo_mesh::{MaterialId, VertexId, triangulate_face};
 use rysmo_model::Document;
 
 use crate::y_up;
@@ -71,6 +71,7 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
     let mut uv_count = 0usize;
     let mut obj = String::from("# Rysmo export, Y up, metres\n");
     let _ = writeln!(obj, "mtllib {mtl_name}");
+    let names = material_names(doc);
     let mut base = 0usize;
     let mut normal_count = 0;
     for (k, occ) in doc.occurrences(&[]).iter().enumerate() {
@@ -93,14 +94,14 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
             index.insert(id, base + i + 1);
         }
         base += mesh.vertex_count();
-        let mut current: Option<String> = None;
+        let mut current: Option<&str> = None;
         for (fid, face) in mesh.faces().filter(|(_, face)| !face.hidden) {
             let Some(n) = mesh.face_normal(fid) else { continue };
             let n = y_up(nt.transform_vector3(n).normalize());
             let _ = writeln!(obj, "vn {} {} {}", n[0], n[1], n[2]);
             normal_count += 1;
-            let mat = material_name(doc, face.material.or(occ.material));
-            if current.as_deref() != Some(mat.as_str()) {
+            let mat = face.material.or(occ.material).and_then(|id| names.get(&id)).map_or("Default", String::as_str);
+            if current != Some(mat) {
                 let _ = writeln!(obj, "usemtl {mat}");
                 current = Some(mat);
             }
@@ -140,16 +141,11 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
     }
     let mut mtl = String::from("# Rysmo materials\nnewmtl Default\nKd 1 1 1\n");
     let mut images = Vec::new();
-    for m in doc.materials.values() {
-        let _ = writeln!(
-            mtl,
-            "\nnewmtl {}\nKd {} {} {}\nd {}",
-            sanitise(&m.name),
-            m.color[0],
-            m.color[1],
-            m.color[2],
-            m.color[3]
-        );
+    for (id, m) in &doc.materials {
+        // A viewer multiplies the image by Kd, so an untinted texture needs white.
+        let textured = m.texture.is_some_and(|t| doc.images.contains_key(&t.image));
+        let [r, g, b, alpha] = if textured && !m.pbr.tint_texture { [1., 1., 1., m.color[3]] } else { m.color };
+        let _ = writeln!(mtl, "\nnewmtl {}\nKd {r} {g} {b}\nd {alpha}", names[id]);
         if let Some(t) = m.texture
             && doc.images.contains_key(&t.image)
         {
@@ -163,8 +159,24 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
     ObjExport { obj, mtl, images }
 }
 
-fn material_name(doc: &Document, m: Option<rysmo_mesh::MaterialId>) -> String {
-    m.and_then(|m| doc.materials.get(&m)).map(|m| sanitise(&m.name)).unwrap_or_else(|| "Default".into())
+/// MTL knows materials only by name, so names that clash get a number.
+/// `Default` is the material of unpainted faces.
+fn material_names(doc: &Document) -> BTreeMap<MaterialId, String> {
+    let mut used = BTreeSet::from(["Default".to_string()]);
+    let mut numbers = BTreeMap::<String, usize>::new();
+    doc.materials
+        .iter()
+        .map(|(id, material)| {
+            let base = sanitise(&material.name);
+            let mut name = base.clone();
+            while !used.insert(name.clone()) {
+                let number = numbers.entry(base.clone()).or_insert(1);
+                *number += 1;
+                name = format!("{base}_{number}");
+            }
+            (*id, name)
+        })
+        .collect()
 }
 
 pub(crate) fn sanitise(name: &str) -> String {
