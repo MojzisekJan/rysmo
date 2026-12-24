@@ -105,3 +105,13 @@ fn faces_that_lost_their_shape_are_mended_when_a_model_opens() {
         assert_eq!(crate::load(&crate::save(&doc)).unwrap(), doc);
     }
 }
+#[test]
+fn opening_and_saving_keeps_guide_directions() {
+    let mut text = crate::save(&rysmo_model::Document::new());
+    for dir in ["0.433560494,0.17001245,0.884941277", "0.918682192,0.253114365,0.303242724"] {
+        let guide = format!("{{\"id\":1,\"line\":{{\"origin\":[0.0,0.0,0.0],\"dir\":[{dir}],\"hidden\":false}}}}");
+        text = text.replace("\"guides\": []", &format!("\"guides\": [\n  {guide}\n]"));
+        assert_eq!(crate::save(&crate::load(&text).unwrap()), text);
+        text = crate::save(&rysmo_model::Document::new());
+    }
+}

@@ -894,7 +894,10 @@ pub fn load(text: &str) -> Result<Document, IoError> {
                 if dir.length() < 1e-12 {
                     return Err(IoError::Format(format!("guide {} has no direction", g.id)));
                 }
-                Guide::Line { origin: origin * scale, dir: dir.normalize(), hidden }
+                // Saved directions are rounded; normalising one again would change the file
+                // at every save.
+                let dir = if (dir.length() - 1.).abs() < 1e-8 { dir } else { dir.normalize() };
+                Guide::Line { origin: origin * scale, dir, hidden }
             }
             Guide::Point { p, origin, hidden } => {
                 Guide::Point { p: p * scale, origin: origin.map(|p| p * scale), hidden }
