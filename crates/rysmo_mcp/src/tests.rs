@@ -356,3 +356,22 @@ fn only_regular_files_are_opened() {
     let r = call(&mut s, 1, "open_document", json!({"path": "/dev/null"}));
     assert!(r["result"]["content"][0]["text"].as_str().unwrap().contains("not a regular file"), "{r}");
 }
+
+#[test]
+fn painting_faces_and_groups_together_is_one_undo_step() {
+    let mut s = Session::new();
+    let mut square = |id: u64, x: f64| {
+        ok(&call(&mut s, id, "draw_rectangle", json!({"corner": [x, 0, 0], "width": 1, "depth": 1})))["faces"][0]
+            .clone()
+    };
+    let (face, other) = (square(1, 0.0), square(2, 5.0));
+    let group = ok(&call(&mut s, 3, "make_group", json!({"elements": [other]})))["instances"][0].clone();
+    ok(&call(&mut s, 4, "add_material", json!({"name": "Pine", "color": [0.8, 0.7, 0.5]})));
+    let (before, depth) = (s.editor.doc().clone(), s.editor.undo_depth());
+    ok(&call(&mut s, 5, "paint", json!({"elements": [face, group], "material": "Pine"})));
+    assert_eq!(s.editor.undo_depth(), depth + 1);
+    assert!(s.editor.mesh().faces().all(|(_, f)| f.material.is_some()));
+    assert!(s.editor.active().instances.values().all(|i| i.material.is_some()));
+    ok(&call(&mut s, 6, "undo", json!({})));
+    assert_eq!(s.editor.doc(), &before);
+}

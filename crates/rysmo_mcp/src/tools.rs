@@ -855,21 +855,12 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             let el = elements(s, args, "elements")?;
             let m = material(s, args.get("material").filter(|v| !v.is_null()))?;
             let back = opt_bool(args, "back")?;
-            let faces: Vec<FaceId> =
-                el.iter().filter_map(|e| if let Element::Face(f) = e { Some(*f) } else { None }).collect();
-            let insts: Vec<InstanceId> =
-                el.iter().filter_map(|e| if let Element::Instance(i) = e { Some(*i) } else { None }).collect();
-            if faces.is_empty() && insts.is_empty() {
+            let elements: Vec<Element> =
+                el.into_iter().filter(|e| matches!(e, Element::Face(_) | Element::Instance(_))).collect();
+            if elements.is_empty() {
                 return Err("paint faces or groups/components".into());
             }
-            let mut last = None;
-            if !faces.is_empty() {
-                last = run(s, Command::Paint { faces, material: m, back })?;
-            }
-            if !insts.is_empty() {
-                last = run(s, Command::PaintInstances { instances: insts, material: m })?;
-            }
-            Ok(last)
+            run(s, Command::PaintElements { elements, material: m, back })
         }
         "add_tag" => {
             let name = text(args, "name")?.to_string();
