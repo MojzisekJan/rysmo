@@ -1926,6 +1926,7 @@ pub(super) fn drop_unused_image(doc: &mut Document, previous: Option<ImageId>) {
         && doc.photo_match.as_ref().is_none_or(|p| p.image != image)
         && !doc.materials.values().any(|m| m.images().any(|i| i == image))
         && doc.style.environment_image != Some(image)
+        && !doc.scenes.iter().any(|scene| scene.style.environment_image == Some(image))
     {
         doc.images.remove(&image);
     }

@@ -96,6 +96,9 @@ pub mod sheets;
 pub mod procedures;
 
 #[cfg(test)]
+mod edit_tests;
+
+#[cfg(test)]
 mod history_tests;
 
 #[cfg(test)]

@@ -9,6 +9,9 @@ pub(super) fn add_scene(doc: &mut Document, mut scene: crate::scenes::Scene) -> 
     if !scene.valid() {
         return invalid("invalid scene");
     }
+    if !has_environment(doc, &scene) {
+        return invalid("the environment image is missing");
+    }
     doc.scenes.push(scene);
     Ok(())
 }
@@ -21,16 +24,25 @@ pub(super) fn set_scene(
 ) -> Result<(), CommandError> {
     let index =
         doc.scenes.iter().position(|s| s.id == id).ok_or_else(|| CommandError::Invalid("scene is missing".into()))?;
+    let previous = doc.scenes[index].style.environment_image;
     if let Some(scene) = scene {
         if scene.id != id || !scene.valid() {
             return invalid("invalid scene");
+        }
+        if scene.style.environment_image != previous && !has_environment(doc, &scene) {
+            return invalid("the environment image is missing");
         }
         out.changed = doc.scenes[index] != scene;
         doc.scenes[index] = scene;
     } else {
         doc.scenes.remove(index);
     }
+    super::execute::drop_unused_image(doc, previous);
     Ok(())
+}
+
+fn has_environment(doc: &Document, scene: &crate::scenes::Scene) -> bool {
+    scene.style.environment_image.is_none_or(|id| doc.images.contains_key(&id))
 }
 
 pub(super) fn restore_scene(doc: &mut Document, id: u64) -> Result<(), CommandError> {
@@ -40,7 +52,13 @@ pub(super) fn restore_scene(doc: &mut Document, id: u64) -> Result<(), CommandEr
         .find(|s| s.id == id)
         .cloned()
         .ok_or_else(|| CommandError::Invalid("scene is missing".into()))?;
+    let previous = doc.style.environment_image;
     scene.restore(doc);
+    // A file may name an image it does not hold.
+    if doc.style.environment_image.is_some_and(|id| !doc.images.contains_key(&id)) {
+        doc.style.environment_image = None;
+    }
+    super::execute::drop_unused_image(doc, previous);
     Ok(())
 }
 
