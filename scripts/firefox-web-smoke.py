@@ -75,6 +75,17 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def restored_camera(dataset: dict[str, str], camera: dict[str, float]) -> dict[str, float]:
+    """The camera the editor reports; an error when it is missing or not the saved one."""
+    restored = {}
+    for name, key in (("distance", "cameraDistance"), ("yaw", "cameraYaw")):
+        value = restored[name] = float(dataset.get(key, "nan"))
+        # A missing value is NaN, which no comparison accepts.
+        if not abs(value - float(camera.get(name, value))) <= 1e-6:
+            raise RuntimeError(f"Saved camera {name} was not restored: {value}")
+    return restored
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=Path("target/eframe-web"), help="staged web build directory")
@@ -219,14 +230,7 @@ def main() -> int:
             expected_topology = f"Model: {expected_faces} faces / {expected_edges} edges"
             if expected_topology not in loaded.get("editor", ""):
                 raise RuntimeError(f"Unexpected fixture topology; expected {expected_topology}, got {loaded.get('editor')!r}")
-            camera = fixture.get("camera", {})
-            camera_distance = float(loaded["dataset"].get("cameraDistance", "nan"))
-            camera_yaw = float(loaded["dataset"].get("cameraYaw", "nan"))
-            if abs(camera_distance - float(camera.get("distance", camera_distance))) > 1e-6:
-                raise RuntimeError(f"Saved camera distance was not restored: {camera_distance}")
-            if abs(camera_yaw - float(camera.get("yaw", camera_yaw))) > 1e-6:
-                raise RuntimeError(f"Saved camera yaw was not restored: {camera_yaw}")
-            result["restored_camera"] = {"distance": camera_distance, "yaw": camera_yaw}
+            result["restored_camera"] = restored_camera(loaded["dataset"], fixture.get("camera", {}))
             time.sleep(2.2)
             driver.command(command_id, "WebDriver:ExecuteScript", {"script": "document.querySelector('#web-diagnostics')?.remove(); [...document.querySelectorAll('button')].filter(b=>['Reset profile','View profile','Download profile'].includes(b.textContent)).forEach(b=>b.parentElement.remove()); return true", "args": []})
             command_id += 1

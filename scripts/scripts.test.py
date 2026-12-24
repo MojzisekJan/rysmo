@@ -10,7 +10,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 scripts = Path(__file__).resolve().parent
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), scripts / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class VerifyTest(unittest.TestCase):
@@ -76,6 +84,16 @@ class FirefoxSmokeTest(unittest.TestCase):
             calls = (root / "calls").read_text() if (root / "calls").exists() else ""
             self.assertNotIn("--headless", calls)
             self.assertEqual(list(root.glob("rysmo-firefox-smoke-*")), [])
+
+
+    def test_a_camera_the_editor_does_not_report_is_an_error(self):
+        restored_camera = load("firefox-web-smoke").restored_camera
+        camera = {"distance": 4, "yaw": -0.9}
+        reported = {"cameraDistance": "4", "cameraYaw": "-0.9"}
+        self.assertEqual(restored_camera(reported, camera), camera)
+        for dataset in ({}, {**reported, "cameraYaw": "0"}, {"cameraDistance": "4"}, {"cameraYaw": "-0.9"}):
+            with self.assertRaises(RuntimeError):
+                restored_camera(dataset, camera)
 
 
 @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is required to compare screenshots")

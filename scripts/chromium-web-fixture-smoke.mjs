@@ -110,8 +110,9 @@ try {
   const expectedTopology = `Model: ${fixture.faces.length} faces / ${fixture.edges.length} edges`;
   if (!state.editor.includes(expectedTopology)) throw new Error(`Unexpected topology; expected ${expectedTopology}, got ${state.editor}`);
   if (state.dataset.dirty !== "false") throw new Error("Opening the saved fixture unexpectedly dirtied the document");
-  if (Math.abs(Number(state.dataset.cameraDistance) - fixture.camera.distance) > 1e-6) throw new Error("Saved camera distance was not restored");
-  if (Math.abs(Number(state.dataset.cameraYaw) - fixture.camera.yaw) > 1e-6) throw new Error("Saved camera yaw was not restored");
+  // A missing value is NaN, which no comparison accepts.
+  if (!(Math.abs(Number(state.dataset.cameraDistance) - fixture.camera.distance) <= 1e-6)) throw new Error("Saved camera distance was not restored");
+  if (!(Math.abs(Number(state.dataset.cameraYaw) - fixture.camera.yaw) <= 1e-6)) throw new Error("Saved camera yaw was not restored");
   if (errors.length || consoleErrors.length) throw new Error(`Browser errors: ${JSON.stringify({errors,consoleErrors})}`);
 
   await page.evaluate(() => {
