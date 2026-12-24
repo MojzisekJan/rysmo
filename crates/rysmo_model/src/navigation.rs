@@ -1,6 +1,7 @@
 //! World-space camera walking through visible document occurrences.
 use crate::Document;
-use rysmo_math::{DVec3, OrbitCamera, Ray};
+use rysmo_math::{DVec3, EPS, OrbitCamera, Ray};
+use rysmo_mesh::spatial::Aabb;
 
 #[derive(Clone, Copy, Debug)]
 pub struct SurfaceHit {
@@ -77,9 +78,12 @@ impl Document {
                 }
                 let local = Ray::new(inverse.transform_point3(ray.origin), inverse.transform_vector3(ray.dir));
                 let clips = self.section_planes(&occ.path);
-                mesh.faces()
-                    .filter(|(_, face)| !face.hidden)
-                    .filter_map(|(face, _)| {
+                let near = |area: &Aabb| area.expanded(EPS).entry(&local, f64::INFINITY).is_some();
+                mesh.view()
+                    .faces_where(&mesh, near)
+                    .into_iter()
+                    .filter(|face| mesh.face(*face).is_some_and(|face| !face.hidden))
+                    .filter_map(|face| {
                         let plane = mesh.face_plane(face)?;
                         let depth = plane.intersect_ray(&local)?;
                         let local_point = local.at(depth);
