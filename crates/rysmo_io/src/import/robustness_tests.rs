@@ -124,6 +124,15 @@ fn dxf_blank_lines_after_the_end_are_ignored() {
     read("line.dxf", text.as_bytes(), Options::default()).unwrap();
     assert!(read("cut.dxf", text.trim_end().trim_end_matches("EOF").as_bytes(), Options::default()).is_err());
 }
+#[test]
+fn repeated_inserts_of_a_long_block_are_bounded() {
+    let vertices: String = (0..20_000).map(|i| format!("10 {i} 20 {} ", i % 7)).collect();
+    let insert = "0 INSERT 2 A 8 0 ".repeat(3_000);
+    let text = dxf(&format!("0 BLOCK 2 A 0 HATCH 8 0 {vertices}0 ENDBLK"), &format!("{insert}0 LINE 8 0 11 1"));
+    let error = read("repeat.dxf", text.as_bytes(), Options::default()).err().unwrap();
+    assert!(error.to_string().contains("budget"), "{error}");
+}
+
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
     for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {

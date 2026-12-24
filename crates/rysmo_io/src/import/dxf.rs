@@ -3,6 +3,7 @@ use rysmo_math::{DMat4, DVec2, DVec3};
 use rysmo_mesh::{DefinitionId, InstanceId, TagId};
 use rysmo_model::{Definition, Document, Instance, Tag};
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 #[derive(Clone)]
 struct Record {
@@ -25,13 +26,12 @@ impl Record {
         Ok(DVec3::new(self.number(code, 0.)?, self.number(code + 10, 0.)?, self.number(code + 20, 0.)?))
     }
 }
-#[derive(Clone)]
 struct Block {
     base: DVec3,
     records: Vec<Record>,
 }
 struct Reader {
-    blocks: BTreeMap<String, Block>,
+    blocks: BTreeMap<String, Rc<Block>>,
     layers: BTreeMap<String, Geometry>,
     hidden: BTreeSet<String>,
     ignored: BTreeSet<String>,
@@ -96,11 +96,12 @@ impl Reader {
         }
         let mut i = 0;
         while i < records.len() {
+            let r = &records[i];
+            // Long records cost more: a repeated block reads all of its values again.
             self.remaining = self
                 .remaining
-                .checked_sub(1)
+                .checked_sub(1 + r.data.len() / 256)
                 .ok_or_else(|| ImportError("DXF exceeds the expanded record budget.".into()))?;
-            let r = &records[i];
             i += 1;
             let name = r.text(8).unwrap_or("0");
             let layer = if name == "0" { inherited } else { name };
@@ -367,7 +368,7 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
                     return error("Unterminated DXF block.");
                 }
                 i += 1;
-                reader.blocks.insert(name, block);
+                reader.blocks.insert(name, Rc::new(block));
             }
             "LAYER" if section == "TABLES" => {
                 if record.number(62, 7.)? < 0. || (record.number(70, 0.)? as u32) & 1 != 0 {
