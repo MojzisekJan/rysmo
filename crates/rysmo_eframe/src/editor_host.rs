@@ -1892,12 +1892,11 @@ fn face_highlight_triangles(
             if doc.def(occurrence.definition).is_none() {
                 continue;
             }
-            let mesh = doc.effective_mesh_isolated(occurrence.definition);
-            let ids: Vec<_> = mesh.faces().map(|(id, _)| id).collect();
+            let mesh = doc.effective_mesh(occurrence.definition);
             append_face_highlights(
                 &mut result,
                 &mesh,
-                ids,
+                mesh.faces().map(|(id, _)| id),
                 occurrence.transform,
                 doc.section_planes(&occurrence.path),
                 doc.style.show_hidden_geometry,
@@ -1943,10 +1942,13 @@ fn append_face_highlights(
         let normal = normal_transform.transform_vector3(normal).normalize_or_zero();
         for source in rysmo_mesh::triangulate_face(mesh, id) {
             let positions = source.map(|vertex| transform.transform_point3(mesh.pos(vertex)));
+            let clipped: Vec<_>;
             let polygon = if cuts.is_empty() {
-                positions.to_vec()
+                &positions[..]
             } else {
-                rysmo_model::sections::clip_triangle(positions, &cuts).into_iter().map(|(point, _)| point).collect()
+                let points = rysmo_model::sections::clip_triangle(positions, &cuts);
+                clipped = points.into_iter().map(|(point, _)| point).collect();
+                &clipped
             };
             for i in 1..polygon.len().saturating_sub(1) {
                 let offset = normal * (0.0001 * rysmo_renderer::UNITS_PER_METRE);
