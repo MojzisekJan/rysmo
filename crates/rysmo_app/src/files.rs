@@ -253,14 +253,14 @@ mod imp {
     }
     pub fn export_dxf(app: &mut App3d) {
         let Some(path) = export_target(app, "dxf", "AutoCAD DXF") else { return };
-        let result = std::fs::write(&path, rysmo_io::dxf::export(app.editor.doc()))
+        let result = rysmo_io::atomic::write(&path, rysmo_io::dxf::export(app.editor.doc()).as_bytes())
             .map(|()| format!("Exported {} (3D faces and lines, metres).", path.display()))
             .map_err(|e| e.to_string());
         report(app, result);
     }
     pub fn export_stl(app: &mut App3d) {
         let Some(path) = export_target(app, "stl", "STL") else { return };
-        let r = std::fs::write(&path, rysmo_io::print::stl(app.editor.doc()))
+        let r = rysmo_io::atomic::write(&path, &rysmo_io::print::stl(app.editor.doc()))
             .map(|_| format!("Exported {} (millimetres).", path.display()))
             .map_err(|e| format!("Cannot export: {e}"));
         report(app, r);
@@ -268,14 +268,14 @@ mod imp {
     pub fn export_3mf(app: &mut App3d) {
         let Some(path) = export_target(app, "3mf", "3D Manufacturing Format") else { return };
         let r = rysmo_io::print::three_mf(app.editor.doc())
-            .and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()))
+            .and_then(|bytes| rysmo_io::atomic::write(&path, &bytes).map_err(|e| e.to_string()))
             .map(|_| format!("Exported {} (millimetres).", path.display()))
             .map_err(|e| format!("Cannot export: {e}"));
         report(app, r);
     }
     pub fn export_glb(app: &mut App3d) {
         let Some(path) = export_target(app, "glb", "glTF binary") else { return };
-        let r = std::fs::write(&path, rysmo_io::gltf::export(app.editor.doc()))
+        let r = rysmo_io::atomic::write(&path, &rysmo_io::gltf::export(app.editor.doc()))
             .map(|_| format!("Exported {}.", path.display()))
             .map_err(|e| format!("Cannot export: {e}"));
         report(app, r);
@@ -445,10 +445,10 @@ pub(crate) fn write_collada(path: &Path, doc: &Document) -> Result<(), String> {
     for (name, bytes) in output.images {
         let target = directory.join(name);
         if !target.exists() {
-            std::fs::write(target, bytes).map_err(|e| e.to_string())?;
+            rysmo_io::atomic::write(&target, &bytes).map_err(|e| e.to_string())?;
         }
     }
-    std::fs::write(path, output.dae).map_err(|e| e.to_string())
+    rysmo_io::atomic::write(path, output.dae.as_bytes()).map_err(|e| e.to_string())
 }
 
 /// The window title: file name, and a star while there are unsaved changes.
@@ -621,5 +621,28 @@ mod converted_document_tests {
         crate::documents::switch(&mut app, previous);
         assert_eq!(app.editor.doc(), &original);
         assert!(app.editor.is_dirty());
+    }
+}
+
+#[cfg(all(test, unix))]
+mod export_tests {
+    use super::*;
+
+    #[test]
+    fn export_replaces_the_previous_file_instead_of_writing_into_it() {
+        let directory = std::env::temp_dir().join(format!(
+            "rysmo-export-{}-{}",
+            std::process::id(),
+            crate::documents::generation()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        let (path, previous) = (directory.join("model.dae"), directory.join("previous"));
+        std::fs::write(&path, "previous").unwrap();
+        // The second name still reads the old contents if they were never truncated.
+        std::fs::hard_link(&path, &previous).unwrap();
+        write_collada(&path, &Document::new()).unwrap();
+        assert!(std::fs::read_to_string(&path).unwrap().contains("COLLADA"));
+        assert_eq!(std::fs::read_to_string(&previous).unwrap(), "previous");
+        std::fs::remove_dir_all(directory).unwrap();
     }
 }

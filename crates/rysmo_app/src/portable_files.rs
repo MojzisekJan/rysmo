@@ -139,21 +139,22 @@ impl Dialog {
                 app.editor.mark_saved();
             }
             Operation::Glb => {
-                std::fs::write(&path, rysmo_io::gltf::export(app.editor.doc())).map_err(|e| e.to_string())?
+                rysmo_io::atomic::write(&path, &rysmo_io::gltf::export(app.editor.doc())).map_err(|e| e.to_string())?
             }
             Operation::Dae => {
                 #[cfg(not(target_arch = "wasm32"))]
                 crate::files::write_collada(&path, app.editor.doc())?;
             }
             Operation::Dxf => {
-                std::fs::write(&path, rysmo_io::dxf::export(app.editor.doc())).map_err(|e| e.to_string())?;
+                rysmo_io::atomic::write(&path, rysmo_io::dxf::export(app.editor.doc()).as_bytes())
+                    .map_err(|e| e.to_string())?;
             }
             Operation::Stl => {
-                std::fs::write(&path, rysmo_io::print::stl(app.editor.doc())).map_err(|e| e.to_string())?;
+                rysmo_io::atomic::write(&path, &rysmo_io::print::stl(app.editor.doc())).map_err(|e| e.to_string())?;
             }
             Operation::ThreeMf => {
                 let bytes = rysmo_io::print::three_mf(app.editor.doc())?;
-                std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+                rysmo_io::atomic::write(&path, &bytes).map_err(|e| e.to_string())?;
             }
             Operation::Obj => {
                 let mtl = path.with_extension("mtl");
