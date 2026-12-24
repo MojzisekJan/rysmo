@@ -450,6 +450,16 @@ impl Mesh {
 
     // ----- faces -----
 
+    /// Turns the loops of faces round, leaving their paint in place. A mirror image needs
+    /// this for the front to stay the front.
+    pub fn flip_faces(&mut self, faces: &[FaceId]) {
+        for f in faces {
+            if let Some(face) = self.faces.get_mut(f) {
+                face.reverse();
+            }
+        }
+    }
+
     /// Turns faces round, swapping their front and back materials.
     pub fn reverse_faces(&mut self, faces: &[FaceId]) {
         for f in faces {

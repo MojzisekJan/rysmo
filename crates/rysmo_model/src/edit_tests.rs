@@ -29,6 +29,24 @@ fn material(e: &mut Editor) -> MaterialId {
 }
 
 #[test]
+fn mirroring_faces_keeps_paint_on_the_side_it_was_on() {
+    let mut e = Editor::new();
+    let face = rectangle(&mut e, 0., 0., 1., 1., 1.);
+    let red = material(&mut e);
+    e.apply(Command::Paint { faces: vec![face], material: Some(red), back: false }).unwrap();
+    let normal = e.mesh().face_normal(face).unwrap();
+    e.apply(Command::Scale {
+        elements: vec![Element::Face(face)],
+        origin: DVec3::ZERO,
+        factors: DVec3::new(-1., 1., 1.),
+    })
+    .unwrap();
+    let mirrored = e.mesh().face(face).unwrap();
+    assert!(e.mesh().face_normal(face).unwrap().dot(normal) > 0.99);
+    assert_eq!((mirrored.material, mirrored.back_material), (Some(red), None));
+}
+
+#[test]
 fn stamping_one_copy_of_a_terrain_group_leaves_the_other_alone() {
     let mut e = Editor::new();
     let made = e

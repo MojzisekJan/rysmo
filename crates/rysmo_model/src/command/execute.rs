@@ -1163,14 +1163,19 @@ impl Command {
                     * scale_basis.inverse()
                     * DMat4::from_translation(-origin);
                 if !elements.is_empty() && elements.iter().all(|e| matches!(e,Element::Text(id) if doc.def(def).unwrap().texts.get(id).is_some_and(|text| matches!(text.placement,crate::text::TextPlacement::Screen {..})))) {out.changed=false;return Ok(out);}
+                // A mirror (an odd number of negative factors) turns faces inside out, all
+                // those whose corners move, whether named themselves or by their edges.
+                let mirrored: Vec<FaceId> = if factors.x * factors.y * factors.z < 0.0 {
+                    let mesh = &doc.def(def).expect("checked").mesh;
+                    let moved = mesh.vertices_of(&elements);
+                    let whole = |face: &rysmo_mesh::Face| face.loops().flatten().all(|v| moved.contains(v));
+                    mesh.faces().filter(|(_, face)| whole(face)).map(|(id, _)| id).collect()
+                } else {
+                    Vec::new()
+                };
                 transform_items(doc, def, &elements, m)?;
-                // A mirror (an odd number of negative factors) turns faces inside out.
-                if factors.x * factors.y * factors.z < 0.0 {
-                    let faces: Vec<FaceId> = elements
-                        .iter()
-                        .filter_map(|e| if let Element::Face(f) = e { Some(*f) } else { None })
-                        .collect();
-                    doc.with_mesh(def, |m| m.reverse_faces(&faces));
+                if !mirrored.is_empty() {
+                    doc.with_mesh(def, |m| m.flip_faces(&mirrored));
                 }
                 out.created = elements;
             }
