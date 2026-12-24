@@ -636,10 +636,10 @@ impl Command {
                     || !centre.is_finite()
                     || !normal.is_finite()
                     || radius < EPS
-                    || segments < 3
+                    || !(3..=4096).contains(&segments)
                     || normal.length() < EPS
                 {
-                    return invalid("a circle needs a radius and at least 3 segments");
+                    return invalid("a circle needs a radius and 3 to 4096 segments");
                 }
                 let n = normal.normalize();
                 let plane = Plane::new(n, centre);
@@ -678,6 +678,9 @@ impl Command {
             }
             Command::DrawArc { start, end, normal, bulge, segments } => {
                 let faces_before = doc.def(def).expect("checked").mesh.clone();
+                if segments > 4096 {
+                    return invalid("an arc can have at most 4096 segments");
+                }
                 let pts = arc_points(start, end, normal, bulge, segments)
                     .ok_or_else(|| CommandError::Invalid("the arc needs a chord, a bulge and segments".into()))?;
                 let lines: Vec<_> = pts.windows(2).map(|w| (w[0], w[1])).collect();

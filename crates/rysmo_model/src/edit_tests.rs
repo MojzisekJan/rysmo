@@ -130,6 +130,15 @@ fn a_scene_naming_a_missing_environment_is_refused() {
 }
 
 #[test]
+fn drawing_a_circle_or_arc_has_a_segment_limit() {
+    let mut e = Editor::new();
+    let (centre, normal, radius, segments, start) = (DVec3::ZERO, DVec3::Z, 1., 4097, None);
+    assert!(e.apply(Command::DrawCircle { centre, normal, radius, segments, start }).is_err());
+    assert!(e.apply(Command::DrawPolygon { centre, normal, radius, segments, start }).is_err());
+    assert!(e.apply(Command::DrawArc { start: centre, end: DVec3::X, normal, bulge: 0.2, segments }).is_err());
+}
+
+#[test]
 fn resizing_a_component_moves_its_insertion_point_and_connections() {
     let mut e = Editor::new();
     let face = rectangle(&mut e, 0., 0., 2., 2., 0.);
