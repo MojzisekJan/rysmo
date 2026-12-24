@@ -120,6 +120,24 @@ fn a_scene_naming_a_missing_environment_is_refused() {
 }
 
 #[test]
+fn colours_and_display_settings_must_be_finite() {
+    let mut e = Editor::new();
+    let bad = [f32::NAN, 0., 0., 1.];
+    assert!(e.apply(Command::AddMaterial { name: "x".into(), color: bad, texture: None }).is_err());
+    let id = material(&mut e);
+    assert!(e.apply(Command::SetMaterial { material: id, name: None, color: Some(bad) }).is_err());
+    let style = e.doc().style;
+    for style in [
+        Style { background: [f32::INFINITY; 3], ..style },
+        Style { sky_color: [f32::NAN; 3], ..style },
+        Style { ground_color: [f32::NAN; 3], ..style },
+        Style { xray_opacity: f32::NAN, ..style },
+    ] {
+        assert!(e.apply(Command::SetStyle { style }).is_err());
+    }
+}
+
+#[test]
 fn stamping_a_terrain_group_does_not_drop_its_loose_lines() {
     let mut e = Editor::new();
     let made = e

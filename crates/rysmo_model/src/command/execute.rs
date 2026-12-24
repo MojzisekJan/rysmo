@@ -1484,6 +1484,7 @@ impl Command {
             }
             Command::AddMaterial { name, color, texture } => {
                 check_texture(doc, texture.as_ref())?;
+                check_color(&color)?;
                 let id = MaterialId(doc.reserve_id());
                 doc.materials.insert(
                     id,
@@ -1495,6 +1496,7 @@ impl Command {
                 if data.is_empty() || !size.iter().all(|v| v.is_finite() && *v > 0.0) {
                     return invalid("a texture needs image data and a finite positive size");
                 }
+                check_color(&color)?;
                 let existing = doc
                     .images
                     .iter()
@@ -1736,6 +1738,9 @@ impl Command {
                 settings::set_style(doc, &mut out, style)?;
             }
             Command::SetMaterial { material, name, color } => {
+                if let Some(color) = &color {
+                    check_color(color)?;
+                }
                 let m = doc
                     .materials
                     .get_mut(&material)
@@ -1880,6 +1885,11 @@ fn check_texture(doc: &Document, texture: Option<&Texture>) -> Result<(), Comman
         }
         _ => Ok(()),
     }
+}
+
+/// The file format has no way to write a number that is not finite.
+fn check_color(color: &[f32; 4]) -> Result<(), CommandError> {
+    if color.iter().all(|c| c.is_finite()) { Ok(()) } else { invalid("a colour needs finite components") }
 }
 
 fn check_material(doc: &Document, material: Option<MaterialId>) -> Result<(), CommandError> {

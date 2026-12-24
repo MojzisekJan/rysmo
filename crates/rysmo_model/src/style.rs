@@ -351,6 +351,13 @@ impl Style {
         self.exposure = other.exposure;
     }
     pub fn valid_render(&self) -> bool {
+        let sun = &self.sun;
+        let finite = [self.background, self.sky_color, self.ground_color].iter().flatten().all(|c| c.is_finite())
+            && self.xray_opacity.is_finite()
+            && [sun.hour, sun.latitude, sun.north, sun.azimuth, sun.elevation].iter().all(|v| v.is_finite());
+        finite && self.valid_render_ranges()
+    }
+    fn valid_render_ranges(&self) -> bool {
         [self.sun_intensity, self.ambient_intensity, self.studio_intensity]
             .into_iter()
             .all(|v| v.is_finite() && (0. ..=4.).contains(&v))
