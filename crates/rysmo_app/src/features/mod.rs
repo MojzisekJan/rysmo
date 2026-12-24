@@ -42,7 +42,6 @@ pub fn panels(ctx: &egui::Context, app: &mut crate::state::App3d) {
     photo::panel(ctx, app);
     report::panel(ctx, app);
     component_data::panel(ctx, app);
-    hatches::refresh(app);
     procedures::panel(ctx, app);
     sheets::panel(ctx, app);
     skp::panel(ctx, app);

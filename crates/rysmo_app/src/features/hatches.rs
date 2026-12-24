@@ -1,9 +1,8 @@
-//! Shared section hatches cached by document identity and revision.
+//! Section hatch settings, with the reason when the hatching cannot be drawn.
 use crate::state::App3d;
 use rysmo_model::{Command, Element, MaterialId, section_hatching::Hatch};
 #[derive(Default)]
 pub struct State {
-    pub lines: Vec<[rysmo_math::DVec3; 2]>,
     key: Option<(u64, u64)>,
     pub error: Option<String>,
     scope: u8,
@@ -13,25 +12,18 @@ pub struct State {
     enabled: bool,
     loaded: Option<(u64, u8, Option<rysmo_model::DefinitionId>, Option<MaterialId>)>,
 }
-pub fn refresh(app: &mut App3d) {
-    let key = (app.document_generation, app.editor.revision());
+/// The renderer draws the hatching itself. The panel only needs to know whether it can.
+fn refresh(app: &mut App3d) {
+    let key = (app.document_generation, app.editor.content_revision());
     if app.features.hatches.key == Some(key) {
         return;
     }
     let state = &mut app.features.hatches;
     state.key = Some(key);
-    match rysmo_model::section_hatching::build(app.editor.doc()) {
-        Ok(lines) => {
-            state.lines = lines;
-            state.error = None;
-        }
-        Err(error) => {
-            state.lines.clear();
-            state.error = Some(error.to_string());
-        }
-    }
+    state.error = rysmo_model::section_hatching::build(app.editor.doc()).err().map(|error| error.to_string());
 }
 pub fn settings(ui: &mut egui::Ui, app: &mut App3d) {
+    refresh(app);
     let mut state = std::mem::take(&mut app.features.hatches);
     ui.collapsing("Section hatching", |ui| {
         let scopes = ["Model default", "Selected component", "Material"];
@@ -109,4 +101,35 @@ pub fn settings(ui: &mut egui::Ui, app: &mut App3d) {
         }
     });
     app.features.hatches = state;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hatching_is_checked_only_for_its_open_panel_and_not_again_for_a_selection() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        app.editor
+            .apply(Command::DrawLines { lines: vec![[rysmo_math::DVec3::ZERO, rysmo_math::DVec3::X]], facing: None })
+            .unwrap();
+        let ctx = egui::Context::default();
+        let frame = |app: &mut App3d, panel: bool| {
+            let mut output = ctx.run_ui(Default::default(), |ui| {
+                crate::features::panels(ui.ctx(), app);
+                if panel {
+                    settings(ui, app);
+                }
+            });
+            output.textures_delta.clear();
+        };
+        frame(&mut app, false);
+        assert_eq!(app.features.hatches.key, None);
+        frame(&mut app, true);
+        let checked = app.features.hatches.key;
+        assert!(checked.is_some());
+        app.editor.select_all();
+        frame(&mut app, true);
+        assert_eq!(app.features.hatches.key, checked);
+    }
 }
