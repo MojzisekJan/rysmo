@@ -1256,7 +1256,9 @@ impl ToolBox {
             {
                 result.faces.push(*face)
             }
-            State::Offsetting { target: OffsetTarget::Face(face), .. } => result.faces.push(*face),
+            State::Offsetting { target: OffsetTarget::Face(face), .. } if editor.mesh().face(*face).is_some() => {
+                result.faces.push(*face)
+            }
             State::Erasing { marked } => result.instances.extend(
                 marked.iter().filter_map(|element| if let Element::Instance(id) = element { Some(*id) } else { None }),
             ),

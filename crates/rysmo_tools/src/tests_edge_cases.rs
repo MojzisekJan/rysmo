@@ -149,6 +149,45 @@ fn a_freehand_curve_dragged_over_the_horizon_does_not_jump() {
 }
 
 #[test]
+fn an_outside_change_ends_operations_on_elements_it_may_have_replaced() {
+    for tool in [ToolKind::Move, ToolKind::PushPull, ToolKind::Offset, ToolKind::Rotate] {
+        let mut r = boxed(tool);
+        r.click(v(0.6, 0.3, 1.0));
+        r.hover(v(1.4, 0.7, 1.0));
+        assert!(r.tools.busy(), "{tool:?}");
+        r.editor.undo();
+        r.editor.apply(Command::DrawLines { lines: vec![[v(5.0, 5.0, 0.0), v(6.0, 5.0, 0.0)]], facing: None }).unwrap();
+        let before = r.editor.doc().clone();
+        r.click(v(1.4, 0.7, 1.0));
+        assert_eq!(r.editor.doc(), &before, "{tool:?}");
+        let mut r = boxed(tool);
+        r.click(v(0.6, 0.3, 1.0));
+        r.hover(v(1.4, 0.7, 1.0));
+        r.editor.undo();
+        assert!(r.type_vcb("500").is_err(), "{tool:?}");
+        assert!(!r.tools.busy(), "{tool:?}");
+    }
+}
+
+#[test]
+fn a_changed_context_ends_the_operation_and_forgets_resting_points() {
+    let mut r = boxed(ToolKind::Line);
+    r.editor.select_all();
+    let elements = r.editor.selected();
+    let group = r.editor.apply(Command::MakeGroup { elements }).unwrap().created[0];
+    let Element::Instance(id) = group else { panic!("expected a group") };
+    r.editor.apply(Command::Move { elements: vec![group], offset: v(1.0, 0.0, 0.0) }).unwrap();
+    r.click(v(1.0, 0.0, 0.0));
+    r.hover(v(4.0, 1.5, 0.0));
+    assert!(r.tools.busy());
+    r.editor.enter(id).unwrap();
+    let before = r.editor.doc().clone();
+    r.click(v(3.5, 2.0, 0.0));
+    assert_eq!(r.editor.doc(), &before);
+    assert!(r.tools.hints.is_empty() || r.tools.hints.iter().all(|h| r.editor.mesh().find_vertex(*h).is_some()));
+}
+
+#[test]
 fn a_triple_click_reaches_the_whole_of_a_long_chain_quickly() {
     let mut r = Rig::new(ToolKind::Select);
     let n = 3000;
@@ -165,4 +204,16 @@ fn a_triple_click_reaches_the_whole_of_a_long_chain_quickly() {
         assert_eq!(crate::tools::connected(r.editor.mesh(), Element::Edge(edge)).len(), n);
     }
     assert!(start.elapsed().as_millis() < 500, "{:?}", start.elapsed());
+}
+
+#[test]
+fn changing_the_style_does_not_end_an_operation() {
+    let mut r = boxed(ToolKind::Move);
+    r.click(v(0.6, 0.3, 1.0));
+    r.hover(v(1.4, 0.7, 1.0));
+    let mut style = r.editor.doc().style;
+    style.xray_opacity = 0.25;
+    r.editor.apply(Command::SetStyle { style }).unwrap();
+    r.hover(v(1.5, 0.7, 1.0));
+    assert!(r.tools.busy());
 }

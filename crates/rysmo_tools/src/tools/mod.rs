@@ -547,11 +547,14 @@ pub struct ToolBox {
     shift_lock: Option<Lock>,
     glue_plane: Option<Plane>,
     /// Points the cursor touched recently, for "from point" inferences.
-    hints: Vec<DVec3>,
+    pub(crate) hints: Vec<DVec3>,
     /// Where the button went down, to tell a click from a drag.
     pub(crate) press: Option<DVec2>,
     pub(crate) last: Last,
     correction_scope: Option<(u64, Vec<rysmo_mesh::InstanceId>, usize)>,
+    /// The context at the end of the last event and, during an operation on elements,
+    /// the definition that holds them.
+    draft_scope: (Vec<rysmo_mesh::InstanceId>, Option<Arc<rysmo_model::Definition>>),
     pub(crate) pending_resize: Option<(f64, u64)>,
     pub(crate) tape_measure_only: bool,
     /// Last Push/Pull distance, for the double-click repeat.
@@ -601,6 +604,7 @@ impl Default for ToolBox {
             press: None,
             last: Last::None,
             correction_scope: None,
+            draft_scope: (Vec::new(), None),
             pending_resize: None,
             tape_measure_only: false,
             last_distance: None,
@@ -1068,6 +1072,45 @@ impl ToolBox {
 
     // ----- events -----
 
+    /// Whether something else changed the model or the context under an operation. The
+    /// operation then ends: its elements may be gone, or their ids mean others.
+    fn draft_ended(&mut self, editor: &Editor) -> bool {
+        let (context, definition) = &self.draft_scope;
+        let moved = context != editor.context();
+        if moved {
+            // They are in the coordinates of the other context.
+            self.hints.clear();
+        }
+        let changed = definition.as_ref().is_some_and(|known| {
+            !editor.doc().def_arc(editor.active_definition()).is_some_and(|now| Arc::ptr_eq(known, now))
+        });
+        if !self.busy() || !(moved || changed) {
+            return false;
+        }
+        self.reset();
+        self.inference = None;
+        self.draft_scope = (editor.context().to_vec(), None);
+        self.message = Some("The model changed; start the operation again.".into());
+        true
+    }
+
+    fn remember_draft(&mut self, editor: &Editor) {
+        let on_elements = matches!(
+            self.state,
+            State::PushPull { .. }
+                | State::Move { .. }
+                | State::RotatePivot { .. }
+                | State::Rotating { .. }
+                | State::Scaling { .. }
+                | State::Offsetting { .. }
+                | State::Erasing { .. }
+        );
+        if self.draft_scope.0 != editor.context() {
+            self.draft_scope.0 = editor.context().to_vec();
+        }
+        self.draft_scope.1 = if on_elements { editor.doc().def_arc(editor.active_definition()).cloned() } else { None };
+    }
+
     /// Handles a pointer event at `ctx.cursor`.
     /// Supplies a hit from a rendered annotation while retaining normal pointer
     /// bookkeeping and the Select tool's modifier/context behaviour.
@@ -1093,6 +1136,9 @@ impl ToolBox {
         {
             self.reset();
             self.message = Some("The model changed; start a new Follow Me operation.".into());
+            return;
+        }
+        if self.draft_ended(editor) {
             return;
         }
         self.current_view = Some(*ctx.view);
@@ -1122,10 +1168,14 @@ impl ToolBox {
                 self.press = None;
             }
         }
+        self.remember_draft(editor);
         self.update_status();
     }
 
     pub fn key(&mut self, editor: &mut Editor, ctx: &Ctx, key: Key) {
+        if self.draft_ended(editor) {
+            return;
+        }
         self.current_view = Some(*ctx.view);
         self.tape_measure_only = ctx.modifiers.ctrl;
         self.axes = editor.active().axes;
@@ -1242,6 +1292,7 @@ impl ToolBox {
         }
         self.refresh_inference(editor, ctx);
         self.on_move(editor, ctx);
+        self.remember_draft(editor);
         self.update_status();
     }
 
@@ -1253,6 +1304,15 @@ impl ToolBox {
 
     /// Applies typed VCB text. Returns an error message for the status bar.
     pub fn vcb_enter(&mut self, editor: &mut Editor, ctx: &Ctx, text: &str) -> Result<(), String> {
+        if self.draft_ended(editor) {
+            return Err("The model changed; start the operation again.".into());
+        }
+        let result = self.enter_value(editor, ctx, text);
+        self.remember_draft(editor);
+        result
+    }
+
+    fn enter_value(&mut self, editor: &mut Editor, ctx: &Ctx, text: &str) -> Result<(), String> {
         self.current_view = Some(*ctx.view);
         self.tape_measure_only = ctx.modifiers.ctrl;
         self.axes = editor.active().axes;
