@@ -170,6 +170,20 @@ fn glb_image_type_comes_from_its_contents() {
     crate::load(&crate::save(&imported.document)).unwrap();
 }
 #[test]
+fn glb_indices_shared_by_many_primitives_are_bounded() {
+    let bytes = triangle_glb(image_uri(image::ImageFormat::Png, "image/png"), |json| {
+        json["accessors"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"componentType": 5125, "type": "SCALAR", "count": 600_000, "sparse": {"count": 0,
+                "indices": {"bufferView": 0, "componentType": 5125}, "values": {"bufferView": 0}}}));
+        json["meshes"][0]["primitives"] =
+            vec![json!({"attributes": {"POSITION": 0}, "indices": 1, "mode": 1}); 20].into();
+    });
+    let error = read("shared.glb", &bytes, Options::default()).err().unwrap();
+    assert!(error.to_string().contains("index budget"), "{error}");
+}
+#[test]
 fn a_flat_glb_triangle_is_skipped_with_a_warning() {
     let bytes = triangle_glb(image_uri(image::ImageFormat::Png, "image/png"), |json| {
         let index =

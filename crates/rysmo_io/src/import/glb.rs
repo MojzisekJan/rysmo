@@ -308,7 +308,9 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
         if length > data.len() {
             return error("GLB buffer is shorter than declared.");
         }
-        buffers.push(data[..length].to_vec());
+        let mut data = data;
+        data.truncate(length);
+        buffers.push(data);
     }
     let mut document = Document::new();
     let mut images = Vec::new();
@@ -450,6 +452,7 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
     let mut meshes = Vec::new();
     let mut total_faces = 0;
     let mut total_positions = 0usize;
+    let mut total_indices = 0usize;
     for source in list(&root, "meshes")? {
         let mut geometry = Geometry::default();
         for primitive in list(source, "primitives")? {
@@ -485,6 +488,11 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
                     || a["normalized"].as_bool() == Some(true)
                 {
                     return error("Invalid GLB index accessor.");
+                }
+                // An accessor can declare values it does not store, and primitives can share it.
+                total_indices = total_indices.saturating_add(integer(a, "count", 0)?);
+                if total_indices > 2_000_000 {
+                    return error("GLB exceeds the index budget.");
                 }
                 accessor(&root, &buffers, index, 1)?.into_iter().map(|v| v[0] as usize).collect::<Vec<_>>()
             } else {
