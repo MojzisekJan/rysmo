@@ -37,6 +37,39 @@ fn a_decimal_comma_scales_one_axis() {
 }
 
 #[test]
+fn a_rotation_refuses_values_that_are_not_angles_and_keeps_going() {
+    let mut r = boxed(ToolKind::Rotate);
+    r.editor.select_all();
+    r.click(v(0.0, 0.0, 0.0));
+    r.click(v(2.0, 0.0, 0.0));
+    r.hover(v(1.0, 1.0, 0.0));
+    let before = r.editor.doc().clone();
+    for text in ["NaN", "inf", "1e400"] {
+        assert!(r.type_vcb(text).is_err(), "{text}");
+        assert!(r.tools.busy(), "{text}");
+        assert_eq!(r.editor.doc(), &before);
+    }
+}
+
+#[test]
+fn a_new_angle_keeps_a_divided_rotation_divided() {
+    let mut r = Rig::new(ToolKind::Rotate);
+    let line = r.editor.apply(Command::DrawLines { lines: vec![[v(1.0, 0.0, 0.0), v(2.0, 0.0, 0.0)]], facing: None });
+    r.editor.set_selection(line.unwrap().created);
+    r.click(v(0.0, 0.0, 0.0));
+    r.click(v(1.5, 0.0, 0.0));
+    r.hover(v(0.0, 1.5, 0.0));
+    r.mods.ctrl = true;
+    r.type_vcb("90").unwrap();
+    r.type_vcb("/3").unwrap();
+    assert!(r.editor.mesh().find_vertex(v(0.0, 2.0, 0.0)).is_some());
+    r.type_vcb("180").unwrap();
+    assert_eq!(r.editor.mesh().edge_count(), 4);
+    assert!(r.editor.mesh().find_vertex(v(-2.0, 0.0, 0.0)).is_some());
+    assert!(r.editor.mesh().find_vertex(v(1.0, 3f64.sqrt(), 0.0)).is_some());
+}
+
+#[test]
 fn shift_after_an_arrow_key_holds_that_axis() {
     let start = v(0.6, 0.3, 1.0);
     // On the red line through the start, and beside it.

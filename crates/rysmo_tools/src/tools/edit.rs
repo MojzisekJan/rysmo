@@ -323,9 +323,12 @@ impl ToolBox {
 
     pub(crate) fn rotate_vcb(&mut self, editor: &mut Editor, ctx: &Ctx, text: &str) -> Result<(), String> {
         let t = text.trim().trim_end_matches('°');
+        let finite = |angle: f64| {
+            if angle.is_finite() { Ok(angle) } else { Err(format!("\"{text}\" is not an angle")) }
+        };
         if let State::Rotating { elements, centre, axis, .. } = self.state.clone() {
             let angle: f64 = t.replace(',', ".").parse().map_err(|_| format!("\"{text}\" is not an angle"))?;
-            self.finish_rotate(editor, ctx, elements, centre, axis, angle);
+            self.finish_rotate(editor, ctx, elements, centre, axis, finite(angle)?);
             self.update_status();
             return Ok(());
         }
@@ -334,14 +337,18 @@ impl ToolBox {
         }
         // After a rotation: a new angle, or an array for a copy.
         if let Ok(angle) = t.replace(',', ".").parse::<f64>()
-            && let Last::Rotate { elements, centre, axis, copies, .. } = self.last.clone()
+            && let Last::Rotate { elements, centre, axis, copies, divide, .. } = self.last.clone()
         {
-            let out =
-                self.correct_last(editor, Command::Rotate { elements: elements.clone(), centre, axis, angle, copies })?;
+            let angle = finite(angle)?;
+            let step = if divide { angle / copies as f64 } else { angle };
+            let out = self.correct_last(
+                editor,
+                Command::Rotate { elements: elements.clone(), centre, axis, angle: step, copies },
+            )?;
             if copies > 0 {
                 self.select_result(editor, out.created);
             }
-            self.last = Last::Rotate { elements, centre, axis, angle, copies, divide: false };
+            self.last = Last::Rotate { elements, centre, axis, angle, copies, divide };
             return Ok(());
         }
         let input = parse_vcb(text, editor.doc().units, 1)?;
