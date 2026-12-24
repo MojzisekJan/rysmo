@@ -84,11 +84,12 @@ fn check_geometries(geometries: &[Geometry]) -> PrintCheck {
             parts.join(a, b);
             parts.join(a, c);
         }
-        let mut volumes: BTreeMap<[i64; 3], (f64, usize)> = BTreeMap::new();
+        let mut volumes: BTreeMap<[i64; 3], (f64, usize, DVec3)> = BTreeMap::new();
         for triangle in &geometry.triangles {
             let [a, b, c] = triangle.points;
-            let part = volumes.entry(parts.root(key(a))).or_default();
-            part.0 += a.dot(b.cross(c)) / 6.;
+            // Measured from a corner of the part: far from the origin the terms would not cancel.
+            let part = volumes.entry(parts.root(key(a))).or_insert((0., 0, a));
+            part.0 += (a - part.2).dot((b - part.2).cross(c - part.2)) / 6.;
             part.1 += 1;
             for i in 0..3 {
                 let (p, q) = (triangle.points[i], triangle.points[(i + 1) % 3]);
@@ -110,7 +111,7 @@ fn check_geometries(geometries: &[Geometry]) -> PrintCheck {
                 report.bad_edges.push(segment);
             }
         }
-        if volumes.values().any(|&(volume, count)| volume < 0. && count >= 4) {
+        if volumes.values().any(|&(volume, count, _)| volume < 0. && count >= 4) {
             report.inside_out.push(geometry.name.clone());
         }
         report.volume_mm3 += volumes.values().map(|v| v.0.abs()).sum::<f64>() * MM * MM * MM;

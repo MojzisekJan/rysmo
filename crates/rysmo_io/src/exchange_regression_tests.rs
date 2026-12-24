@@ -85,6 +85,20 @@ fn stl_keeps_the_shape_far_from_the_origin() {
     assert!((coordinates.last().unwrap() - coordinates[0] - 500.).abs() < 1e-3, "{coordinates:?}");
 }
 #[test]
+fn print_check_measures_the_same_volume_anywhere() {
+    for size in [0.02, 0.5] {
+        let editor = cube(FAR, size);
+        let report = crate::print::check(editor.doc());
+        assert!(report.is_printable(), "{report:?}");
+        let expected = (size * 1000.).powi(3);
+        assert!((report.volume_mm3 - expected).abs() < expected * 1e-5, "{report:?}");
+        let mut reversed = editor.doc().clone();
+        let faces: Vec<_> = reversed.root.mesh.faces().map(|(id, _)| id).collect();
+        reversed.root_mut().mesh.reverse_faces(&faces);
+        assert_eq!(crate::print::check(&reversed).inside_out, ["Model"]);
+    }
+}
+#[test]
 fn a_colour_beyond_the_float_range_cannot_make_a_saved_model_unreadable() {
     let mut editor = Editor::new();
     material(&mut editor, "Bright", [f32::INFINITY, f32::NAN, 0.5, 1.]);
