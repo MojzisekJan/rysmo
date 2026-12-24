@@ -21,11 +21,27 @@ use std::{
 type OverlayLine = (rysmo_renderer::math::vec::Vec3d, [f32; 4]);
 type EnvironmentImageResult = Result<Arc<rysmo_renderer::types::environment::EnvironmentImage>, String>;
 
-struct EnvironmentCache {
-    generation: u64,
-    revision: u64,
-    image_id: rysmo_mesh::ImageId,
-    result: EnvironmentImageResult,
+/// The decoded panorama, kept until the document refers to different image bytes.
+#[derive(Default)]
+struct EnvironmentCache(Option<(Arc<Vec<u8>>, EnvironmentImageResult)>);
+
+impl EnvironmentCache {
+    /// HDR input stays scene-linear; PNG and JPEG values are converted from sRGB
+    /// before lighting.
+    fn image(
+        &mut self,
+        doc: &Document,
+    ) -> Result<Option<Arc<rysmo_renderer::types::environment::EnvironmentImage>>, String> {
+        let Some(id) = doc.style.environment_image else {
+            self.0 = None;
+            return Ok(None);
+        };
+        let bytes = &doc.images.get(&id).ok_or("the referenced image is missing")?.bytes;
+        if self.0.as_ref().is_none_or(|(decoded, _)| !Arc::ptr_eq(decoded, bytes)) {
+            self.0 = Some((bytes.clone(), decode_environment(bytes).map(Arc::new)));
+        }
+        self.0.as_ref().expect("decoded above").1.clone().map(Some)
+    }
 }
 
 pub(super) struct RendererInput {
@@ -272,7 +288,7 @@ pub struct App {
     pointer_scratch: Vec<ViewportEvent>,
     texture: Option<egui::TextureId>,
     scene_version: (u64, u64, Vec<rysmo_mesh::InstanceId>),
-    environment_cache: Option<EnvironmentCache>,
+    environment_cache: EnvironmentCache,
     last_view: Option<(rysmo_math::OrbitCamera, RenderSettings, u64, DisplayMode)>,
     last_preview: Option<rysmo_tools::Preview>,
     frames: u64,
@@ -371,7 +387,7 @@ impl App {
             pointer_scratch: Vec::new(),
             texture: None,
             scene_version: (u64::MAX, u64::MAX, Vec::new()),
-            environment_cache: None,
+            environment_cache: EnvironmentCache::default(),
             last_view: None,
             last_preview: None,
             frames: 0,
@@ -435,7 +451,7 @@ impl App {
         let environment_image = if style.lighting == Lighting::Flat {
             None
         } else if style.environment_image.is_some() {
-            match self.environment_image() {
+            match self.environment_cache.image(self.editor.editor.doc()) {
                 Ok(image) => image,
                 Err(error) => {
                     self.error = Some(format!("Environment panorama: {error}"));
@@ -633,32 +649,6 @@ fn face_highlight_key(
     preview_faces.hash(&mut hasher);
     preview_instances.hash(&mut hasher);
     hasher.finish()
-}
-
-impl App {
-    /// Decode the document's environment once per content revision. HDR input stays
-    /// scene-linear; PNG and JPEG values are converted from sRGB before lighting.
-    fn environment_image(
-        &mut self,
-    ) -> Result<Option<Arc<rysmo_renderer::types::environment::EnvironmentImage>>, String> {
-        let Some(id) = self.editor.editor.doc().style.environment_image else {
-            return Ok(None);
-        };
-        let generation = self.editor.document_generation;
-        let revision = self.editor.editor.content_revision();
-        if let Some(cache) = &self.environment_cache
-            && (cache.generation, cache.revision, cache.image_id) == (generation, revision, id)
-        {
-            return cache.result.clone().map(Some);
-        }
-        let bytes = self.editor.editor.doc().images.get(&id).map(|image| image.bytes.clone());
-        let result = bytes
-            .ok_or_else(|| "the referenced image is missing".to_owned())
-            .and_then(|bytes| decode_environment(&bytes))
-            .map(Arc::new);
-        self.environment_cache = Some(EnvironmentCache { generation, revision, image_id: id, result: result.clone() });
-        result.map(Some)
-    }
 }
 
 /// Keep a path from the command line valid for Save and recovery, which may run in
@@ -2422,6 +2412,35 @@ mod renderer_configuration_tests {
         assert_eq!(environment.intensity, 2.3);
         assert_eq!(environment.rotation_degrees, 31.);
         assert!(!environment.show_background);
+    }
+
+    #[test]
+    fn edits_reuse_the_decoded_panorama_until_its_image_changes() {
+        let panorama = |value: u8| {
+            let mut bytes = std::io::Cursor::new(Vec::new());
+            image::RgbImage::from_pixel(8, 4, image::Rgb([value; 3]))
+                .write_to(&mut bytes, image::ImageFormat::Png)
+                .unwrap();
+            rysmo_model::Command::SetEnvironment {
+                name: "sky.png".into(),
+                mime: "image/png".into(),
+                data: bytes.into_inner(),
+            }
+        };
+        let mut editor = Editor::new();
+        let mut cache = EnvironmentCache::default();
+        assert!(cache.image(editor.doc()).unwrap().is_none());
+        editor.apply(panorama(10)).unwrap();
+        let first = cache.image(editor.doc()).unwrap().unwrap();
+        editor
+            .apply(rysmo_model::Command::DrawLines {
+                lines: vec![[rysmo_math::DVec3::ZERO, rysmo_math::DVec3::X]],
+                facing: None,
+            })
+            .unwrap();
+        assert!(Arc::ptr_eq(&first, &cache.image(editor.doc()).unwrap().unwrap()));
+        editor.apply(panorama(200)).unwrap();
+        assert!(!Arc::ptr_eq(&first, &cache.image(editor.doc()).unwrap().unwrap()));
     }
 
     #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]

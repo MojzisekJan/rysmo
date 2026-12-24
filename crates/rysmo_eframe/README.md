@@ -114,7 +114,7 @@ Atmosphere adds a renderer-lifetime multiple-scattering lookup to the existing
 single-scattering sky model; varied camera views and models still need review. The infinite ground receives cascaded sun shadows. With Sun or Studio
 lighting, saved HDR, PNG and JPEG panoramas feed
 the renderer's environment lighting and optional background, decoded once per
-document revision and downscaled to 2048 px wide. Studio mode uses Neutral and Warm
+image and downscaled to 2048 px wide. Studio mode uses Neutral and Warm
 analytic light maps as a linear panorama; the renderer generates its own diffuse and
 specular filters. A same-model viewport check confirms camera framing and axis construction. The renderer
 shader treats vertex colors as linear light, matching the adapter. Paired native
