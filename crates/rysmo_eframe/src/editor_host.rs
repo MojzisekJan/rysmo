@@ -1885,7 +1885,7 @@ fn selection_lines_into(editor: &Editor, edge_ids: &mut Vec<rysmo_mesh::EdgeId>,
             Element::Edge(id) => {
                 edge_ids.push(id);
             }
-            Element::Face(id) => edge_ids.extend(editor.mesh().face_edges(id)),
+            Element::Face(id) => editor.mesh().face_edges_into(id, edge_ids),
             Element::Instance(id) => {
                 if let Some(i) = editor.active().instances.get(&id)
                     && let Some((min, max)) = editor.doc().definition_bounds(Some(i.definition))
@@ -1987,14 +1987,19 @@ fn append_face_highlights(
     show_hidden: bool,
 ) {
     let normal_transform = transform.inverse().transpose();
+    let color = [0.35, 0.55, 1.].map(srgb_linear);
+    let faces = faces.into_iter();
+    output.reserve(faces.size_hint().0 * 2);
+    let mut triangles = Vec::new();
     for id in faces {
         let Some(face) = mesh.face(id) else { continue };
         if face.hidden && !show_hidden {
             continue;
         }
-        let Some(normal) = mesh.face_normal(id) else { continue };
+        let Some(normal) = rysmo_mesh::triangulate_into(mesh, id, &mut triangles) else { continue };
         let normal = normal_transform.transform_vector3(normal).normalize_or_zero();
-        for source in rysmo_mesh::triangulate_face(mesh, id) {
+        let offset = normal * (0.0001 * rysmo_renderer::UNITS_PER_METRE);
+        for source in triangles.iter().copied() {
             let positions = source.map(|vertex| transform.transform_point3(mesh.pos(vertex)));
             let clipped: Vec<_>;
             let polygon = if cuts.is_empty() {
@@ -2005,7 +2010,6 @@ fn append_face_highlights(
                 &clipped
             };
             for i in 1..polygon.len().saturating_sub(1) {
-                let offset = normal * (0.0001 * rysmo_renderer::UNITS_PER_METRE);
                 let points = [polygon[0], polygon[i], polygon[i + 1]];
                 output.push(Triangle {
                     positions: points.map(|point| {
@@ -2018,7 +2022,7 @@ fn append_face_highlights(
                     uv: [rysmo_renderer::math::vec::Vec2f::new(0., 0.); 3],
                     material: None,
                     corner_colors: None,
-                    color: [0.35, 0.55, 1.].map(srgb_linear),
+                    color,
                     alpha: 0.45,
                     surface_material: None,
                     locked: false,

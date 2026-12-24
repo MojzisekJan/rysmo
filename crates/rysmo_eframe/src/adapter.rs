@@ -2,7 +2,7 @@
 use rysmo_math::{DMat4, DVec3, OrbitCamera};
 use rysmo_mesh::{
     DefinitionId, EdgeId, FaceId, GuideId, InstanceId, MaterialId, Mesh, MeshView, SmoothNormals, VertexId,
-    triangulate_face,
+    triangulate_into,
 };
 use rysmo_model::sections::SectionPlane;
 use rysmo_model::{Document, EdgeColor, FaceStyle, Guide, Lighting};
@@ -917,11 +917,12 @@ impl Conversion<'_> {
         let mut result =
             FacePiece { key: 0, triangles: Arc::default(), count: 0, section_edges: Vec::new(), glow: BTreeMap::new() };
         let mirrored = world.determinant() < 0.;
-        let mut clipped_polygon;
         // Most faces are quads, seen from both sides.
         let mut triangles = Vec::with_capacity(faces_in(mesh, piece).count() * 4);
+        let mut facets = Vec::new();
+        let mut placed: Vec<[DVec3; 3]> = Vec::new();
         for (face_id, face) in faces_in(mesh, piece).filter(|(_, face)| !face.hidden || self.look.show_hidden) {
-            let facets = triangulate_face(mesh, face_id);
+            let front_normal = triangulate_into(mesh, face_id, &mut facets);
             if self.look.section_lines && !cuts.is_empty() {
                 for vertices in facets.iter().copied() {
                     let points = vertices.map(|vertex| world.transform_point3(mesh.pos(vertex)));
@@ -942,7 +943,13 @@ impl Conversion<'_> {
             if self.look.faces == FaceStyle::Wireframe {
                 continue;
             }
-            let front_normal = mesh.face_normal(face_id).ok_or("Invalid face normal")?;
+            let front_normal = front_normal.ok_or("Invalid face normal")?;
+            placed.clear();
+            placed.extend(facets.iter().map(|vertices| vertices.map(|v| world.transform_point3(mesh.pos(v)))));
+            if placed.iter().flatten().flat_map(|p| p.to_array()).any(|p| !(p as f32).is_finite()) {
+                return Err("Model coordinates exceed renderer precision range".into());
+            }
+            let front = vector(normal_matrix.transform_vector3(front_normal).normalize());
             let sides = [
                 (false, face.material.or(occurrence.material), [0.96, 0.95, 0.92, 1.]),
                 (true, face.back_material.or(occurrence.material), [0.64, 0.70, 0.80, 1.]),
@@ -982,25 +989,30 @@ impl Conversion<'_> {
                     let (w, h) = self.materials[self.indices[&id]].size();
                     (w as f64, h as f64)
                 });
-                for mut vertices in facets.iter().copied() {
+                let alpha = if doc.style.faces == FaceStyle::XRay {
+                    // The shader applies the opacity from the render settings.
+                    1.
+                } else if face.hidden {
+                    0.12
+                } else {
+                    color[3]
+                };
+                let side_normal = if back_side { front * -1. } else { front };
+                let shade =
+                    tint.map(|c| rysmo_renderer::material::srgb_to_linear((c.clamp(0., 1.) * 255.).round() as u8));
+                for (mut vertices, mut source_positions) in facets.iter().copied().zip(placed.iter().copied()) {
                     result.count += 1;
                     if mirrored ^ back_side {
                         vertices.swap(1, 2);
-                    }
-                    let source_positions = vertices.map(|v| world.transform_point3(mesh.pos(v)));
-                    if source_positions.iter().flat_map(|p| p.to_array()).any(|p| !(p as f32).is_finite()) {
-                        return Err("Model coordinates exceed renderer precision range".into());
+                        source_positions.swap(1, 2);
                     }
                     let uv = vertices.map(|v| {
                         let uv = uv_of(mesh.pos(v));
                         Vec2f::new((uv[0] * w) as f32, (-uv[1] * h) as f32)
                     });
                     let corner_normals = vertices.map(|v| {
-                        vector(
-                            normal_matrix
-                                .transform_vector3(normals.get(&(face_id, v)).copied().unwrap_or(front_normal))
-                                .normalize(),
-                        )
+                        let smooth = if normals.is_empty() { None } else { normals.get(&(face_id, v)) };
+                        smooth.map_or(front, |n| vector(normal_matrix.transform_vector3(*n).normalize()))
                     });
                     let corner_normals = if back_side { corner_normals.map(|n| n * -1.) } else { corner_normals };
                     if uv.iter().flat_map(|p| p.v).any(|v| !v.is_finite())
@@ -1008,15 +1020,38 @@ impl Conversion<'_> {
                     {
                         return Err("A normal or texture coordinate exceeds the renderer range".into());
                     }
-                    let whole;
-                    let polygon: &[(DVec3, [f64; 3])] = if cuts.is_empty() {
-                        let [a, b, c] = source_positions;
-                        whole = [(a, [1., 0., 0.]), (b, [0., 1., 0.]), (c, [0., 0., 1.])];
-                        &whole
-                    } else {
-                        clipped_polygon = rysmo_model::sections::clip_triangle(source_positions, cuts);
-                        &clipped_polygon
+                    let mut add = |points: [DVec3; 3], corner_normals: [Vec3d; 3], uv: [Vec2f; 3]| {
+                        if glow.is_some()
+                            && let Some(id) = id
+                        {
+                            let [a, b, c] = points;
+                            let area = (b - a).cross(c - a).length() * 0.5;
+                            if area > 1e-12 {
+                                let entry = result.glow.entry(id).or_default();
+                                entry.0 += area;
+                                entry.1 += (a + b + c) / 3. * area;
+                            }
+                        }
+                        triangles.push(Triangle {
+                            positions: points.map(|p| vector(p * UNITS_PER_METRE)),
+                            normal: side_normal,
+                            corner_normals: Some(corner_normals),
+                            uv,
+                            material: render_material,
+                            corner_colors: None,
+                            color: shade,
+                            alpha,
+                            surface_material: None,
+                            locked: false,
+                            selected: false,
+                            painted: id.is_some(),
+                        });
                     };
+                    if cuts.is_empty() {
+                        add(source_positions, corner_normals, uv);
+                        continue;
+                    }
+                    let polygon = rysmo_model::sections::clip_triangle(source_positions, cuts);
                     if polygon.len() < 3 {
                         continue;
                     }
@@ -1040,41 +1075,11 @@ impl Conversion<'_> {
                     };
                     for i in 1..polygon.len() - 1 {
                         let clipped = [polygon[0], polygon[i], polygon[i + 1]];
-                        if glow.is_some()
-                            && let Some(id) = id
-                        {
-                            let [a, b, c] = clipped.map(|(point, _)| point);
-                            let area = (b - a).cross(c - a).length() * 0.5;
-                            if area > 1e-12 {
-                                let entry = result.glow.entry(id).or_default();
-                                entry.0 += area;
-                                entry.1 += (a + b + c) / 3. * area;
-                            }
-                        }
-                        let corner_normals = clipped.map(|(_, w)| lerp3(corner_normals, w));
-                        triangles.push(Triangle {
-                            positions: clipped.map(|(p, _)| vector(p * UNITS_PER_METRE)),
-                            normal: vector(normal_matrix.transform_vector3(normal).normalize()),
-                            corner_normals: Some(corner_normals),
-                            uv: clipped.map(|(_, w)| lerp2(w)),
-                            material: render_material,
-                            corner_colors: None,
-                            color: tint.map(|c| {
-                                rysmo_renderer::material::srgb_to_linear((c.clamp(0., 1.) * 255.).round() as u8)
-                            }),
-                            alpha: if doc.style.faces == FaceStyle::XRay {
-                                // The shader applies the opacity from the render settings.
-                                1.
-                            } else if face.hidden {
-                                0.12
-                            } else {
-                                color[3]
-                            },
-                            surface_material: None,
-                            locked: false,
-                            selected: false,
-                            painted: id.is_some(),
-                        });
+                        add(
+                            clipped.map(|(p, _)| p),
+                            clipped.map(|(_, w)| lerp3(corner_normals, w)),
+                            clipped.map(|(_, w)| lerp2(w)),
+                        );
                     }
                 }
             }

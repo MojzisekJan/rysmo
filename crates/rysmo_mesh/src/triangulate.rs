@@ -1,13 +1,21 @@
 //! Triangulating faces for drawing and export.
 
-use rysmo_math::DVec2;
+use rysmo_math::{DVec2, DVec3};
 
 use crate::ids::{FaceId, VertexId};
 use crate::mesh::Mesh;
 
 /// Triangles covering a face, wound counter-clockwise seen from its front.
 pub fn triangulate_face(mesh: &Mesh, f: FaceId) -> Vec<[VertexId; 3]> {
-    let (Some(face), Some(plane)) = (mesh.face(f), mesh.face_plane(f)) else { return Vec::new() };
+    let mut triangles = Vec::new();
+    triangulate_into(mesh, f, &mut triangles);
+    triangles
+}
+
+/// Replaces `triangles` with those of a face and returns the face's normal, if it has one.
+pub fn triangulate_into(mesh: &Mesh, f: FaceId, triangles: &mut Vec<[VertexId; 3]>) -> Option<DVec3> {
+    triangles.clear();
+    let (face, plane) = (mesh.face(f)?, mesh.face_plane(f)?);
     let (x, y) = plane.basis();
     let point = |v: VertexId| {
         let p = mesh.pos(v);
@@ -15,8 +23,14 @@ pub fn triangulate_face(mesh: &Mesh, f: FaceId) -> Vec<[VertexId; 3]> {
     };
     if face.holes.is_empty() {
         match face.outer[..] {
-            [a, b, c] if convex([a, b, c].map(point)) => return vec![[a, b, c]],
-            [a, b, c, d] if convex([a, b, c, d].map(point)) => return vec![[a, b, c], [a, c, d]],
+            [a, b, c] if convex([a, b, c].map(point)) => {
+                triangles.push([a, b, c]);
+                return Some(plane.normal);
+            }
+            [a, b, c, d] if convex([a, b, c, d].map(point)) => {
+                triangles.extend([[a, b, c], [a, c, d]]);
+                return Some(plane.normal);
+            }
             _ => {}
         }
     }
@@ -33,7 +47,8 @@ pub fn triangulate_face(mesh: &Mesh, f: FaceId) -> Vec<[VertexId; 3]> {
             pts.push(point(*v));
         }
     }
-    cut(&pts, &holes).into_iter().map(|t| t.map(|at| ids[at])).collect()
+    triangles.extend(cut(&pts, &holes).into_iter().map(|t| t.map(|at| ids[at])));
+    Some(plane.normal)
 }
 
 /// Whether the outline turns left at every corner.

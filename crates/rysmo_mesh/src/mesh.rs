@@ -597,8 +597,9 @@ impl Mesh {
 
     /// The edges that bound a face.
     pub fn face_edges(&self, f: FaceId) -> Vec<EdgeId> {
-        let sides = self.faces[&f].loops().flat_map(|l| l.iter().zip(l.iter().cycle().skip(1)));
-        sides.filter_map(|(a, b)| self.edge_between(*a, *b)).collect()
+        let mut edges = Vec::new();
+        self.face_edges_into(f, &mut edges);
+        edges
     }
 
     pub fn loop_points(&self, l: &[VertexId]) -> Vec<DVec3> {
@@ -613,6 +614,14 @@ impl Mesh {
             *point = self.pos(*v);
         }
         f(few)
+    }
+
+    /// Appends the edges along a face's loops.
+    pub fn face_edges_into(&self, f: FaceId, edges: &mut Vec<EdgeId>) {
+        for l in self.faces[&f].loops() {
+            let next = l.iter().skip(1).chain(l.first());
+            edges.extend(l.iter().zip(next).filter_map(|(a, b)| self.edge_between(*a, *b)));
+        }
     }
 
     /// The face's plane, facing the way its normal points.

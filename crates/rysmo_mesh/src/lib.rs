@@ -61,7 +61,7 @@ pub use mesh::{Edge, Face, Mesh, MeshChanges, MeshError, TexturePlacement, Verte
 pub use offset::offset_polyline;
 pub use ops::PushPullResult;
 pub use transform::Template;
-pub use triangulate::triangulate_face;
+pub use triangulate::{triangulate_face, triangulate_into};
 pub use view::MeshView;
 
 /// Edges between faces that meet at less than this angle (degrees) are softened and
