@@ -13,6 +13,7 @@ use std::sync::Arc;
 #[derive(Default)]
 pub struct SceneCache {
     sources: HashMap<Option<rysmo_mesh::DefinitionId>, CachedSource>,
+    materials: Option<CachedMaterials>,
     source_hits: u64,
     source_misses: u64,
 }
@@ -21,6 +22,15 @@ struct CachedSource {
     definition: Arc<rysmo_model::Definition>,
     mesh: Arc<rysmo_mesh::Mesh>,
     normals: Arc<rysmo_mesh::SmoothNormals>,
+}
+
+/// Converted paint without the emissive copies added for glowing objects.
+struct CachedMaterials {
+    fingerprint: u64,
+    platform_limit: u32,
+    materials: Vec<Material>,
+    // The fingerprint contains image addresses, so the images must stay alive.
+    _owners: Vec<Arc<Vec<u8>>>,
 }
 
 impl SceneCache {
@@ -304,20 +314,33 @@ pub fn scene_with_context_cached(
         }
     }
     let material_fingerprint = material_hasher.finish();
-    let mut budget = 0;
-    let mut materials = Vec::new();
-    let mut indices = BTreeMap::new();
-    for id in used {
-        indices.insert(id, materials.len());
-        materials.push(material(
-            doc,
-            id,
-            &mut budget,
-            doc.style.faces == FaceStyle::Textured,
-            doc.style.texture_limit,
+    let indices: BTreeMap<_, _> = used.iter().enumerate().map(|(index, id)| (*id, index)).collect();
+    // Decoding and resizing textures is far slower than converting an edited mesh.
+    let materials = if let Some(cached) = &cache.materials
+        && (cached.fingerprint, cached.platform_limit) == (material_fingerprint, platform_limit)
+    {
+        cached.materials.clone()
+    } else {
+        let mut budget = 0;
+        let mut materials = Vec::with_capacity(used.len());
+        for id in used {
+            materials.push(material(
+                doc,
+                id,
+                &mut budget,
+                doc.style.faces == FaceStyle::Textured,
+                doc.style.texture_limit,
+                platform_limit,
+            )?);
+        }
+        cache.materials = Some(CachedMaterials {
+            fingerprint: material_fingerprint,
             platform_limit,
-        )?);
-    }
+            materials: materials.clone(),
+            _owners: material_image_owners.clone(),
+        });
+        materials
+    };
     let mut result = Scene {
         objects: Vec::new(),
         materials,
@@ -827,6 +850,25 @@ mod tests {
             initial.objects.iter().map(|o| o.key).collect::<Vec<_>>(),
             next.objects.iter().map(|o| o.key).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn geometry_edits_reuse_decoded_textures() {
+        let mut doc = rysmo_io::load(include_str!("../../../testdata/export-fbx-components.rysmo")).unwrap();
+        doc.style.faces = FaceStyle::Textured;
+        let mut cache = SceneCache::default();
+        let before = scene_with_context_cached(&doc, &[], 4096, &mut cache).unwrap();
+        Arc::make_mut(&mut doc.root).name.push_str(" changed");
+        let after = scene_with_context_cached(&doc, &[], 4096, &mut cache).unwrap();
+        assert!(!before.materials.is_empty());
+        for (before, after) in before.materials.iter().zip(&after.materials) {
+            assert!(Arc::ptr_eq(&before.pixels().unwrap(), &after.pixels().unwrap()));
+        }
+        for material in doc.materials.values_mut() {
+            material.color[0] = 0.25;
+        }
+        let repainted = scene_with_context_cached(&doc, &[], 4096, &mut cache).unwrap();
+        assert!(!Arc::ptr_eq(&before.materials[0].pixels().unwrap(), &repainted.materials[0].pixels().unwrap()));
     }
 
     #[test]

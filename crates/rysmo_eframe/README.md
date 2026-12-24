@@ -104,8 +104,9 @@ meshes, smooth normals, UVs, material tint/opacity and PBR textures.
 The host diffs converted scenes before syncing them to the retained renderer:
 unchanged materials and lights are retained, changed or removed objects are updated
 individually, and unchanged effective meshes and smooth normals are reused across
-document revisions. Per-occurrence transforms, clipping, material conversion and
-overlay generation still run after content changes. Scene conversion has limits of
+document revisions. Converted materials and textures are reused
+until the paint changes. Per-occurrence transforms, clipping and overlay generation
+still run after content changes. Scene conversion has limits of
 two million triangles and a bounded texture budget. Saved cameras, parallel
 projection, roll and topology edges are connected.
 
