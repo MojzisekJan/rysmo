@@ -150,8 +150,7 @@ impl ToolBox {
         }
         if self.state == State::Idle {
             if text.ends_with('r') {
-                let radius = rysmo_model::parse_length(text.trim_end_matches('r'), editor.doc().units)
-                    .map_err(|e| e.to_string())?;
+                let radius = parse_length(text.trim_end_matches('r'), editor.doc().units)?;
                 self.correct_centre(editor, Some(radius), None, None)?;
             } else {
                 self.correct_centre(editor, None, Some(parse_angle(&text)?), None)?;
@@ -160,8 +159,7 @@ impl ToolBox {
         }
         match self.state.clone() {
             State::CentreRadius { centre, plane, revision, context } => {
-                let radius = rysmo_model::parse_length(text.trim_end_matches('r'), editor.doc().units)
-                    .map_err(|e| e.to_string())?;
+                let radius = parse_length(text.trim_end_matches('r'), editor.doc().units)?;
                 if !radius.is_finite() || radius <= EPS || !(radius * radius).is_finite() {
                     return Err("Enter a positive finite radius.".into());
                 }
@@ -176,7 +174,7 @@ impl ToolBox {
             }
             State::CentreSweep { centre, plane, start, radius, .. } => {
                 if let Some(r) = text.strip_suffix('r') {
-                    let radius = rysmo_model::parse_length(r, editor.doc().units).map_err(|e| e.to_string())?;
+                    let radius = parse_length(r, editor.doc().units)?;
                     if !radius.is_finite() || radius <= EPS || !(radius * radius).is_finite() {
                         return Err("Enter a positive finite radius.".into());
                     }

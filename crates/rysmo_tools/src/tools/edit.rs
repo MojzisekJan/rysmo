@@ -6,13 +6,13 @@ use std::collections::BTreeSet;
 use rysmo_infer::{Inference, Kind};
 use rysmo_math::{DMat4, DQuat, DVec3, EPS, Plane, distance_point_segment_2d};
 use rysmo_mesh::{EdgeId, Element, FaceId, offset_polyline};
-use rysmo_model::{Command, Editor, parse_length};
+use rysmo_model::{Command, Editor};
 
 use super::{
     BLACK, Ctx, GRIP, Grip, Highlights, Last, MAGENTA, OffsetTarget, Preview, PreviewLine, State, ToolBox, ToolKind,
     element_bounds_in_axes, element_lines, hovered, line_color,
 };
-use crate::vcb::{VcbInput, parse_vcb};
+use crate::vcb::{VcbInput, parse_length, parse_vcb};
 
 /// Angles within this tolerance snap to the configured increment in the Protractor tool.
 const ANGLE_SNAP_DEG: f64 = 2.5;
@@ -516,7 +516,7 @@ impl ToolBox {
         for (k, part) in parts.iter().enumerate() {
             let p = part.trim();
             if p.chars().any(|c| c.is_ascii_alphabetic() || matches!(c, '\'' | '"')) {
-                let len = parse_length(p, editor.doc().units).map_err(|e| e.to_string())?;
+                let len = parse_length(p, editor.doc().units)?;
                 let axis = involved.get(k).copied().unwrap_or(involved[0]);
                 let size = extent[axis].abs();
                 if size < EPS {

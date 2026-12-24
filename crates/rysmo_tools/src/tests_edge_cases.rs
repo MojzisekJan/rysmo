@@ -23,6 +23,41 @@ fn size(editor: &Editor) -> rysmo_math::DVec3 {
 }
 
 #[test]
+fn huge_lengths_and_side_counts_are_refused_before_drawing() {
+    for text in ["1e300m", "1e12m", "-1e12m"] {
+        let mut r = Rig::new(ToolKind::Line);
+        r.click(v(0.0, 0.0, 0.0));
+        r.hover(v(1.0, 0.0, 0.0));
+        assert!(r.type_vcb(text).is_err(), "{text}");
+        assert!(r.tools.busy(), "{text}");
+        assert_eq!(r.editor.undo_depth(), 0, "{text}");
+    }
+    for tool in [ToolKind::Circle, ToolKind::Polygon, ToolKind::Arc] {
+        for text in ["4294967295s", "4097s", "1000000", "1e30"] {
+            let mut r = Rig::new(tool);
+            let before = (r.tools.circle_segments(), r.tools.polygon_segments(), r.tools.arc_segments());
+            assert!(r.type_vcb(text).is_err(), "{tool:?} {text}");
+            assert_eq!((r.tools.circle_segments(), r.tools.polygon_segments(), r.tools.arc_segments()), before);
+        }
+    }
+}
+
+#[test]
+fn a_plain_side_count_is_exact_in_every_unit() {
+    use rysmo_model::Units::*;
+    for units in [Millimetres, Metres, Centimetres, Inches, Feet, Architectural, Fractional] {
+        let mut r = Rig::new(ToolKind::Circle);
+        if r.editor.doc().units != units {
+            r.editor.apply(Command::SetUnits { units }).unwrap();
+        }
+        for sides in 3..=4096u32 {
+            assert_eq!(r.type_vcb(&sides.to_string()), Ok(()), "{units:?} {sides}");
+            assert_eq!(r.tools.circle_segments(), sides, "{units:?}");
+        }
+    }
+}
+
+#[test]
 fn a_decimal_comma_scales_one_axis() {
     for text in ["1,5", "1.5", "3m", "3,0m", "9' 10 1/9\""] {
         let mut r = boxed(ToolKind::Scale);

@@ -11,7 +11,20 @@
 //! When a tool wants one value, a comma is a decimal comma (`1,25m`). When it wants two,
 //! a semicolon separates them if there is one, otherwise the comma does.
 
-use rysmo_model::{Units, parse_length};
+use rysmo_model::Units;
+
+/// The longest length accepted, in metres. Further out the model's tolerance is below
+/// the precision of a coordinate.
+const MAX_LENGTH: f64 = 1e9;
+
+/// Sides a circle, polygon or arc may have.
+pub(crate) const MAX_SEGMENTS: u32 = 4096;
+
+/// Parses one length a tool can draw with, in metres.
+pub(crate) fn parse_length(text: &str, units: Units) -> Result<f64, String> {
+    let length = rysmo_model::parse_length(text, units).map_err(|e| e.to_string())?;
+    if length.abs() <= MAX_LENGTH { Ok(length) } else { Err("That length is too large.".into()) }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum VcbInput {
@@ -57,6 +70,9 @@ pub fn parse_vcb(text: &str, units: Units, values: usize) -> Result<VcbInput, St
         if n < 3 {
             return Err("A circle needs at least 3 sides.".into());
         }
+        if n > MAX_SEGMENTS {
+            return Err(format!("Use at most {MAX_SEGMENTS} sides."));
+        }
         return Ok(VcbInput::Segments(n));
     }
     let parts: Vec<&str> = if values >= 2 {
@@ -73,7 +89,7 @@ pub fn parse_vcb(text: &str, units: Units, values: usize) -> Result<VcbInput, St
             lengths.push(f64::NAN);
             continue;
         }
-        lengths.push(parse_length(p, units).map_err(|e| e.to_string())?);
+        lengths.push(parse_length(p, units)?);
     }
     Ok(VcbInput::Lengths(lengths))
 }

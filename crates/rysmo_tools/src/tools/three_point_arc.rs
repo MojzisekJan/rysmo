@@ -169,17 +169,14 @@ impl ToolBox {
             return Ok(());
         }
         if self.state == State::Idle {
-            let radius = text
-                .strip_suffix('r')
-                .map(|r| rysmo_model::parse_length(r, editor.doc().units).map_err(|e| e.to_string()))
-                .transpose()?;
+            let radius = text.strip_suffix('r').map(|r| parse_length(r, editor.doc().units)).transpose()?;
             let angle = if radius.is_none() { Some(parse_angle(&text)?) } else { None };
             self.correct_three(editor, radius, angle, None)?;
             return Ok(());
         }
         match self.state.clone() {
             State::ThreeMiddle { start, plane, .. } => {
-                let length = rysmo_model::parse_length(&text, editor.doc().units).map_err(|e| e.to_string())?;
+                let length = parse_length(&text, editor.doc().units)?;
                 if !length.is_finite() || length <= EPS || !(length * length).is_finite() {
                     return Err("Enter a positive finite length.".into());
                 }

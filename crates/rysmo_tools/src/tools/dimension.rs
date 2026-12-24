@@ -192,7 +192,7 @@ impl ToolBox {
     }
 
     pub(crate) fn dimension_vcb(&mut self, editor: &mut Editor, text: &str) -> Result<(), String> {
-        let value = rysmo_model::parse_length(text, editor.doc().units).map_err(|e| e.to_string())?;
+        let value = crate::vcb::parse_length(text, editor.doc().units)?;
         if !value.is_finite() {
             return Err("Enter a finite offset.".into());
         }

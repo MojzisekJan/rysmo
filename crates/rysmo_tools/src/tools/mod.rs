@@ -26,7 +26,7 @@ use rysmo_math::{Axis, DMat4, DVec2, DVec3, EPS, Plane, View};
 use rysmo_mesh::{DefinitionId, EdgeId, Element, FaceId, GuideId, InstanceId, MaterialId};
 use rysmo_model::{Command, Editor, Guide, Outcome};
 
-use crate::vcb::{VcbInput, parse_vcb};
+use crate::vcb::{MAX_SEGMENTS, VcbInput, parse_length, parse_vcb};
 
 /// Screen-space annotations supplied by the renderer for a selection rectangle.
 #[derive(Clone, Debug, Default)]
@@ -1274,7 +1274,7 @@ impl ToolBox {
             && matches!(self.state, State::Idle)
             && matches!(self.last, Last::TapeGuide { .. })
         {
-            let length = rysmo_model::parse_length(text, units).map_err(|e| e.to_string())?;
+            let length = parse_length(text, units)?;
             return self.amend_last(editor, VcbInput::Lengths(vec![length]));
         }
         if self.active == ToolKind::TapeMeasure
@@ -1285,7 +1285,7 @@ impl ToolBox {
                 self.last = Last::None;
                 return Err("The model changed. Measure again before resizing.".into());
             }
-            let desired = rysmo_model::parse_length(text, units).map_err(|e| e.to_string())?;
+            let desired = parse_length(text, units)?;
             if !desired.is_finite() || desired <= EPS || length <= EPS {
                 return Err("Enter a positive measured length.".into());
             }
@@ -1320,7 +1320,7 @@ impl ToolBox {
         if let (State::ArcBulge { start, end, plane, .. }, Some(r)) =
             (self.state.clone(), text.trim().strip_suffix(['r', 'R']))
         {
-            let r = rysmo_model::parse_length(r, units).map_err(|e| e.to_string())?;
+            let r = parse_length(r, units)?;
             return self.arc_radius(editor, start, end, plane, r);
         }
         let input = parse_vcb(text, units, wanted)?;
@@ -1366,16 +1366,19 @@ impl ToolBox {
             (State::Idle, VcbInput::Lengths(v))
                 if matches!(self.active, ToolKind::Circle | ToolKind::Polygon | ToolKind::Arc) =>
             {
-                let n = first(&v)? * editor.doc().units.per_metre();
-                if n.fract().abs() > 1e-9 || n < 3.0 {
-                    return Err("Enter the number of sides (at least 3).".into());
+                // The number came through metres, so it is whole only up to rounding.
+                let typed = first(&v)? * editor.doc().units.per_metre();
+                let n = typed.round();
+                if (typed - n).abs() > 1e-6 || !(3.0..=MAX_SEGMENTS as f64).contains(&n) {
+                    return Err(format!("Enter the number of sides, from 3 to {MAX_SEGMENTS}."));
                 }
+                let n = n as u32;
                 if self.active == ToolKind::Circle {
-                    self.circle_segments = n as u32;
+                    self.circle_segments = n;
                 } else if self.active == ToolKind::Polygon {
-                    self.polygon_segments = n as u32;
+                    self.polygon_segments = n;
                 } else {
-                    self.arc_segments = n as u32;
+                    self.arc_segments = n;
                 }
             }
             (State::ArcChord { start, plane }, VcbInput::Lengths(v)) => {
