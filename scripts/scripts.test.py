@@ -57,5 +57,24 @@ class WebProfileTest(unittest.TestCase):
         self.assertRegex("WebGPU is unavailable", "^" + pattern)
 
 
+class FirefoxSmokeTest(unittest.TestCase):
+    def test_a_bad_fixture_never_starts_firefox(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            (root / "index.html").write_text("")
+            (root / "rysmo_eframe_web_bg.wasm").write_bytes(b"")
+            firefox = root / "firefox"
+            firefox.write_text(f'#!/bin/sh\necho "$@" >> "{root}/calls"\n')
+            firefox.chmod(0o755)
+            result = subprocess.run(
+                [sys.executable, scripts / "firefox-web-smoke.py", "--dist", root, "--firefox", firefox,
+                 "--output-dir", root / "out", "--fixture", root / "missing.rysmo"],
+                env={**os.environ, "TMPDIR": str(root)}, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            calls = (root / "calls").read_text() if (root / "calls").exists() else ""
+            self.assertNotIn("--headless", calls)
+            self.assertEqual(list(root.glob("rysmo-firefox-smoke-*")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

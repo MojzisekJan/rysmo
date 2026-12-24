@@ -88,6 +88,12 @@ def main() -> int:
     wasm = dist / "rysmo_eframe_web_bg.wasm"
     if not (dist / "index.html").is_file() or not wasm.is_file():
         parser.error(f"not a staged eframe web build: {dist}")
+    # Everything that can fail on bad arguments comes before Firefox starts.
+    if args.fixture:
+        fixture_path = args.fixture.resolve()
+        fixture_text = fixture_path.read_text()
+        fixture = json.loads(fixture_text)
+    browser = subprocess.run([args.firefox, "--version"], check=True, capture_output=True, text=True).stdout.strip()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     welcome_screenshot = args.output_dir / "firefox-welcome.png"
@@ -109,7 +115,7 @@ def main() -> int:
     driver = None
     result: dict[str, Any] = {
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-        "browser": subprocess.run([args.firefox, "--version"], check=True, capture_output=True, text=True).stdout.strip(),
+        "browser": browser,
         "dist": str(dist),
         "wasm_bytes": wasm.stat().st_size,
         "wasm_sha256": sha256(wasm),
@@ -117,9 +123,6 @@ def main() -> int:
         "firefox_log": str(log_path.resolve()),
     }
     if args.fixture:
-        fixture_path = args.fixture.resolve()
-        fixture_text = fixture_path.read_text()
-        fixture = json.loads(fixture_text)
         result["fixture"] = {"path": str(fixture_path), "sha256": sha256(fixture_path), "faces": len(fixture.get("faces", [])), "edges": len(fixture.get("edges", []))}
 
     try:
