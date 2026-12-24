@@ -111,6 +111,13 @@ impl Document {
             camera.target += delta;
             return;
         }
+        // The camera cannot leave the column it sweeps, so nothing else can be in its way.
+        let (start, end) = (camera.eye().truncate(), (camera.eye() + delta).truncate());
+        let (lo, hi) = (start.min(end) - 0.2, start.max(end) + 0.2);
+        let within = |triangle: &[DVec3; 3]| {
+            let [a, b, c] = triangle.map(|p| p.truncate());
+            a.min(b).min(c).cmple(hi).all() && a.max(b).max(c).cmpge(lo).all()
+        };
         let triangles: Vec<_> = self
             .occurrences(&[])
             .into_iter()
@@ -123,6 +130,7 @@ impl Document {
                     .filter(|(_, f)| !f.hidden)
                     .flat_map(|(id, _)| rysmo_mesh::triangulate_face(&mesh, id))
                     .map(|triangle| triangle.map(|id| occ.transform.transform_point3(mesh.pos(id))))
+                    .filter(within)
                     .collect::<Vec<_>>()
             })
             .collect();
