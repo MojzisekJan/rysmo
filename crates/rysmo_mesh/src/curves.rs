@@ -240,12 +240,17 @@ impl Mesh {
         }
         let count = if closed { segments } else { segments + 1 };
         let positions: Vec<_> = (0..count).map(|i| point(i as f64 / segments as f64)).collect();
+        let view = self.view();
         for (index, a) in positions.iter().enumerate().take(segments as usize) {
             let b = positions[(index + 1) % positions.len()];
-            for (edge_id, edge) in &self.edges {
-                if edges.contains(edge_id) {
+            if a.distance(b) < EPS {
+                return Err(MeshError::ZeroLength);
+            }
+            for edge_id in view.edges_in(self, crate::spatial::Aabb::of([*a, b]).expanded(crate::insert::MARGIN)) {
+                if edges.binary_search(&edge_id).is_ok() {
                     continue;
                 }
+                let edge = &self.edges[&edge_id];
                 let (p, q) = (self.pos(edge.v[0]), self.pos(edge.v[1]));
                 if let Some((t, _)) = rysmo_math::segment_intersection(*a, b, p, q) {
                     let allowed = !closed
@@ -264,7 +269,9 @@ impl Mesh {
                 ((self.pos(flags.v[0]) + self.pos(flags.v[1])) * 0.5, flags)
             })
             .collect();
-        let vertices: Vec<_> = positions.iter().map(|p| self.add_vertex(*p)).collect();
+        let found = self.locate(&positions, |_| true);
+        let vertices: Vec<_> =
+            positions.iter().zip(found).map(|(p, v)| v.unwrap_or_else(|| self.raw_vertex(*p))).collect();
         // Update every boundary, including reversed hole loops.
         for face_id in touched {
             let mut face = self.faces[&face_id].clone();
