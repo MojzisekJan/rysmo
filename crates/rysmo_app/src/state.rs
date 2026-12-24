@@ -122,6 +122,7 @@ pub struct App3d {
     pub soften_angle: f64,
     pub entity_edit_revision: Option<u64>,
     pub style_edit_revision: Option<u64>,
+    pub section_edit_revision: Option<u64>,
     /// The colour being edited in the Materials window.
     pub new_color: [f32; 4],
     pub new_tag: String,
@@ -335,6 +336,7 @@ impl App3d {
             soften_angle: 20.0,
             entity_edit_revision: None,
             style_edit_revision: None,
+            section_edit_revision: None,
             new_color: [0.75, 0.55, 0.35, 1.0],
             new_tag: String::new(),
             material_editing: None,

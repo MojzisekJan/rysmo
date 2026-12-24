@@ -1486,40 +1486,7 @@ pub fn entity_info_ui(ui: &mut egui::Ui, app: &mut App3d) {
         }
     });
     if let Some(command) = command {
-        // Coalesce continuous parameter drags while protecting unrelated edits.
-        let positioning = matches!(
-            command,
-            Command::SetTexturePlacement { .. } | Command::SetCurveRadius { .. } | Command::SetCurveSegments { .. }
-        ) || text_style_edit;
-        let label = match &command {
-            Command::SetText { .. } => "Edit Text",
-            Command::SetCurveRadius { .. } => "Curve Radius",
-            Command::SetCurveSegments { .. } => "Curve Segments",
-            _ => "Position Texture",
-        };
-        let segmentation = matches!(command, Command::SetCurveSegments { .. });
-        let coalesced = positioning
-            && app.entity_edit_revision == Some(app.editor.revision())
-            && app.editor.undo_label() == Some(label);
-        let depth = app.editor.undo_depth();
-        let result = if coalesced { app.editor.amend_last(command) } else { app.editor.apply(command) };
-        match result {
-            Ok(outcome) => {
-                app.message = None;
-                if segmentation {
-                    // The new segments join what stays selected, such as the curve's face.
-                    let kept: Vec<_> = app.editor.selection().iter().copied().collect();
-                    app.editor.set_selection(kept.into_iter().chain(outcome.created));
-                }
-                if positioning {
-                    app.entity_edit_revision =
-                        if coalesced && app.editor.undo_depth() < depth { None } else { Some(app.editor.revision()) };
-                }
-            }
-            Err(error) => {
-                app.message = Some(format!("{error}."));
-            }
-        }
+        apply_entity_edit(app, command, text_style_edit);
     }
     if !ctx.input(|i| i.pointer.any_down()) || !open {
         app.entity_edit_revision = None;
@@ -1528,6 +1495,48 @@ pub fn entity_info_ui(ui: &mut egui::Ui, app: &mut App3d) {
         app.text_edit = None;
     }
     app.show_entity_info = open;
+}
+
+/// Apply one Inspector change. Changes within one pointer drag share an Undo step.
+fn apply_entity_edit(app: &mut App3d, command: Command, text_style_edit: bool) {
+    // Coalesce continuous parameter drags while protecting unrelated edits.
+    let positioning = matches!(
+        command,
+        Command::SetTexturePlacement { .. }
+            | Command::SetCurveRadius { .. }
+            | Command::SetCurveSegments { .. }
+            | Command::SetDimension { .. }
+    ) || text_style_edit;
+    let label = match &command {
+        Command::SetText { .. } => "Edit Text",
+        Command::SetDimension { .. } => "Edit Dimension",
+        Command::SetCurveRadius { .. } => "Curve Radius",
+        Command::SetCurveSegments { .. } => "Curve Segments",
+        _ => "Position Texture",
+    };
+    let segmentation = matches!(command, Command::SetCurveSegments { .. });
+    let coalesced = positioning
+        && app.entity_edit_revision == Some(app.editor.revision())
+        && app.editor.undo_label() == Some(label);
+    let depth = app.editor.undo_depth();
+    let result = if coalesced { app.editor.amend_last(command) } else { app.editor.apply(command) };
+    match result {
+        Ok(outcome) => {
+            app.message = None;
+            if segmentation {
+                // The new segments join what stays selected, such as the curve's face.
+                let kept: Vec<_> = app.editor.selection().iter().copied().collect();
+                app.editor.set_selection(kept.into_iter().chain(outcome.created));
+            }
+            if positioning {
+                app.entity_edit_revision =
+                    if coalesced && app.editor.undo_depth() < depth { None } else { Some(app.editor.revision()) };
+            }
+        }
+        Err(error) => {
+            app.message = Some(format!("{error}."));
+        }
+    }
 }
 
 pub fn resize_confirmation(ctx: &egui::Context, app: &mut App3d) {
@@ -2066,5 +2075,40 @@ mod volume_cache_tests {
         assert!((cache.get(&editor, 0, id).unwrap() - 1.).abs() < 1e-9);
         editor.replace_document(rysmo_model::Document::new());
         assert!(cache.get(&editor, 1, id).is_err());
+    }
+}
+
+#[cfg(test)]
+mod entity_edit_tests {
+    use super::*;
+    use rysmo_math::DVec3;
+
+    #[test]
+    fn dragging_a_dimension_font_size_is_one_undo_step() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        let anchor = |point| rysmo_model::dimensions::DimensionAnchor { point, reference: None };
+        let dimension = rysmo_model::dimensions::Dimension {
+            measure: rysmo_model::dimensions::DimensionMeasure::Linear {
+                from: anchor(DVec3::ZERO),
+                to: anchor(DVec3::X),
+                axis: None,
+            },
+            normal: DVec3::Z,
+            offset: DVec3::Y,
+            text: String::new(),
+            alignment: Default::default(),
+            font: Default::default(),
+            text_position: Default::default(),
+            endpoints: Default::default(),
+        };
+        let id = app.editor.apply(Command::AddDimension { dimension }).unwrap().dimensions[0];
+        let depth = app.editor.undo_depth();
+        for size in [20., 21., 22., 23.] {
+            let mut dimension = app.editor.active().dimensions[&id].clone();
+            dimension.font.size = size;
+            apply_entity_edit(&mut app, Command::SetDimension { id, dimension }, false);
+        }
+        assert_eq!(app.editor.undo_depth(), depth + 1);
+        assert_eq!(app.editor.active().dimensions[&id].font.size, 23.);
     }
 }

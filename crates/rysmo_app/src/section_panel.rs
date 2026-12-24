@@ -207,18 +207,13 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
         app.ui_rects.push((DVec2::new(r.min.x as f64, r.min.y as f64), DVec2::new(r.max.x as f64, r.max.y as f64)));
     }
     if styled && style != app.editor.doc().style {
-        app.message = app.editor.apply(Command::SetStyle { style }).err().map(|e| e.to_string());
+        apply(app, Command::SetStyle { style });
     }
     if let Some(command) = command {
-        match app.editor.apply(command) {
-            Ok(out) => {
-                if !out.created.is_empty() {
-                    app.editor.set_selection(out.created);
-                }
-                app.message = None;
-            }
-            Err(error) => app.message = Some(error.to_string()),
-        }
+        apply(app, command);
+    }
+    if !ctx.input(|i| i.pointer.any_down()) {
+        app.section_edit_revision = None;
     }
     if let Some((id, tool)) = choose {
         app.set_tool(tool);
@@ -229,9 +224,50 @@ pub fn panel(ctx: &egui::Context, app: &mut App3d) {
     }
 }
 
+/// Apply one change from the panel. Changes within one pointer drag share an Undo step.
+fn apply(app: &mut App3d, command: Command) {
+    let label = match &command {
+        Command::SetStyle { .. } => Some("Style"),
+        Command::SetSection { plane: Some(_), .. } => Some("Section"),
+        _ => None,
+    };
+    let dragged =
+        label.is_some() && app.section_edit_revision == Some(app.editor.revision()) && app.editor.undo_label() == label;
+    let depth = app.editor.undo_depth();
+    let result = if dragged { app.editor.amend_last(command) } else { app.editor.apply(command) };
+    match result {
+        Ok(out) => {
+            if !out.created.is_empty() {
+                app.editor.set_selection(out.created);
+            }
+            // A drag back to its start removes the step, so there is nothing left to amend.
+            app.section_edit_revision =
+                (label.is_some() && app.editor.undo_depth() >= depth).then(|| app.editor.revision());
+            app.message = None;
+        }
+        Err(error) => app.message = Some(error.to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn one_drag_of_a_section_value_is_one_undo_step() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        let mut plane = SectionPlane { name: "Cut".into(), origin: DVec3::ZERO, normal: DVec3::Z };
+        apply(&mut app, Command::AddSection { plane: plane.clone() });
+        let id = app.editor.active().sections.active.unwrap();
+        let depth = app.editor.undo_depth();
+        for z in 1..=5 {
+            plane.origin.z = f64::from(z);
+            apply(&mut app, Command::SetSection { id, plane: Some(plane.clone()) });
+        }
+        assert_eq!(app.editor.undo_depth(), depth + 1);
+        assert_eq!(app.editor.active().sections.planes[&id].origin.z, 5.);
+        app.editor.undo();
+        assert_eq!(app.editor.active().sections.planes[&id].origin.z, 0.);
+    }
     #[test]
     fn face_placement_is_one_history_step_and_escape_cancels() {
         let mut app = App3d::new(rysmo_model::Editor::new());
