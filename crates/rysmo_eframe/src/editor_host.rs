@@ -339,7 +339,8 @@ impl App {
         runtime.start_recovery(&editor, !supplied && !demo);
         #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
         if let Some(port) = mcp_port {
-            match runtime.start_mcp(&mut editor, port) {
+            let repaint = cc.egui_ctx.clone();
+            match runtime.start_mcp(&mut editor, port, move || repaint.request_repaint()) {
                 Ok(info) => {
                     eprintln!("rysmo: MCP on 127.0.0.1:{} with token {}", info.port, info.token);
                     eprintln!(

@@ -27,10 +27,20 @@ pub struct McpInfo {
     pub token: String,
 }
 
-/// Starts listening on `127.0.0.1:port` with a fresh token.
-pub fn listen(port: u16) -> std::io::Result<(McpInfo, LiveMcp)> {
+/// Starts listening on `127.0.0.1:port` with a fresh token. `wake` runs after each
+/// request arrives, so an idle window does not have to poll for them.
+pub fn listen(port: u16, wake: impl Fn() + Send + 'static) -> std::io::Result<(McpInfo, LiveMcp)> {
     let token = rysmo_mcp::new_token();
-    let (port, rx) = rysmo_mcp::listen(port, token.clone())?;
+    let (port, arrived) = rysmo_mcp::listen(port, token.clone())?;
+    let (sender, rx) = mpsc::channel();
+    std::thread::Builder::new().name("rysmo-mcp-wake".into()).spawn(move || {
+        for request in arrived {
+            if sender.send(request).is_err() {
+                break;
+            }
+            wake();
+        }
+    })?;
     let info = McpInfo { port, token };
     Ok((info, LiveMcp { requests: Mutex::new(rx), legacy: None }))
 }

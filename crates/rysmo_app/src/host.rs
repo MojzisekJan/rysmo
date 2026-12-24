@@ -62,7 +62,6 @@ impl Runtime {
         #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
         {
             let files_busy = app.documents.sessions(app).any(|(_, session)| session.native_files.busy());
-            let live_requests = self.has_live_requests();
             #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
             let recovery_busy = self.recovery.needs_poll();
             #[cfg(any(target_arch = "wasm32", target_os = "ios"))]
@@ -70,14 +69,13 @@ impl Runtime {
             #[cfg(target_os = "macos")]
             {
                 files_busy
-                    || live_requests
                     || recovery_busy
                     || app.features.data_picker.is_some()
                     || app.features.data_pick_request.is_some()
             }
             #[cfg(not(target_os = "macos"))]
             {
-                files_busy || live_requests || recovery_busy
+                files_busy || recovery_busy
             }
         }
     }
@@ -111,8 +109,13 @@ impl Runtime {
     }
 
     #[cfg(all(feature = "live-mcp", not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))))]
-    pub fn start_mcp(&mut self, app: &mut EditorApp, port: u16) -> std::io::Result<crate::live_mcp::McpInfo> {
-        let (info, service) = crate::live_mcp::listen(port)?;
+    pub fn start_mcp(
+        &mut self,
+        app: &mut EditorApp,
+        port: u16,
+        wake: impl Fn() + Send + 'static,
+    ) -> std::io::Result<crate::live_mcp::McpInfo> {
+        let (info, service) = crate::live_mcp::listen(port, wake)?;
         app.mcp = Some((info.port, info.token.clone()));
         app.show_mcp = true;
         app.message = Some(format!("MCP server on 127.0.0.1:{}. The token is under Window > MCP server.", info.port));

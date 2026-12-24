@@ -284,10 +284,16 @@ mod live_mcp_tests {
     fn authenticated_tcp_mcp_edits_the_eframe_document_on_its_runtime_thread() {
         let mut app = EditorApp::new(Editor::new());
         let mut runtime = Runtime::default();
-        let server = runtime.start_mcp(&mut app, 0).expect("start MCP on an ephemeral localhost port");
+        let wakes = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = wakes.clone();
+        let wake = move || {
+            counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        };
+        let server = runtime.start_mcp(&mut app, 0, wake).expect("start MCP on an ephemeral localhost port");
         let address = format!("127.0.0.1:{}", server.port);
         assert_eq!(app.mcp.as_ref().map(|(port, _)| *port), Some(server.port));
         assert!(runtime.has_live_requests());
+        assert!(!runtime.needs_poll(&app), "an idle server must not keep the window repainting");
 
         let unauthorized = json!({
             "jsonrpc":"2.0","id":1,"method":"tools/list","params":{}
@@ -305,6 +311,11 @@ mod live_mcp_tests {
             json!({"corner":[0,0,0],"width":2.0,"depth":1.0}),
         );
         assert_eq!(drawn["result"]["isError"], false);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while wakes.load(std::sync::atomic::Ordering::Relaxed) == 0 {
+            assert!(Instant::now() < deadline, "the request did not wake the window");
+            std::thread::sleep(Duration::from_millis(1));
+        }
         assert_eq!(app.editor.mesh().face_count(), 1);
         assert_eq!(app.editor.mesh().edge_count(), 4);
         assert!(app.editor.is_dirty());
