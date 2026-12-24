@@ -1127,15 +1127,21 @@ fn moving_group_preview_contains_its_actual_visible_edge_not_only_the_box() {
     let before = r.editor.doc().clone();
     r.click(DVec3::ZERO);
     r.hover(DVec3::Y * 2.);
-    assert!(
-        r.tools
-            .preview(&r.editor)
-            .lines
-            .iter()
-            .any(|line| (line.a.distance(v(0., 2., 0.)) < 1e-8 && line.b.distance(v(1., 3., 0.)) < 1e-8)
-                || (line.b.distance(v(0., 2., 0.)) < 1e-8 && line.a.distance(v(1., 3., 0.)) < 1e-8))
-    );
+    let shows = |moved: &crate::tools::MovedLines, from: DVec3, to: DVec3| {
+        let ends = moved.lines.iter().map(|(a, b)| [a, b].map(|p| moved.transform.transform_point3(*p)));
+        ends.into_iter().any(|[a, b]| {
+            a.distance(from) < 1e-8 && b.distance(to) < 1e-8 || b.distance(from) < 1e-8 && a.distance(to) < 1e-8
+        })
+    };
+    let first = r.tools.preview(&r.editor).moved.unwrap();
+    assert!(shows(&first, v(0., 2., 0.), v(1., 3., 0.)));
+    r.hover(DVec3::Y * 3.);
+    let next = r.tools.preview(&r.editor).moved.unwrap();
+    assert!(shows(&next, v(0., 3., 0.), v(1., 4., 0.)));
+    assert_eq!(next.version, first.version, "dragging on does not collect the outlines again");
     assert_eq!(r.editor.doc(), &before);
+    r.key(Key::Escape);
+    assert!(r.tools.preview(&r.editor).moved.is_none());
 }
 
 #[test]
