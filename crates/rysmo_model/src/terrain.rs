@@ -14,7 +14,10 @@ pub(crate) fn grid_with_ids(length: f64, width: f64, spacing: f64, first_id: u64
     }
     let count = |extent: f64| {
         let ratio = extent / spacing;
-        if (ratio - ratio.round()).abs() < 1e-10 { ratio.round().max(1.) } else { ratio.ceil() }
+        // A spacing such as 0.3333333 for a third would leave a sliver as the last cell.
+        let whole = ratio.round().max(1.);
+        let left_over = (extent - whole * spacing).abs();
+        if (ratio - whole).abs() < 1e-10 || left_over < 1e-5_f64.min(spacing * 0.01) { whole } else { ratio.ceil() }
     };
     let columns = count(length);
     let rows = count(width);

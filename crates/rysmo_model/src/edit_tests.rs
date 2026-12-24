@@ -138,6 +138,19 @@ fn colours_and_display_settings_must_be_finite() {
 }
 
 #[test]
+fn a_grid_spacing_rounded_from_a_fraction_makes_no_sliver_cells() {
+    for spacing in [0.333_333_3, 0.142_857_1] {
+        let mesh = terrain::grid(1., 1., spacing).unwrap();
+        let n = (1. / spacing).round() as usize;
+        assert_eq!(mesh.face_count(), n * n * 2);
+        assert!(mesh.edges().all(|(id, _)| {
+            let (a, b) = mesh.edge_points(id);
+            a.distance(b) > spacing * 0.9
+        }));
+    }
+}
+
+#[test]
 fn stamping_a_terrain_that_faces_down_keeps_its_facing() {
     let mut mesh = terrain::grid(6., 6., 1.).unwrap();
     let faces: Vec<_> = mesh.faces().map(|(id, _)| id).collect();
