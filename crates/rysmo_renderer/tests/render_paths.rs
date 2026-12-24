@@ -281,3 +281,35 @@ fn gpu_monochrome_masked_faces_have_no_black_holes() {
         assert!(pixel[0] > 60, "realistic {realistic_shading}: a hole shows neither surface: {pixel:?}");
     }
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_streaming_settles_after_a_switch_to_an_untextured_mode() {
+    let camera = top();
+    for (mode, matcap) in [
+        (DisplayMode::Material, rysmo_renderer::types::matcap::MatCap::Clay),
+        (DisplayMode::Solid, Default::default()),
+        (DisplayMode::Monochrome, Default::default()),
+        (DisplayMode::Wireframe, Default::default()),
+    ] {
+        let mut renderer = renderer();
+        let noise = (0..512 * 512 * 4).map(|i| if i % 4 == 3 { 255 } else { (i * 31 % 251) as u8 }).collect();
+        renderer.scene.set_materials(&[Material::new("noise".into(), Image::new(512, 512, noise).unwrap())]);
+        renderer.scene.upsert(1, &square(0., 32., Some(0), [1.; 3], 1.), ObjectState::default());
+        renderer.scene.finish();
+        let settings = plain();
+        // The first frame finds the material, the second asks a worker for it.
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        let settings = RenderSettings { matcap, ..settings };
+        let start = std::time::Instant::now();
+        loop {
+            renderer.render(&view(&camera, &settings, mode));
+            renderer.wait_idle();
+            if !renderer.streaming() && renderer.converged() {
+                break;
+            }
+            assert!(start.elapsed().as_secs() < 5, "{mode:?}, {matcap:?}: the view asks for frames for ever");
+        }
+    }
+}

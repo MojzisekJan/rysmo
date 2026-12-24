@@ -607,6 +607,8 @@ pub struct Renderer {
     /// The base materials the last frame's visible draws used: what the next frame's
     /// streaming step asks for.
     used_materials: Vec<usize>,
+    /// Whether the last frame's mode shows material textures.
+    textured: bool,
     /// A texture became resident or was evicted in the last frame, so the picture is not
     /// final however converged the temporal filter is.
     textures_changed: bool,
@@ -1732,6 +1734,7 @@ impl Renderer {
             rendered_epoch: 0,
             rendered_generation: 0,
             used_materials: Vec::new(),
+            textured: false,
             textures_changed: false,
             stats: FrameStats::default(),
         }
@@ -2006,7 +2009,9 @@ impl Renderer {
     /// Whether textures the view draws are still being decoded or uploaded: the host
     /// should keep drawing frames until they are in.
     pub fn streaming(&self) -> bool {
-        self.textures_changed || self.scene.streaming() || self.scene.any_missing(&self.used_materials)
+        // A mode without textures neither asks for them nor takes finished ones in.
+        self.textured
+            && (self.textures_changed || self.scene.streaming() || self.scene.any_missing(&self.used_materials))
     }
 
     /// Sets how much GPU memory material textures may take (bytes) before the least
@@ -2241,9 +2246,9 @@ impl Renderer {
         // Textures for what the last frame drew: queued, uploaded within the budget,
         // evicted when over it. One frame late, which the placeholders cover.
         let used = std::mem::take(&mut self.used_materials);
-        self.textures_changed = matches!(view.mode, DisplayMode::Material | DisplayMode::XRay)
-            && !view.settings.matcap.enabled()
-            && self.scene.stream(&used);
+        self.textured =
+            matches!(view.mode, DisplayMode::Material | DisplayMode::XRay) && !view.settings.matcap.enabled();
+        self.textures_changed = self.textured && self.scene.stream(&used);
         let size = (view.size.0.max(1), view.size.1.max(1));
         let s = view.settings;
         if s.atmosphere {
@@ -2801,7 +2806,7 @@ impl Renderer {
         let has_phase = |phase: Phase| visible_phases & (1 << phase as u8) != 0;
         let has_opaque_or_masked = has_phase(Phase::Opaque) || has_phase(Phase::Masked);
         stats.chunks_drawn = visible.len() as u32;
-        if matches!(view.mode, DisplayMode::Material | DisplayMode::XRay) {
+        if self.textured {
             self.used_materials = self.scene.materials_of(visible.iter().copied());
         }
         // A selection click, a hover or a light edit with a still camera changes only
