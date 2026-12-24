@@ -23,6 +23,20 @@ fn size(editor: &Editor) -> rysmo_math::DVec3 {
 }
 
 #[test]
+fn a_decimal_comma_scales_one_axis() {
+    for text in ["1,5", "1.5", "3m", "3,0m", "9' 10 1/9\""] {
+        let mut r = boxed(ToolKind::Scale);
+        r.editor.select_all();
+        r.click(v(2.0, 0.5, 0.5));
+        assert_eq!(r.tools.vcb_label(), "Red Scale");
+        r.type_vcb(text).unwrap();
+        let s = size(&r.editor);
+        assert!((s.x - 3.0).abs() < 1e-3, "{text}: {s}");
+        assert!((s.y - 1.0).abs() < 1e-9 && (s.z - 1.0).abs() < 1e-9, "{text}: {s}");
+    }
+}
+
+#[test]
 fn shift_after_an_arrow_key_holds_that_axis() {
     let start = v(0.6, 0.3, 1.0);
     // On the red line through the start, and beside it.

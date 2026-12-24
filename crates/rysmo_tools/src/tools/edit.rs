@@ -497,11 +497,18 @@ impl ToolBox {
             _ => return Err("This value does not apply here.".into()),
         };
         let involved: Vec<usize> = (0..3).filter(|i| grip.0[*i] != 0).collect();
-        let parts: Vec<&str> = if text.contains(';') { text.split(';').collect() } else { text.split(',').collect() };
+        let parts: Vec<&str> = if text.contains(';') {
+            text.split(';').collect()
+        } else if involved.len() == 1 {
+            // One value, so a comma is a decimal comma.
+            vec![text]
+        } else {
+            text.split(',').collect()
+        };
         let mut values = Vec::new();
         for (k, part) in parts.iter().enumerate() {
             let p = part.trim();
-            if p.chars().any(|c| c.is_ascii_alphabetic()) {
+            if p.chars().any(|c| c.is_ascii_alphabetic() || matches!(c, '\'' | '"')) {
                 let len = parse_length(p, editor.doc().units).map_err(|e| e.to_string())?;
                 let axis = involved.get(k).copied().unwrap_or(involved[0]);
                 let size = extent[axis].abs();
