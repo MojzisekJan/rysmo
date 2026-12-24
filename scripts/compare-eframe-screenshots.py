@@ -57,7 +57,7 @@ def magenta_mask(pixel) -> bool:
     return red > green * 1.35 and blue > green * 1.25 and red > 60
 
 
-def surface_overlap(native, web) -> dict[str, float | int]:
+def surface_overlap(native, web) -> dict[str, float | int | None]:
     x0, y0, x1, y1 = REGIONS["viewport"]
     native_count = web_count = intersection = 0
     for y in range(y0, y1):
@@ -71,7 +71,7 @@ def surface_overlap(native, web) -> dict[str, float | int]:
         "native_surface_pixels": native_count,
         "web_surface_pixels": web_count,
         "intersection_pixels": intersection,
-        "intersection_over_union": round(intersection / union, 6),
+        "intersection_over_union": round(intersection / union, 6) if union else None,
     }
 
 

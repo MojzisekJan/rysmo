@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """The helper scripts report failures instead of hiding them, and find custom target directories."""
+import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -74,6 +76,19 @@ class FirefoxSmokeTest(unittest.TestCase):
             calls = (root / "calls").read_text() if (root / "calls").exists() else ""
             self.assertNotIn("--headless", calls)
             self.assertEqual(list(root.glob("rysmo-firefox-smoke-*")), [])
+
+
+@unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is required to compare screenshots")
+class CompareScreenshotsTest(unittest.TestCase):
+    def test_screenshots_without_the_model_colour_still_give_a_report(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as root:
+            image = Path(root) / "blank.png"
+            Image.new("RGB", (1280, 800), (200, 200, 200)).save(image)
+            result = subprocess.run([sys.executable, scripts / "compare-eframe-screenshots.py", image, image],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIsNone(json.loads(result.stdout)["magenta_model_silhouette"]["intersection_over_union"])
 
 
 class PackagingTest(unittest.TestCase):
