@@ -918,7 +918,8 @@ impl Conversion<'_> {
             FacePiece { key: 0, triangles: Arc::default(), count: 0, section_edges: Vec::new(), glow: BTreeMap::new() };
         let mirrored = world.determinant() < 0.;
         let mut clipped_polygon;
-        let mut triangles = Vec::new();
+        // Most faces are quads, seen from both sides.
+        let mut triangles = Vec::with_capacity(faces_in(mesh, piece).count() * 4);
         for (face_id, face) in faces_in(mesh, piece).filter(|(_, face)| !face.hidden || self.look.show_hidden) {
             let facets = triangulate_face(mesh, face_id);
             if self.look.section_lines && !cuts.is_empty() {

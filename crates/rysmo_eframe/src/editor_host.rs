@@ -448,7 +448,7 @@ impl App {
                 }
             }
         }
-        let preview = self.editor.tools.preview(&self.editor.editor);
+        let preview = drawn_in_scene(self.editor.tools.preview(&self.editor.editor));
         self.sync_face_highlights(&preview.faces, &preview.instances);
         let canvas_size = self.editor.canvas_size();
         let style = self.editor.editor.doc().style;
@@ -1847,6 +1847,13 @@ fn selection_lines(editor: &Editor) -> Vec<(rysmo_renderer::math::vec::Vec3d, [f
     let mut lines = Vec::new();
     selection_lines_into(editor, &mut edge_ids, &mut lines);
     lines
+}
+
+/// The part of a preview that the 3D view draws. The rest is painted over it, so the view
+/// stays as it is while the pointer only moves the inference mark.
+fn drawn_in_scene(preview: rysmo_tools::Preview) -> rysmo_tools::Preview {
+    let rysmo_tools::Preview { lines, moved, faces, edges, instances, .. } = preview;
+    rysmo_tools::Preview { lines, moved, faces, edges, instances, ..Default::default() }
 }
 
 /// Lines worked out once for each `key`, for the renderer to keep.
