@@ -271,6 +271,10 @@ mod lifecycle_focus_tests {
     }
 }
 
+#[cfg(all(test, not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))))]
+#[path = "frame_bench.rs"]
+mod frame_bench;
+
 pub struct App {
     editor: EditorApp,
     runtime: Runtime,
