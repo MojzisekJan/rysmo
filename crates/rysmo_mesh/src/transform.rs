@@ -266,6 +266,13 @@ impl Mesh {
             }
         }
         let moved_edges: BTreeSet<_> = vertices.iter().flat_map(|v| m.edges_of_vertex(*v)).collect();
+        // An edge with one end moving may close up and weld away; one moving whole may not.
+        for id in &moved_edges {
+            let (a, b) = m.edge_points(*id);
+            if a.distance(b) < EPS && m.edges[id].v.iter().all(|end| vertices.contains(end)) {
+                return Err(MeshError::ZeroLength);
+            }
+        }
         let moved_lines: Vec<_> = moved_edges.iter().map(|id| m.edge_points(*id)).collect();
         let moved: Vec<_> = vertices.iter().copied().filter(|v| m.vertices.contains_key(v)).collect();
         let points: Vec<_> = moved.iter().map(|v| m.pos(*v)).collect();

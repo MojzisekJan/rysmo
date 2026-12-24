@@ -34,3 +34,12 @@ fn a_corner_moved_onto_another_leaves_no_spike_in_the_face() {
     assert_eq!(face.outer.len(), 4, "{:?}", m.loop_points(&face.outer));
     assert!(has_segment(&m, v(2.0, 0.0, 0.0), v(3.0, 0.5, 0.0)));
 }
+
+#[test]
+fn a_wire_cannot_be_transformed_to_a_point() {
+    let mut m = Mesh::new();
+    let edge = m.add_line(v(0.0, 0.0, 0.0), v(2.0, 0.0, 0.0), None).unwrap()[0];
+    let before = m.clone();
+    assert!(m.transform_elements(&[Element::Edge(edge)], |p| p * 1e-9).is_err());
+    assert_eq!(m, before);
+}
