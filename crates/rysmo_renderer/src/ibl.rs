@@ -104,6 +104,10 @@ fn sky_key(s: &RenderSettings) -> u64 {
     {
         v.to_bits().hash(&mut hasher);
     }
+    // The atmosphere scatters the sun's light; the painted sky only its colour.
+    if s.atmosphere && s.environment.is_none() {
+        s.sun_intensity.to_bits().hash(&mut hasher);
+    }
     if let Some(environment) = &s.environment {
         environment.image.fingerprint().hash(&mut hasher);
         environment.show_background.hash(&mut hasher);

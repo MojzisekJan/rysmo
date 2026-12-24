@@ -452,3 +452,24 @@ fn gpu_streaming_ends_when_a_decoder_panics() {
         assert!(start.elapsed().as_secs() < 5, "the view asks for frames for ever");
     }
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_sun_strength_relights_the_atmosphere() {
+    let mut renderer = renderer();
+    renderer.scene.upsert(1, &square(0., 32., None, [1.; 3], 1.), ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    let settings = RenderSettings { atmosphere: true, sun_intensity: 0.5, ..plain() };
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    assert!(renderer.stats.environment_rebuilt);
+    let settings = RenderSettings { sun_intensity: 3., ..settings };
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    assert!(renderer.stats.environment_rebuilt, "the sky's light still has the old sun");
+    // The painted sky does not depend on it, so dragging the slider captures nothing.
+    let settings = RenderSettings { atmosphere: false, ..settings };
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    let settings = RenderSettings { sun_intensity: 1., ..settings };
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    assert!(!renderer.stats.environment_rebuilt);
+}
