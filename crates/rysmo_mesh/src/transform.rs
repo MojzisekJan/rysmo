@@ -210,6 +210,9 @@ pub(crate) struct Shell {
     curves: Vec<usize>,
 }
 
+/// All faces are looked through once this part of the vertices has moved.
+const SCAN_SHARE: usize = 8;
+
 impl Mesh {
     /// Applies `f` to vertex positions, stretching what is attached. A face that would
     /// stop being flat is automatically folded along new edges: it is
@@ -362,39 +365,51 @@ impl Mesh {
         // With every vertex moving there is no rest to attach to or land on.
         let whole = self.is_every_vertex(vertices);
         let mut moved_edges = Vec::new();
-        for v in vertices {
-            for id in self.vertex_edges.get(v).into_iter().flatten() {
-                if !whole && !self.edges[id].v.iter().all(|end| vertices.contains(end)) {
-                    return false;
+        if whole {
+            moved_edges.extend(self.edges.keys().copied());
+        } else {
+            for v in vertices {
+                for id in self.vertex_edges.get(v).into_iter().flatten() {
+                    if !self.edges[id].v.iter().all(|end| vertices.contains(end)) {
+                        return false;
+                    }
+                    moved_edges.push(*id);
                 }
-                moved_edges.push(*id);
             }
+            moved_edges.sort_unstable();
+            moved_edges.dedup();
         }
-        moved_edges.sort_unstable();
-        moved_edges.dedup();
         let touched =
             if whole { self.faces.keys().copied().collect() } else { self.view().faces_touching(self, vertices) };
         let mapped = |v: &VertexId| self.vertices.get(v).map(|x| f(x.pos));
+        let mut outer = Vec::new();
         for id in &touched {
             let face = &self.faces[id];
             if !whole && !face.loops().flatten().all(|v| vertices.contains(v)) {
                 return false;
             }
-            let Some(outer) = face.outer.iter().map(mapped).collect::<Option<Vec<_>>>() else { return false };
+            outer.clear();
+            outer.extend(face.outer.iter().filter_map(mapped));
+            if outer.len() != face.outer.len() {
+                return false;
+            }
             let Some(plane) = Plane::from_polygon(&outer) else { return false };
-            let flat = face.loops().flatten().filter_map(mapped).all(|p| plane.distance(p).abs() <= EPS * 10.0);
+            let mut corners = outer.iter().copied().chain(face.holes.iter().flatten().filter_map(mapped));
+            let flat = corners.all(|p| plane.distance(p).abs() <= EPS * 10.0);
             if !flat {
                 return false;
             }
         }
-        let mut boxes = Vec::with_capacity(moved_edges.len());
+        let mut boxes = Vec::with_capacity(if whole { 0 } else { moved_edges.len() });
         for id in &moved_edges {
             let [a, b] = self.edges[id].v;
             let (Some(a), Some(b)) = (mapped(&a), mapped(&b)) else { return false };
             if a.distance(b) < EPS {
                 return false;
             }
-            boxes.push(Aabb::of([a, b]).expanded(EPS * 4.0));
+            if !whole {
+                boxes.push(Aabb::of([a, b]).expanded(EPS * 4.0));
+            }
         }
         if !whole {
             let view = self.view();
@@ -403,7 +418,7 @@ impl Mesh {
                 if edges.iter().any(|id| moved_edges.binary_search(id).is_err()) {
                     return false;
                 }
-                if view.faces_in(self, area).iter().any(|id| !touched.contains(id)) {
+                if view.faces_in(self, area).iter().any(|id| touched.binary_search(id).is_err()) {
                     return false;
                 }
             }
@@ -494,12 +509,18 @@ impl Mesh {
     /// keeps to the tolerance, but over many edits a face can drift past it. The folds are
     /// too small to see, so their edges are soft.
     pub fn fold_bent_faces(&mut self, before: &Mesh) {
-        let (faces, vertices) = self.changed_since(before);
-        let moved: BTreeSet<_> = vertices.into_iter().filter(|v| before.vertices.contains_key(v)).collect();
-        let mut faces: BTreeSet<_> = faces.into_iter().filter(|id| self.faces.contains_key(id)).collect();
-        if !moved.is_empty() {
-            faces.extend(self.view().faces_touching(self, &moved));
+        let (mut faces, mut moved) = self.changed_since(before);
+        moved.retain(|v| before.vertices.contains_key(v));
+        faces.retain(|id| self.faces.contains_key(id));
+        if moved.len() * SCAN_SHARE > self.vertices.len() {
+            // Looking through all the faces costs less than indexing what moved.
+            let has_moved = |v: &VertexId| before.vertices.get(v).is_some_and(|old| *old != self.vertices[v]);
+            faces.extend(self.faces.iter().filter(|(_, f)| f.loops().flatten().any(has_moved)).map(|(id, _)| *id));
+        } else if !moved.is_empty() {
+            faces.extend(self.view().faces_touching(self, &moved.into_iter().collect()));
         }
+        faces.sort_unstable();
+        faces.dedup();
         for id in faces {
             if self.face_is_flat(id) {
                 continue;

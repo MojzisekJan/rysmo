@@ -17,6 +17,9 @@ const BLOCK_BITS: u32 = 8;
 /// Keys sort by block first, so a block holds a contiguous run of keys.
 pub trait BlockKey: Copy + Ord {
     fn block(&self) -> u64;
+
+    /// The place of the key in its block's range, if no other key can have the same.
+    fn place(&self) -> Option<u8>;
 }
 
 macro_rules! block_key {
@@ -24,6 +27,10 @@ macro_rules! block_key {
         $(impl BlockKey for $name {
             fn block(&self) -> u64 {
                 self.0 >> BLOCK_BITS
+            }
+
+            fn place(&self) -> Option<u8> {
+                Some((self.0 & ((1 << BLOCK_BITS) - 1)) as u8)
             }
         })*
     };
@@ -35,6 +42,10 @@ impl BlockKey for (VertexId, VertexId) {
     fn block(&self) -> u64 {
         self.0.block()
     }
+
+    fn place(&self) -> Option<u8> {
+        None
+    }
 }
 
 /// Sorted keys beside their values. Ids are handed out in order, so inserts mostly
@@ -43,17 +54,44 @@ impl BlockKey for (VertexId, VertexId) {
 struct Block<K, V> {
     keys: Vec<K>,
     values: Vec<V>,
+    /// Which places are taken, a bit each.
+    taken: [u64; 4],
+    /// How many are taken before each word of `taken`.
+    before: [u8; 4],
 }
 
 impl<K, V> Default for Block<K, V> {
     fn default() -> Self {
-        Block { keys: Vec::new(), values: Vec::new() }
+        Block { keys: Vec::new(), values: Vec::new(), taken: [0; 4], before: [0; 4] }
     }
 }
 
-impl<K: Ord, V> Block<K, V> {
+impl<K: BlockKey, V> Block<K, V> {
+    /// Where a key of this block is, or belongs.
+    fn at(&self, key: &K) -> Result<usize, usize> {
+        let Some(place) = key.place() else { return self.keys.binary_search(key) };
+        let (word, bit) = (usize::from(place >> 6), 1u64 << (place & 63));
+        let at = usize::from(self.before[word]) + (self.taken[word] & (bit - 1)).count_ones() as usize;
+        if self.taken[word] & bit != 0 { Ok(at) } else { Err(at) }
+    }
+
+    /// Notes that a key came or went.
+    fn mark(&mut self, key: &K, taken: bool) {
+        let Some(place) = key.place() else { return };
+        let (word, bit) = (usize::from(place >> 6), 1u64 << (place & 63));
+        if taken {
+            self.taken[word] |= bit;
+        } else {
+            self.taken[word] &= !bit;
+        }
+        for next in word + 1..self.taken.len() {
+            // At most 192 before the last word.
+            self.before[next] = self.before[next - 1] + self.taken[next - 1].count_ones() as u8;
+        }
+    }
+
     fn get(&self, key: &K) -> Option<&V> {
-        self.keys.binary_search(key).ok().map(|at| &self.values[at])
+        self.at(key).ok().map(|at| &self.values[at])
     }
 
     fn iter(&self) -> impl DoubleEndedIterator<Item = (&K, &V)> + Clone {
@@ -185,7 +223,7 @@ impl<K: BlockKey + Clone, V: Clone> BlockMap<K, V> {
     pub fn get_mut(&mut self, key: &K) -> Option<&mut V> {
         let slot = self.slot(key).ok()?;
         let block = &mut self.blocks[slot].1;
-        let at = block.keys.binary_search(key).ok()?;
+        let at = block.at(key).ok()?;
         Some(&mut Arc::make_mut(block).values[at])
     }
 
@@ -198,9 +236,10 @@ impl<K: BlockKey + Clone, V: Clone> BlockMap<K, V> {
             }
         };
         let block = Arc::make_mut(&mut self.blocks[slot].1);
-        match block.keys.binary_search(&key) {
+        match block.at(&key) {
             Ok(at) => Some(std::mem::replace(&mut block.values[at], value)),
             Err(at) => {
+                block.mark(&key, true);
                 block.keys.insert(at, key);
                 block.values.insert(at, value);
                 self.len += 1;
@@ -211,8 +250,9 @@ impl<K: BlockKey + Clone, V: Clone> BlockMap<K, V> {
 
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let slot = self.slot(key).ok()?;
-        let at = self.blocks[slot].1.keys.binary_search(key).ok()?;
+        let at = self.blocks[slot].1.at(key).ok()?;
         let block = Arc::make_mut(&mut self.blocks[slot].1);
+        block.mark(key, false);
         block.keys.remove(at);
         let old = block.values.remove(at);
         self.len -= 1;
@@ -242,6 +282,10 @@ impl<K: BlockKey + Clone, V: Clone> BlockMap<K, V> {
             let dropped = kept.iter().filter(|kept| !**kept).count();
             if dropped > 0 {
                 let block = Arc::make_mut(block);
+                for (at, _) in kept.iter().enumerate().filter(|(_, kept)| !**kept) {
+                    let key = block.keys[at];
+                    block.mark(&key, false);
+                }
                 let mut flags = kept.iter();
                 block.keys.retain(|_| *flags.next().expect("a flag per key"));
                 let mut flags = kept.iter();
@@ -368,6 +412,27 @@ mod tests {
         model.retain(|key, _| key.0 % 2 == 0);
         assert!(blocks.iter().eq(model.iter()));
         assert_eq!(blocks.len(), model.len());
+        for key in (0..5000).map(VertexId) {
+            assert_eq!(blocks.get(&key), model.get(&key));
+        }
+        // Filled again after the gaps, every key is still found where it is.
+        for key in (0..4000).rev().map(VertexId) {
+            assert_eq!(blocks.insert(key, key.0), model.insert(key, key.0));
+        }
+        assert!(blocks.iter().eq(model.iter()));
+        assert!((0..4000).all(|k| blocks[&VertexId(k)] == k));
+    }
+
+    #[test]
+    fn keys_that_share_a_place_are_told_apart() {
+        let pair = |a: u64, b: u64| (VertexId(a), VertexId(b));
+        let mut blocks = BlockMap::new();
+        for b in (0..40).rev() {
+            blocks.insert(pair(3, b), b);
+        }
+        assert_eq!(blocks.remove(&pair(3, 7)), Some(7));
+        assert_eq!((blocks.get(&pair(3, 7)), blocks.get(&pair(3, 8))), (None, Some(&8)));
+        assert!(blocks.keys().is_sorted());
     }
 
     #[test]

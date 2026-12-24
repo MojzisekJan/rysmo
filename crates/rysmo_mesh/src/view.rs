@@ -251,8 +251,14 @@ impl MeshView {
     }
 
     /// The faces with a loop through any of `vertices`, in id order.
-    pub fn faces_touching(&self, mesh: &Mesh, vertices: &BTreeSet<VertexId>) -> BTreeSet<FaceId> {
-        vertices.iter().flat_map(|v| self.faces_at(mesh, *v)).collect()
+    pub fn faces_touching(&self, mesh: &Mesh, vertices: &BTreeSet<VertexId>) -> Vec<FaceId> {
+        let around = self.base.around();
+        let mut found = Vec::new();
+        for v in vertices {
+            let known = [around, &self.around].into_iter().filter_map(|faces| faces.get(v)).flatten();
+            found.extend(known.filter(|id| mesh.face(**id).is_some_and(|f| f.has_vertex(*v))));
+        }
+        sorted(found)
     }
 }
 
