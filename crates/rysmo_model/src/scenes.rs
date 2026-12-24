@@ -168,20 +168,37 @@ impl Scene {
                 d.sections.active = state.section.filter(|id| d.sections.planes.contains_key(id));
             }
             if p.hidden_geometry {
-                let faces: Vec<_> = d.mesh.faces().map(|(id, _)| id).collect();
+                // Write only what differs: the rest of the storage stays shared with undo.
+                let faces: Vec<_> = d
+                    .mesh
+                    .faces()
+                    .filter(|(id, face)| face.hidden != state.hidden_faces.contains(id))
+                    .map(|(id, _)| id)
+                    .collect();
                 for id in faces {
-                    d.mesh.face_mut(id).unwrap().hidden = state.hidden_faces.contains(&id);
+                    d.mesh.face_mut(id).unwrap().hidden ^= true;
                 }
                 for (id, guide) in &mut d.guides {
                     guide.set_hidden(state.hidden_guides.contains(id));
                 }
-                for (id, instance) in d.instances.iter_mut() {
-                    instance.hidden = state.hidden_instances.contains(id);
+                let instances: Vec<_> = d
+                    .instances
+                    .iter()
+                    .filter(|(id, instance)| instance.hidden != state.hidden_instances.contains(id))
+                    .map(|(id, _)| *id)
+                    .collect();
+                for id in instances {
+                    d.instances.get_mut(&id).unwrap().hidden ^= true;
                 }
-                let edges: Vec<_> = d.mesh.edges().map(|(id, _)| id).collect();
-                for id in edges {
-                    d.mesh.set_edge_flags(&[id], None, None, Some(state.hidden_edges.contains(&id)));
-                }
+                let differs = |edge: &rysmo_mesh::Edge, hidden: bool| edge.hidden != hidden;
+                let (hide, show): (Vec<_>, Vec<_>) = d
+                    .mesh
+                    .edges()
+                    .filter(|(id, edge)| differs(edge, state.hidden_edges.contains(id)))
+                    .map(|(id, _)| id)
+                    .partition(|id| state.hidden_edges.contains(id));
+                d.mesh.set_edge_flags(&hide, None, None, Some(true));
+                d.mesh.set_edge_flags(&show, None, None, Some(false));
             }
         }
     }

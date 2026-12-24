@@ -193,6 +193,17 @@ fn edits_naming_only_missing_elements_add_no_undo_step() {
 }
 
 #[test]
+fn restoring_a_scene_leaves_unchanged_geometry_shared_with_undo() {
+    let mut e = Editor::new();
+    rectangle(&mut e, 0., 0., 1., 1., 0.);
+    let scene = scenes::Scene::capture(e.doc(), Default::default(), "Plan".into());
+    e.apply(Command::AddScene { scene }).unwrap();
+    let before = e.doc().clone();
+    e.apply(Command::RestoreScene { id: before.scenes[0].id }).unwrap();
+    assert!(e.mesh().shares_storage_with(&before.root.mesh));
+}
+
+#[test]
 fn a_grid_spacing_rounded_from_a_fraction_makes_no_sliver_cells() {
     for spacing in [0.333_333_3, 0.142_857_1] {
         let mesh = terrain::grid(1., 1., spacing).unwrap();
