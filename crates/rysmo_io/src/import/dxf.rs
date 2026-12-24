@@ -152,7 +152,10 @@ impl Reader {
                     }
                     let mut vertices = Vec::new();
                     while i < records.len() && records[i].kind == "VERTEX" {
-                        vertices.push((records[i].point(10)?, records[i].number(42, 0.)?));
+                        // The control frame of a splined polyline is not part of the curve.
+                        if records[i].number(70, 0.)? as u32 & 16 == 0 {
+                            vertices.push((records[i].point(10)?, records[i].number(42, 0.)?));
+                        }
                         i += 1;
                     }
                     if i >= records.len() || records[i].kind != "SEQEND" {

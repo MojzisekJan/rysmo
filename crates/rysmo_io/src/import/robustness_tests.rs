@@ -110,6 +110,14 @@ fn dxf_solids_follow_their_extrusion_direction() {
     let (lo, hi) = bounds(&read("solid.dxf", text.as_bytes(), Options::default()).unwrap());
     assert!(lo.distance(DVec3::new(-2., 0., 0.)) < 1e-9 && hi.distance(DVec3::new(-1., 1., 0.)) < 1e-9, "{lo} {hi}");
 }
+#[test]
+fn dxf_spline_control_points_are_not_drawn() {
+    let text = dxf(
+        "",
+        "0 POLYLINE 8 0 70 4 0 VERTEX 8 0 10 0 20 9 70 16 0 VERTEX 8 0 10 0 20 0 70 8 0 VERTEX 8 0 10 1 20 1 70 8 0 SEQEND",
+    );
+    assert_eq!(bounds(&read("spline.dxf", text.as_bytes(), Options::default()).unwrap()).1, DVec3::new(1., 1., 0.));
+}
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
     for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {
