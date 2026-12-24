@@ -1,27 +1,214 @@
 //! Rysmo-to-renderer conversion. Neither editor types nor file loading enter the renderer crate.
-use rysmo_math::{DVec3, OrbitCamera};
-use rysmo_mesh::{GuideId, MaterialId, triangulate_face};
+use rysmo_math::{DMat4, DVec3, OrbitCamera};
+use rysmo_mesh::{
+    DefinitionId, EdgeId, FaceId, GuideId, InstanceId, MaterialId, Mesh, MeshView, SmoothNormals, VertexId,
+    triangulate_face,
+};
+use rysmo_model::sections::SectionPlane;
 use rysmo_model::{Document, EdgeColor, FaceStyle, Guide, Lighting};
 use rysmo_renderer::material::Alpha;
 use rysmo_renderer::material_pbr::ModelPbr;
 use rysmo_renderer::math::vec::{Vec2f, Vec3d};
 use rysmo_renderer::{Camera3d, Image, Material, NormalMap, ObjectState, Triangle, UNITS_PER_METRE};
+use std::borrow::Cow;
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
+/// Faces and edges are converted in pieces covering this many bits of their ids, so an
+/// edit converts and uploads the pieces it touches and not the whole mesh.
+const PIECE_BITS: u32 = 10;
+
+type Line = (Vec3d, [f32; 4]);
+
+/// What was converted for the previous scene, for the next one to reuse.
 #[derive(Default)]
 pub struct SceneCache {
-    sources: HashMap<Option<rysmo_mesh::DefinitionId>, CachedSource>,
+    sources: HashMap<Option<DefinitionId>, Source>,
+    occurrences: HashMap<Vec<InstanceId>, Converted>,
+    look: Option<Look>,
     materials: Option<CachedMaterials>,
+    last_key: u64,
     source_hits: u64,
     source_misses: u64,
+    #[cfg(test)]
+    converted_pieces: usize,
 }
 
-struct CachedSource {
+/// A definition's mesh, with its openings cut, and what is derived from it.
+struct Source {
     definition: Arc<rysmo_model::Definition>,
-    mesh: Arc<rysmo_mesh::Mesh>,
-    normals: Arc<rysmo_mesh::SmoothNormals>,
+    mesh: Mesh,
+    normals: SmoothNormals,
+    /// The materials on the faces of each piece, and whether they are on a hidden face.
+    paints: BTreeMap<u64, BTreeSet<(Option<MaterialId>, bool)>>,
+    changed: Changed,
+}
+
+/// The pieces of a mesh that differ from the previous scene.
+enum Changed {
+    Everything,
+    Pieces { faces: BTreeSet<u64>, edges: BTreeSet<u64> },
+}
+
+impl Changed {
+    fn nothing() -> Self {
+        Self::Pieces { faces: BTreeSet::new(), edges: BTreeSet::new() }
+    }
+}
+
+fn paints_of(mesh: &Mesh, piece: u64) -> BTreeSet<(Option<MaterialId>, bool)> {
+    faces_in(mesh, piece)
+        .flat_map(|(_, face)| [face.material, face.back_material].map(|id| (id, face.hidden)))
+        .collect()
+}
+
+fn faces_in(mesh: &Mesh, piece: u64) -> impl Iterator<Item = (FaceId, &rysmo_mesh::Face)> {
+    let after = (piece << PIECE_BITS).checked_sub(1).map(FaceId);
+    mesh.faces_after(after).take_while(move |(id, _)| id.0 >> PIECE_BITS == piece)
+}
+
+fn edges_in(mesh: &Mesh, piece: u64) -> impl Iterator<Item = (EdgeId, &rysmo_mesh::Edge)> {
+    let after = (piece << PIECE_BITS).checked_sub(1).map(EdgeId);
+    mesh.edges_after(after).take_while(move |(id, _)| id.0 >> PIECE_BITS == piece)
+}
+
+fn pieces(ids: impl Iterator<Item = u64>) -> BTreeSet<u64> {
+    let mut pieces = BTreeSet::new();
+    let mut last = None;
+    for id in ids {
+        let piece = id >> PIECE_BITS;
+        if last != Some(piece) {
+            pieces.insert(piece);
+            last = Some(piece);
+        }
+    }
+    pieces
+}
+
+impl Source {
+    fn new(definition: Arc<rysmo_model::Definition>, mesh: Mesh) -> Self {
+        let normals = mesh.smooth_normals();
+        let paints = pieces(mesh.faces().map(|(id, _)| id.0)).into_iter().map(|n| (n, paints_of(&mesh, n))).collect();
+        Self { definition, mesh, normals, paints, changed: Changed::Everything }
+    }
+
+    /// Takes the mesh as it is now and notes which pieces of it look different.
+    fn update(&mut self, definition: Arc<rysmo_model::Definition>, mesh: Mesh) {
+        self.definition = definition;
+        self.changed = Changed::nothing();
+        if self.mesh.shares_storage_with(&mesh) {
+            return;
+        }
+        let changes = mesh.changed_storage_since(&self.mesh);
+        let count = changes.vertices.len() + changes.edges.len() + changes.faces.len();
+        if count * 4 > mesh.vertex_count() + mesh.edge_count() + mesh.face_count() {
+            *self = Self::new(self.definition.clone(), mesh);
+            return;
+        }
+        let old = std::mem::replace(&mut self.mesh, mesh);
+        let mesh = &self.mesh;
+        if count == 0 {
+            return;
+        }
+        let view = mesh.view();
+        // Faces of another shape: edited themselves, or with a corner that moved.
+        let mut faces: BTreeSet<FaceId> = changes.faces.iter().copied().collect();
+        faces.extend(changes.vertices.iter().flat_map(|vertex| view.faces_at(mesh, *vertex)));
+        // Smooth shading at a corner follows every face and edge that meets there.
+        let mut corners: BTreeSet<VertexId> = BTreeSet::new();
+        let mut edges: BTreeSet<EdgeId> = changes.edges.iter().copied().collect();
+        for (mesh, id) in faces.iter().flat_map(|id| [(&old, *id), (mesh, *id)]) {
+            if let Some(face) = mesh.face(id) {
+                corners.extend(face.loops().flatten().copied());
+                // Profiles turn with the faces at their edges.
+                edges.extend(mesh.face_edges(id));
+            }
+        }
+        corners.extend(
+            [&old, mesh]
+                .into_iter()
+                .flat_map(|mesh| changes.edges.iter().filter_map(|id| mesh.edge(*id)))
+                .flat_map(|edge| edge.v),
+        );
+        edges.extend(changes.vertices.iter().flat_map(|vertex| mesh.edges_of_vertex(*vertex)));
+        let smooth: BTreeSet<VertexId> = corners
+            .iter()
+            .copied()
+            .filter(|vertex| {
+                mesh.edges_of_vertex(*vertex).iter().any(|id| mesh.edge(*id).is_some_and(|edge| edge.smooth))
+            })
+            .collect();
+        if !self.normals.is_empty() || !smooth.is_empty() {
+            let around: Vec<FaceId> = corners.iter().flat_map(|vertex| view.faces_at(mesh, *vertex)).collect();
+            faces.extend(around);
+            for (mesh, id) in faces.iter().flat_map(|id| [(&old, *id), (mesh, *id)]) {
+                for corner in mesh.face(id).into_iter().flat_map(|face| face.loops().flatten()) {
+                    if corners.contains(corner) {
+                        self.normals.remove(&(id, *corner));
+                    }
+                }
+            }
+            self.normals.extend(mesh.smooth_normals_at(&view, &smooth));
+        }
+        let faces = pieces(faces.into_iter().map(|id| id.0));
+        for piece in &faces {
+            let paints = paints_of(mesh, *piece);
+            if paints.is_empty() {
+                self.paints.remove(piece);
+            } else {
+                self.paints.insert(*piece, paints);
+            }
+        }
+        self.changed = Changed::Pieces { faces, edges: pieces(edges.into_iter().map(|id| id.0)) };
+    }
+}
+
+/// What the look of every object depends on besides its own geometry and place.
+#[derive(Clone, Copy, PartialEq)]
+struct Look {
+    show_hidden: bool,
+    faces: FaceStyle,
+    lit: bool,
+    edges: bool,
+    profiles: bool,
+    edge_color: EdgeColor,
+    section_lines: bool,
+    section_color: [f32; 3],
+    materials: u64,
+    edge_materials: u64,
+}
+
+/// One occurrence of a definition, converted.
+struct Converted {
+    definition: Option<DefinitionId>,
+    transform: DMat4,
+    in_context: bool,
+    material: Option<MaterialId>,
+    cuts: Vec<SectionPlane>,
+    /// The materials of its own that its glowing paint uses.
+    glowing: Vec<(MaterialId, usize)>,
+    faces: BTreeMap<u64, FacePiece>,
+    edges: BTreeMap<u64, EdgePiece>,
+    used: bool,
+}
+
+struct FacePiece {
+    key: u64,
+    triangles: Arc<Vec<Triangle>>,
+    count: usize,
+    section_edges: Vec<Line>,
+    /// Area and area times centre of each glowing paint.
+    glow: BTreeMap<MaterialId, (f64, DVec3)>,
+}
+
+#[derive(Default)]
+struct EdgePiece {
+    edges: Vec<Line>,
+    faded: Vec<Line>,
+    ghosts: Vec<Line>,
+    profiles: Vec<ProfileEdge>,
 }
 
 /// Converted paint without the emissive copies added for glowing objects.
@@ -34,11 +221,8 @@ struct CachedMaterials {
 }
 
 impl SceneCache {
-    fn source(
-        &mut self,
-        doc: &Document,
-        owner: Option<rysmo_mesh::DefinitionId>,
-    ) -> (Arc<rysmo_mesh::Mesh>, Arc<rysmo_mesh::SmoothNormals>) {
+    /// Brings the mesh of a definition up to date.
+    fn update_source(&mut self, doc: &Document, owner: Option<DefinitionId>) {
         let definition = doc.def_arc(owner).expect("occurrence references a definition").clone();
         // A glued opening changes the effective parent mesh when its child changes,
         // independently of the parent's own copy-on-write identity.
@@ -47,22 +231,21 @@ impl SceneCache {
                 && doc.def(Some(instance.definition)).is_some_and(|child| child.component.cut_opening)
         });
         if !has_dependent_opening
-            && let Some(cached) = self.sources.get(&owner)
-            && Arc::ptr_eq(&cached.definition, &definition)
+            && let Some(source) = self.sources.get_mut(&owner)
+            && Arc::ptr_eq(&source.definition, &definition)
         {
             self.source_hits = self.source_hits.wrapping_add(1);
-            return (cached.mesh.clone(), cached.normals.clone());
+            source.changed = Changed::nothing();
+            return;
         }
-
         self.source_misses = self.source_misses.wrapping_add(1);
-        let mesh = Arc::new(doc.effective_mesh_isolated(owner));
-        let normals = Arc::new(mesh.smooth_normals());
-        if has_dependent_opening {
-            self.sources.remove(&owner);
-        } else {
-            self.sources.insert(owner, CachedSource { definition, mesh: mesh.clone(), normals: normals.clone() });
+        let mesh = doc.effective_mesh(owner).into_owned();
+        match self.sources.entry(owner) {
+            Entry::Occupied(mut source) => source.get_mut().update(definition, mesh),
+            Entry::Vacant(place) => {
+                place.insert(Source::new(definition, mesh));
+            }
         }
-        (mesh, normals)
     }
 
     #[cfg(test)]
@@ -73,7 +256,7 @@ impl SceneCache {
 
 pub struct Object {
     pub key: u64,
-    pub triangles: Vec<Triangle>,
+    pub triangles: Arc<Vec<Triangle>>,
 }
 pub struct GuideInstance {
     pub id: GuideId,
@@ -92,6 +275,7 @@ pub struct SectionPlaneGlyph {
     pub top_level: bool,
     pub segments: Vec<(Vec3d, Vec3d)>,
 }
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ProfileEdge {
     pub start: Vec3d,
     pub end: Vec3d,
@@ -122,30 +306,33 @@ impl Scene {
     pub fn upload(&self, sink: &mut impl rysmo_renderer::SceneSink, previous: Option<&Self>) {
         let materials_changed =
             previous.is_none_or(|previous| previous.material_fingerprint != self.material_fingerprint);
-        let old_objects: HashMap<_, _> = previous
+        let mut old_objects: HashMap<_, _> = previous
             .into_iter()
-            .flat_map(|previous| previous.objects.iter().map(|object| (object.key, object)))
+            .flat_map(|previous| previous.objects.iter().map(|object| (object.key, &object.triangles)))
             .collect();
-        let new_keys: BTreeSet<_> = self.objects.iter().map(|object| object.key).collect();
+        // What is left of the old objects is gone, what is left here has to be sent.
+        let changed: Vec<_> = self
+            .objects
+            .iter()
+            .filter(|object| {
+                let old = old_objects.remove(&object.key);
+                materials_changed
+                    || old.is_none_or(|old| !Arc::ptr_eq(old, &object.triangles) && *old != object.triangles)
+            })
+            .collect();
         if materials_changed {
             sink.set_materials(&self.materials);
         }
         if previous.is_none_or(|previous| previous.lights != self.lights) {
             sink.set_lights(&self.lights);
         }
-        if let Some(previous) = previous {
-            for old in &previous.objects {
-                if !new_keys.contains(&old.key) {
-                    sink.remove(old.key);
-                }
+        for old in previous.into_iter().flat_map(|previous| &previous.objects) {
+            if old_objects.contains_key(&old.key) {
+                sink.remove(old.key);
             }
         }
-        for object in &self.objects {
-            let changed =
-                materials_changed || old_objects.get(&object.key).is_none_or(|old| old.triangles != object.triangles);
-            if changed {
-                sink.upsert(object.key, &object.triangles, ObjectState::default());
-            }
+        for object in changed {
+            sink.upsert(object.key, &object.triangles, ObjectState::default());
         }
         sink.finish();
     }
@@ -251,29 +438,36 @@ pub fn scene_with_context_cached(
     let platform_limit = if cfg!(target_arch = "wasm32") { 4096 } else { 8192 };
     let platform_limit = device_limit.min(platform_limit).max(1);
     let occurrences = doc.occurrences(context);
-    let mut sources = BTreeMap::new();
+    // A failed conversion leaves a cache that matches no scene, so it is given back only
+    // at the end.
+    let mut kept = std::mem::take(cache);
     let active_sources: BTreeSet<_> = occurrences.iter().map(|occurrence| occurrence.definition).collect();
-    cache.sources.retain(|owner, _| active_sources.contains(owner));
+    kept.sources.retain(|owner, _| active_sources.contains(owner));
+    for owner in active_sources {
+        kept.update_source(doc, owner);
+    }
+    let painted = matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured);
+    let lit = doc.style.lighting != Lighting::Flat;
+    let show_hidden = doc.style.show_hidden_geometry;
     let mut used = BTreeSet::new();
+    let mut glowing = Vec::new();
     for occurrence in &occurrences {
-        let (mesh, _) =
-            sources.entry(occurrence.definition).or_insert_with(|| cache.source(doc, occurrence.definition));
-        for (_, face) in mesh
-            .faces()
-            .filter(|(_, f)| doc.style.faces != FaceStyle::Wireframe && (!f.hidden || doc.style.show_hidden_geometry))
-        {
-            if matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured) {
-                for id in [face.material.or(occurrence.material), face.back_material.or(occurrence.material)]
-                    .into_iter()
-                    .flatten()
-                    .filter(|id| doc.materials.contains_key(id))
-                {
-                    used.insert(id);
+        let mut glows: Vec<MaterialId> = Vec::new();
+        for (paint, hidden) in kept.sources[&occurrence.definition].paints.values().flatten() {
+            if let Some(id) = paint.or(occurrence.material)
+                && painted
+                && (!hidden || show_hidden)
+                && let Some(material) = doc.materials.get(&id)
+            {
+                used.insert(id);
+                if material.glow > 0. && lit && !hidden && occurrence.in_context && !glows.contains(&id) {
+                    glows.push(id);
                 }
             }
         }
+        glows.sort_unstable();
+        glowing.push(glows);
     }
-    let mesh_views: BTreeMap<_, _> = sources.iter().map(|(id, (mesh, _))| (*id, mesh.view())).collect();
     let mut material_hasher = std::collections::hash_map::DefaultHasher::new();
     (doc.style.faces as u8).hash(&mut material_hasher);
     (doc.style.lighting as u8).hash(&mut material_hasher);
@@ -316,7 +510,7 @@ pub fn scene_with_context_cached(
     let material_fingerprint = material_hasher.finish();
     let indices: BTreeMap<_, _> = used.iter().enumerate().map(|(index, id)| (*id, index)).collect();
     // Decoding and resizing textures is far slower than converting an edited mesh.
-    let materials = if let Some(cached) = &cache.materials
+    let mut materials = if let Some(cached) = &kept.materials
         && (cached.fingerprint, cached.platform_limit) == (material_fingerprint, platform_limit)
     {
         cached.materials.clone()
@@ -333,7 +527,7 @@ pub fn scene_with_context_cached(
                 platform_limit,
             )?);
         }
-        cache.materials = Some(CachedMaterials {
+        kept.materials = Some(CachedMaterials {
             fingerprint: material_fingerprint,
             platform_limit,
             materials: materials.clone(),
@@ -341,9 +535,62 @@ pub fn scene_with_context_cached(
         });
         materials
     };
+    // Each glowing paint of an occurrence is a material of its own, after the shared ones.
+    let glowing: Vec<Vec<(MaterialId, usize)>> = glowing
+        .into_iter()
+        .map(|ids| {
+            ids.into_iter()
+                .map(|id| {
+                    let source = &doc.materials[&id];
+                    let mut emissive = materials[indices[&id]].clone();
+                    let mut pbr = emissive.model_pbr.as_deref().cloned().unwrap_or_default();
+                    pbr.emissive_factor = [0, 1, 2].map(|channel| {
+                        let color = (source.color[channel].clamp(0., 1.) * 255.).round() as u8;
+                        rysmo_renderer::material::srgb_to_linear(color) * source.glow
+                    });
+                    emissive.model_pbr = Some(Arc::new(pbr));
+                    materials.push(emissive);
+                    (id, materials.len() - 1)
+                })
+                .collect()
+        })
+        .collect();
+    let scene_fingerprint = {
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        material_fingerprint.hash(&mut hasher);
+        for (id, index) in glowing.iter().flatten() {
+            (id, index).hash(&mut hasher);
+        }
+        hasher.finish()
+    };
+    let edge_materials = if doc.style.edge_color == EdgeColor::ByMaterial {
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        for (id, material) in &doc.materials {
+            (id, material.color.map(f32::to_bits)).hash(&mut hasher);
+        }
+        hasher.finish()
+    } else {
+        0
+    };
+    let look = Look {
+        show_hidden,
+        faces: doc.style.faces,
+        lit,
+        edges: doc.style.edges || doc.style.faces == FaceStyle::Wireframe,
+        profiles: doc.style.profiles && doc.style.faces != FaceStyle::Wireframe,
+        edge_color: doc.style.edge_color,
+        section_lines: doc.style.section_lines,
+        section_color: doc.style.section_color,
+        materials: material_fingerprint,
+        edge_materials,
+    };
+    if kept.look != Some(look) {
+        kept.occurrences.clear();
+        kept.look = Some(look);
+    }
     let mut result = Scene {
         objects: Vec::new(),
-        materials,
+        materials: Vec::new(),
         triangles: 0,
         warnings: BTreeSet::new(),
         edges: Vec::new(),
@@ -354,16 +601,12 @@ pub fn scene_with_context_cached(
         section_plane_glyphs: Vec::new(),
         lights: Vec::new(),
         guides: Vec::new(),
-        material_fingerprint,
+        material_fingerprint: scene_fingerprint,
         _material_image_owners: material_image_owners,
     };
-    let draw_topology_edges = doc.style.edges || doc.style.faces == FaceStyle::Wireframe;
-    let draw_profiles = doc.style.profiles && doc.style.faces != FaceStyle::Wireframe;
     let mut glow_areas: BTreeMap<(u64, MaterialId), (f64, DVec3)> = BTreeMap::new();
-    let mut glowing_materials = BTreeMap::new();
-    for (key, occurrence) in occurrences.iter().enumerate() {
-        let (mesh, normals) = &sources[&occurrence.definition];
-        let view = &mesh_views[&occurrence.definition];
+    for (key, (occurrence, glowing)) in occurrences.iter().zip(glowing).enumerate() {
+        let source = &kept.sources[&occurrence.definition];
         let world = occurrence.transform;
         let cuts = doc.section_planes(&occurrence.path);
         if doc.style.show_guides
@@ -388,6 +631,7 @@ pub fn scene_with_context_cached(
         }
         if doc.style.section_planes
             && let Some(definition) = doc.def(occurrence.definition)
+            && !definition.sections.planes.is_empty()
         {
             let bounds = doc.definition_bounds(occurrence.definition);
             for (id, plane) in &definition.sections.planes {
@@ -409,280 +653,108 @@ pub fn scene_with_context_cached(
                 });
             }
         }
-        let normal_matrix = world.inverse().transpose();
-        if !world.is_finite() || !normal_matrix.is_finite() {
-            return Err("A component has a singular or invalid transform".into());
-        }
-        if doc.style.section_lines && !cuts.is_empty() {
-            for (face_id, face) in mesh.faces() {
-                if face.hidden && !doc.style.show_hidden_geometry {
+        // What can stay is what was converted from the same mesh at the same place.
+        let converted = match kept.occurrences.entry(occurrence.path.clone()) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(place) => place.insert(Converted {
+                definition: None,
+                transform: DMat4::NAN,
+                in_context: false,
+                material: None,
+                cuts: Vec::new(),
+                glowing: Vec::new(),
+                faces: BTreeMap::new(),
+                edges: BTreeMap::new(),
+                used: false,
+            }),
+        };
+        converted.used = true;
+        let same = converted.definition == occurrence.definition
+            && converted.transform == world
+            && converted.in_context == occurrence.in_context
+            && converted.material == occurrence.material
+            && converted.cuts == cuts
+            && converted.glowing == glowing;
+        let (faces, edges) = match &source.changed {
+            Changed::Pieces { faces, edges } if same => (Cow::Borrowed(faces), Cow::Borrowed(edges)),
+            _ => {
+                // The pieces keep their keys, the ones the mesh has lost go.
+                let mesh = &source.mesh;
+                let faces: BTreeSet<_> = source.paints.keys().chain(converted.faces.keys()).copied().collect();
+                converted.edges.clear();
+                (Cow::Owned(faces), Cow::Owned(pieces(mesh.edges().map(|(id, _)| id.0))))
+            }
+        };
+        if !faces.is_empty() || !edges.is_empty() {
+            let normal_matrix = world.inverse().transpose();
+            if !world.is_finite() || !normal_matrix.is_finite() {
+                return Err("A component has a singular or invalid transform".into());
+            }
+            let conversion = Conversion {
+                view: (look.profiles && !edges.is_empty()).then(|| source.mesh.view()),
+                doc,
+                look,
+                source,
+                occurrence,
+                cuts: &cuts,
+                glowing: &glowing,
+                normal_matrix,
+                materials: &materials,
+                indices: &indices,
+            };
+            for piece in faces.iter() {
+                let new = conversion.faces(*piece)?;
+                #[cfg(test)]
+                {
+                    kept.converted_pieces += 1;
+                }
+                if new.count == 0 && new.section_edges.is_empty() {
+                    converted.faces.remove(piece);
                     continue;
                 }
-                for vertices in triangulate_face(mesh, face_id) {
-                    let points = vertices.map(|vertex| world.transform_point3(mesh.pos(vertex)));
-                    for plane in &cuts {
-                        if let Some(line) = rysmo_model::sections::triangle_slice(points, plane)
-                            && let Some(line) = rysmo_model::sections::clip_segment(line, &cuts)
-                        {
-                            let color = doc.style.section_color;
-                            for point in line {
-                                result
-                                    .section_edges
-                                    .push((vector(point * UNITS_PER_METRE), [color[0], color[1], color[2], 1.]));
-                            }
-                        }
-                    }
-                }
+                let key = converted.faces.get(piece).map_or_else(
+                    || {
+                        kept.last_key += 1;
+                        kept.last_key
+                    },
+                    |old| old.key,
+                );
+                converted.faces.insert(*piece, FacePiece { key, ..new });
+            }
+            for piece in edges.iter() {
+                converted.edges.insert(*piece, conversion.edges(*piece));
             }
         }
-        for (id, edge) in mesh.edges().filter(|(_, e)| e.visible() || doc.style.show_hidden_geometry) {
-            let visible = edge.visible();
-            let draw_edge = visible && draw_topology_edges;
-            let draw_ghost = !visible && doc.style.show_hidden_geometry;
-            let draw_profile = visible && draw_profiles;
-            if !draw_edge && !draw_ghost && !draw_profile {
-                continue;
+        converted.definition = occurrence.definition;
+        converted.transform = world;
+        converted.in_context = occurrence.in_context;
+        converted.material = occurrence.material;
+        converted.cuts = cuts;
+        converted.glowing = glowing;
+        for piece in converted.faces.values() {
+            result.triangles += piece.count;
+            if result.triangles > 2_000_000 {
+                return Err("Prototype scene exceeds two million triangles".into());
             }
-            let color = if edge.visible() {
-                match doc.style.edge_color {
-                    EdgeColor::Black => [0.08, 0.09, 0.11, 1.],
-                    EdgeColor::ByMaterial => edge
-                        .material
-                        .and_then(|id| doc.materials.get(&id))
-                        .map_or([0.08, 0.09, 0.11, 1.], |material| material.color),
-                    EdgeColor::ByAxis => {
-                        let (a, b) = mesh.edge_points(id);
-                        let direction = (b - a).normalize_or_zero();
-                        let axis = [direction.x.abs(), direction.y.abs(), direction.z.abs()];
-                        if axis[0] > 0.9999 {
-                            [0.85, 0.1, 0.1, 1.]
-                        } else if axis[1] > 0.9999 {
-                            [0.1, 0.6, 0.1, 1.]
-                        } else if axis[2] > 0.9999 {
-                            [0.1, 0.2, 0.9, 1.]
-                        } else {
-                            [0.08, 0.09, 0.11, 1.]
-                        }
-                    }
-                }
-            } else {
-                [0.5, 0.55, 0.6, 1.]
-            };
-            let color = if !occurrence.in_context && edge.visible() { [0.55, 0.58, 0.62, 1.] } else { color };
-            let (a, b) = mesh.edge_points(id);
-            if draw_profile {
-                let mut adjacent_faces = view
-                    .faces_of_edge(mesh, id)
-                    .into_iter()
-                    .filter(|face_id| mesh.face(*face_id).is_some_and(|face| !face.hidden));
-                let first_face = adjacent_faces.next();
-                let second_face = adjacent_faces.next();
-                let first_normal = first_face
-                    .and_then(|face| mesh.face_normal(face))
-                    .map(|normal| vector(normal_matrix.transform_vector3(normal).normalize()));
-                if let Some(first) = first_normal {
-                    let second = second_face
-                        .and_then(|face| mesh.face_normal(face))
-                        .map(|normal| vector(normal_matrix.transform_vector3(normal).normalize()));
-                    result.profiles.push(ProfileEdge {
-                        start: vector(world.transform_point3(a) * UNITS_PER_METRE),
-                        end: vector(world.transform_point3(b) * UNITS_PER_METRE),
-                        first_normal: first,
-                        second_normal: second,
-                        in_context: occurrence.in_context,
-                        color,
-                    });
-                }
+            result.section_edges.extend_from_slice(&piece.section_edges);
+            for (id, (area, centre)) in &piece.glow {
+                let sum = glow_areas.entry((key as u64, *id)).or_default();
+                sum.0 += area;
+                sum.1 += *centre;
             }
-            if (draw_edge || draw_ghost)
-                && let Some([a, b]) =
-                    rysmo_model::sections::clip_segment([world.transform_point3(a), world.transform_point3(b)], &cuts)
-            {
-                for point in [a, b] {
-                    let target = if edge.visible() && !occurrence.in_context {
-                        &mut result.faded_edges
-                    } else if edge.visible() {
-                        &mut result.edges
-                    } else {
-                        &mut result.ghost_edges
-                    };
-                    target.push((vector(point * UNITS_PER_METRE), color));
-                }
+            if !piece.triangles.is_empty() {
+                result.objects.push(Object { key: piece.key, triangles: piece.triangles.clone() });
             }
         }
-        let mut triangles = Vec::new();
-        for (face_id, face) in mesh.faces().filter(|(_, face)| {
-            doc.style.faces != FaceStyle::Wireframe && (!face.hidden || doc.style.show_hidden_geometry)
-        }) {
-            let front_normal = mesh.face_normal(face_id).ok_or("Invalid face normal")?;
-            let sides = [
-                (false, face.material.or(occurrence.material), [0.96, 0.95, 0.92, 1.]),
-                (true, face.back_material.or(occurrence.material), [0.64, 0.70, 0.80, 1.]),
-            ];
-            for (back_side, paint_id, default_color) in sides {
-                let id = matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured)
-                    .then_some(paint_id)
-                    .flatten()
-                    .filter(|id| doc.materials.contains_key(id));
-                let paint = id.map(|id| &doc.materials[&id]);
-                let texture = (doc.style.faces == FaceStyle::Textured).then(|| paint.and_then(|m| m.texture)).flatten();
-                let color = paint.map_or(default_color, |m| m.color);
-                let tint = if texture.is_some() && !paint.is_some_and(|m| m.pbr.tint_texture) {
-                    [1.; 3]
-                } else {
-                    [color[0], color[1], color[2]]
-                };
-                let glow = paint.filter(|material| {
-                    material.glow > 0.
-                        && !face.hidden
-                        && occurrence.in_context
-                        && doc.style.lighting != Lighting::Flat
-                        && matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured)
-                });
-                let render_material = id.map(|id| {
-                    let base = indices[&id];
-                    if let Some(glow) = glow {
-                        *glowing_materials.entry((key as u64, id)).or_insert_with(|| {
-                            let mut emissive = result.materials[base].clone();
-                            let mut pbr = emissive.model_pbr.as_deref().cloned().unwrap_or_default();
-                            pbr.emissive_factor = [
-                                rysmo_renderer::material::srgb_to_linear(
-                                    (glow.color[0].clamp(0., 1.) * 255.).round() as u8
-                                ) * glow.glow,
-                                rysmo_renderer::material::srgb_to_linear(
-                                    (glow.color[1].clamp(0., 1.) * 255.).round() as u8
-                                ) * glow.glow,
-                                rysmo_renderer::material::srgb_to_linear(
-                                    (glow.color[2].clamp(0., 1.) * 255.).round() as u8
-                                ) * glow.glow,
-                            ];
-                            emissive.model_pbr = Some(std::sync::Arc::new(pbr));
-                            let index = result.materials.len();
-                            result.materials.push(emissive);
-                            index
-                        })
-                    } else {
-                        base
-                    }
-                });
-                let normal = if back_side { -front_normal } else { front_normal };
-                for mut vertices in triangulate_face(mesh, face_id) {
-                    result.triangles += 1;
-                    if result.triangles > 2_000_000 {
-                        return Err("Prototype scene exceeds two million triangles".into());
-                    }
-                    if (world.determinant() < 0.) ^ back_side {
-                        vertices.swap(1, 2);
-                    }
-                    let source_positions = vertices.map(|v| world.transform_point3(mesh.pos(v)));
-                    if source_positions.iter().flat_map(|p| p.to_array()).any(|p| !(p as f32).is_finite()) {
-                        return Err("Model coordinates exceed renderer precision range".into());
-                    }
-                    let uv = vertices.map(|v| {
-                        let uv = rysmo_model::uv_at(
-                            mesh.pos(v),
-                            normal,
-                            texture.map_or([1.; 2], |t| t.size),
-                            &face.uv.unwrap_or_default(),
-                        );
-                        let (w, h) = id.map_or((1., 1.), |id| {
-                            let m = &result.materials[indices[&id]];
-                            (m.size().0 as f64, m.size().1 as f64)
-                        });
-                        Vec2f::new((uv[0] * w) as f32, (-uv[1] * h) as f32)
-                    });
-                    let corner_normals = vertices.map(|v| {
-                        vector(
-                            normal_matrix
-                                .transform_vector3(normals.get(&(face_id, v)).copied().unwrap_or(front_normal))
-                                .normalize(),
-                        )
-                    });
-                    let corner_normals = if back_side { corner_normals.map(|n| n * -1.) } else { corner_normals };
-                    if uv.iter().flat_map(|p| p.v).any(|v| !v.is_finite())
-                        || corner_normals.iter().flat_map(|p| p.v).any(|v| !v.is_finite())
-                    {
-                        return Err("A normal or texture coordinate exceeds the renderer range".into());
-                    }
-                    let polygon = if cuts.is_empty() {
-                        source_positions
-                            .into_iter()
-                            .enumerate()
-                            .map(|(i, p)| {
-                                let mut w = [0.; 3];
-                                w[i] = 1.;
-                                (p, w)
-                            })
-                            .collect()
-                    } else {
-                        rysmo_model::sections::clip_triangle(source_positions, &cuts)
-                    };
-                    if polygon.len() < 3 {
-                        continue;
-                    }
-                    let lerp3 = |values: [Vec3d; 3], weights: [f64; 3]| {
-                        let value = values.map(|v| v.v);
-                        vector(DVec3::new(
-                            value[0][0] * weights[0] + value[1][0] * weights[1] + value[2][0] * weights[2],
-                            value[0][1] * weights[0] + value[1][1] * weights[1] + value[2][1] * weights[2],
-                            value[0][2] * weights[0] + value[1][2] * weights[1] + value[2][2] * weights[2],
-                        ))
-                    };
-                    let lerp2 = |weights: [f64; 3]| {
-                        Vec2f::new(
-                            (uv[0].v[0] as f64 * weights[0]
-                                + uv[1].v[0] as f64 * weights[1]
-                                + uv[2].v[0] as f64 * weights[2]) as f32,
-                            (uv[0].v[1] as f64 * weights[0]
-                                + uv[1].v[1] as f64 * weights[1]
-                                + uv[2].v[1] as f64 * weights[2]) as f32,
-                        )
-                    };
-                    for i in 1..polygon.len() - 1 {
-                        let clipped = [polygon[0], polygon[i], polygon[i + 1]];
-                        if glow.is_some()
-                            && let Some(id) = id
-                        {
-                            let [a, b, c] = clipped.map(|(point, _)| point);
-                            let area = (b - a).cross(c - a).length() * 0.5;
-                            if area > 1e-12 {
-                                let entry = glow_areas.entry((key as u64, id)).or_default();
-                                entry.0 += area;
-                                entry.1 += (a + b + c) / 3. * area;
-                            }
-                        }
-                        let corner_normals = clipped.map(|(_, w)| lerp3(corner_normals, w));
-                        triangles.push(Triangle {
-                            positions: clipped.map(|(p, _)| vector(p * UNITS_PER_METRE)),
-                            normal: vector(normal_matrix.transform_vector3(normal).normalize()),
-                            corner_normals: Some(corner_normals),
-                            uv: clipped.map(|(_, w)| lerp2(w)),
-                            material: render_material,
-                            corner_colors: None,
-                            color: tint.map(|c| {
-                                rysmo_renderer::material::srgb_to_linear((c.clamp(0., 1.) * 255.).round() as u8)
-                            }),
-                            alpha: if doc.style.faces == FaceStyle::XRay {
-                                // The shader applies the opacity from the render settings.
-                                1.
-                            } else if face.hidden {
-                                0.12
-                            } else {
-                                color[3]
-                            },
-                            surface_material: None,
-                            locked: false,
-                            selected: false,
-                            painted: id.is_some(),
-                        });
-                    }
-                }
-            }
-        }
-        if !triangles.is_empty() {
-            result.objects.push(Object { key: key as u64 + 1, triangles });
+        for piece in converted.edges.values() {
+            result.edges.extend_from_slice(&piece.edges);
+            result.faded_edges.extend_from_slice(&piece.faded);
+            result.ghost_edges.extend_from_slice(&piece.ghosts);
+            result.profiles.extend_from_slice(&piece.profiles);
         }
     }
+    kept.occurrences.retain(|_, converted| std::mem::take(&mut converted.used));
+    result.materials = materials;
     let daylight = doc.style.lighting == Lighting::Sun && doc.style.sun.position().1 > 0.;
     let mut emitters: Vec<_> = glow_areas
         .into_iter()
@@ -735,8 +807,286 @@ pub fn scene_with_context_cached(
             }
         };
     }
+    *cache = kept;
     Ok(result)
 }
+
+/// Converts the pieces of one occurrence.
+struct Conversion<'a> {
+    /// Finds the faces at an edge, for profiles.
+    view: Option<MeshView>,
+    doc: &'a Document,
+    look: Look,
+    source: &'a Source,
+    occurrence: &'a rysmo_model::Occurrence,
+    cuts: &'a [SectionPlane],
+    glowing: &'a [(MaterialId, usize)],
+    normal_matrix: DMat4,
+    materials: &'a [Material],
+    indices: &'a BTreeMap<MaterialId, usize>,
+}
+
+impl Conversion<'_> {
+    fn edges(&self, piece: u64) -> EdgePiece {
+        let Self { doc, occurrence, cuts, normal_matrix, .. } = self;
+        let mesh = &self.source.mesh;
+        let world = occurrence.transform;
+        let mut result = EdgePiece::default();
+        for (id, edge) in edges_in(mesh, piece) {
+            let visible = edge.visible();
+            let draw_edge = visible && self.look.edges;
+            let draw_ghost = !visible && self.look.show_hidden;
+            let draw_profile = visible && self.look.profiles;
+            if !draw_edge && !draw_ghost && !draw_profile {
+                continue;
+            }
+            let color = if edge.visible() {
+                match doc.style.edge_color {
+                    EdgeColor::Black => [0.08, 0.09, 0.11, 1.],
+                    EdgeColor::ByMaterial => edge
+                        .material
+                        .and_then(|id| doc.materials.get(&id))
+                        .map_or([0.08, 0.09, 0.11, 1.], |material| material.color),
+                    EdgeColor::ByAxis => {
+                        let (a, b) = mesh.edge_points(id);
+                        let direction = (b - a).normalize_or_zero();
+                        let axis = [direction.x.abs(), direction.y.abs(), direction.z.abs()];
+                        if axis[0] > 0.9999 {
+                            [0.85, 0.1, 0.1, 1.]
+                        } else if axis[1] > 0.9999 {
+                            [0.1, 0.6, 0.1, 1.]
+                        } else if axis[2] > 0.9999 {
+                            [0.1, 0.2, 0.9, 1.]
+                        } else {
+                            [0.08, 0.09, 0.11, 1.]
+                        }
+                    }
+                }
+            } else {
+                [0.5, 0.55, 0.6, 1.]
+            };
+            let color = if !occurrence.in_context && edge.visible() { [0.55, 0.58, 0.62, 1.] } else { color };
+            let (a, b) = mesh.edge_points(id);
+            if draw_profile && let Some(view) = &self.view {
+                let mut adjacent_faces = view
+                    .faces_of_edge(mesh, id)
+                    .into_iter()
+                    .filter(|face_id| mesh.face(*face_id).is_some_and(|face| !face.hidden));
+                let first_face = adjacent_faces.next();
+                let second_face = adjacent_faces.next();
+                let first_normal = first_face
+                    .and_then(|face| mesh.face_normal(face))
+                    .map(|normal| vector(normal_matrix.transform_vector3(normal).normalize()));
+                if let Some(first) = first_normal {
+                    let second = second_face
+                        .and_then(|face| mesh.face_normal(face))
+                        .map(|normal| vector(normal_matrix.transform_vector3(normal).normalize()));
+                    result.profiles.push(ProfileEdge {
+                        start: vector(world.transform_point3(a) * UNITS_PER_METRE),
+                        end: vector(world.transform_point3(b) * UNITS_PER_METRE),
+                        first_normal: first,
+                        second_normal: second,
+                        in_context: occurrence.in_context,
+                        color,
+                    });
+                }
+            }
+            if (draw_edge || draw_ghost)
+                && let Some([a, b]) =
+                    rysmo_model::sections::clip_segment([world.transform_point3(a), world.transform_point3(b)], cuts)
+            {
+                for point in [a, b] {
+                    let target = if edge.visible() && !occurrence.in_context {
+                        &mut result.faded
+                    } else if edge.visible() {
+                        &mut result.edges
+                    } else {
+                        &mut result.ghosts
+                    };
+                    target.push((vector(point * UNITS_PER_METRE), color));
+                }
+            }
+        }
+        result
+    }
+
+    fn faces(&self, piece: u64) -> Result<FacePiece, String> {
+        let Self { doc, occurrence, cuts, normal_matrix, .. } = self;
+        let (mesh, normals) = (&self.source.mesh, &self.source.normals);
+        let world = occurrence.transform;
+        let mut result =
+            FacePiece { key: 0, triangles: Arc::default(), count: 0, section_edges: Vec::new(), glow: BTreeMap::new() };
+        let mirrored = world.determinant() < 0.;
+        let mut clipped_polygon;
+        let mut triangles = Vec::new();
+        for (face_id, face) in faces_in(mesh, piece).filter(|(_, face)| !face.hidden || self.look.show_hidden) {
+            let facets = triangulate_face(mesh, face_id);
+            if self.look.section_lines && !cuts.is_empty() {
+                for vertices in facets.iter().copied() {
+                    let points = vertices.map(|vertex| world.transform_point3(mesh.pos(vertex)));
+                    for plane in cuts.iter() {
+                        if let Some(line) = rysmo_model::sections::triangle_slice(points, plane)
+                            && let Some(line) = rysmo_model::sections::clip_segment(line, cuts)
+                        {
+                            let color = doc.style.section_color;
+                            for point in line {
+                                result
+                                    .section_edges
+                                    .push((vector(point * UNITS_PER_METRE), [color[0], color[1], color[2], 1.]));
+                            }
+                        }
+                    }
+                }
+            }
+            if self.look.faces == FaceStyle::Wireframe {
+                continue;
+            }
+            let front_normal = mesh.face_normal(face_id).ok_or("Invalid face normal")?;
+            let sides = [
+                (false, face.material.or(occurrence.material), [0.96, 0.95, 0.92, 1.]),
+                (true, face.back_material.or(occurrence.material), [0.64, 0.70, 0.80, 1.]),
+            ];
+            for (back_side, paint_id, default_color) in sides {
+                let id = matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured)
+                    .then_some(paint_id)
+                    .flatten()
+                    .filter(|id| doc.materials.contains_key(id));
+                let paint = id.map(|id| &doc.materials[&id]);
+                let texture = (doc.style.faces == FaceStyle::Textured).then(|| paint.and_then(|m| m.texture)).flatten();
+                let color = paint.map_or(default_color, |m| m.color);
+                let tint = if texture.is_some() && !paint.is_some_and(|m| m.pbr.tint_texture) {
+                    [1.; 3]
+                } else {
+                    [color[0], color[1], color[2]]
+                };
+                let glow = paint.filter(|material| {
+                    material.glow > 0.
+                        && !face.hidden
+                        && occurrence.in_context
+                        && doc.style.lighting != Lighting::Flat
+                        && matches!(doc.style.faces, FaceStyle::Shaded | FaceStyle::Textured)
+                });
+                let render_material = id.map(|id| {
+                    let base = self.indices[&id];
+                    if glow.is_some() {
+                        self.glowing.iter().find(|(glowing, _)| *glowing == id).expect("collected before").1
+                    } else {
+                        base
+                    }
+                });
+                let normal = if back_side { -front_normal } else { front_normal };
+                for mut vertices in facets.iter().copied() {
+                    result.count += 1;
+                    if mirrored ^ back_side {
+                        vertices.swap(1, 2);
+                    }
+                    let source_positions = vertices.map(|v| world.transform_point3(mesh.pos(v)));
+                    if source_positions.iter().flat_map(|p| p.to_array()).any(|p| !(p as f32).is_finite()) {
+                        return Err("Model coordinates exceed renderer precision range".into());
+                    }
+                    let uv = vertices.map(|v| {
+                        let uv = rysmo_model::uv_at(
+                            mesh.pos(v),
+                            normal,
+                            texture.map_or([1.; 2], |t| t.size),
+                            &face.uv.unwrap_or_default(),
+                        );
+                        let (w, h) = id.map_or((1., 1.), |id| {
+                            let m = &self.materials[self.indices[&id]];
+                            (m.size().0 as f64, m.size().1 as f64)
+                        });
+                        Vec2f::new((uv[0] * w) as f32, (-uv[1] * h) as f32)
+                    });
+                    let corner_normals = vertices.map(|v| {
+                        vector(
+                            normal_matrix
+                                .transform_vector3(normals.get(&(face_id, v)).copied().unwrap_or(front_normal))
+                                .normalize(),
+                        )
+                    });
+                    let corner_normals = if back_side { corner_normals.map(|n| n * -1.) } else { corner_normals };
+                    if uv.iter().flat_map(|p| p.v).any(|v| !v.is_finite())
+                        || corner_normals.iter().flat_map(|p| p.v).any(|v| !v.is_finite())
+                    {
+                        return Err("A normal or texture coordinate exceeds the renderer range".into());
+                    }
+                    let whole;
+                    let polygon: &[(DVec3, [f64; 3])] = if cuts.is_empty() {
+                        let [a, b, c] = source_positions;
+                        whole = [(a, [1., 0., 0.]), (b, [0., 1., 0.]), (c, [0., 0., 1.])];
+                        &whole
+                    } else {
+                        clipped_polygon = rysmo_model::sections::clip_triangle(source_positions, cuts);
+                        &clipped_polygon
+                    };
+                    if polygon.len() < 3 {
+                        continue;
+                    }
+                    let lerp3 = |values: [Vec3d; 3], weights: [f64; 3]| {
+                        let value = values.map(|v| v.v);
+                        vector(DVec3::new(
+                            value[0][0] * weights[0] + value[1][0] * weights[1] + value[2][0] * weights[2],
+                            value[0][1] * weights[0] + value[1][1] * weights[1] + value[2][1] * weights[2],
+                            value[0][2] * weights[0] + value[1][2] * weights[1] + value[2][2] * weights[2],
+                        ))
+                    };
+                    let lerp2 = |weights: [f64; 3]| {
+                        Vec2f::new(
+                            (uv[0].v[0] as f64 * weights[0]
+                                + uv[1].v[0] as f64 * weights[1]
+                                + uv[2].v[0] as f64 * weights[2]) as f32,
+                            (uv[0].v[1] as f64 * weights[0]
+                                + uv[1].v[1] as f64 * weights[1]
+                                + uv[2].v[1] as f64 * weights[2]) as f32,
+                        )
+                    };
+                    for i in 1..polygon.len() - 1 {
+                        let clipped = [polygon[0], polygon[i], polygon[i + 1]];
+                        if glow.is_some()
+                            && let Some(id) = id
+                        {
+                            let [a, b, c] = clipped.map(|(point, _)| point);
+                            let area = (b - a).cross(c - a).length() * 0.5;
+                            if area > 1e-12 {
+                                let entry = result.glow.entry(id).or_default();
+                                entry.0 += area;
+                                entry.1 += (a + b + c) / 3. * area;
+                            }
+                        }
+                        let corner_normals = clipped.map(|(_, w)| lerp3(corner_normals, w));
+                        triangles.push(Triangle {
+                            positions: clipped.map(|(p, _)| vector(p * UNITS_PER_METRE)),
+                            normal: vector(normal_matrix.transform_vector3(normal).normalize()),
+                            corner_normals: Some(corner_normals),
+                            uv: clipped.map(|(_, w)| lerp2(w)),
+                            material: render_material,
+                            corner_colors: None,
+                            color: tint.map(|c| {
+                                rysmo_renderer::material::srgb_to_linear((c.clamp(0., 1.) * 255.).round() as u8)
+                            }),
+                            alpha: if doc.style.faces == FaceStyle::XRay {
+                                // The shader applies the opacity from the render settings.
+                                1.
+                            } else if face.hidden {
+                                0.12
+                            } else {
+                                color[3]
+                            },
+                            surface_material: None,
+                            locked: false,
+                            selected: false,
+                            painted: id.is_some(),
+                        });
+                    }
+                }
+            }
+        }
+        triangles.shrink_to_fit();
+        result.triangles = Arc::new(triangles);
+        Ok(result)
+    }
+}
+
 pub fn camera(source: &OrbitCamera) -> Camera3d {
     let direction = (source.target - source.eye()).normalize();
     Camera3d {
@@ -782,6 +1132,174 @@ mod tests {
             self.lights += 1;
         }
     }
+    /// Every object as the renderer has it after the uploads so far.
+    #[derive(Default)]
+    struct Uploaded(BTreeMap<u64, Vec<Triangle>>);
+    impl rysmo_renderer::SceneSink for Uploaded {
+        fn set_materials(&mut self, _: &[Material]) {}
+        fn clear(&mut self) {
+            self.0.clear();
+        }
+        fn remove(&mut self, key: u64) {
+            self.0.remove(&key);
+        }
+        fn upsert(&mut self, key: u64, triangles: &[Triangle], _: ObjectState) {
+            self.0.insert(key, triangles.to_vec());
+        }
+        fn set_state(&mut self, _: u64, _: ObjectState) {}
+        fn set_lights(&mut self, _: &[rysmo_renderer::SceneLight]) {}
+    }
+
+    /// Follows a document through edits, comparing with a conversion from nothing.
+    #[derive(Default)]
+    struct Follower {
+        cache: SceneCache,
+        uploaded: Uploaded,
+        previous: Option<Scene>,
+    }
+    impl Follower {
+        fn check(&mut self, step: &str, doc: &Document, context: &[InstanceId]) {
+            let fresh = scene_with_context_cached(doc, context, 4096, &mut SceneCache::default()).unwrap();
+            let next = scene_with_context_cached(doc, context, 4096, &mut self.cache).unwrap();
+            let all = |scene: &Scene| scene.objects.iter().flat_map(|o| o.triangles.to_vec()).collect::<Vec<_>>();
+            assert!(all(&next) == all(&fresh), "triangles after {step}");
+            assert_eq!(next.triangles, fresh.triangles, "count after {step}");
+            assert!(next.edges == fresh.edges, "edges after {step}");
+            assert!(next.faded_edges == fresh.faded_edges, "faded edges after {step}");
+            assert!(next.ghost_edges == fresh.ghost_edges, "ghost edges after {step}");
+            assert!(next.section_edges == fresh.section_edges, "section edges after {step}");
+            assert!(next.profiles == fresh.profiles, "profiles after {step}");
+            assert!(next.lights == fresh.lights, "lights after {step}");
+            assert_eq!(next.materials.len(), fresh.materials.len(), "materials after {step}");
+            next.upload(&mut self.uploaded, self.previous.as_ref());
+            let expected: BTreeMap<_, _> = next.objects.iter().map(|o| (o.key, o.triangles.to_vec())).collect();
+            assert_eq!(expected.len(), next.objects.len(), "keys repeat after {step}");
+            assert!(self.uploaded.0 == expected, "uploaded objects after {step}");
+            self.previous = Some(next);
+        }
+    }
+
+    fn boxes_and_cylinders() -> rysmo_model::Editor {
+        use rysmo_mesh::Element;
+        use rysmo_model::{Command, Editor};
+        let mut editor = Editor::new();
+        let outlines = [
+            Command::DrawRectangle { corner: DVec3::ZERO, u: DVec3::X, v: DVec3::Y, facing: Some(DVec3::Z) },
+            Command::DrawCircle { centre: DVec3::X * 4., normal: DVec3::Z, radius: 1., segments: 24, start: None },
+        ];
+        for outline in outlines {
+            editor.apply(outline).unwrap();
+            let face = editor.mesh().faces().last().unwrap().0;
+            editor.apply(Command::PushPull { face, distance: 1., keep_base: false }).unwrap();
+        }
+        for (offset, copies) in [(DVec3::X * 8., 7), (DVec3::Y * 4., 5)] {
+            let elements = editor.mesh().faces().map(|(id, _)| Element::Face(id)).collect();
+            editor.apply(Command::Copy { elements, offset, copies }).unwrap();
+        }
+        editor
+    }
+
+    #[test]
+    fn converting_only_what_changed_gives_the_same_scene() {
+        use rysmo_mesh::Element;
+        use rysmo_model::Command;
+        let mut editor = boxes_and_cylinders();
+        let mut follower = Follower::default();
+        follower.check("opening", editor.doc(), &[]);
+        assert!(follower.previous.as_ref().unwrap().objects.len() > 3);
+
+        let faces: Vec<_> = editor.mesh().faces().map(|(id, _)| id).collect();
+        let edges: Vec<_> = editor.mesh().edges().map(|(id, _)| id).collect();
+        let side = Element::Edge(edges[300]);
+        let red = editor
+            .apply(Command::AddMaterial { name: "Red".into(), color: [1., 0., 0., 1.], texture: None })
+            .unwrap()
+            .material;
+        follower.check("adding a material", editor.doc(), &[]);
+        let plane = SectionPlane { name: "Cut".into(), origin: DVec3::splat(0.5), normal: DVec3::Z };
+        let all_edges = |soft| Command::SetEdges {
+            edges: edges[100..130].to_vec(),
+            soft: Some(soft),
+            smooth: Some(soft),
+            hidden: None,
+        };
+        let steps = [
+            ("moving an edge", Command::Move { elements: vec![side], offset: DVec3::Z * 0.2 }),
+            ("moving a face", Command::Move { elements: vec![Element::Face(faces[200])], offset: DVec3::Z * 0.3 }),
+            ("painting", Command::Paint { faces: faces[10..12].to_vec(), material: red, back: false }),
+            ("a glow", Command::SetMaterialGlow { material: red.unwrap(), glow: 2. }),
+            ("smoothing", all_edges(true)),
+            ("sharpening", all_edges(false)),
+            ("hiding", Command::SetGeometryHidden { elements: vec![Element::Face(faces[40])], hidden: true }),
+            ("erasing", Command::Erase { elements: vec![Element::Face(faces[77]), Element::Edge(edges[500])] }),
+            ("reversing", Command::ReverseFaces { faces: faces[90..95].to_vec() }),
+            (
+                "a line",
+                Command::DrawLines { lines: vec![[DVec3::new(0., 0.2, 1.), DVec3::new(1., 0.7, 1.)]], facing: None },
+            ),
+            ("a section", Command::AddSection { plane }),
+            (
+                "moving under a section",
+                Command::Move { elements: vec![Element::Face(faces[5])], offset: DVec3::X * 0.1 },
+            ),
+            ("a group", Command::MakeGroup { elements: faces[..6].iter().map(|id| Element::Face(*id)).collect() }),
+            ("everything", Command::Move { elements: vec![Element::Face(faces[300])], offset: DVec3::ONE }),
+        ];
+        let mut applied = 0;
+        for (step, command) in steps {
+            if let Err(error) = editor.apply(command) {
+                panic!("{step}: {error}");
+            }
+            applied += 1;
+            follower.check(step, editor.doc(), &[]);
+        }
+        for _ in 0..applied {
+            let label = editor.undo_label().unwrap().to_owned();
+            assert!(editor.undo());
+            follower.check(&format!("undoing {label}"), editor.doc(), &[]);
+        }
+        for _ in 0..applied {
+            assert!(editor.redo());
+            follower.check("redoing", editor.doc(), &[]);
+        }
+        let group = *editor.doc().root.instances.keys().next().unwrap();
+        follower.check("opening a group", editor.doc(), &[group]);
+        let place = |offset| Command::Move { elements: vec![Element::Instance(group)], offset };
+        for command in [
+            place(DVec3::Y),
+            Command::Copy { elements: vec![Element::Instance(group)], offset: DVec3::Z * 3., copies: 3 },
+            Command::PaintInstances { instances: vec![group], material: red },
+            Command::Erase { elements: vec![Element::Instance(group)] },
+        ] {
+            editor.apply(command).unwrap();
+            follower.check("placing groups", editor.doc(), &[]);
+        }
+        let mut doc = editor.doc().clone();
+        for faces in [FaceStyle::Textured, FaceStyle::Wireframe, FaceStyle::XRay, FaceStyle::HiddenLine] {
+            doc.style.faces = faces;
+            doc.style.show_hidden_geometry ^= true;
+            follower.check("a style", &doc, &[]);
+        }
+    }
+
+    #[test]
+    fn an_edit_converts_and_sends_only_the_pieces_it_touches() {
+        use rysmo_mesh::Element;
+        use rysmo_model::Command;
+        let mut editor = boxes_and_cylinders();
+        let mut cache = SceneCache::default();
+        let before = scene_with_context_cached(editor.doc(), &[], 4096, &mut cache).unwrap();
+        let everything = std::mem::take(&mut cache.converted_pieces);
+        let face = editor.mesh().faces().next().unwrap().0;
+        editor.apply(Command::Move { elements: vec![Element::Face(face)], offset: DVec3::Z * 0.5 }).unwrap();
+        let after = scene_with_context_cached(editor.doc(), &[], 4096, &mut cache).unwrap();
+        assert!(cache.converted_pieces <= 2 && everything > 4, "{} of {everything}", cache.converted_pieces);
+        let mut sink = RecordingSink::default();
+        after.upload(&mut sink, Some(&before));
+        assert!(!sink.upserted.is_empty() && sink.upserted.len() <= cache.converted_pieces);
+        assert!(sink.removed.is_empty());
+    }
+
     #[test]
     fn upload_sends_only_changed_objects_without_clearing_scene() {
         use rysmo_model::{Command, Editor};
@@ -961,7 +1479,7 @@ mod tests {
         let max = s
             .objects
             .iter()
-            .flat_map(|o| &o.triangles)
+            .flat_map(|o| o.triangles.iter())
             .flat_map(|t| t.positions)
             .map(|p| p.x())
             .fold(f64::NEG_INFINITY, f64::max);
@@ -978,7 +1496,7 @@ mod tests {
         let front_and_back: Vec<_> = scene
             .objects
             .iter()
-            .flat_map(|object| &object.triangles)
+            .flat_map(|object| object.triangles.iter())
             .filter(|triangle| triangle.positions.iter().all(|point| point.x() <= UNITS_PER_METRE + 1e-6))
             .collect();
         assert_eq!(front_and_back.len(), 4);
@@ -1019,7 +1537,9 @@ mod tests {
         doc.style.faces = rysmo_model::FaceStyle::Monochrome;
         let scene = scene(&doc).unwrap();
         assert!(scene.materials.is_empty());
-        assert!(scene.objects.iter().flat_map(|object| &object.triangles).all(|triangle| triangle.material.is_none()));
+        assert!(
+            scene.objects.iter().flat_map(|object| object.triangles.iter()).all(|triangle| triangle.material.is_none())
+        );
     }
     #[test]
     fn shaded_and_xray_styles_follow_their_face_material_rules() {
@@ -1032,7 +1552,7 @@ mod tests {
             shaded_scene
                 .objects
                 .iter()
-                .flat_map(|object| &object.triangles)
+                .flat_map(|object| object.triangles.iter())
                 .all(|triangle| triangle.material.is_some())
         );
 
@@ -1045,7 +1565,7 @@ mod tests {
             xray_scene
                 .objects
                 .iter()
-                .flat_map(|object| &object.triangles)
+                .flat_map(|object| object.triangles.iter())
                 .all(|triangle| triangle.material.is_none() && triangle.alpha == 1.)
         );
     }
@@ -1074,7 +1594,7 @@ mod tests {
         let mut document = editor.doc().clone();
         document.style.show_hidden_geometry = true;
         let visible_scene = scene(&document).unwrap();
-        let triangles: Vec<_> = visible_scene.objects.iter().flat_map(|object| &object.triangles).collect();
+        let triangles: Vec<_> = visible_scene.objects.iter().flat_map(|object| object.triangles.iter()).collect();
         assert!(!triangles.is_empty());
         assert!(triangles.iter().all(|triangle| triangle.alpha == 0.12));
         assert!(!visible_scene.ghost_edges.is_empty());
@@ -1143,7 +1663,7 @@ mod tests {
             })
             .unwrap();
         let scene = scene(editor.doc()).unwrap();
-        let triangles: Vec<_> = scene.objects.iter().flat_map(|object| &object.triangles).collect();
+        let triangles: Vec<_> = scene.objects.iter().flat_map(|object| object.triangles.iter()).collect();
         assert!(!triangles.is_empty());
         assert!(
             triangles.iter().flat_map(|triangle| triangle.positions).all(|p| p.x() <= 0.5 * UNITS_PER_METRE + 1e-6)
@@ -1258,7 +1778,7 @@ mod tests {
         assert_eq!(scene.materials.len(), 1);
         assert_eq!(scene.materials[0].alpha(), Alpha::Blended);
         for object in &scene.objects {
-            for t in &object.triangles {
+            for t in object.triangles.iter() {
                 let p = t.positions.map(|p| DVec3::from_array(p.v));
                 let normal = DVec3::from_array(t.normal.v);
                 assert_ne!((p[1] - p[0]).cross(p[2] - p[0]).dot(normal), 0.);

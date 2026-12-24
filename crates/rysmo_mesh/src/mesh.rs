@@ -525,6 +525,10 @@ impl Mesh {
         self.faces.iter_after(after).map(|(id, face)| (*id, face))
     }
 
+    pub fn edges_after(&self, after: Option<EdgeId>) -> impl Iterator<Item = (EdgeId, &Edge)> {
+        self.edges.iter_after(after).map(|(id, edge)| (*id, edge))
+    }
+
     /// The edges of this mesh that are new or differ from `older`.
     pub fn changed_edges_since(&self, older: &Mesh) -> BTreeSet<EdgeId> {
         self.edges.changed_since(&older.edges).into_iter().filter(|id| self.edges.contains_key(id)).collect()
