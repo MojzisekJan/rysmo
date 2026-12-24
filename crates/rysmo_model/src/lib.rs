@@ -58,7 +58,7 @@ pub use style::{
 };
 pub use texture::{
     Image, Texture, moved as moved_placement, pin_mapping, point_at_uv, texture_axes,
-    transformed as transformed_placement, uv_at, valid_placement, wrapped_placements,
+    transformed as transformed_placement, uv_at, uv_mapping, valid_placement, wrapped_placements,
 };
 pub use units::{
     MeasurementSettings, ParseLengthError, Units, format_length, format_length_with_precision, parse_length,

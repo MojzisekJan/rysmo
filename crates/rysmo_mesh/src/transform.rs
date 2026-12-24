@@ -540,7 +540,7 @@ impl Mesh {
     /// Whether a face is flat and not degenerate.
     pub(crate) fn face_is_flat(&self, f: FaceId) -> bool {
         let face = &self.faces[&f];
-        let Some(plane) = Plane::from_polygon(&self.loop_points(&face.outer)) else { return false };
+        let Some(plane) = self.with_loop_points(&face.outer, Plane::from_polygon) else { return false };
         face.loops().flatten().all(|v| plane.distance(self.pos(*v)).abs() <= EPS * 10.0)
     }
 

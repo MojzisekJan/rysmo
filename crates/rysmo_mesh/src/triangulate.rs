@@ -8,7 +8,11 @@ use crate::mesh::Mesh;
 /// Triangles covering a face, wound counter-clockwise seen from its front.
 pub fn triangulate_face(mesh: &Mesh, f: FaceId) -> Vec<[VertexId; 3]> {
     let (Some(face), Some(plane)) = (mesh.face(f), mesh.face_plane(f)) else { return Vec::new() };
-    let point = |v: VertexId| plane.to_2d(mesh.pos(v));
+    let (x, y) = plane.basis();
+    let point = |v: VertexId| {
+        let p = mesh.pos(v);
+        DVec2::new(x.dot(p), y.dot(p))
+    };
     if face.holes.is_empty() {
         match face.outer[..] {
             [a, b, c] if convex([a, b, c].map(point)) => return vec![[a, b, c]],

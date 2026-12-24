@@ -975,6 +975,12 @@ impl Conversion<'_> {
                     }
                 });
                 let normal = if back_side { -front_normal } else { front_normal };
+                let placement = face.uv.unwrap_or_default();
+                let uv_of = rysmo_model::uv_mapping(normal, texture.map_or([1.; 2], |t| t.size), &placement);
+                let (w, h) = id.map_or((1., 1.), |id| {
+                    let (w, h) = self.materials[self.indices[&id]].size();
+                    (w as f64, h as f64)
+                });
                 for mut vertices in facets.iter().copied() {
                     result.count += 1;
                     if mirrored ^ back_side {
@@ -985,16 +991,7 @@ impl Conversion<'_> {
                         return Err("Model coordinates exceed renderer precision range".into());
                     }
                     let uv = vertices.map(|v| {
-                        let uv = rysmo_model::uv_at(
-                            mesh.pos(v),
-                            normal,
-                            texture.map_or([1.; 2], |t| t.size),
-                            &face.uv.unwrap_or_default(),
-                        );
-                        let (w, h) = id.map_or((1., 1.), |id| {
-                            let m = &self.materials[self.indices[&id]];
-                            (m.size().0 as f64, m.size().1 as f64)
-                        });
+                        let uv = uv_of(mesh.pos(v));
                         Vec2f::new((uv[0] * w) as f32, (-uv[1] * h) as f32)
                     });
                     let corner_normals = vertices.map(|v| {

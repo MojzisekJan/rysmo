@@ -96,6 +96,14 @@ impl<K: BlockKey, V> BlockMap<K, V> {
 
     fn slot(&self, key: &K) -> Result<usize, usize> {
         let block = key.block();
+        // Ids are handed out in order and few ranges ever empty, so the block is most
+        // often as far from the first as its number says.
+        if let Some((first, _)) = self.blocks.first()
+            && let Some(at) = block.checked_sub(*first).and_then(|at| usize::try_from(at).ok())
+            && self.blocks.get(at).is_some_and(|(number, _)| *number == block)
+        {
+            return Ok(at);
+        }
         self.blocks.binary_search_by_key(&block, |(number, _)| *number)
     }
 

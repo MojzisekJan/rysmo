@@ -64,24 +64,28 @@ pub fn texture_axes(n: DVec3) -> (DVec3, DVec3) {
 /// Texture coordinates of a point on a face with normal `n`: 0..1 across one copy of
 /// the image, image rows going down as `v` grows (so the texture reads upright).
 pub fn uv_at(p: DVec3, n: DVec3, size: [f64; 2], placement: &TexturePlacement) -> [f64; 2] {
+    uv_mapping(n, size, placement)(p)
+}
+
+/// `uv_at` for many points of a face.
+pub fn uv_mapping(n: DVec3, size: [f64; 2], placement: &TexturePlacement) -> impl Fn(DVec3) -> [f64; 2] {
     let (u, v) = texture_axes(placement.projected_normal.map(DVec3::from_array).unwrap_or(n));
-    let q = DVec2::new(u.dot(p), v.dot(p)) - DVec2::from_array(placement.offset);
+    let offset = DVec2::from_array(placement.offset);
     let (s, c) = (-placement.rotation.to_radians()).sin_cos();
-    let r = DVec2::new(q.x * c - q.y * s, q.x * s + q.y * c);
     let w = size[0] * placement.scale[0];
     let h = size[1] * placement.scale[1];
     let w = if w.abs() < 1e-9 { 1e-9 } else { w };
     let h = if h.abs() < 1e-9 { 1e-9 } else { h };
-    let uv = [r.x / w, -r.y / h];
-    placement
-        .pins
-        .and_then(pin_mapping)
-        .map(|m| {
-            let q = m * DVec3::new(uv[0], uv[1], 1.0);
-            let z = if q.z.abs() < 1e-9 { if q.z < 0. { -1e-9 } else { 1e-9 } } else { q.z };
-            [q.x / z, q.y / z]
-        })
-        .unwrap_or(uv)
+    let pins = placement.pins.and_then(pin_mapping);
+    move |p| {
+        let q = DVec2::new(u.dot(p), v.dot(p)) - offset;
+        let r = DVec2::new(q.x * c - q.y * s, q.x * s + q.y * c);
+        let uv = [r.x / w, -r.y / h];
+        let Some(m) = pins else { return uv };
+        let q = m * DVec3::new(uv[0], uv[1], 1.0);
+        let z = if q.z.abs() < 1e-9 { if q.z < 0. { -1e-9 } else { 1e-9 } } else { q.z };
+        [q.x / z, q.y / z]
+    }
 }
 
 /// The placement after the face moved by `d`: the texture moves with it.

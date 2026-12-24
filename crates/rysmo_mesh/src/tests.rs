@@ -680,3 +680,25 @@ fn validation_checks_planarity_of_outer_loop_and_every_hole() {
         assert!(Mesh::assemble(invalid.vertices, invalid.edges, invalid.faces, invalid.curves).is_err());
     }
 }
+
+#[test]
+fn shown_bounds_follow_what_is_hidden() {
+    let mut m = unit_box();
+    let all = Some((DVec3::ZERO, DVec3::ONE));
+    assert_eq!((m.shown_bounds(false), m.shown_bounds(true)), (all, all));
+    // Hide everything that reaches the top.
+    let top = |m: &Mesh, vertices: &[VertexId]| vertices.iter().any(|v| m.pos(*v).z > 0.5);
+    let edges: Vec<_> = m.edges().filter(|(_, e)| top(&m, &e.v)).map(|(id, _)| id).collect();
+    m.set_edge_flags(&edges, None, None, Some(true));
+    assert_eq!(m.shown_bounds(false), all, "the faces still reach up");
+    let faces: Vec<_> = m.faces().filter(|(_, f)| top(&m, &f.outer)).map(|(id, _)| id).collect();
+    for face in faces {
+        m.face_mut(face).unwrap().hidden = true;
+    }
+    assert_eq!(m.shown_bounds(false), Some((DVec3::ZERO, DVec3::new(1., 1., 0.))));
+    assert_eq!(m.shown_bounds(true), all);
+    // A vertex nothing uses has no part in it.
+    m.add_vertex(DVec3::splat(9.));
+    assert_eq!(m.shown_bounds(true), all);
+    assert_eq!(Mesh::new().shown_bounds(true), None);
+}

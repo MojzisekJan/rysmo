@@ -597,17 +597,28 @@ impl Mesh {
 
     /// The edges that bound a face.
     pub fn face_edges(&self, f: FaceId) -> Vec<EdgeId> {
-        self.faces[&f].loop_edges().into_iter().filter_map(|(a, b)| self.edge_between(a, b)).collect()
+        let sides = self.faces[&f].loops().flat_map(|l| l.iter().zip(l.iter().cycle().skip(1)));
+        sides.filter_map(|(a, b)| self.edge_between(*a, *b)).collect()
     }
 
     pub fn loop_points(&self, l: &[VertexId]) -> Vec<DVec3> {
         l.iter().map(|v| self.pos(*v)).collect()
     }
 
+    /// Calls `f` with the points of a loop. Most have few corners and need no allocation.
+    pub(crate) fn with_loop_points<R>(&self, l: &[VertexId], f: impl FnOnce(&[DVec3]) -> R) -> R {
+        let mut few = [DVec3::ZERO; 8];
+        let Some(few) = few.get_mut(..l.len()) else { return f(&self.loop_points(l)) };
+        for (point, v) in few.iter_mut().zip(l) {
+            *point = self.pos(*v);
+        }
+        f(few)
+    }
+
     /// The face's plane, facing the way its normal points.
     pub fn face_plane(&self, f: FaceId) -> Option<Plane> {
         let face = self.faces.get(&f)?;
-        Plane::from_polygon(&self.loop_points(&face.outer))
+        self.with_loop_points(&face.outer, Plane::from_polygon)
     }
 
     pub fn face_normal(&self, f: FaceId) -> Option<DVec3> {
@@ -644,6 +655,22 @@ impl Mesh {
         let mut it = self.vertices.values().map(|v| v.pos);
         let first = it.next()?;
         Some(it.fold((first, first), |(lo, hi), p| (lo.min(p), hi.max(p))))
+    }
+
+    /// The bounds of the faces and edges on view: all of them, or those not hidden.
+    pub fn shown_bounds(&self, show_hidden: bool) -> Option<(DVec3, DVec3)> {
+        // Every vertex counts when each has an edge and none is hidden.
+        if self.vertex_edges.len() == self.vertices.len()
+            && (show_hidden || !self.edges.values().any(|e| e.hidden) && !self.faces.values().any(|f| f.hidden))
+        {
+            return self.bounds();
+        }
+        let faces = self.faces.values().filter(|f| show_hidden || !f.hidden);
+        let edges = self.edges.values().filter(|e| show_hidden || !e.hidden);
+        let vertices = faces.flat_map(|f| f.loops().flatten()).chain(edges.flat_map(|e| &e.v));
+        vertices
+            .map(|v| self.pos(*v))
+            .fold(None, |bounds, p| Some(bounds.map_or((p, p), |(lo, hi): (DVec3, DVec3)| (lo.min(p), hi.max(p)))))
     }
 
     /// The vertices an element set touches.

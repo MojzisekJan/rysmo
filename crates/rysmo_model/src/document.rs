@@ -554,17 +554,7 @@ impl Document {
         known: &mut BTreeMap<DefinitionId, Option<(DVec3, DVec3)>>,
     ) -> Option<(DVec3, DVec3)> {
         let d = self.def(def)?;
-        let mut acc: Option<(DVec3, DVec3)> = None;
-        let mut add = |vertex| {
-            let point = d.mesh.pos(vertex);
-            acc = Some(acc.map_or((point, point), |(lo, hi)| (lo.min(point), hi.max(point))));
-        };
-        for (_, face) in d.mesh.faces().filter(|(_, f)| self.style.show_hidden_geometry || !f.hidden) {
-            face.loops().flatten().copied().for_each(&mut add);
-        }
-        for (_, edge) in d.mesh.edges().filter(|(_, e)| self.style.show_hidden_geometry || !e.hidden) {
-            edge.v.into_iter().for_each(&mut add);
-        }
+        let mut acc = d.mesh.shown_bounds(self.style.show_hidden_geometry);
         for dimension in d.dimensions.values() {
             if let Some(layout) = dimension.layout(self, def, DMat4::IDENTITY, 0.) {
                 for point in layout.segments.iter().flatten().copied().chain(std::iter::once(layout.text_position)) {
