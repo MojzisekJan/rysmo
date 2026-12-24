@@ -2816,6 +2816,7 @@ dependencies = [
  "half",
  "image",
  "pollster 0.4.0",
+ "rustc-hash 2.1.3",
  "serde",
  "serde_json",
  "web-time",

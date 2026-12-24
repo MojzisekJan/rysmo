@@ -13,6 +13,7 @@ default = []
 cube-array-fallback = []
 serde = ["dep:serde"]
 [dependencies]
+rustc-hash = "2.1"
 serde = {version="1",features=["derive"],optional=true}
 web-time = "1"
 wgpu = { version = "30.0", default-features = false, features = ["std", "wgsl"] }

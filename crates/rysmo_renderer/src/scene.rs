@@ -3,7 +3,9 @@
 //! GPU writes happen in [`RenderScene::finish`], touching only dirty chunks and object
 //! slots.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
+
+use rustc_hash::FxHashMap;
 
 use crate::material::SurfaceMaterial;
 use crate::material::{Alpha, Material};
@@ -167,7 +169,7 @@ const SLOT_SKIP: u32 = 1;
 /// The side of a chunk's grid cell, in map units.
 pub const CHUNK_SIZE: f64 = 1024.0;
 
-type ChunkKey = (i32, i32, i32);
+pub(crate) type ChunkKey = (i32, i32, i32);
 
 struct Object {
     slot: u32,
@@ -184,6 +186,8 @@ struct Object {
     /// texture whose alpha channel turns out to cut or blend, once decoded, moves its
     /// draws without the triangles being sent again.
     batches: Vec<((bool, u32), Vec<u32>)>,
+    /// How many indices the batches hold together.
+    index_count: usize,
 }
 
 /// One draw: an index range of a chunk, with one material instance.
@@ -203,7 +207,8 @@ pub struct Draw {
 
 /// A spatial chunk with its own vertex and index buffers.
 pub struct Chunk {
-    objects: HashSet<ObjectKey>,
+    /// In key order, so what is blended in a chunk is drawn in the same order every time.
+    objects: BTreeSet<ObjectKey>,
     pub(crate) vertex_buffer: Option<wgpu::Buffer>,
     pub(crate) index_buffer: Option<wgpu::Buffer>,
     pub(crate) wire_buffer: Option<wgpu::Buffer>,
@@ -221,6 +226,8 @@ pub struct Chunk {
     /// draws it in one call too, its normals being the geometry's own.
     pub(crate) plain: std::ops::Range<u32>,
     pub(crate) wire_count: u32,
+    /// Whether the wire buffer is older than the chunk; see [`RenderScene::build_wire`].
+    wire_stale: bool,
     pub(crate) bounds: ([f32; 3], [f32; 3]),
     /// Changes whenever the chunk's geometry is rebuilt, so a cached shadow cascade can
     /// tell whether what it drew is still what the chunk holds.
@@ -313,19 +320,45 @@ pub struct TextureStats {
     pub waiting: usize,
 }
 
+/// A vertex as the key of an exact comparison.
+fn bits_of(vertex: Vertex) -> [u32; 8] {
+    bytemuck::cast(vertex)
+}
+
+/// Buffers reused from one object or chunk to the next. They hold nothing in between: a
+/// drag sends its objects and rebuilds their chunks on every step.
+#[derive(Default)]
+struct Staging {
+    /// Where each distinct vertex of the object being sent is.
+    vertex_index: FxHashMap<[u32; 8], u32>,
+    object_vertices: Vec<Vertex>,
+    object_batches: Vec<((bool, u32), Vec<u32>)>,
+    vertices: Vec<Vertex>,
+    previous: Vec<Vertex>,
+    indices: Vec<u32>,
+    wire: Vec<u32>,
+    /// The indices of each draw of the chunk, and lists no draw has at the moment.
+    grouped: Vec<((Phase, bool, u32), Vec<u32>)>,
+    spare_lists: Vec<Vec<u32>>,
+}
+
 /// The retained scene.
 pub struct RenderScene {
     device: wgpu::Device,
     queue: wgpu::Queue,
-    objects: HashMap<ObjectKey, Object>,
+    objects: FxHashMap<ObjectKey, Object>,
+    staging: Staging,
     pub(crate) chunks: HashMap<ChunkKey, Chunk>,
     object_table: Vec<ObjectGpu>,
     free_slots: Vec<u32>,
     dirty_slots: Vec<u32>,
     pub(crate) object_buffer: wgpu::Buffer,
     // Material instances and their table.
-    instances: HashMap<InstanceKey, u32>,
+    instances: FxHashMap<InstanceKey, u32>,
     instance_base: Vec<Option<usize>>,
+    /// How many objects use each instance slot, and the slots none does.
+    instance_users: Vec<u32>,
+    free_instances: Vec<u32>,
     material_table: Vec<MaterialGpu>,
     material_table_dirty: bool,
     pub(crate) material_buffer: wgpu::Buffer,
@@ -499,14 +532,17 @@ impl RenderScene {
         let mut scene = Self {
             device: device.clone(),
             queue: queue.clone(),
-            objects: HashMap::new(),
+            objects: FxHashMap::default(),
+            staging: Staging::default(),
             chunks: HashMap::new(),
             object_table: Vec::new(),
             free_slots: Vec::new(),
             dirty_slots: Vec::new(),
             object_buffer: storage_buffer(device, "render_wgpu objects", 256),
-            instances: HashMap::new(),
+            instances: FxHashMap::default(),
             instance_base: Vec::new(),
+            instance_users: Vec::new(),
+            free_instances: Vec::new(),
             instance_surface: Vec::new(),
             material_table: Vec::new(),
             material_table_dirty: true,
@@ -552,6 +588,8 @@ impl RenderScene {
         self.instances.clear();
         self.instance_base = vec![None, None];
         self.instance_surface = vec![None, None];
+        self.instance_users = vec![0, 0];
+        self.free_instances.clear();
         self.material_table = vec![
             MaterialGpu {
                 size: [1.0, 1.0],
@@ -627,13 +665,51 @@ impl RenderScene {
         if let Some(slot) = self.instances.get(&key) {
             return *slot;
         }
-        let slot = self.material_table.len() as u32;
-        self.material_table.push(self.material_entry(material, triangle.surface_material));
-        self.instance_base.push(material);
-        self.instance_surface.push(triangle.surface_material);
+        let entry = self.material_entry(material, triangle.surface_material);
+        let slot = if let Some(slot) = self.free_instances.pop() {
+            let at = slot as usize;
+            self.material_table[at] = entry;
+            self.instance_base[at] = material;
+            self.instance_surface[at] = triangle.surface_material;
+            slot
+        } else {
+            self.material_table.push(entry);
+            self.instance_base.push(material);
+            self.instance_surface.push(triangle.surface_material);
+            self.instance_users.push(0);
+            (self.material_table.len() - 1) as u32
+        };
         self.instances.insert(key, slot);
         self.material_table_dirty = true;
         slot
+    }
+
+    /// Counts an object that has come to use the instance slots of `batches`.
+    fn use_instances(&mut self, batches: &[((bool, u32), Vec<u32>)]) {
+        for ((_, slot), _) in batches {
+            self.instance_users[*slot as usize] += 1;
+        }
+    }
+
+    /// Counts it off again. A slot nothing uses any more is free for another instance.
+    fn leave_instances(&mut self, batches: &[((bool, u32), Vec<u32>)]) {
+        for &((_, slot), _) in batches {
+            let at = slot as usize;
+            self.instance_users[at] -= 1;
+            if self.instance_users[at] > 0 || slot == SLOT_NONE || slot == SLOT_SKIP {
+                continue;
+            }
+            let base = self.instance_base[at].take();
+            let surface = self.instance_surface[at].take();
+            self.instances.remove(&(base, surface));
+            self.free_instances.push(slot);
+        }
+    }
+
+    /// Rows in the material table: the two fixed ones, and one for each texture and
+    /// surface pair in use or free to be used again.
+    pub fn material_slots(&self) -> usize {
+        self.material_table.len()
     }
 
     /// The material-table entry of an instance, from what is known of its base material
@@ -820,7 +896,7 @@ impl RenderScene {
 
     fn mark_chunk(&mut self, key: ChunkKey) -> &mut Chunk {
         let chunk = self.chunks.entry(key).or_insert_with(|| Chunk {
-            objects: HashSet::new(),
+            objects: BTreeSet::new(),
             vertex_buffer: None,
             index_buffer: None,
             wire_buffer: None,
@@ -830,6 +906,7 @@ impl RenderScene {
             single_sided_opaque: false,
             plain: 0..0,
             wire_count: 0,
+            wire_stale: false,
             bounds: ([0.0; 3], [0.0; 3]),
             generation: 0,
             dirty: true,
@@ -892,16 +969,57 @@ impl RenderScene {
         }
     }
 
+    /// Makes the lines of the triangles of every chunk that changed since the last
+    /// wireframe frame. No other mode draws them.
+    pub(crate) fn build_wire(&mut self) {
+        let wire = &mut self.staging.wire;
+        for chunk in self.chunks.values_mut().filter(|c| c.wire_stale) {
+            wire.clear();
+            let mut base = 0;
+            for object in chunk.objects.iter().filter_map(|k| self.objects.get(k)) {
+                for (_, indices) in &object.batches {
+                    for tri in indices.as_chunks::<3>().0 {
+                        let [a, b, c] = tri.map(|index| index + base);
+                        wire.extend_from_slice(&[a, b, b, c, c, a]);
+                    }
+                }
+                base += object.vertices.len() as u32;
+            }
+            upload(
+                &self.device,
+                &self.queue,
+                &mut chunk.wire_buffer,
+                bytemuck::cast_slice(wire),
+                wgpu::BufferUsages::INDEX,
+                "chunk wire",
+            );
+            chunk.wire_count = wire.len() as u32;
+            chunk.wire_stale = false;
+        }
+    }
+
     fn rebuild_chunk(&mut self, key: ChunkKey) -> usize {
         let Some(chunk) = self.chunks.get(&key) else {
             return 0;
         };
-        let mut vertices: Vec<Vertex> = Vec::new();
-        let moving = chunk.objects.iter().any(|k| self.objects.get(k).is_some_and(|o| o.previous.is_some()));
-        let mut previous: Vec<Vertex> = Vec::new();
+        let mut vertex_count = 0;
+        let mut index_count = 0;
+        let mut moving = false;
+        for object in chunk.objects.iter().filter_map(|k| self.objects.get(k)) {
+            vertex_count += object.vertices.len();
+            index_count += object.index_count;
+            moving |= object.previous.is_some();
+        }
+        let mut staging = std::mem::take(&mut self.staging);
+        let Staging { vertices, previous, indices, grouped, spare_lists, .. } = &mut staging;
+        vertices.clear();
+        vertices.reserve(vertex_count);
+        previous.clear();
+        previous.reserve(if moving { vertex_count } else { 0 });
+        indices.clear();
+        indices.reserve(index_count);
         // Sort material-independent opaque prepass draws together. Imported face rules
         // need their own material slot even when they have no normal map.
-        let mut grouped: std::collections::BTreeMap<(Phase, bool, u32), Vec<u32>> = std::collections::BTreeMap::new();
         let mut refractive = Vec::new();
         let mut blended = Vec::new();
         let phase_of = |(translucent, slot): (bool, u32)| {
@@ -909,7 +1027,6 @@ impl RenderScene {
                 self.material_table.get(slot as usize).is_some_and(|material| material.model_params[3] != 0.0);
             (self.phase_of(translucent, slot), self.normal_mapped(slot) || imported_faces, slot)
         };
-        let mut wire: Vec<u32> = Vec::new();
         let mut lo = [f32::MAX; 3];
         let mut hi = [f32::MIN; 3];
         for object_key in &chunk.objects {
@@ -940,21 +1057,32 @@ impl RenderScene {
                 } else if phase == Phase::Blended {
                     blended.push((material, base, &object.vertices, indices));
                 } else {
-                    let out = grouped.entry((phase, prepass_material, material)).or_default();
+                    let key = (phase, prepass_material, material);
+                    let at = grouped.iter().position(|(k, _)| *k == key);
+                    let at = at.unwrap_or_else(|| {
+                        grouped.push((key, spare_lists.pop().unwrap_or_default()));
+                        grouped.len() - 1
+                    });
+                    let out = &mut grouped[at].1;
                     out.extend(indices.iter().map(|i| i + base));
-                }
-                for tri in indices.as_chunks::<3>().0 {
-                    let [a, b, c] = [tri[0] + base, tri[1] + base, tri[2] + base];
-                    wire.extend_from_slice(&[a, b, b, c, c, a]);
                 }
             }
         }
-        let mut indices: Vec<u32> = Vec::new();
-        let mut draws = Vec::new();
+        let chunk = self.chunks.get_mut(&key).expect("present");
+        let mut draws = std::mem::take(&mut chunk.draws);
+        draws.clear();
         let (mut opaque, mut plain) = (0..0, 0..0);
-        for ((phase, prepass_material, material), list) in grouped {
+        // Slots are numbered in the order the materials arrived. Blended draws follow the
+        // objects instead, since their order shows in the picture.
+        grouped.sort_unstable_by_key(|(key, list)| {
+            let first = if key.0 == Phase::Blended { list[0] } else { 0 };
+            (key.0, first, *key)
+        });
+        for ((phase, prepass_material, material), mut list) in grouped.drain(..) {
             let start = indices.len() as u32;
             indices.extend_from_slice(&list);
+            list.clear();
+            spare_lists.push(list);
             let end = indices.len() as u32;
             if phase == Phase::Opaque {
                 opaque = if opaque.is_empty() { start..end } else { opaque.start..end };
@@ -1006,7 +1134,7 @@ impl RenderScene {
             &device,
             &queue,
             &mut chunk.vertex_buffer,
-            bytemuck::cast_slice(&vertices),
+            bytemuck::cast_slice(vertices),
             wgpu::BufferUsages::VERTEX,
             "chunk vertices",
         );
@@ -1014,24 +1142,16 @@ impl RenderScene {
             &device,
             &queue,
             &mut chunk.index_buffer,
-            bytemuck::cast_slice(&indices),
+            bytemuck::cast_slice(indices),
             wgpu::BufferUsages::INDEX,
             "chunk indices",
-        );
-        bytes += upload(
-            &device,
-            &queue,
-            &mut chunk.wire_buffer,
-            bytemuck::cast_slice(&wire),
-            wgpu::BufferUsages::INDEX,
-            "chunk wire",
         );
         if moving {
             bytes += upload(
                 &device,
                 &queue,
                 &mut chunk.previous_buffer,
-                bytemuck::cast_slice(&previous),
+                bytemuck::cast_slice(previous),
                 wgpu::BufferUsages::VERTEX,
                 "chunk previous vertices",
             );
@@ -1042,11 +1162,12 @@ impl RenderScene {
         chunk.opaque = opaque;
         chunk.single_sided_opaque = single_sided_opaque;
         chunk.plain = plain;
-        chunk.wire_count = wire.len() as u32;
+        chunk.wire_stale = true;
         chunk.bounds = (lo, hi);
         self.next_generation += 1;
         chunk.generation = self.next_generation;
         chunk.dirty = false;
+        self.staging = staging;
         bytes
     }
 }
@@ -1249,6 +1370,7 @@ impl SceneSink for RenderScene {
             self.moving.remove(&key);
             self.free_slots.push(object.slot);
             self.write_state(object.slot, ObjectState { hidden: true, ..Default::default() });
+            self.leave_instances(&object.batches);
             let chunk = self.mark_chunk(object.chunk);
             chunk.objects.remove(&key);
         }
@@ -1256,30 +1378,48 @@ impl SceneSink for RenderScene {
 
     fn upsert(&mut self, key: ObjectKey, triangles: &[Triangle], state: ObjectState) {
         self.geometry_generation += 1;
-        let slot = match self.objects.get(&key) {
-            Some(old) => {
-                let (slot, chunk) = (old.slot, old.chunk);
-                self.mark_chunk(chunk).objects.remove(&key);
-                slot
-            }
+        let old = self.objects.remove(&key);
+        let slot = match &old {
+            Some(old) => old.slot,
             None => self.allocate_slot(),
         };
         self.write_state(slot, state);
-        let mut vertices: Vec<Vertex> = Vec::with_capacity(triangles.len() + 2);
-        let mut lookup: HashMap<[u32; 8], u32> = HashMap::with_capacity(triangles.len() + 2);
-        let mut batches: Vec<((bool, u32), Vec<u32>)> = Vec::new();
+        let mut vertices = std::mem::take(&mut self.staging.object_vertices);
+        vertices.clear();
+        let mut lookup = std::mem::take(&mut self.staging.vertex_index);
+        lookup.clear();
+        // The first `used` are this object's, the rest are kept for their buffers.
+        let mut batches = std::mem::take(&mut self.staging.object_batches);
+        let mut used = 0;
         let mut lo = [f64::MAX; 3];
         let mut hi = [f64::MIN; 3];
+        // An object being dragged is the same mesh somewhere else, so its corners most
+        // likely share vertices as they did, and need no table to find that out.
+        let mut guide = old.as_ref().filter(|old| old.index_count == triangles.len() * 3);
+        // A face's triangles share their material, and neighbouring faces often do.
+        let mut last = None;
         for triangle in triangles {
-            let material = self.instance(triangle);
+            let look = (triangle.material, triangle.surface_material);
+            let material = match last {
+                Some((same, slot)) if same == look => slot,
+                _ => self.instance(triangle),
+            };
+            last = Some((look, material));
             let translucent = triangle.alpha < 0.999;
             let flags = flags_of(triangle, state.selected)
                 & (triangle_flags::FACE_SELECTED | triangle_flags::NO_TINT | triangle_flags::SKIP);
-            let batch = match batches.iter_mut().position(|(k, _)| *k == (translucent, material)) {
+            let batch = match batches[..used].iter().position(|(k, _)| *k == (translucent, material)) {
                 Some(i) => i,
                 None => {
-                    batches.push(((translucent, material), Vec::new()));
-                    batches.len() - 1
+                    match batches.get_mut(used) {
+                        Some((k, indices)) => {
+                            *k = (translucent, material);
+                            indices.clear();
+                        }
+                        None => batches.push(((translucent, material), Vec::new())),
+                    }
+                    used += 1;
+                    used - 1
                 }
             };
             for corner in 0..3 {
@@ -1297,14 +1437,37 @@ impl SceneSink for RenderScene {
                     color: pack_color(color, triangle.alpha),
                     object: slot | (flags << 24),
                 };
-                let bits: [u32; 8] = bytemuck::cast(vertex);
-                let index = *lookup.entry(bits).or_insert_with(|| {
-                    vertices.push(vertex);
-                    (vertices.len() - 1) as u32
+                let guess = guide.and_then(|old| {
+                    let (_, indices) = old.batches.get(batch)?;
+                    let index = *indices.get(batches[batch].1.len())?;
+                    match vertices.get(index as usize) {
+                        Some(there) => bits_of(*there) == bits_of(vertex),
+                        None => index as usize == vertices.len(),
+                    }
+                    .then_some(index)
                 });
+                let index = match guess {
+                    Some(index) => {
+                        if index as usize == vertices.len() {
+                            vertices.push(vertex);
+                        }
+                        index
+                    }
+                    None => {
+                        if guide.take().is_some() {
+                            let known = vertices.iter().enumerate();
+                            lookup.extend(known.map(|(i, v)| (bits_of(*v), i as u32)));
+                        }
+                        *lookup.entry(bits_of(vertex)).or_insert_with(|| {
+                            vertices.push(vertex);
+                            (vertices.len() - 1) as u32
+                        })
+                    }
+                };
                 batches[batch].1.push(index);
             }
         }
+        self.staging.vertex_index = lookup;
         let center = if triangles.is_empty() {
             [0.0; 3]
         } else {
@@ -1315,24 +1478,56 @@ impl SceneSink for RenderScene {
             (center[1] / CHUNK_SIZE).floor() as i32,
             (center[2] / CHUNK_SIZE).floor() as i32,
         );
-        self.mark_chunk(chunk).objects.insert(key);
-        // The same mesh somewhere else (same vertices, same triangles; positions apart):
-        // the object moved, and its old positions give the prepass motion vectors.
-        let previous = self
-            .objects
-            .get(&key)
-            .filter(|old| old.vertices.len() == vertices.len() && old.batches == batches)
-            .and_then(|old| {
-                let moved = old.vertices.iter().zip(&vertices).any(|(a, b)| a.position != b.position);
-                moved.then(|| old.vertices.iter().map(|v| v.position).collect::<Vec<_>>())
-            });
-        if previous.is_some() {
+        if let Some(old) = old.as_ref().filter(|old| old.chunk != chunk) {
+            self.mark_chunk(old.chunk).objects.remove(&key);
+        }
+        let objects = &mut self.mark_chunk(chunk).objects;
+        if old.as_ref().is_none_or(|old| old.chunk != chunk) {
+            objects.insert(key);
+        }
+        let moved = self.sync_epoch;
+        let index_count = triangles.len() * 3;
+        let object = match old {
+            // The same mesh somewhere else (same vertices, same triangles; positions
+            // apart): the object moved, and its old positions give the prepass motion
+            // vectors. It keeps its buffers.
+            Some(mut old) if old.vertices.len() == vertices.len() && old.batches == batches[..used] => {
+                let apart = old.vertices.iter().zip(&vertices).any(|(a, b)| a.position != b.position);
+                old.previous = apart.then(|| {
+                    let mut previous = old.previous.take().unwrap_or_default();
+                    previous.clear();
+                    previous.extend(old.vertices.iter().map(|v| v.position));
+                    previous
+                });
+                old.vertices.copy_from_slice(&vertices);
+                Object { index_count, slot, chunk, moved, ..old }
+            }
+            old => {
+                let object = Object {
+                    index_count,
+                    slot,
+                    chunk,
+                    vertices: vertices.clone(),
+                    batches: batches[..used].to_vec(),
+                    previous: None,
+                    moved,
+                };
+                // Before the old object lets go, so an instance both use keeps its slot.
+                self.use_instances(&object.batches);
+                if let Some(old) = old {
+                    self.leave_instances(&old.batches);
+                }
+                object
+            }
+        };
+        if object.previous.is_some() {
             self.moving.insert(key);
         } else {
             self.moving.remove(&key);
         }
-        let moved = self.sync_epoch;
-        self.objects.insert(key, Object { slot, chunk, vertices, batches, previous, moved });
+        self.objects.insert(key, object);
+        self.staging.object_vertices = vertices;
+        self.staging.object_batches = batches;
     }
 
     fn set_state(&mut self, key: ObjectKey, state: ObjectState) {

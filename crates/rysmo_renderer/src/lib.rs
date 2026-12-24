@@ -2329,6 +2329,9 @@ impl Renderer {
         if self.scene.sync_epoch == self.rendered_epoch {
             self.scene.settle();
         }
+        if view.mode == DisplayMode::Wireframe {
+            self.scene.build_wire();
+        }
         let scene_change = if shaded && (self.ibl.needs_update(s) || self.probes.needs_update(s.probes.as_deref())) {
             taa::SceneChange::Changed
         } else if self.scene.moving() {
@@ -2755,21 +2758,25 @@ impl Renderer {
             let hidden = self.scene.hidden_generation;
             let materials = self.scene.materials_generation;
             let textures = self.scene.textures_generation;
+            let mut near = Vec::new();
             for &(slot, index) in &self.lights.shadowed {
                 let light = &self.scene.lights[index];
                 let position = [light.position.x() as f32, light.position.y() as f32, light.position.z() as f32];
+                // The six faces together see no further than the box round the light.
+                let reach = light.range.max(2.0 * lights::SHADOW_NEAR);
+                near.clear();
+                near.extend(self.scene.chunks.iter().filter(|(_, c)| {
+                    let (lo, hi) = c.bounds;
+                    c.vertex_buffer.is_some()
+                        && (0..3).all(|axis| lo[axis] <= position[axis] + reach && hi[axis] >= position[axis] - reach)
+                }));
                 for face in 0..6 {
                     if !lights::face_reached(face, light.spot) {
                         continue;
                     }
                     let matrix = lights::face_matrix(face, position, light.range);
                     let face_planes = frustum_planes(&matrix);
-                    let casters = || {
-                        self.scene
-                            .chunks
-                            .iter()
-                            .filter(|(_, c)| c.vertex_buffer.is_some() && !outside(&face_planes, c.bounds))
-                    };
+                    let casters = || near.iter().copied().filter(|(_, c)| !outside(&face_planes, c.bounds));
                     let key = lights::face_key(
                         light,
                         face,
@@ -2777,7 +2784,7 @@ impl Renderer {
                         hidden,
                         materials,
                     );
-                    if !cubes.claim(&self.queue, slot, face, key, &matrix) {
+                    if !cubes.claim(slot, face, key, &matrix) {
                         continue;
                     }
                     stats.light_faces_drawn += 1;
@@ -2831,22 +2838,34 @@ impl Renderer {
                     }
                 }
             }
+            cubes.send_matrices(&self.queue);
         }
 
         stats.light_shadow_draws = stats.draws - stats.sun_shadow_draws;
 
-        let visible: Vec<&scene::Chunk> = self
+        // Nearest first, which lets the depth test drop what is hidden; blended surfaces
+        // are drawn from the far end. The key settles ties, so the picture never depends
+        // on the order of the hash map.
+        let mut visible: Vec<(f64, scene::ChunkKey, &scene::Chunk)> = self
             .scene
             .chunks
-            .values()
-            .filter(|c| {
+            .iter()
+            .filter(|(_, c)| {
                 let out = outside(&planes, c.bounds);
                 if out {
                     stats.chunks_culled += 1;
                 }
                 !out && c.vertex_buffer.is_some()
             })
+            .map(|(key, c)| {
+                let (lo, hi) = c.bounds;
+                let middle = |axis: usize| (f64::from(lo[axis]) + f64::from(hi[axis])) / 2.0;
+                let centre = Vec3d::new(middle(0), middle(1), middle(2));
+                (crate::math::vec::dot(centre - eye, forward), *key, c)
+            })
             .collect();
+        visible.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let visible: Vec<&scene::Chunk> = visible.into_iter().map(|(_, _, c)| c).collect();
         let visible_phases =
             visible.iter().flat_map(|chunk| &chunk.draws).fold(0u8, |mask, draw| mask | (1 << draw.phase as u8));
         let has_phase = |phase: Phase| visible_phases & (1 << phase as u8) != 0;
@@ -2916,6 +2935,16 @@ impl Renderer {
                           wire: bool,
                           depth_only: bool,
                           stats: &mut FrameStats| {
+            // Many draws share a texture group, and all share the white fallback while
+            // their textures load.
+            let mut bound = None;
+            let mut bind = |pass: &mut wgpu::RenderPass<'_>, slot| {
+                let group = self.scene.texture_bind_group(slot);
+                if bound != Some(group) {
+                    pass.set_bind_group(1, group, &[]);
+                    bound = Some(group);
+                }
+            };
             for chunk in &visible {
                 let (Some(vb), Some(ib)) = (&chunk.vertex_buffer, &chunk.index_buffer) else {
                     continue;
@@ -2929,7 +2958,7 @@ impl Renderer {
                     let Some(wb) = &chunk.wire_buffer else {
                         continue;
                     };
-                    pass.set_bind_group(1, self.scene.texture_bind_group(0), &[]);
+                    bind(pass, 0);
                     pass.set_index_buffer(wb.slice(..), wgpu::IndexFormat::Uint32);
                     pass.draw_indexed(0..chunk.wire_count, 0, 0..1);
                     stats.draws += 1;
@@ -2937,13 +2966,13 @@ impl Renderer {
                 }
                 pass.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
                 if depth_only && !chunk.plain.is_empty() {
-                    pass.set_bind_group(1, self.scene.texture_bind_group(0), &[]);
+                    bind(pass, 0);
                     pass.draw_indexed(chunk.plain.clone(), 0, 0..1);
                     stats.draws += 1;
                 }
                 let merged = |d: &&scene::Draw| depth_only && d.phase == Phase::Opaque && !d.prepass_material;
                 for draw in chunk.draws.iter().filter(|d| phases.contains(&d.phase)).filter(|d| !merged(d)) {
-                    pass.set_bind_group(1, self.scene.texture_bind_group(draw.material), &[]);
+                    bind(pass, draw.material);
                     pass.draw_indexed(draw.indices.clone(), 0, draw.material..draw.material + 1);
                     stats.draws += 1;
                 }
