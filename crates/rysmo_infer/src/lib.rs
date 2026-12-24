@@ -142,19 +142,21 @@ impl Inference {
     /// The constraint to hold if the user presses Shift now, relative to `from`.
     pub fn lock_for(&self, from: Option<DVec3>, mesh: &Mesh) -> Option<Lock> {
         match self.kind {
-            Kind::OnAxis(a) => from.map(|o| Lock::Line {
-                origin: o,
-                dir: self.guide.map(|(a, b, _)| (b - a).normalize()).unwrap_or_else(|| a.dir()),
-                axis: Some(a),
+            // On an axis that is already locked, the guide may lead from a snapped point
+            // beside the axis, so the direction comes from the start itself.
+            Kind::OnAxis(a) => from.and_then(|o| {
+                let along = match self.guide {
+                    Some((a, b, Kind::OnAxis(_))) => b - a,
+                    _ => self.point - o,
+                };
+                direction(along).map(|dir| Lock::Line { origin: o, dir, axis: Some(a) })
             }),
-            Kind::FromPoint(a) => self.guide.map(|(o, _, _)| Lock::Line {
-                origin: o,
-                dir: self.guide.map(|(a, b, _)| (b - a).normalize()).unwrap_or_else(|| a.dir()),
-                axis: Some(a),
-            }),
-            Kind::OnEdge => self.edge.filter(|e| mesh.edge(*e).is_some()).map(|e| {
+            Kind::FromPoint(a) => self
+                .guide
+                .and_then(|(o, p, _)| direction(p - o).map(|dir| Lock::Line { origin: o, dir, axis: Some(a) })),
+            Kind::OnEdge => self.edge.filter(|e| mesh.edge(*e).is_some()).and_then(|e| {
                 let (a, b) = mesh.edge_points(e);
-                Lock::Line { origin: a, dir: (b - a).normalize(), axis: None }
+                direction(b - a).map(|dir| Lock::Line { origin: a, dir, axis: None })
             }),
             Kind::Parallel | Kind::Perpendicular | Kind::Tangent => self
                 .guide
@@ -163,6 +165,11 @@ impl Inference {
             _ => None,
         }
     }
+}
+
+/// The direction of a vector long enough to have one.
+fn direction(d: DVec3) -> Option<DVec3> {
+    if d.length() > EPS { d.try_normalize() } else { None }
 }
 
 /// Everything a query needs.

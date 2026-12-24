@@ -736,3 +736,21 @@ fn accelerated_queries_find_what_a_full_scan_finds() {
     }
     assert!(checked > 1000);
 }
+
+#[test]
+fn a_lock_taken_on_a_locked_axis_keeps_its_direction() {
+    let m = unit_box();
+    let v = view();
+    let origin = DVec3::new(3.0, 0.0, 0.0);
+    let locked = |at: DVec3| {
+        let mut q = Query::simple(&m, &v, v.project(at).unwrap(), 1.0);
+        q.from = Some(origin);
+        q.lock = Some(Lock::Line { origin, dir: DVec3::Z, axis: Some(Axis::Z) });
+        infer(&q).lock_for(Some(origin), &m)
+    };
+    // Beside the axis, at the height of the box.
+    let Some(Lock::Line { dir, .. }) = locked(DVec3::new(1.0, 0.0, 1.0)) else { panic!("a line lock") };
+    assert!(dir.distance(DVec3::Z) < 1e-9, "{dir}");
+    // A corner level with the start gives no direction at all.
+    assert_eq!(locked(DVec3::new(1.0, 0.0, 0.0)), None);
+}

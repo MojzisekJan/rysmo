@@ -23,3 +23,5 @@ mod tests;
 mod tests2;
 #[cfg(test)]
 mod tests_audit;
+#[cfg(test)]
+mod tests_edge_cases;
