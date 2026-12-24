@@ -330,41 +330,8 @@ impl Command {
                 let frame = axes.basis().inverse() * DMat4::from_translation(-axes.origin);
                 let outlines = crate::terrain_footprint::source_boundaries(doc, def, &sources, frame)
                     .map_err(CommandError::Invalid)?;
-                let mut projected = region.clone();
-                projected.map_all(|p| frame.transform_point3(p));
-                let mut stamped = crate::terrain_surface::TerrainSurface::stamp_rings(
-                    &projected,
-                    &outlines,
-                    offset,
-                    height,
-                    doc.next_id,
-                )
-                .map_err(CommandError::Invalid)?;
-                let unchanged = stamped
-                    .vertices()
-                    .filter(|(id, vertex)| projected.vertex(*id) == Some(*vertex))
-                    .map(|(id, _)| id)
-                    .collect::<BTreeSet<_>>();
-                let inverse = frame.inverse();
-                stamped.map_all(|p| inverse.transform_point3(p));
-                stamped = Mesh::from_parts_with_curves(
-                    stamped
-                        .vertices()
-                        .map(|(id, vertex)| {
-                            (
-                                id,
-                                if unchanged.contains(&id) {
-                                    region.vertex(id).unwrap().clone()
-                                } else {
-                                    vertex.clone()
-                                },
-                            )
-                        })
-                        .collect(),
-                    stamped.edges().map(|(id, edge)| (id, edge.clone())).collect(),
-                    stamped.faces().map(|(id, face)| (id, face.clone())).collect(),
-                    stamped.curves().map(|(id, curve)| (id, *curve)).collect(),
-                )?;
+                let stamped = crate::terrain_region::stamp(&region, frame, &outlines, offset, height, doc.next_id)
+                    .map_err(CommandError::Invalid)?;
                 let mesh =
                     crate::terrain_region::replace(&parent.mesh, &region, &stamped).map_err(CommandError::Invalid)?;
                 doc.with_mesh(def, |target| *target = mesh).expect("checked");
@@ -402,13 +369,15 @@ impl Command {
                     return invalid("terrain must contain a triangular mesh without nested instances");
                 }
                 let projection = frame * instance.transform;
-                let mut mesh = definition.mesh.clone();
-                mesh.map_all(|p| projection.transform_point3(p));
-                let mut stamped =
-                    crate::terrain_surface::TerrainSurface::stamp_rings(&mesh, &outlines, offset, height, doc.next_id)
-                        .map_err(CommandError::Invalid)?;
-                let inverse = projection.inverse();
-                stamped.map_all(|p| inverse.transform_point3(p));
+                let stamped = crate::terrain_region::stamp_all(
+                    &definition.mesh,
+                    projection,
+                    &outlines,
+                    offset,
+                    height,
+                    doc.next_id,
+                )
+                .map_err(CommandError::Invalid)?;
                 doc.with_mesh(Some(instance.definition), |mesh| *mesh = stamped).expect("checked");
                 out.created.push(Element::Instance(target));
             }
@@ -418,20 +387,10 @@ impl Command {
             Command::StampTerrainRings { outlines, offset, height } => {
                 let faces_before = doc.def(def).expect("checked").mesh.clone();
                 let source = doc.def(def).unwrap();
-                let axes = source.axes;
-                let basis = axes.basis();
-                let inverse = basis.inverse();
-                let mut projected = source.mesh.clone();
-                projected.map_all(|p| inverse.transform_vector3(p - axes.origin));
-                let mut stamped = crate::terrain_surface::TerrainSurface::stamp_rings(
-                    &projected,
-                    &outlines,
-                    offset,
-                    height,
-                    doc.next_id,
-                )
-                .map_err(CommandError::Invalid)?;
-                stamped.map_all(|p| axes.origin + basis.transform_vector3(p));
+                let frame = source.axes.basis().inverse() * DMat4::from_translation(-source.axes.origin);
+                let stamped =
+                    crate::terrain_region::stamp_all(&source.mesh, frame, &outlines, offset, height, doc.next_id)
+                        .map_err(CommandError::Invalid)?;
                 doc.with_mesh(def, |mesh| *mesh = stamped).expect("checked");
                 out.created = new_faces(doc, &faces_before);
             }

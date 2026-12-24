@@ -1,5 +1,7 @@
 //! Connected triangular terrain extraction for tools targeting raw model geometry.
-use rysmo_mesh::{FaceId, Mesh};
+use crate::terrain_surface::TerrainSurface;
+use rysmo_math::{DMat4, DVec2};
+use rysmo_mesh::{EdgeId, FaceId, Mesh, Vertex, VertexId};
 use std::collections::{BTreeMap, BTreeSet};
 /// Collects edge-connected triangles from a seed face without changing the source.
 /// Non-triangular neighbouring geometry forms a boundary, not part of the TIN.
@@ -29,6 +31,11 @@ pub fn connected(mesh: &Mesh, seed: FaceId) -> Result<Mesh, String> {
             }
         }
     }
+    region_of(mesh, &selected)
+}
+
+/// The given faces with their edges and vertices, without curves.
+fn region_of(mesh: &Mesh, selected: &BTreeSet<FaceId>) -> Result<Mesh, String> {
     let faces = selected.iter().map(|id| (*id, mesh.face(*id).unwrap().clone())).collect::<BTreeMap<_, _>>();
     let vertex_ids = faces.values().flat_map(|face| face.outer.iter().copied()).collect::<BTreeSet<_>>();
     let vertices = vertex_ids.into_iter().map(|id| (id, mesh.vertex(id).unwrap().clone())).collect();
@@ -43,6 +50,58 @@ pub fn connected(mesh: &Mesh, seed: FaceId) -> Result<Mesh, String> {
         .collect();
     Mesh::from_parts(vertices, edges, faces).map_err(|e| e.to_string())
 }
+/// Stamps outlines into a region seen through `frame`. Vertices the stamp leaves alone keep
+/// their exact places.
+pub(crate) fn stamp(
+    region: &Mesh,
+    frame: DMat4,
+    outlines: &[Vec<DVec2>],
+    offset: f64,
+    height: f64,
+    first_id: u64,
+) -> Result<Mesh, String> {
+    let mut projected = region.clone();
+    projected.map_all(|p| frame.transform_point3(p));
+    let mut stamped = TerrainSurface::stamp_rings(&projected, outlines, offset, height, first_id)?;
+    let unchanged = stamped
+        .vertices()
+        .filter(|(id, vertex)| projected.vertex(*id) == Some(*vertex))
+        .map(|(id, _)| id)
+        .collect::<BTreeSet<_>>();
+    let inverse = frame.inverse();
+    stamped.map_all(|p| inverse.transform_point3(p));
+    let place = |id: VertexId, vertex: &Vertex| match region.vertex(id) {
+        Some(old) if unchanged.contains(&id) => old.clone(),
+        _ => vertex.clone(),
+    };
+    Mesh::from_parts_with_curves(
+        stamped.vertices().map(|(id, vertex)| (id, place(id, vertex))).collect(),
+        stamped.edges().map(|(id, edge)| (id, edge.clone())).collect(),
+        stamped.faces().map(|(id, face)| (id, face.clone())).collect(),
+        stamped.curves().map(|(id, curve)| (id, *curve)).collect(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// `stamp` for a mesh that is all terrain, except for loose lines, which stay.
+pub(crate) fn stamp_all(
+    mesh: &Mesh,
+    frame: DMat4,
+    outlines: &[Vec<DVec2>],
+    offset: f64,
+    height: f64,
+    first_id: u64,
+) -> Result<Mesh, String> {
+    let faces: BTreeSet<_> = mesh.faces().map(|(id, _)| id).collect();
+    let region = region_of(mesh, &faces)?;
+    if region.edge_count() == mesh.edge_count() {
+        return stamp(mesh, frame, outlines, offset, height, first_id);
+    }
+    let region = with_curves(mesh, region)?;
+    let stamped = stamp(&region, frame, outlines, offset, height, first_id.max(mesh.next_id()))?;
+    replace(mesh, &region, &stamped)
+}
+
 /// Replace a terrain region while preserving unrelated geometry and curve identities.
 /// Shared boundaries may only remain unchanged; otherwise the operation is rejected.
 pub fn replace(source: &Mesh, region: &Mesh, replacement: &Mesh) -> Result<Mesh, String> {

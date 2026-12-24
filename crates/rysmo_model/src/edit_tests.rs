@@ -84,3 +84,23 @@ fn a_scene_naming_a_missing_environment_is_refused() {
     scene.style.environment_image = Some(ImageId(999));
     assert!(e.apply(Command::AddScene { scene }).is_err());
 }
+
+#[test]
+fn stamping_a_terrain_group_does_not_drop_its_loose_lines() {
+    let mut e = Editor::new();
+    let made = e
+        .apply(Command::CreateTerrainGrid { origin: DVec3::ZERO, u: DVec3::X * 6., v: DVec3::Y * 6., spacing: 1. })
+        .unwrap();
+    let Element::Instance(target) = made.created[0] else { panic!() };
+    e.enter(target).unwrap();
+    let line = e
+        .apply(Command::DrawLines { lines: vec![[DVec3::new(10., 0., 0.), DVec3::new(11., 0., 0.)]], facing: None })
+        .unwrap()
+        .created[0];
+    e.exit();
+    let source = rectangle(&mut e, 2., 2., 2., 2., 5.);
+    let sources = vec![Element::Face(source)];
+    e.apply(Command::StampTerrainInstance { sources, target, offset: 0.5, height: 2. }).unwrap();
+    let definition = e.doc().root.instances[&target].definition;
+    assert!(e.doc().definitions[&definition].mesh.contains(line));
+}
