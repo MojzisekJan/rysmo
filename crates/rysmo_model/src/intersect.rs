@@ -57,6 +57,7 @@ pub fn lines(
 ) -> Result<Vec<(DVec3, DVec3)>, String> {
     doc.resolve(context).map_err(|error| format!("Invalid intersection context: {error}"))?;
     let inverse = doc.path_transform(context).inverse();
+    let elements: std::collections::BTreeSet<_> = elements.iter().copied().collect();
     let mut faces = Vec::new();
     for occurrence in doc.occurrences(context) {
         let Some(definition) = doc.def(occurrence.definition) else { continue };
