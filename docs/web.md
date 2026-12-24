@@ -82,8 +82,13 @@ the Rust half is `web.rs`.
   IndexedDB commits it. Failed writes show a message and retry after five seconds;
   the previous recovery copy is retained. A successful Save writes the recovery copy at
   once, so a reload cannot restore a state older than the saved file. If browser storage remains blocked, use
-  Save to keep a model file. `?demo` in the address opens the demo
-  instead.
+  Save to keep a model file. `?demo` in the address keeps the demo in front.
+- **Work that starts before the recovery is read.** The document in front stays there and
+  the unsaved models from the last visit open in background tabs. Saved ones stay closed.
+  Nothing is written to the workspace until the stored one has been read. A model that
+  cannot be read, or does not fit under the tab limit, stays in the stored workspace under
+  `aside`, and each later visit tries it again. The rules are in `web_recovery.rs`, which
+  has native tests.
 - **Recent files.** Files opened or saved are listed under File > Open Recent (up to
   eight). IndexedDB keeps a copy of each one's text, so they reopen without asking the
   user to pick them again.
@@ -353,7 +358,8 @@ this runs; the status bar offers Cancel. Cancelling, starting a newer Open, or
 changing the active document prevents the old result from installing and releases
 its staged file handle. The worker state travels with the active application when
 switching tabs, rather than being stored in an inactive document. A manually
-started Open also prevents a late startup recovery from replacing that choice.
+started Open also prevents a late startup recovery from replacing that choice; unsaved
+models from the last visit then open behind it.
 
 Only a successfully reconstructed and installed document accepts the selected
 Save destination. Worker startup failures, parser errors and timeouts leave the

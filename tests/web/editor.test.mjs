@@ -2992,6 +2992,67 @@ test("dirty tab close can be canceled or discarded", {timeout:180000}, async t =
   await state(page, /ready · .* triangles/);
 });
 
+test("work started before the recovery loads keeps the unsaved models of the last visit", {timeout:300000}, async t => {
+  const page = await editor(t);
+  page.on("dialog", dialog => dialog.accept());
+  // A page of the same origin without the editor, so nothing else writes the database.
+  await page.goto(`${base}/web_diagnostics.mjs`);
+  const house = JSON.stringify({...JSON.parse(empty), vertices:[{id:1,p:[0,0,0]},{id:2,p:[2,0,0]}], edges:[{id:3,v:[1,2]}]});
+  const newer = JSON.stringify({format:"rysmo",version:9999});
+  await page.evaluate(async ({house, shed, newer}) => {
+    const request = indexedDB.open("rysmo", 1);
+    const db = await new Promise((ok, fail) => { request.onsuccess = () => ok(request.result); request.onerror = () => fail(request.error); });
+    const change = db.transaction("state", "readwrite");
+    change.objectStore("state").put({active:7, library:null, documents:[
+      {id:7, name:"house.rysmo", text:house, dirty:true, handle:null},
+      {id:8, name:"shed.rysmo", text:shed, dirty:false, handle:null},
+      {id:9, name:"newer.rysmo", text:newer, dirty:true, handle:null},
+    ]}, "workspace");
+    await new Promise((ok, fail) => { change.oncomplete = ok; change.onabort = () => fail(change.error); });
+    db.close();
+  }, {house, shed:empty, newer});
+  // Holds the stored workspace back until the test releases it.
+  await page.addInitScript(() => {
+    const held = [];
+    const read = IDBObjectStore.prototype.get;
+    window.__rysmoReleaseWorkspace = () => held.splice(0).forEach(deliver => deliver());
+    let first = true;
+    IDBObjectStore.prototype.get = function(key) {
+      const request = read.call(this, key);
+      if (key !== "workspace" || !first) return request;
+      first = false;
+      const later = {};
+      request.onsuccess = () => held.push(() => { later.result = request.result; later.onsuccess(); });
+      return later;
+    };
+  });
+  await page.goto(`${base}/?diagnostics`, {timeout:120000});
+  await page.waitForFunction(() => document.getElementById("loading-status")?.dataset.tool, undefined, {timeout:120000});
+  await page.locator("#rysmo-canvas").focus();
+  // The welcome screen is up while the workspace loads. Use its Open model button.
+  await page.evaluate(text => { window.__rysmoNextOpenFile = {text, name:"browser-test.rysmo"}; }, boxWithInsetTopFace);
+  await click(page, 351, 450);
+  await state(page, /model":"browser-test/);
+  await page.waitForTimeout(2000);
+  const names = docs => docs?.map(doc => doc.name).sort();
+  assert.deepEqual(names((await recoverySnapshot(page)).workspace.documents), ["house.rysmo", "newer.rysmo", "shed.rysmo"],
+    "The stored workspace must stay as it is until the editor has read it");
+  await page.evaluate(() => window.__rysmoReleaseWorkspace());
+  const deadline = Date.now() + 60000;
+  let workspace;
+  do {
+    await new Promise(ok => setTimeout(ok, 250));
+    ({workspace} = await recoverySnapshot(page));
+  } while (Date.now() < deadline && !workspace.documents.some(doc => doc.name === "browser-test.rysmo"));
+  assert.deepEqual(names(workspace.documents), ["browser-test.rysmo", "house.rysmo"]);
+  assert.equal(workspace.documents.find(doc => doc.id === workspace.active).name, "browser-test.rysmo");
+  const recovered = workspace.documents.find(doc => doc.name === "house.rysmo");
+  assert.equal(recovered.dirty, true);
+  assert.equal(JSON.parse(recovered.text).edges.length, 1);
+  assert.deepEqual(workspace.aside.map(doc => [doc.name, doc.text]), [["newer.rysmo", newer]]);
+  await state(page, /model":"browser-test/);
+});
+
 test("dirty document survives reload through IndexedDB recovery", {timeout:300000}, async t => {
   const page = await editor(t);
   await open(page, empty);

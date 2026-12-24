@@ -7,7 +7,7 @@
 //! place; elsewhere Open uses a file input and Save downloads. The JavaScript half is
 //! `web_files.js`. See docs/web.md.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -15,6 +15,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use crate::autosave::DocumentVersion;
 use crate::files;
 use crate::state::App3d;
+use crate::web_recovery::Stored;
 
 #[wasm_bindgen(module = "/src/web_files.js")]
 extern "C" {
@@ -27,6 +28,7 @@ extern "C" {
     fn profile_gpu_end();
     async fn restore() -> JsValue;
     async fn restore_workspace() -> JsValue;
+    fn set_document_aside(name: &str, text: &str, token: f64);
     async fn save_workspace_parts(metadata: &str, texts: &js_sys::Array) -> JsValue;
     async fn recent_names() -> JsValue;
     async fn autosave(name: &str, text: &str, dirty: bool) -> JsValue;
@@ -36,6 +38,7 @@ extern "C" {
     fn activate_document(id: f64);
     fn forget_document(id: f64);
     fn accept_open_file(token: f64);
+    fn accept_document_file(token: f64, id: f64);
     fn reject_open_file(token: f64);
     async fn pick_open() -> JsValue;
     async fn pick_texture_image() -> JsValue;
@@ -48,16 +51,11 @@ extern "C" {
 
 /// What the asynchronous side found, for the next frame.
 enum Arrived {
+    /// What the last visit left behind, possibly nothing.
     Workspace {
-        documents: Vec<(f64, String, String, bool, f64)>,
+        documents: Vec<Stored>,
         active: f64,
         library: Option<String>,
-    },
-    Restored {
-        name: String,
-        text: String,
-        dirty: bool,
-        token: f64,
     },
     Opened {
         name: String,
@@ -94,6 +92,8 @@ enum Arrived {
 
 thread_local! {
     static ARRIVED: RefCell<Vec<Arrived>> = const { RefCell::new(Vec::new()) };
+    /// The stored workspace has been read, so a new one may replace it.
+    static WORKSPACE_READ: Cell<bool> = const { Cell::new(false) };
     static REPAINT_CONTEXT: RefCell<Option<egui::Context>> = const { RefCell::new(None) };
 }
 
@@ -116,6 +116,8 @@ fn arrive(a: Arrived) {
 struct Autosave {
     /// Capture the session generation; its initial value is not a sentinel.
     startup_generation: u64,
+    /// Opened for the demo, which stays in front of what an earlier visit left.
+    keep_demo: bool,
     /// The last recovery snapshot.
     written: Option<DocumentVersion>,
     in_flight: bool,
@@ -214,49 +216,45 @@ fn start_core(app: &mut App3d, auto: &mut Autosave) {
     auto.startup_generation = app.document_generation;
     install_shortcuts();
     activate_tab(app.documents.active);
-    let keep_demo = query_has("demo");
+    auto.keep_demo = query_has("demo");
     wasm_bindgen_futures::spawn_local(async move {
         let state = restore().await;
         arrive(Arrived::Recent(strings(&field(&state, "recent"))));
-        let workspace = if keep_demo { JsValue::NULL } else { restore_workspace().await };
-        if !keep_demo && !workspace.is_null() && !workspace.is_undefined() {
-            let documents = js_sys::Array::from(&field(&workspace, "documents"))
-                .iter()
-                .filter_map(|doc| {
-                    Some((
-                        field(&doc, "id").as_f64()?,
-                        field(&doc, "name").as_string()?,
-                        field(&doc, "text").as_string()?,
-                        field(&doc, "dirty").as_bool().unwrap_or(false),
-                        field(&doc, "token").as_f64().unwrap_or(0.),
-                    ))
-                })
-                .collect::<Vec<_>>();
-            if !documents.is_empty() {
-                if let Some(token) = field(&state, "token").as_f64() {
-                    reject_open_file(token);
-                }
-                arrive(Arrived::Workspace {
-                    documents,
-                    active: field(&workspace, "active").as_f64().unwrap_or(0.),
-                    library: js_sys::JSON::stringify(&field(&workspace, "library")).ok().and_then(|s| s.as_string()),
-                });
-                return;
-            }
+        let token = field(&state, "token").as_f64();
+        let workspace = restore_workspace().await;
+        let mut documents = Vec::new();
+        if !workspace.is_null() && !workspace.is_undefined() {
+            documents.extend(
+                js_sys::Array::from(&field(&workspace, "documents"))
+                    .iter()
+                    .filter_map(|doc| stored_document(&doc, field(&doc, "token").as_f64().unwrap_or(0.))),
+            );
         }
         let doc = field(&state, "current");
-        if !keep_demo
-            && !doc.is_null()
-            && !doc.is_undefined()
-            && let (Some(name), Some(text)) = (field(&doc, "name").as_string(), field(&doc, "text").as_string())
-        {
-            let dirty = field(&doc, "dirty").as_bool().unwrap_or(false);
-            let token = field(&state, "token").as_f64().unwrap_or(0.);
-            arrive(Arrived::Restored { name, text, dirty, token });
-        } else if let Some(token) = field(&state, "token").as_f64() {
-            reject_open_file(token);
+        if documents.iter().any(|document| !document.aside) || doc.is_null() || doc.is_undefined() {
+            if let Some(token) = token {
+                reject_open_file(token);
+            }
+        } else {
+            documents.extend(stored_document(&doc, token.unwrap_or(0.)));
         }
+        arrive(Arrived::Workspace {
+            documents,
+            active: field(&workspace, "active").as_f64().unwrap_or(0.),
+            library: js_sys::JSON::stringify(&field(&workspace, "library")).ok().and_then(|s| s.as_string()),
+        });
     });
+}
+
+fn stored_document(doc: &JsValue, token: f64) -> Option<Stored> {
+    Some(Stored {
+        id: field(doc, "id").as_f64().unwrap_or(0.),
+        name: field(doc, "name").as_string()?,
+        text: field(doc, "text").as_string()?,
+        dirty: field(doc, "dirty").as_bool().unwrap_or(false),
+        token,
+        aside: field(doc, "aside").as_bool().unwrap_or(false),
+    })
 }
 
 fn refresh_recent() {
@@ -382,59 +380,29 @@ fn take_arrived_core(app: &mut App3d, auto: &mut Autosave, time: f64) {
                         app.message = Some(format!("Cannot recover component collection: {error}"));
                     }
                 }
-                if app.web_open.request != 0 || !app.accepts_recovery(auto.startup_generation) {
-                    for (_, _, _, _, token) in documents {
-                        reject_open_file(token);
-                    }
-                    continue;
-                }
-                let mut chosen = None;
-                for (id, name, text, dirty, token) in documents {
-                    match files::open_text(app, &text, &name) {
-                        Ok(_) => {
-                            accept_open_file(token);
-                            if dirty {
-                                app.editor.mark_dirty();
-                            }
-                            if id == active {
-                                chosen = Some(app.documents.active);
-                            }
-                        }
-                        Err(error) => {
-                            failed = true;
-                            reject_open_file(token);
-                            app.message = Some(error);
-                        }
+                let restore =
+                    !auto.keep_demo && app.web_open.request == 0 && app.accepts_recovery(auto.startup_generation);
+                let recovery = crate::web_recovery::reopen(app, documents, active, restore);
+                for (token, tab) in recovery.files {
+                    match tab {
+                        Some(id) => accept_document_file(token, id as f64),
+                        None => reject_open_file(token),
                     }
                 }
-                if let Some(id) = chosen {
-                    crate::documents::switch(app, id);
+                let kept = !recovery.aside.is_empty();
+                for document in recovery.aside {
+                    set_document_aside(&document.name, &document.text, document.token);
                 }
-                if !failed {
-                    app.message = Some("Restored document workspace from the last visit.".into());
+                if let Some(message) = recovery.message.filter(|_| !failed || recovery.failed) {
+                    app.message = Some(message);
+                }
+                WORKSPACE_READ.set(true);
+                // Store the user's document next to what came back. Writes had to wait for this.
+                if !restore || recovery.background || kept {
+                    auto.written = None;
+                    auto.flush = true;
                 }
             }
-            Arrived::Restored { name, text, dirty, token }
-                if app.web_open.request == 0 && app.accepts_recovery(auto.startup_generation) =>
-            {
-                match files::open_text(app, &text, &name) {
-                    Ok(_) => {
-                        accept_open_file(token);
-                        if dirty {
-                            app.editor.mark_dirty();
-                        }
-                        auto.written = Some(DocumentVersion::for_recovery(&app.editor, app.document_generation));
-                        auto.written_camera = Some(app.camera);
-                        auto.written_dirty = Some(dirty);
-                        app.message = Some(format!("Restored {name} from the last visit."));
-                    }
-                    Err(e) => {
-                        reject_open_file(token);
-                        app.message = Some(e);
-                    }
-                }
-            }
-            Arrived::Restored { token, .. } => reject_open_file(token),
             Arrived::Opened { name, text, token, version, request } => {
                 if request != app.web_open.request {
                     reject_open_file(token);
@@ -535,7 +503,7 @@ fn autosave_now_core(app: &mut App3d, auto: &mut Autosave, time: f64) {
         set_autosave_settings(settings.enabled, settings.minutes);
         auto.preferences = Some(settings);
     }
-    if auto.in_flight {
+    if auto.in_flight || !WORKSPACE_READ.get() {
         return;
     }
     let version = DocumentVersion::for_recovery(&app.editor, app.document_generation);
@@ -625,7 +593,8 @@ async fn write_workspace(snapshot: &crate::recovery_cache::Snapshot) -> bool {
 }
 
 pub fn persist_tabs(app: &App3d) {
-    if !app.autosave_settings.enabled {
+    // The autosave writes every tab once the workspace has been read.
+    if !app.autosave_settings.enabled || !WORKSPACE_READ.get() {
         return;
     }
     let snapshot = recovery_snapshot(app);

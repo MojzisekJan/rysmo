@@ -37,7 +37,7 @@ impl Documents {
         self.inactive.values_mut().map(Box::as_mut)
     }
 
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+    #[cfg(not(target_os = "ios"))]
     pub fn insert_background(&mut self, app: App3d) -> bool {
         if self.full() {
             return false;

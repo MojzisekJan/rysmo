@@ -548,3 +548,31 @@ test("split workspace retries refused handles and reports failed transactions", 
   assert.equal(await failing.api.save_workspace_parts(metadata, ["retried"]), true);
   assert.equal((await failing.api.restore_workspace()).documents[0].text, "retried");
 });
+
+test("models set aside stay in every stored workspace with their files", async () => {
+  const db = recoveryDatabase();
+  db.stores.get("state").set("workspace", {active: 1, documents: [
+    {id: 1, name: "new.rysmo", text: "unreadable", dirty: true, handle: fileHandle("new.rysmo", [])},
+    {id: 2, name: "house.rysmo", text: "house", dirty: true, handle: fileHandle("house.rysmo", [])},
+  ]});
+  const {api} = await fixture({indexedDB: db});
+  api.activate_document(1);
+  const [unreadable, house] = (await api.restore_workspace()).documents;
+  assert.equal(unreadable.aside, false);
+  api.set_document_aside(unreadable.name, unreadable.text, unreadable.token);
+  api.accept_document_file(house.token, 2);
+  const metadata = JSON.stringify({active: 1, documents: [
+    {id: 1, name: "Untitled.rysmo", dirty: true}, {id: 2, name: "house.rysmo", dirty: true},
+  ]});
+  for (const text of ["work", "more work"]) {
+    assert.equal(await api.save_workspace_parts(metadata, [text, "house"]), true);
+    const stored = db.stores.get("state").get("workspace");
+    // The front document did not take over the file of a model opened behind it.
+    assert.deepEqual(stored.documents.map(doc => doc.handle?.name), [undefined, "house.rysmo"]);
+    assert.deepEqual(Array.from(stored.aside, doc => [doc.name, doc.text, doc.handle.name]),
+      [["new.rysmo", "unreadable", "new.rysmo"]]);
+  }
+  const later = (await (await fixture({indexedDB: db})).api.restore_workspace()).documents;
+  assert.deepEqual(Array.from(later, doc => [doc.name, doc.aside]),
+    [["Untitled.rysmo", false], ["house.rysmo", false], ["new.rysmo", true]]);
+});

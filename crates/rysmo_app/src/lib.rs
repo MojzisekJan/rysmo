@@ -85,6 +85,8 @@ pub mod ui;
 mod unsaved;
 #[cfg(target_arch = "wasm32")]
 mod web;
+#[cfg(any(target_arch = "wasm32", test))]
+mod web_recovery;
 #[cfg(target_arch = "wasm32")]
 mod web_worker;
 mod welcome;

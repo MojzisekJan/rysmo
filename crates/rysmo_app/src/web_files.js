@@ -146,6 +146,13 @@ export function accept_open_file(token) {
   session++;
   pendingFiles.delete(token);
 }
+// The same for a document in any tab.
+export function accept_document_file(token, id) {
+  if (id === activeDocument) return accept_open_file(token);
+  if (!pendingFiles.has(token)) return;
+  documentFiles.set(id, newFile(pendingFiles.get(token)));
+  pendingFiles.delete(token);
+}
 export function reject_open_file(token) {
   pendingFiles.delete(token);
 }
@@ -403,6 +410,13 @@ export function pick_data_file(accept, maxBytes) {
 
 // Serialize writes so an older workspace snapshot cannot finish after a newer one.
 let workspaceWrites = Promise.resolve();
+// Models the editor could not reopen. They travel with every stored workspace, since each
+// one replaces the last, and are offered again on the next visit.
+const asideDocuments = [];
+export function set_document_aside(name, text, token) {
+  asideDocuments.push({ name, text, dirty: true, handle: pendingFiles.get(token) || null });
+  pendingFiles.delete(token);
+}
 export function save_workspace(json) {
   let data;
   try { data = JSON.parse(json); } catch { return Promise.resolve(false); }
@@ -427,12 +441,13 @@ function queue_workspace(data) {
   for (const doc of data.documents) {
     doc.handle = (doc.id === activeDocument ? current : documentFiles.get(doc.id))?.handle || null;
   }
+  if (asideDocuments.length) data.aside = asideDocuments.map(doc => ({ ...doc }));
   workspaceWrites = workspaceWrites.catch(() => {}).then(async () => {
     try { await put("state", "workspace", data); return true; }
     catch (error) {
       if (error?.name === "DataCloneError") {
         // A browser may support model storage while refusing file-handle cloning.
-        for (const doc of data.documents) doc.handle = null;
+        for (const doc of data.documents.concat(data.aside || [])) doc.handle = null;
         try { await put("state", "workspace", data); return true; } catch { /* report below */ }
       }
       warn("could not keep the document workspace", error); return false;
@@ -444,8 +459,9 @@ export async function restore_workspace() {
   try {
     const data = await get("state", "workspace");
     if (!data || !Array.isArray(data.documents) || data.documents.length > 16) return null;
-    return { active: data.active, library: data.library, documents: data.documents.map(doc => ({
-      id: doc.id, name: doc.name, text: doc.text, dirty: doc.dirty,
+    const aside = Array.isArray(data.aside) ? data.aside.map(doc => ({ ...doc, aside: true })) : [];
+    return { active: data.active, library: data.library, documents: data.documents.concat(aside).map(doc => ({
+      id: doc.id, name: doc.name, text: doc.text, dirty: doc.dirty, aside: doc.aside === true,
       token: stage_file(doc.handle || null)
     })) };
   } catch (error) { warn("could not restore document workspace", error); return null; }
