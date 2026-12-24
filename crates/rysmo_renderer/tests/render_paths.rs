@@ -185,3 +185,54 @@ fn gpu_glass_behind_a_wall_stays_hidden_with_msaa() {
     }
     assert!((0..3).all(|c| pixels[0][c].abs_diff(pixels[1][c]) < 4), "glass drew over the wall: {pixels:?}");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_scene_of_only_transparent_surfaces_draws_in_every_mode() {
+    let mut renderer = renderer();
+    renderer
+        .scene
+        .set_materials(&[paint([255, 255, 255, 255], Alpha::Blended, 0.), paint([255; 4], Alpha::Opaque, 0.9)]);
+    let camera = top();
+    for material in [0, 1] {
+        renderer.scene.upsert(1, &square(0., 32., Some(material), [1.; 3], 0.5), ObjectState::default());
+        renderer.scene.finish();
+        renderer.scene.load_textures_now();
+        for (msaa, mode) in [
+            (false, DisplayMode::Material),
+            (false, DisplayMode::Solid),
+            (false, DisplayMode::Monochrome),
+            (false, DisplayMode::XRay),
+            (true, DisplayMode::Material),
+            (true, DisplayMode::Solid),
+        ] {
+            for realistic_shading in [true, false] {
+                let settings = RenderSettings { msaa, realistic_shading, ..plain() };
+                renderer.render(&view(&camera, &settings, mode));
+                let pixel = center(&renderer);
+                assert!(pixel[0] > 30, "material {material}, {mode:?}, msaa {msaa}: nothing drawn: {pixel:?}");
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_blended_surfaces_draw_back_to_front() {
+    let mut renderer = renderer();
+    renderer
+        .scene
+        .set_materials(&[paint([255, 0, 0, 255], Alpha::Blended, 0.), paint([0, 255, 0, 255], Alpha::Blended, 0.)]);
+    let camera = top();
+    for (near, far) in [(0, 1), (1, 0)] {
+        let mut triangles = square(20., 32., Some(near), [1.; 3], 0.8);
+        triangles.extend(square(0., 32., Some(far), [1.; 3], 0.8));
+        renderer.scene.upsert(1, &triangles, ObjectState::default());
+        renderer.scene.finish();
+        renderer.scene.load_textures_now();
+        let settings = plain();
+        renderer.render(&view(&camera, &settings, DisplayMode::Solid));
+        let pixel = center(&renderer);
+        assert!(pixel[near] > pixel[far].saturating_add(50), "near {near} over far {far}: {pixel:?}");
+    }
+}

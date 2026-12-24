@@ -2899,6 +2899,32 @@ impl Renderer {
             }
         };
 
+        // The see-through draws of the phases `wanted` takes, farthest first.
+        let panes = |wanted: &dyn Fn(Phase) -> bool| {
+            let mut panes: Vec<(f64, &scene::Chunk, &scene::Draw)> = visible
+                .iter()
+                .flat_map(|chunk| chunk.draws.iter().map(move |draw| (*chunk, draw)))
+                .filter(|(_, draw)| wanted(draw.phase))
+                .filter_map(|(chunk, draw)| {
+                    let at = Vec3d::from_array(draw.pane_center?.map(f64::from));
+                    Some((crate::math::vec::dot(at - eye, forward), chunk, draw))
+                })
+                .collect();
+            panes.sort_by(|a, b| b.0.total_cmp(&a.0));
+            panes
+        };
+        let draw_pane =
+            |pass: &mut wgpu::RenderPass<'static>, chunk: &scene::Chunk, draw: &scene::Draw, stats: &mut FrameStats| {
+                let (Some(vb), Some(ib)) = (&chunk.vertex_buffer, &chunk.index_buffer) else {
+                    return;
+                };
+                pass.set_vertex_buffer(0, vb.slice(..));
+                pass.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
+                pass.set_bind_group(1, self.scene.texture_bind_group(draw.material), &[]);
+                pass.draw_indexed(draw.indices.clone(), 0, draw.material..draw.material + 1);
+                stats.draws += 1;
+            };
+
         // The overlay goes into the picture before FXAA in the shaded modes, so its lines
         // are smoothed as the GL renderer's are; straight into the output in wireframe.
         let draw_overlay = |encoder: &mut wgpu::CommandEncoder, into: &wgpu::TextureView| {
@@ -3102,29 +3128,24 @@ impl Renderer {
                         rp.set_bind_group(2, &lighting_group, &[]);
                         draw_phase(&mut rp, &[Phase::Opaque, Phase::Masked], false, false, &mut stats);
                     }
-                    if has_phase(Phase::Blended) {
+                    // Glass refracts a copy of the opaque scene in layers of its own below;
+                    // the views that make no such copy draw it among the blended surfaces.
+                    let blended = panes(&|phase| {
+                        phase == Phase::Blended || (phase == Phase::Refractive && targets.opaque_copy.is_none())
+                    });
+                    if !blended.is_empty() {
                         rp.set_pipeline(if msaa_on { &p.blended_msaa } else { &p.blended });
-                        draw_phase(&mut rp, &[Phase::Blended], false, false, &mut stats);
+                        rp.set_bind_group(2, &lighting_group, &[]);
+                        for (_, chunk, draw) in blended {
+                            draw_pane(&mut rp, chunk, draw, &mut stats);
+                        }
                     }
                 }
                 drop(rp);
                 if view.mode != DisplayMode::XRay
                     && let Some((copy, _)) = &targets.opaque_copy
                 {
-                    let mut panes: Vec<_> = visible
-                        .iter()
-                        .flat_map(|chunk| {
-                            chunk.draws.iter().filter_map(|draw| {
-                                let [x, y, z] = draw.refraction_center?;
-                                let distance = crate::math::vec::dot(
-                                    Vec3d::new(f64::from(x), f64::from(y), f64::from(z)) - eye,
-                                    forward,
-                                );
-                                Some((distance, *chunk, draw))
-                            })
-                        })
-                        .collect();
-                    panes.sort_by(|a, b| b.0.total_cmp(&a.0));
+                    let panes = panes(&|phase| phase == Phase::Refractive);
                     // Cap full-frame copies. In crowded scenes the farthest panes
                     // share the initial snapshot, and the nearest seven keep layers.
                     if !panes.is_empty() {
@@ -3163,14 +3184,7 @@ impl Renderer {
                             layer.set_bind_group(2, &lighting_group, &[]);
                             layer.set_pipeline(if msaa_on { &p.blended_msaa } else { &p.blended });
                             for (_, chunk, draw) in group {
-                                let (Some(vb), Some(ib)) = (&chunk.vertex_buffer, &chunk.index_buffer) else {
-                                    continue;
-                                };
-                                layer.set_vertex_buffer(0, vb.slice(..));
-                                layer.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
-                                layer.set_bind_group(1, self.scene.texture_bind_group(draw.material), &[]);
-                                layer.draw_indexed(draw.indices.clone(), 0, draw.material..draw.material + 1);
-                                stats.draws += 1;
+                                draw_pane(&mut layer, chunk, draw, &mut stats);
                             }
                         }
                     }

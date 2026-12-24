@@ -15,7 +15,7 @@ use crate::textures::{self, Decoded, Mip, Workers};
 
 /// Partition a material batch by shared geometric edges. UV and normal seams
 /// duplicate render vertices, so edge identity uses positions.
-fn refractive_components(vertices: &[Vertex], indices: &[u32]) -> Vec<Vec<u32>> {
+fn connected_components(vertices: &[Vertex], indices: &[u32]) -> Vec<Vec<u32>> {
     fn root(parents: &mut [usize], mut index: usize) -> usize {
         while parents[index] != index {
             parents[index] = parents[parents[index]];
@@ -56,6 +56,32 @@ fn refractive_components(vertices: &[Vertex], indices: &[u32]) -> Vec<Vec<u32>> 
         components[*slot].extend_from_slice(triangle);
     }
     components
+}
+
+/// The blended draws of a chunk, as material and indices, from its objects' batches (the
+/// material, where the object's vertices start, those vertices and its own indices). Each
+/// connected part is a draw of its own, to be sorted by distance; a chunk with too many
+/// parts, as in an X-ray view of a large model, keeps one draw per material instead.
+fn blended_parts(batches: Vec<(u32, u32, &Vec<Vertex>, &Vec<u32>)>) -> Vec<(u32, Vec<u32>)> {
+    const MAX_PARTS: usize = 64;
+    const MAX_INDICES: usize = 3 * 4096;
+    let small = batches.iter().map(|(_, _, _, indices)| indices.len()).sum::<usize>() <= MAX_INDICES;
+    if small && batches.len() <= MAX_PARTS {
+        let mut parts = Vec::new();
+        for (material, base, vertices, indices) in &batches {
+            for part in connected_components(vertices, indices) {
+                parts.push((*material, part.iter().map(|i| i + base).collect()));
+            }
+        }
+        if parts.len() <= MAX_PARTS {
+            return parts;
+        }
+    }
+    let mut merged: std::collections::BTreeMap<u32, Vec<u32>> = std::collections::BTreeMap::new();
+    for (material, base, _, indices) in batches {
+        merged.entry(material).or_default().extend(indices.iter().map(|i| i + base));
+    }
+    merged.into_iter().collect()
 }
 
 /// Compact indexed vertex: 32 bytes.
@@ -171,7 +197,8 @@ pub struct Draw {
     pub indices: std::ops::Range<u32>,
     /// The prepass needs this material for normal mapping or imported face rules.
     pub prepass_material: bool,
-    pub(crate) refraction_center: Option<[f32; 3]>,
+    /// The middle of what a see-through draw covers, to sort it by distance.
+    pub(crate) pane_center: Option<[f32; 3]>,
 }
 
 /// A spatial chunk with its own vertex and index buffers.
@@ -867,6 +894,7 @@ impl RenderScene {
         // need their own material slot even when they have no normal map.
         let mut grouped: std::collections::BTreeMap<(Phase, bool, u32), Vec<u32>> = std::collections::BTreeMap::new();
         let mut refractive = Vec::new();
+        let mut blended = Vec::new();
         let phase_of = |(translucent, slot): (bool, u32)| {
             let imported_faces =
                 self.material_table.get(slot as usize).is_some_and(|material| material.model_params[3] != 0.0);
@@ -897,19 +925,11 @@ impl RenderScene {
             for (batch, indices) in &object.batches {
                 let (phase, prepass_material, material) = phase_of(*batch);
                 if phase == Phase::Refractive {
-                    for component in refractive_components(&object.vertices, indices) {
-                        let mut min = [f32::MAX; 3];
-                        let mut max = [f32::MIN; 3];
-                        for &index in &component {
-                            let position = object.vertices[index as usize].position;
-                            for axis in 0..3 {
-                                min[axis] = min[axis].min(position[axis]);
-                                max[axis] = max[axis].max(position[axis]);
-                            }
-                        }
-                        let center = std::array::from_fn(|axis| (min[axis] + max[axis]) * 0.5);
-                        refractive.push((material, center, base, component));
+                    for component in connected_components(&object.vertices, indices) {
+                        refractive.push((material, component.iter().map(|i| i + base).collect::<Vec<u32>>()));
                     }
+                } else if phase == Phase::Blended {
+                    blended.push((material, base, &object.vertices, indices));
                 } else {
                     let out = grouped.entry((phase, prepass_material, material)).or_default();
                     out.extend(indices.iter().map(|i| i + base));
@@ -933,17 +953,29 @@ impl RenderScene {
                     plain = if plain.is_empty() { start..end } else { plain.start..end };
                 }
             }
-            draws.push(Draw { phase, material, indices: start..end, prepass_material, refraction_center: None });
+            draws.push(Draw { phase, material, indices: start..end, prepass_material, pane_center: None });
         }
-        for (material, center, base, list) in refractive {
+        let refractive = refractive.into_iter().map(|(material, list)| (Phase::Refractive, material, list));
+        let blended = blended_parts(blended).into_iter().map(|(material, list)| (Phase::Blended, material, list));
+        for (phase, material, list) in refractive.chain(blended) {
+            let mut min = [f32::MAX; 3];
+            let mut max = [f32::MIN; 3];
+            for &index in &list {
+                let position = vertices[index as usize].position;
+                for axis in 0..3 {
+                    min[axis] = min[axis].min(position[axis]);
+                    max[axis] = max[axis].max(position[axis]);
+                }
+            }
+            let center = std::array::from_fn(|axis| (min[axis] + max[axis]) * 0.5);
             let start = indices.len() as u32;
-            indices.extend(list.iter().map(|index| index + base));
+            indices.extend_from_slice(&list);
             draws.push(Draw {
-                phase: Phase::Refractive,
+                phase,
                 material,
                 indices: start..indices.len() as u32,
                 prepass_material: false,
-                refraction_center: Some(center),
+                pane_center: Some(center),
             });
         }
         let single_sided_opaque =
