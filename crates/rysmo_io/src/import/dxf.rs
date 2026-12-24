@@ -186,6 +186,7 @@ impl Reader {
                     if r.kind != "3DFACE" && points.len() == 4 {
                         points.swap(2, 3);
                     }
+                    let transform = if r.kind == "3DFACE" { transform } else { transform * ocs(r)? };
                     let points: Vec<_> = points.into_iter().map(|p| transform.transform_point3(p)).collect();
                     self.layers.entry(layer.into()).or_default().polygon(&points, None, None)?;
                 }
