@@ -53,3 +53,22 @@ fn a_freehand_curve_dragged_over_the_horizon_does_not_jump() {
     let s = size(&r.editor);
     assert!(s.x < 1.01 && s.y < 1.31, "{s}");
 }
+
+#[test]
+fn a_triple_click_reaches_the_whole_of_a_long_chain_quickly() {
+    let mut r = Rig::new(ToolKind::Select);
+    let n = 3000;
+    // Drawn from the far end, so ids run against the walk from the first point.
+    let lines = (0..n)
+        .rev()
+        .map(|i| [v(i as f64, (i % 2) as f64, 0.0), v(i as f64 + 1.0, ((i + 1) % 2) as f64, 0.0)])
+        .collect();
+    r.editor.apply(Command::DrawLines { lines, facing: None }).unwrap();
+    let first = r.editor.mesh().edges().last().unwrap().0;
+    let last = r.editor.mesh().edges().next().unwrap().0;
+    let start = std::time::Instant::now();
+    for edge in [first, last] {
+        assert_eq!(crate::tools::connected(r.editor.mesh(), Element::Edge(edge)).len(), n);
+    }
+    assert!(start.elapsed().as_millis() < 500, "{:?}", start.elapsed());
+}

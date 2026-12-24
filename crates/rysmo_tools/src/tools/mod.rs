@@ -15,6 +15,9 @@ mod rotated_rectangle;
 mod select;
 mod three_point_arc;
 
+#[cfg(test)]
+pub(crate) use select::connected;
+
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 

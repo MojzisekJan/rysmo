@@ -225,17 +225,16 @@ impl ToolBox {
 }
 
 /// Everything connected to an element through shared vertices.
-pub(super) fn connected(mesh: &Mesh, start: Element) -> Vec<Element> {
+pub(crate) fn connected(mesh: &Mesh, start: Element) -> Vec<Element> {
     let mut verts: BTreeSet<_> = mesh.vertices_of(&[start]);
-    loop {
-        let before = verts.len();
-        for (_, e) in mesh.edges() {
-            if verts.contains(&e.v[0]) || verts.contains(&e.v[1]) {
-                verts.extend(e.v);
+    let mut pending: Vec<_> = verts.iter().copied().collect();
+    while let Some(vertex) = pending.pop() {
+        for edge in mesh.edges_of_vertex(vertex) {
+            for end in mesh.edge(edge).map(|e| e.v).into_iter().flatten() {
+                if verts.insert(end) {
+                    pending.push(end);
+                }
             }
-        }
-        if verts.len() == before {
-            break;
         }
     }
     let mut out: Vec<Element> =
