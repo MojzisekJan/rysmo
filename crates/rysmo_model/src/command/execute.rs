@@ -1122,6 +1122,10 @@ impl Command {
                     transform_items(doc, def, &elements, DMat4::from_scale(DVec3::splat(factor)))?;
                     let d = doc.def_mut(def).expect("checked");
                     d.axes.origin *= factor;
+                    d.component.insertion_axes.origin *= factor;
+                    for axes in d.component.connections.values_mut() {
+                        axes.origin *= factor;
+                    }
                     for plane in d.sections.planes.values_mut() {
                         plane.origin *= factor;
                     }

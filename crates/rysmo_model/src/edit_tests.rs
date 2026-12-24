@@ -120,6 +120,27 @@ fn a_scene_naming_a_missing_environment_is_refused() {
 }
 
 #[test]
+fn resizing_a_component_moves_its_insertion_point_and_connections() {
+    let mut e = Editor::new();
+    let face = rectangle(&mut e, 0., 0., 2., 2., 0.);
+    let made =
+        e.apply(Command::MakeComponent { elements: vec![Element::Face(face)], name: Some("Post".into()) }).unwrap();
+    let Element::Instance(instance) = made.created[0] else { panic!() };
+    let definition = e.doc().root.instances[&instance].definition;
+    let mut settings = e.doc().definitions[&definition].component.clone();
+    settings.insertion_axes.origin = DVec3::new(1., 1., 0.);
+    settings
+        .connections
+        .insert("end".into(), rysmo_math::DrawingAxes { origin: DVec3::new(2., 0., 0.), ..Default::default() });
+    e.apply(Command::SetComponentProperties { definition, name: "Post".into(), settings }).unwrap();
+    e.enter(instance).unwrap();
+    e.apply(Command::ResizeContext { factor: 3. }).unwrap();
+    let component = &e.doc().definitions[&definition].component;
+    assert_eq!(component.insertion_axes.origin, DVec3::new(3., 3., 0.));
+    assert_eq!(component.connections["end"].origin, DVec3::new(6., 0., 0.));
+}
+
+#[test]
 fn colours_and_display_settings_must_be_finite() {
     let mut e = Editor::new();
     let bad = [f32::NAN, 0., 0., 1.];
