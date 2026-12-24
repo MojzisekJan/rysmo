@@ -313,6 +313,7 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
     let mut document = Document::new();
     let mut images = Vec::new();
     let mut warnings = Vec::new();
+    let mut skipped = 0usize;
     if !list(&root, "extensionsUsed")?.is_empty() {
         warnings.push(
             "Optional glTF extensions are not applied; only core geometry, materials and UVs are imported.".into(),
@@ -548,6 +549,8 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
             for indices in triangles {
                 let p = indices.map(|i| positions[i]);
                 if (p[1] - p[0]).cross(p[2] - p[0]).length() < 1e-12 {
+                    // Strips repeat corners on purpose to jump between their parts.
+                    skipped += usize::from(mode == 4);
                     continue;
                 }
                 let uv = uv.as_ref().map(|uv| indices.map(|i| uv[i]));
@@ -557,6 +560,7 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
                 warnings.push("Morph targets are imported in their base shape.".into());
             }
         }
+        skipped += geometry.skipped;
         let mesh = geometry.finish()?.with_fresh_ids(|| document.reserve_id())?;
         let id = DefinitionId(document.reserve_id());
         document.definitions.insert(
@@ -591,6 +595,9 @@ pub(super) fn read(bytes: &[u8], options: Options) -> Result<Imported> {
     }
     if !list(&root, "skins")?.is_empty() || !list(&root, "animations")?.is_empty() {
         warnings.push("Animation and skin deformation are not imported; this is a static model.".into());
+    }
+    if skipped > 0 {
+        warnings.push(format!("{skipped} faces without an area were skipped."));
     }
     warnings.sort();
     warnings.dedup();

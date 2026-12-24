@@ -1,0 +1,94 @@
+use super::*;
+use serde_json::{Value, json};
+
+const Z_UP: Options = Options { unit_scale: None, obj_up: UpAxis::Z, curve_segments: 24 };
+
+fn glb(json: &Value, binary: &[u8]) -> Vec<u8> {
+    let mut text = json.to_string().into_bytes();
+    while !text.len().is_multiple_of(4) {
+        text.push(b' ');
+    }
+    let mut binary = binary.to_vec();
+    while !binary.len().is_multiple_of(4) {
+        binary.push(0);
+    }
+    let mut out = b"glTF".to_vec();
+    out.extend(2u32.to_le_bytes());
+    out.extend((28 + text.len() as u32 + binary.len() as u32).to_le_bytes());
+    out.extend((text.len() as u32).to_le_bytes());
+    out.extend(b"JSON");
+    out.extend(text);
+    out.extend((binary.len() as u32).to_le_bytes());
+    out.extend(b"BIN\0");
+    out.extend(binary);
+    out
+}
+
+#[test]
+fn a_large_slightly_bent_polygon_is_split_instead_of_refusing_the_file() {
+    let text = b"v 0 0 0\nv 60 0 0\nv 60 60 0.00008\nv 0 60 0\nf 1 2 3 4\n";
+    let imported = read("facade.obj", text, Z_UP).unwrap();
+    assert_eq!(imported.document.root.mesh.face_count(), 2);
+    crate::load(&crate::save(&imported.document)).unwrap();
+}
+#[test]
+fn faces_without_area_are_skipped_with_a_warning() {
+    let text = b"v 0 0 0\nv 1 0 0\nv 1 1 0\nv 2 0 0\nv 5 5 5\nf 1 1 2\nf 1 2 4\nf 1 2 3\n";
+    let imported = read("panel.obj", text, Z_UP).unwrap();
+    assert_eq!(imported.document.root.mesh.face_count(), 1);
+    assert_eq!(imported.document.root.mesh.vertex_count(), 3);
+    assert!(imported.warnings.iter().any(|w| w.contains("2 faces")), "{:?}", imported.warnings);
+}
+#[test]
+fn a_sliver_that_rounding_would_flatten_does_not_make_the_saved_file_unreadable() {
+    for height in ["0.000000004", "0.00000002", "0.0000001", "0.000002"] {
+        let text = format!("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0.0000005 {height} 0\nv 0.000001 0 0\nf 1 2 3\nf 1 4 5\n");
+        let imported = read("sliver.obj", text.as_bytes(), Z_UP).unwrap();
+        crate::load(&crate::save(&imported.document)).unwrap_or_else(|e| panic!("{height}: {e}"));
+    }
+}
+fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
+    let mut binary = Vec::new();
+    for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {
+        binary.extend(value.to_le_bytes());
+    }
+    // For one test: a fourth corner, and the indices of a whole and an empty triangle.
+    for value in [2f32, 0., 0.] {
+        binary.extend(value.to_le_bytes());
+    }
+    binary.extend([0u8, 1, 2, 0, 1, 3]);
+    let mut json = json!({
+        "asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "material": 0}]}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "type": "VEC3", "count": 3}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 36}],
+        "buffers": [{"byteLength": 36}],
+        "images": images, "textures": [{"source": 0}],
+        "materials": [{"normalTexture": {"index": 0}}],
+    });
+    extra(&mut json);
+    glb(&json, &binary)
+}
+fn image_uri(format: image::ImageFormat, mime: &str) -> Value {
+    use base64::Engine as _;
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(2, 2).write_to(&mut bytes, format).unwrap();
+    let data = base64::engine::general_purpose::STANDARD.encode(bytes.into_inner());
+    json!([{"uri": format!("data:{mime};base64,{data}"), "mimeType": mime}])
+}
+#[test]
+fn a_flat_glb_triangle_is_skipped_with_a_warning() {
+    let bytes = triangle_glb(image_uri(image::ImageFormat::Png, "image/png"), |json| {
+        let index =
+            |at: usize| json!({"bufferView": 1, "byteOffset": at, "componentType": 5121, "type": "SCALAR", "count": 6});
+        json["accessors"].as_array_mut().unwrap().push(index(0));
+        json["bufferViews"].as_array_mut().unwrap().push(json!({"buffer": 0, "byteOffset": 48, "byteLength": 6}));
+        json["buffers"][0]["byteLength"] = 54.into();
+        json["bufferViews"][0]["byteLength"] = 48.into();
+        json["accessors"][0]["count"] = 4.into();
+        json["meshes"][0]["primitives"][0]["indices"] = 1.into();
+    });
+    let imported = read("panel.glb", &bytes, Options::default()).unwrap();
+    assert_eq!(imported.document.definitions.values().map(|d| d.mesh.face_count()).sum::<usize>(), 1);
+    assert!(imported.warnings.iter().any(|w| w.contains("1 faces")), "{:?}", imported.warnings);
+}

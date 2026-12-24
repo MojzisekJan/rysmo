@@ -1,7 +1,7 @@
 use super::{Result, error};
 use rysmo_math::{DVec2, DVec3, EPS, Plane};
 use rysmo_mesh::{Edge, EdgeId, Face, FaceId, MaterialId, Mesh, TexturePlacement, Vertex, VertexId};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default)]
 pub(super) struct Geometry {
@@ -13,6 +13,14 @@ pub(super) struct Geometry {
     faces: BTreeMap<FaceId, Face>,
     face_keys: BTreeMap<Vec<VertexId>, FaceId>,
     normals: BTreeMap<EdgeId, Vec<DVec3>>,
+    /// Faces without a usable area, left out of the mesh.
+    pub skipped: usize,
+}
+/// A triangle that would lose its area when saved coordinates are rounded to a
+/// nanometre is left out; a file holding one could not be opened again.
+fn has_area([a, b, c]: [DVec3; 3]) -> bool {
+    let longest = a.distance(b).max(b.distance(c)).max(c.distance(a));
+    (b - a).cross(c - a).length() > (longest * 1e-8).max(4e-12)
 }
 impl Geometry {
     fn id(&mut self) -> u64 {
@@ -66,11 +74,18 @@ impl Geometry {
         if uv.is_some_and(|uv| uv.len() != points.len() || uv.iter().any(|p| !p.is_finite())) {
             return error("Invalid polygon UV coordinates.");
         }
-        let plane = Plane::from_polygon(points).ok_or_else(|| super::ImportError("Degenerate polygon.".into()))?;
+        if !points.iter().all(|p| p.is_finite()) {
+            return error("Non-finite or excessive coordinates.");
+        }
+        let Some(plane) = Plane::from_polygon(points) else {
+            self.skipped += 1;
+            return Ok(());
+        };
         let mut triangles = Vec::<u32>::new();
         earcut::Earcut::new().earcut(points.iter().map(|p| plane.to_2d(*p).to_array()), &[], &mut triangles);
         if triangles.is_empty() {
-            return error("Polygon could not be triangulated.");
+            self.skipped += 1;
+            return Ok(());
         }
         if self.planar_face(points, uv, material, &plane, &triangles)? {
             return Ok(());
@@ -83,9 +98,14 @@ impl Geometry {
                 p.swap(1, 2);
             }
             let normal = (p[1] - p[0]).cross(p[2] - p[0]).try_normalize();
-            let Some(normal) = normal else { continue };
+            let Some(normal) = normal.filter(|_| has_area(p)) else {
+                self.skipped += 1;
+                continue;
+            };
             let ids = [self.vertex(p[0])?, self.vertex(p[1])?, self.vertex(p[2])?];
-            if ids[0] == ids[1] || ids[1] == ids[2] || ids[2] == ids[0] {
+            // Welding moves corners slightly, which can still flatten a sliver.
+            if !has_area(ids.map(|id| self.vertices[&id].pos)) {
+                self.skipped += 1;
                 continue;
             }
             let mut key = ids.to_vec();
@@ -133,7 +153,8 @@ impl Geometry {
         if points.len() <= 3 || triangles.len() != 3 * (points.len() - 2) {
             return Ok(false);
         }
-        let extent = points.iter().map(|p| p.distance(points[0])).fold(0., f64::max).max(1.);
+        // The mesh accepts deviations up to 10 EPS; stay clear of that for saved rounding.
+        let extent = points.iter().map(|p| p.distance(points[0])).fold(0., f64::max).clamp(1., 5.);
         if points.iter().any(|p| plane.distance(*p).abs() > EPS * extent) {
             return Ok(false);
         }
@@ -154,11 +175,12 @@ impl Geometry {
         }
         let mut corners = Vec::with_capacity(points.len());
         for p in points {
-            let id = self.vertex(*p)?;
-            if corners.contains(&id) {
-                return Ok(false);
-            }
-            corners.push(id);
+            corners.push(self.vertex(*p)?);
+        }
+        let mut key = corners.clone();
+        key.sort();
+        if key.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Ok(false);
         }
         let first = triangles.as_chunks::<3>().0[0].map(|i| i as usize);
         let mut sample = first.map(|i| points[i]);
@@ -178,8 +200,6 @@ impl Geometry {
             }
             _ => None,
         };
-        let mut key = corners.clone();
-        key.sort();
         if let Some(id) = self.face_keys.get(&key) {
             if let Some(face) = self.faces.get_mut(id) {
                 face.back_material = material.or(face.back_material);
@@ -202,7 +222,11 @@ impl Geometry {
         Ok(true)
     }
     pub fn finish(self) -> Result<Mesh> {
-        let mut mesh = Mesh::from_parts(self.vertices, self.edges, self.faces)?;
+        // A skipped face can leave corners that nothing else uses.
+        let used: BTreeSet<_> = self.edges.values().flat_map(|edge| edge.v).collect();
+        let mut vertices = self.vertices;
+        vertices.retain(|id, _| used.contains(id));
+        let mut mesh = Mesh::from_parts(vertices, self.edges, self.faces)?;
         for (id, normals) in self.normals {
             if let [a, b] = normals.as_slice() {
                 mesh.set_edge_flags(

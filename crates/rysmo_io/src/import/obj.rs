@@ -89,6 +89,9 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
     if !unsupported.is_empty() {
         warnings.push(format!("Unsupported OBJ records: {}", unsupported.into_iter().collect::<Vec<_>>().join(", ")));
     }
+    if geometry.skipped > 0 {
+        warnings.push(format!("{} faces without an area were skipped.", geometry.skipped));
+    }
     let mesh = geometry.finish()?;
     let mut document = Document::new();
     document.root = Definition { mesh, ..Default::default() }.into();

@@ -80,6 +80,8 @@ pub fn read(name: &str, bytes: &[u8], options: Options) -> Result<Imported> {
 }
 
 #[cfg(test)]
+mod robustness_tests;
+#[cfg(test)]
 mod tests;
 
 pub(crate) fn validate_expansion(doc: &Document) -> Result<()> {
