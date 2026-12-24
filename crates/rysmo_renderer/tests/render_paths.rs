@@ -498,3 +498,36 @@ fn gpu_view_larger_than_the_device_allows_is_clamped() {
     let output = renderer.output().unwrap();
     assert!(output.width() < 1 << 20 && output.height() == 1);
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_silhouettes_have_no_dark_fringe_over_a_plain_background() {
+    let mut renderer = renderer();
+    // Turned a little, so its edges cross pixels at every offset.
+    let mut triangles = square(0., 25., None, [1.; 3], 1.);
+    let (sin, cos) = 0.2f64.sin_cos();
+    for p in triangles.iter_mut().flat_map(|t| &mut t.positions) {
+        let (x, y) = (p.x() - 32., p.y() - 32.);
+        *p = Vec3d::new(32. + x * cos - y * sin, 32. + x * sin + y * cos, 0.);
+    }
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    renderer.render(&view(&camera, &plain(), DisplayMode::Solid));
+    // A background of the surface's own colour hides the edge, unless something else is mixed in.
+    let surface = center(&renderer)[0];
+    let settings = RenderSettings { background_color: [f32::from(surface) / 255.; 3], ..plain() };
+    let lens = rysmo_renderer::types::DepthOfField { focus_distance: 10., focus_range: 1., radius: 20. };
+    for (name, settings, tolerance) in [
+        ("msaa", RenderSettings { msaa: true, ..settings.clone() }, 3),
+        ("temporal", RenderSettings { temporal_antialiasing: true, ..settings.clone() }, 6),
+        ("depth of field", RenderSettings { depth_of_field: Some(lens), ..settings }, 3),
+    ] {
+        for frame in 0..8 {
+            renderer.render(&ViewParams { continuing: frame > 0, ..view(&camera, &settings, DisplayMode::Solid) });
+        }
+        let (_, _, pixels) = renderer.read_output().unwrap();
+        let off = pixels.as_chunks::<4>().0.iter().map(|p| p[0].abs_diff(surface)).max().unwrap();
+        assert!(off <= tolerance, "{name}: a pixel differs by {off} from {surface} on both sides of the edge");
+    }
+}

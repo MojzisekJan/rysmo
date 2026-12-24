@@ -72,9 +72,18 @@ fn encode(c: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(y, co, cg);
 }
 
+fn squeezed_light(e: vec3<f32>) -> vec3<f32> {
+    return max(vec3<f32>(e.x + e.y - e.z, e.x + e.z, e.x - e.y - e.z), vec3<f32>(0.0));
+}
+
+// What the squeeze multiplied the light by.
+fn squeeze_weight(e: vec3<f32>) -> f32 {
+    let squeezed = squeezed_light(e);
+    return max(1.0 - max(squeezed.r, max(squeezed.g, squeezed.b)), 1e-4);
+}
+
 fn decode(e: vec3<f32>) -> vec3<f32> {
-    let squeezed = max(vec3<f32>(e.x + e.y - e.z, e.x + e.z, e.x - e.y - e.z), vec3<f32>(0.0));
-    return squeezed / max(1.0 - max(squeezed.r, max(squeezed.g, squeezed.b)), 1e-4);
+    return squeezed_light(e) / squeeze_weight(e);
 }
 
 // The history at `uv`, Catmull-Rom filtered with five bilinear taps: sharper than one
@@ -132,15 +141,19 @@ fn fs_taa(in: FullscreenOut) -> TaaOut {
     // foreground edge's history attached to the foreground), and its range of depths.
     var m1 = vec3<f32>(0.0);
     var m2 = vec3<f32>(0.0);
-    var blurred = vec3<f32>(0.0);
+    var blurred = vec4<f32>(0.0);
+    var least_coverage = 1.0;
+    var most_coverage = 0.0;
     var nearest = 0.0;
     var nearest_at = p;
     var farthest = 1.0;
     for (var y = -1; y <= 1; y += 1) {
         for (var x = -1; x <= 1; x += 1) {
             let q = p + vec2<i32>(x, y);
-            let light = scene_at(q, size).rgb;
-            let c = encode(light);
+            let light = scene_at(q, size);
+            let c = encode(light.rgb);
+            least_coverage = min(least_coverage, light.a);
+            most_coverage = max(most_coverage, light.a);
             m1 += c;
             m2 += c * c;
             blurred += light * f32((2 - abs(x)) * (2 - abs(y)));
@@ -152,7 +165,7 @@ fn fs_taa(in: FullscreenOut) -> TaaOut {
             farthest = min(farthest, d);
         }
     }
-    blurred = blurred / 16.0 + reflected;
+    blurred = blurred / 16.0 + vec4<f32>(reflected, 0.0);
     // Reverse-Z depth falls monotonically with distance.
     let depth_range = linear_depth(farthest) - linear_depth(nearest);
     // The centre's reflection shifts the whole box, so a reflective surface's history is
@@ -206,15 +219,23 @@ fn fs_taa(in: FullscreenOut) -> TaaOut {
     // A young history is mostly the current frame and its noise (one slice of
     // occlusion, one contact-shadow march): lean on the neighbourhood instead until a
     // few samples are in.
-    var light = here.rgb;
+    var light = here;
     if (samples < 3.0) {
-        light = mix(here.rgb, blurred, (3.0 - samples) / 3.0 * 0.8);
+        light = mix(here, blurred, (3.0 - samples) / 3.0 * 0.8);
     }
     if (samples <= 0.0) {
-        return TaaOut(vec4<f32>(light, here.a), vec4<f32>(depth_here, count, 0.0, 0.0));
+        return TaaOut(light, vec4<f32>(depth_here, count, 0.0, 0.0));
     }
     let blend = 1.0 / count;
     let clipped = clip_to_box(encode(previous.rgb), mean, sigma * frame.taa.w);
-    let blended = mix(clipped, encode(light), blend);
-    return TaaOut(vec4<f32>(decode(blended), mix(previous.a, here.a, blend)), vec4<f32>(depth_here, count, 0.0, 0.0));
+    let current_light = encode(light.rgb);
+    let blended = mix(clipped, current_light, blend);
+    // The light is premultiplied by the coverage, so both are averaged with the same
+    // weights; otherwise a silhouette over a plain background gets a dark fringe.
+    let coverage = mix(
+        clamp(previous.a, least_coverage, most_coverage) * squeeze_weight(clipped),
+        light.a * squeeze_weight(current_light),
+        blend,
+    ) / squeeze_weight(blended);
+    return TaaOut(vec4<f32>(decode(blended), clamp(coverage, 0.0, 1.0)), vec4<f32>(depth_here, count, 0.0, 0.0));
 }
