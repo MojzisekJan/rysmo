@@ -98,3 +98,47 @@ fn the_bridge_adds_the_token() {
     let wrong = bridge(port, Some("0000"), None, &session[..1]);
     assert_eq!(wrong[0]["error"]["code"], -32001);
 }
+
+#[test]
+fn overlong_and_non_utf8_lines_get_an_error_and_keep_the_connection() {
+    let token = rysmo_mcp::new_token();
+    let port = server(&token);
+    let stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut write = stream.try_clone().unwrap();
+    let mut read = BufReader::new(stream);
+    let mut reply = |write: &mut TcpStream, bytes: &[u8]| -> Value {
+        write.write_all(bytes).unwrap();
+        let mut s = String::new();
+        read.read_line(&mut s).unwrap();
+        serde_json::from_str(&s).unwrap_or_else(|e| panic!("{e}: {s:?}"))
+    };
+    assert_eq!(reply(&mut write, b"\"\xff\"\n")["error"]["code"], -32700);
+    let mut long = vec![b' '; 17 * 1024 * 1024];
+    long.push(b'\n');
+    assert_eq!(reply(&mut write, &long)["error"]["code"], -32600);
+    let list = json!({"jsonrpc": "2.0", "id": 3, "method": "ping", "params": {"_meta": {"rysmo/token": token}}});
+    assert_eq!(reply(&mut write, format!("{list}\n").as_bytes())["id"], 3);
+}
+
+#[test]
+fn connections_are_limited_and_freed() {
+    let token = rysmo_mcp::new_token();
+    let port = server(&token);
+    let ping = json!({"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {"_meta": {"rysmo/token": token}}});
+    let connect = || {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        let _ = writeln!(stream, "{ping}");
+        let mut s = String::new();
+        let _ = BufReader::new(stream.try_clone().unwrap()).read_line(&mut s);
+        (stream, s)
+    };
+    let open: Vec<_> = (0..32).map(|_| connect()).collect();
+    assert!(open.iter().all(|(_, reply)| reply.contains("result")));
+    assert!(!connect().1.contains("result"), "the 33rd connection is refused");
+    drop(open);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !connect().1.contains("result") {
+        assert!(std::time::Instant::now() < deadline, "closed connections free their places");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}

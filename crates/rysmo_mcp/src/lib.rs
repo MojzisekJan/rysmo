@@ -76,6 +76,9 @@ impl Session {
             Err(e) => return Some(error(Value::Null, -32700, &format!("parse error: {e}"), None)),
         };
         if let Some(batch) = msg.as_array() {
+            if batch.is_empty() {
+                return Some(error(Value::Null, -32600, "an empty batch", None));
+            }
             // JSON-RPC batches: answer each request, skip notifications.
             let replies: Vec<Value> =
                 batch.iter().filter_map(|m| self.handle(m)).filter_map(|r| serde_json::from_str(&r).ok()).collect();
@@ -188,15 +191,38 @@ Call describe_model to see ids; every element id is unique in the document, so t
 Faces on the ground face down, so push_pull them by a negative distance to pull them up. \
 Every change is an undo step (undo, redo).";
 
+/// The longest message read from a client, in bytes.
+pub const MAX_MESSAGE: usize = 16 * 1024 * 1024;
+
+/// Reads one line. `None` is the end of the input; `Some(Err(reply))` is a line that is
+/// too long or not UTF-8, already read past, with the error to send back.
+fn read_message(input: &mut impl std::io::BufRead) -> std::io::Result<Option<Result<String, String>>> {
+    use std::io::{BufRead, Read};
+    let mut line = Vec::new();
+    if input.by_ref().take(MAX_MESSAGE as u64 + 1).read_until(b'\n', &mut line)? == 0 {
+        return Ok(None);
+    }
+    if line.len() > MAX_MESSAGE && line.last() != Some(&b'\n') {
+        drop(line);
+        input.skip_until(b'\n')?;
+        let message = format!("the message is longer than {MAX_MESSAGE} bytes");
+        return Ok(Some(Err(error(Value::Null, -32600, &message, None))));
+    }
+    Ok(Some(String::from_utf8(line).map_err(|_| error(Value::Null, -32700, "parse error: not UTF-8", None))))
+}
+
 /// Serves a session over stdin and stdout, one JSON-RPC message per line, until stdin
 /// closes. Diagnostics go to stderr.
 pub fn run_stdio(mut session: Session) -> std::io::Result<()> {
-    use std::io::{BufRead, Write};
-    let stdin = std::io::stdin();
+    use std::io::Write;
+    let mut stdin = std::io::stdin().lock();
     let mut stdout = std::io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = line?;
-        if let Some(out) = session.handle_line(&line) {
+    while let Some(message) = read_message(&mut stdin)? {
+        let out = match message {
+            Ok(line) => session.handle_line(&line),
+            Err(reply) => Some(reply),
+        };
+        if let Some(out) = out {
             writeln!(stdout, "{out}")?;
             stdout.flush()?;
         }
@@ -232,9 +258,20 @@ pub enum Gate {
 }
 
 /// Checks that a message (or every message of a batch) carries `token` in
-/// `params._meta["rysmo/token"]`.
+/// `params._meta["rysmo/token"]`. A line that is not JSON, or an empty batch, carries
+/// no token and is refused.
 pub fn check_token(line: &str, token: &str) -> Gate {
-    let Ok(msg) = serde_json::from_str::<Value>(line) else { return Gate::Pass };
+    let line = line.trim();
+    if line.is_empty() {
+        return Gate::Reject(None);
+    }
+    let msg = match serde_json::from_str::<Value>(line) {
+        Ok(msg) => msg,
+        Err(e) => return Gate::Reject(Some(error(Value::Null, -32700, &format!("parse error: {e}"), None))),
+    };
+    if msg.as_array().is_some_and(Vec::is_empty) {
+        return Gate::Reject(Some(error(Value::Null, -32600, "an empty batch", None)));
+    }
     let messages: Vec<&Value> = match &msg {
         Value::Array(a) => a.iter().collect(),
         m => vec![m],
@@ -288,26 +325,48 @@ pub fn add_token(line: &str, token: &str) -> String {
 /// A request from a socket and where its reply goes.
 pub type Request = (String, std::sync::mpsc::Sender<Option<String>>);
 
+/// Connections served at once; more are told so and closed.
+pub const MAX_CLIENTS: usize = 32;
+
 /// Listens on `127.0.0.1:port` (0 picks a free port) and passes every line that carries
 /// `token` to the returned receiver; lines without it are answered with an error right
 /// away. Whoever owns the editor (the app's main thread, or a test) answers the
 /// requests. Returns the port.
 pub fn listen(port: u16, token: String) -> std::io::Result<(u16, std::sync::mpsc::Receiver<Request>)> {
-    use std::io::{BufRead, BufReader, Write};
+    use std::io::{BufReader, Write};
     let listener = std::net::TcpListener::bind(("127.0.0.1", port))?;
     let port = listener.local_addr()?.port();
     let (tx, rx) = std::sync::mpsc::channel::<Request>();
     std::thread::Builder::new().name("mcp-listen".into()).spawn(move || {
-        for stream in listener.incoming().flatten() {
+        // Each client thread holds one clone, so the count is the open connections.
+        let clients = std::sync::Arc::new(());
+        for stream in listener.incoming() {
+            let mut stream = match stream {
+                Ok(stream) => stream,
+                Err(_) => {
+                    // Out of file handles, say: accept fails at once until one is free.
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    continue;
+                }
+            };
+            if std::sync::Arc::strong_count(&clients) > MAX_CLIENTS {
+                let _ = writeln!(stream, "{}", error(Value::Null, -32000, "too many connections", None));
+                continue;
+            }
+            let client = clients.clone();
             let tx = tx.clone();
             let token = token.clone();
             let _ = std::thread::Builder::new().name("mcp-client".into()).spawn(move || {
+                let _client = client;
                 let Ok(mut write) = stream.try_clone() else { return };
-                for line in BufReader::new(stream).lines() {
-                    let Ok(line) = line else { break };
-                    let reply = match check_token(&line, &token) {
-                        Gate::Reject(reply) => reply,
-                        Gate::Pass => {
+                let mut read = BufReader::new(stream);
+                while let Ok(Some(message)) = read_message(&mut read) {
+                    let gate = match &message {
+                        Ok(line) => check_token(line, &token),
+                        Err(reply) => Gate::Reject(Some(reply.clone())),
+                    };
+                    let reply = match (gate, message) {
+                        (Gate::Pass, Ok(line)) => {
                             let (reply_tx, reply_rx) = std::sync::mpsc::channel();
                             if tx.send((line, reply_tx)).is_err() {
                                 break;
@@ -317,6 +376,8 @@ pub fn listen(port: u16, token: String) -> std::io::Result<(u16, std::sync::mpsc
                                 Err(_) => break,
                             }
                         }
+                        (Gate::Reject(reply), _) => reply,
+                        (Gate::Pass, Err(reply)) => Some(reply),
                     };
                     if let Some(reply) = reply
                         && writeln!(write, "{reply}").and_then(|_| write.flush()).is_err()
@@ -345,8 +406,18 @@ pub fn bridge_stdio_to(addr: &str, token: Option<&str>) -> std::io::Result<()> {
         }
         Ok(())
     });
-    for line in std::io::stdin().lock().lines() {
-        let line = line?;
+    let mut stdin = std::io::stdin().lock();
+    while let Some(message) = read_message(&mut stdin)? {
+        let line = match message {
+            Ok(line) => line,
+            Err(reply) => {
+                let mut stdout = std::io::stdout();
+                writeln!(stdout, "{reply}")?;
+                stdout.flush()?;
+                continue;
+            }
+        };
+        let line = line.trim_end_matches(['\r', '\n']).to_string();
         let line = match token {
             Some(t) => add_token(&line, t),
             None => line,

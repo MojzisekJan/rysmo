@@ -55,7 +55,8 @@ Every message on the port must carry the token in its `_meta`:
 
 A request without it, or with a wrong one, gets JSON-RPC error -32001 ("Unauthorized")
 and never reaches the model; a notification without it is dropped. The check happens on
-the socket thread, before anything touches the editor. The bridge adds the token to
+the socket thread, before anything touches the editor; a line that is not JSON is
+answered there too. The port serves 32 connections at once. The bridge adds the token to
 every message itself, so the MCP client needs no changes. The stdio servers
 (`rysmo-mcp`, `rysmo --mcp`) have no token: whoever starts the process owns its
 stdio.
@@ -75,7 +76,9 @@ The server is dual-era:
 
 Methods: `initialize`, `server/discover`, `ping`, `tools/list`, `tools/call`.
 Notifications (`notifications/initialized`, `notifications/cancelled`) get no reply.
-JSON-RPC batches are answered as batches.
+JSON-RPC batches are answered as batches; an empty one is an invalid request. A message
+may be at most 16 MiB; a longer line, or one that is not UTF-8, gets an error and the
+server goes on with the next.
 
 Tool results have a short `text` content item and the same facts as
 `structuredContent`. A tool that fails returns `isError: true` with a message that says

@@ -214,3 +214,19 @@ fn invalid_mcp_copy_counts_never_transform_the_original() {
     ok(&call(&mut session, 2, "move", json!({"elements": [id.0], "offset": [1,0,0], "copies": 2})));
     assert_eq!(session.editor.doc().root.guides.len(), 3);
 }
+
+#[test]
+fn an_empty_batch_is_an_invalid_request() {
+    let reply: Value = serde_json::from_str(&Session::new().handle_line("[]").expect("a reply")).unwrap();
+    assert_eq!(reply["error"]["code"], -32600);
+}
+
+#[test]
+fn lines_without_a_readable_token_never_pass() {
+    use crate::{Gate, check_token};
+    for (line, code) in [("{not json", -32700), ("[]", -32600), (" [ ] ", -32600)] {
+        let Gate::Reject(Some(reply)) = check_token(line, "secret") else { panic!("{line} was not refused") };
+        assert_eq!(serde_json::from_str::<Value>(&reply).unwrap()["error"]["code"], code, "{line}");
+    }
+    assert_eq!(check_token("", "secret"), Gate::Reject(None));
+}

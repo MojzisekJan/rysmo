@@ -138,3 +138,14 @@ fn modern_client_without_handshake() {
     assert_eq!(r["result"]["resultType"], "complete");
     assert_eq!(r["result"]["structuredContent"]["faces"].as_array().unwrap().len(), 1);
 }
+
+#[test]
+fn a_line_that_is_not_utf8_does_not_end_the_server() {
+    let mut s = Server::start(&[]);
+    s.tool("draw_line", json!({"points": [[0, 0, 0], [1, 0, 0]]}));
+    s.child.stdin.as_mut().unwrap().write_all(b"\"\xff\"\n").unwrap();
+    let mut line = String::new();
+    s.out.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).expect("an error reply")["error"]["code"], -32700);
+    assert_eq!(s.tool("describe_model", json!({}))["counts"]["edges"], 1);
+}
