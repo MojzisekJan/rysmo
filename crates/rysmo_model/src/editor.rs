@@ -649,10 +649,7 @@ impl Editor {
 
     /// Shortens the context to the part that still exists.
     fn fix_context(&mut self) {
-        while !self.context.is_empty()
-            && (self.doc.resolve(&self.context).is_err()
-                || !self.doc.occurrences(&self.context).iter().any(|occurrence| occurrence.path == self.context))
-        {
+        while !self.context.is_empty() && !self.doc.path_is_visible(&self.context) {
             self.context.pop();
         }
     }

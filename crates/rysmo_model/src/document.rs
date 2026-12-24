@@ -463,6 +463,16 @@ impl Document {
         false
     }
 
+    /// Whether `path` leads through existing instances that are all shown.
+    pub(crate) fn path_is_visible(&self, path: &[InstanceId]) -> bool {
+        let mut definition = Some(&self.root);
+        path.iter().all(|id| {
+            let Some(instance) = definition.and_then(|d| d.instances.get(id)) else { return false };
+            definition = self.definitions.get(&instance.definition);
+            definition.is_some() && !instance.hidden && self.tag_visible(instance.tag)
+        })
+    }
+
     /// Every place geometry is drawn, depth first, skipping hidden tags. `context` is
     /// the path being edited.
     pub fn occurrences(&self, context: &[InstanceId]) -> Vec<Occurrence> {
