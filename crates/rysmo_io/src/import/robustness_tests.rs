@@ -47,6 +47,12 @@ fn a_sliver_that_rounding_would_flatten_does_not_make_the_saved_file_unreadable(
         crate::load(&crate::save(&imported.document)).unwrap_or_else(|e| panic!("{height}: {e}"));
     }
 }
+#[test]
+fn obj_records_continue_after_a_backslash() {
+    let text = b"v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 \\\r\n 3 \\\n4\n";
+    assert_eq!(read("panel.obj", text, Z_UP).unwrap().document.root.mesh.faces().next().unwrap().1.outer.len(), 4);
+    assert!(read("end.obj", b"v 0 0 0\nv 1 0 0\nv 1 1 0\nf 1 2 3 \\", Z_UP).is_ok());
+}
 fn triangle_glb(images: Value, extra: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut binary = Vec::new();
     for value in [0f32, 0., 0., 1., 0., 0., 0., 1., 0.] {

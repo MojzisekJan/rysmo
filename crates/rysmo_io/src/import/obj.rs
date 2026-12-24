@@ -1,6 +1,7 @@
 use super::{ImportError, Imported, Options, Result, UpAxis, error, geometry::Geometry};
 use rysmo_math::{DVec2, DVec3};
 use rysmo_model::{Definition, Document};
+use std::borrow::Cow;
 
 fn index(text: &str, count: usize) -> Result<usize> {
     let value: i64 = text.parse().map_err(|_| ImportError("Invalid OBJ index.".into()))?;
@@ -17,8 +18,16 @@ pub(super) fn read(text: &str, options: Options) -> Result<Imported> {
     let mut external_materials = false;
     let mut unsupported = std::collections::BTreeSet::new();
     let scale = options.unit_scale.unwrap_or(1.);
-    for (line_no, raw) in text.lines().enumerate() {
-        let line = raw.split('#').next().unwrap_or("");
+    let mut lines = text.lines().enumerate();
+    while let Some((line_no, raw)) = lines.next() {
+        let mut line = Cow::Borrowed(raw.split('#').next().unwrap_or(""));
+        // A trailing backslash continues the record on the next line.
+        while let Some(start) = line.trim_end().strip_suffix('\\') {
+            let mut joined = start.to_owned();
+            joined.push(' ');
+            joined.push_str(lines.next().map_or("", |(_, next)| next.split('#').next().unwrap_or("")));
+            line = Cow::Owned(joined);
+        }
         let mut words = line.split_whitespace();
         let Some(kind) = words.next() else { continue };
         let words: Vec<_> = words.collect();
