@@ -182,6 +182,42 @@ fn stamping_a_terrain_that_faces_down_keeps_its_facing() {
 }
 
 #[test]
+fn text_copied_with_a_group_named_twice_follows_its_own_copy() {
+    use dimensions::{PointEntity, PointReference};
+    use text::{TextAnchor, TextLeader, TextPlacement, TextReference};
+    let mut e = Editor::new();
+    let groups = [0., 10.].map(|x| {
+        let face = rectangle(&mut e, x, 0., 1., 1., 0.);
+        group(&mut e, vec![Element::Face(face)])
+    });
+    let definition = e.doc().root.instances[&groups[0]].definition;
+    let (vertex, corner) = e.doc().definitions[&definition].mesh.vertices().map(|(id, v)| (id, v.pos)).next().unwrap();
+    let reference = PointReference { path: vec![groups[0]], entity: PointEntity::Vertex { vertex } };
+    let anchor = TextAnchor { point: corner, reference: Some(TextReference::Point { reference }) };
+    let text = text::Text {
+        content: "A".into(),
+        placement: TextPlacement::Attached { anchor, leader: TextLeader::Pushpin { offset: DVec3::Z } },
+        font: Default::default(),
+        endpoint: text::TextEndpoint::OpenArrow,
+    };
+    let id = e.apply(Command::AddText { text }).unwrap().texts[0];
+    let [a, b] = groups.map(Element::Instance);
+    let view = rysmo_math::OrbitCamera::default().view(rysmo_math::DVec2::new(1200., 800.));
+    let out = e
+        .apply(Command::CopyWithText {
+            elements: vec![a, a, b, Element::Text(id)],
+            offset: DVec3::Y * 5.,
+            copies: 1,
+            pivot: DVec3::ZERO,
+            view,
+        })
+        .unwrap();
+    let TextPlacement::Attached { anchor, .. } = &e.active().texts[&out.texts[0]].placement else { panic!() };
+    let (point, attached) = anchor.resolve(e.doc(), None);
+    assert!(attached && point.distance(corner + DVec3::Y * 5.) < 1e-9);
+}
+
+#[test]
 fn stamping_a_terrain_group_does_not_drop_its_loose_lines() {
     let mut e = Editor::new();
     let made = e

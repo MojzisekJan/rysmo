@@ -808,10 +808,8 @@ impl Command {
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 let geometry = elements.iter().copied().filter(|e| !matches!(e, Element::Text(_))).collect::<Vec<_>>();
-                let old_instances = geometry
-                    .iter()
-                    .filter_map(|e| if let Element::Instance(id) = e { Some(*id) } else { None })
-                    .collect::<Vec<_>>();
+                // As `Copy` makes them, one for each instance however often it is named.
+                let (_, old_instances, ..) = split(&geometry);
                 if old_instances.iter().any(|id| !doc.def(def).unwrap().instances.contains_key(id)) {
                     return invalid("instance not found in this context");
                 }
