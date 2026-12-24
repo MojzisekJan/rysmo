@@ -60,8 +60,11 @@ fn replace_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) ->
         file.sync_all()?;
     }
     fs::rename(&temp.0, &path)?;
+    // The new contents are in place, so a folder that cannot be flushed is not a failed save.
     #[cfg(unix)]
-    File::open(parent)?.sync_all()?;
+    if let Ok(directory) = File::open(parent) {
+        let _ = directory.sync_all();
+    }
     Ok(())
 }
 
@@ -137,5 +140,16 @@ mod tests {
         assert!(fs::symlink_metadata(link).unwrap().file_type().is_symlink());
         assert_eq!(fs::read(dir.model()).unwrap(), b"new");
         assert_eq!(fs::metadata(dir.model()).unwrap().permissions().mode() & 0o777, 0o640);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cannot_be_read_does_not_turn_a_finished_save_into_an_error() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = Directory::new();
+        fs::set_permissions(&dir.0, fs::Permissions::from_mode(0o300)).unwrap();
+        let result = write(&dir.model(), b"model");
+        fs::set_permissions(&dir.0, fs::Permissions::from_mode(0o700)).unwrap();
+        result.unwrap();
+        assert_eq!(fs::read(dir.model()).unwrap(), b"model");
     }
 }
