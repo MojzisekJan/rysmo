@@ -177,7 +177,8 @@ impl Mesh {
         let mut prev: Option<VertexId> = None;
         let mut cur = start;
         while let Some(next) = adj[&cur].iter().copied().find(|x| Some(*x) != prev) {
-            if chain.contains(&next) {
+            // With two edges at most at a vertex, a chain can only come back to its start.
+            if next == start {
                 break;
             }
             chain.push(next);

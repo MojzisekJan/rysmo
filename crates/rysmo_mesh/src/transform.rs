@@ -401,12 +401,8 @@ impl Mesh {
             }
         }
         crossings.sort_by_key(|(id, other, _)| (*id, *other));
-        let mut points = Vec::new();
-        for (_, _, point) in crossings {
-            if !points.iter().any(|p: &DVec3| p.distance(point) < EPS) {
-                points.push(point);
-            }
-        }
+        // A place met twice is split once: the second time its edges already end there.
+        let points: Vec<_> = crossings.into_iter().map(|(_, _, point)| point).collect();
         let mut seeds = BTreeSet::new();
         if !points.is_empty() {
             let spots: Vec<_> = points.iter().map(|p| (*p, *p)).collect();
