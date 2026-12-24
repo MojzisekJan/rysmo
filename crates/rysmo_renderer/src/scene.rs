@@ -987,6 +987,15 @@ impl RenderScene {
                 pane_center: Some(center),
             });
         }
+        // Nothing left in it (its objects lost their triangles): no buffers, so it is
+        // neither drawn nor counted into the scene's bounds.
+        if vertices.is_empty() {
+            let chunk = self.chunks.get_mut(&key).expect("present");
+            chunk.vertex_buffer = None;
+            chunk.index_buffer = None;
+            chunk.wire_buffer = None;
+            (lo, hi) = ([0.0; 3], [0.0; 3]);
+        }
         let single_sided_opaque =
             draws.iter().any(|draw| draw.phase == Phase::Opaque && self.single_sided(draw.material));
         let device = self.device.clone();

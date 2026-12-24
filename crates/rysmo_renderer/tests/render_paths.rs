@@ -340,3 +340,19 @@ fn gpu_masked_shadow_follows_its_texture() {
     let lit = center(&renderer);
     assert!(lit[0].abs_diff(streamed[0]) < 6, "a clear texture still shadows: {streamed:?}, lit {lit:?}");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_emptied_object_disappears_and_leaves_the_shadows_finite() {
+    let mut renderer = renderer();
+    renderer.scene.upsert(1, &square(0., 32., None, [1.; 3], 1.), ObjectState::default());
+    renderer.scene.finish();
+    let (camera, settings) = (top(), RenderSettings { shadows: true, ..plain() });
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    assert!(center(&renderer)[0] > 60);
+    renderer.scene.upsert(1, &[], ObjectState::default());
+    renderer.scene.finish();
+    renderer.render(&view(&camera, &settings, DisplayMode::Material));
+    assert!(center(&renderer)[0] < 5, "the emptied object is still drawn");
+    assert_eq!(renderer.stats.cascades_drawn, 0, "nothing is left to cast a shadow");
+}
