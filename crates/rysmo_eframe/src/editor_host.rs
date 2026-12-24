@@ -319,7 +319,7 @@ impl App {
         editor.welcome =
             rysmo_app::should_show_at_startup(editor.preferences.show_welcome, supplied, mcp_port.is_some(), demo);
         if supplied {
-            editor.path = Some(name.into());
+            editor.path = Some(startup_path(name));
             if should_frame_startup_document(supplied, editor.editor.doc()) {
                 editor.zoom_extents();
             }
@@ -659,6 +659,16 @@ impl App {
         self.environment_cache = Some(EnvironmentCache { generation, revision, image_id: id, result: result.clone() });
         result.map(Some)
     }
+}
+
+/// Keep a path from the command line valid for Save and recovery, which may run in
+/// another working directory. Browser and mobile names are not file-system paths.
+fn startup_path(name: String) -> std::path::PathBuf {
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    if let Ok(path) = std::path::absolute(&name) {
+        return path;
+    }
+    name.into()
 }
 
 fn decode_environment(bytes: &[u8]) -> Result<rysmo_renderer::types::environment::EnvironmentImage, String> {
@@ -2408,6 +2418,14 @@ mod renderer_configuration_tests {
         assert_eq!(environment.intensity, 2.3);
         assert_eq!(environment.rotation_degrees, 31.);
         assert!(!environment.show_background);
+    }
+
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[test]
+    fn command_line_model_path_does_not_depend_on_the_working_directory() {
+        let path = startup_path("house.rysmo".into());
+        assert!(path.is_absolute());
+        assert!(path.ends_with("house.rysmo"));
     }
 
     #[test]
