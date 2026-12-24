@@ -110,15 +110,18 @@ application's server behaves.
 - **Limits**: numbers go up to 1e9 either way, circles, polygons and arcs up to 4096
   segments, and copies up to 10,000. An argument of the wrong type is an error, never
   replaced by the default.
+- **Files**: the server reads and writes wherever its user may. `save_document` only
+  takes paths ending in `.rysmo`, and `export` paths ending in the format's extension,
+  so a wrong path cannot replace a file of another kind.
 
 ## Tools
 
 | Tool | Arguments | Does |
 | --- | --- | --- |
-| `new_document` | `units?` (`mm`, `m`) | Empty model. |
-| `open_document` | `path` | Opens a `.rysmo` file. |
+| `new_document` | `units?` (`mm`, `cm`, `m`, `in`, `ft`), `discard_changes?` | Empty model. Refused while the open model has unsaved changes, unless `discard_changes` is true. |
+| `open_document` | `path`, `discard_changes?` | Opens a `.rysmo` file. Refused like `new_document` over unsaved changes. |
 | `save_document` | `path?` | Saves as `.rysmo`; without a path, where it came from. |
-| `export` | `path`, `format?` (`obj`, `glb`; else from the extension) | Exports the whole model, groups flattened. OBJ writes an MTL beside it. |
+| `export` | `path`, `format?` (`obj`, `glb`, `stl`, `3mf`; else from the extension) | Exports the whole model, groups flattened. OBJ writes an MTL beside it. |
 | `describe_model` | `detail?` (`summary`, `full`), `limit?` (500) | Counts, bounds, open context; with `full` also faces (id, normal, area, centre, vertices, materials), edges (end points, faces, soft, hidden), instances (definition, axes, tag, material, bounds), definitions, guides, materials, tags. |
 | `get_document_text` | | The `.rysmo` text of the model (see `file-format.md`). |
 | `draw_line` | `points`, `closed?` | Connected lines through the points. |

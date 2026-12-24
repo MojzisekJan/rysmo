@@ -31,19 +31,27 @@ pub fn tool_definitions() -> Vec<Value> {
     let normal = vec3_schema("Normal of the drawing plane. Default [0,0,1] (horizontal).");
     let face_plane =
         json!({"type": "integer", "description": "Draw in the plane of this face instead of giving a normal."});
+    let discard =
+        json!({"type": "boolean", "description": "Drop unsaved changes of the open model. This cannot be undone."});
     vec![
         tool(
             "new_document",
             "New document",
-            "Start an empty model.",
-            json!({"units": {"type": "string", "enum": ["mm", "cm", "m", "in", "ft"]}}),
+            "Start an empty model. Refused while the open model has unsaved changes, unless discard_changes is true.",
+            json!({"units": {"type": "string", "enum": ["mm", "cm", "m", "in", "ft"]}, "discard_changes": discard.clone()}),
             &[],
         ),
-        tool("open_document", "Open document", "Open a .rysmo file.", json!({"path": {"type": "string"}}), &["path"]),
+        tool(
+            "open_document",
+            "Open document",
+            "Open a .rysmo file. Refused while the open model has unsaved changes, unless discard_changes is true.",
+            json!({"path": {"type": "string"}, "discard_changes": discard}),
+            &["path"],
+        ),
         tool(
             "save_document",
             "Save document",
-            "Save the model as .rysmo (text, one element per line). Without a path, saves where it was opened or last saved.",
+            "Save the model as .rysmo (text, one element per line). Without a path, saves where it was opened or last saved. A path must end in .rysmo.",
             json!({"path": {"type": "string"}}),
             &[],
         ),
@@ -515,6 +523,37 @@ fn units(args: &Value) -> Result<Option<Units>, String> {
     }
 }
 
+/// The largest file `open_document` reads, in bytes.
+const MAX_DOCUMENT: u64 = 1 << 30;
+
+/// Reads a model, but not a pipe or device, which might never end.
+fn read_document(path: &str) -> Result<String, String> {
+    use std::io::Read;
+    let fail = |e: &dyn std::fmt::Display| format!("cannot read {path}: {e}");
+    let meta = std::fs::metadata(path).map_err(|e| fail(&e))?;
+    if !meta.is_file() {
+        return Err(fail(&"not a regular file"));
+    }
+    if meta.len() > MAX_DOCUMENT {
+        return Err(fail(&"the file is larger than 1 GiB"));
+    }
+    let mut text = String::new();
+    std::fs::File::open(path).and_then(|f| f.take(MAX_DOCUMENT).read_to_string(&mut text)).map_err(|e| fail(&e))?;
+    Ok(text)
+}
+
+/// Replacing the document also drops its undo history, so unsaved work would be gone.
+fn may_replace(s: &Session, args: &Value) -> Result<(), String> {
+    if opt_bool(args, "discard_changes")? || !s.editor.is_dirty() {
+        return Ok(());
+    }
+    Err("the open model has unsaved changes: save_document first, or pass discard_changes: true to lose them".into())
+}
+
+fn has_extension(path: &std::path::Path, extension: &str) -> bool {
+    path.extension().is_some_and(|e| e.eq_ignore_ascii_case(extension))
+}
+
 /// Calls a tool. `Ok(None)` means there is no such tool.
 pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
     if !args.is_object() {
@@ -526,13 +565,15 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             if let Some(u) = units(args)? {
                 doc.units = u;
             }
+            may_replace(s, args)?;
             s.editor.replace_document(doc);
             s.path = None;
             Ok(Some(ToolOutput { text: "New empty model.".into(), data: json!({}) }))
         }
         "open_document" => {
-            let path = get(args, "path").and_then(Value::as_str).ok_or("`path` is missing")?;
-            let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+            let path = text(args, "path")?;
+            may_replace(s, args)?;
+            let text = read_document(path)?;
             let doc = rysmo_io::load(&text).map_err(|e| format!("cannot open {path}: {e}"))?;
             s.editor.replace_document(doc);
             s.path = Some(path.into());
@@ -540,8 +581,9 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             Ok(Some(ToolOutput { text: format!("Opened {path}. {}", summary.0), data: summary.1 }))
         }
         "save_document" => {
-            let path = match get(args, "path").and_then(Value::as_str) {
-                Some(p) => std::path::PathBuf::from(p),
+            let path = match opt_str(args, "path")?.map(std::path::PathBuf::from) {
+                Some(p) if !has_extension(&p, "rysmo") => return Err("`path` must end in .rysmo".into()),
+                Some(p) => p,
                 None => s.path.clone().ok_or("no path: give one, the model was never saved")?,
             };
             rysmo_io::atomic::write(&path, rysmo_io::save(s.editor.doc()).as_bytes())
@@ -554,11 +596,14 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
             }))
         }
         "export" => {
-            let path = std::path::PathBuf::from(get(args, "path").and_then(Value::as_str).ok_or("`path` is missing")?);
+            let path = std::path::PathBuf::from(text(args, "path")?);
             let format = opt_str(args, "format")?
                 .map(str::to_string)
                 .or_else(|| path.extension().map(|e| e.to_string_lossy().to_lowercase()))
                 .ok_or("give `format` (obj, glb, stl or 3mf)")?;
+            if matches!(format.as_str(), "obj" | "glb" | "stl" | "3mf") && !has_extension(&path, &format) {
+                return Err(format!("`path` must end in .{format}"));
+            }
             let mut notes = String::new();
             match format.as_str() {
                 "obj" => {
@@ -568,7 +613,8 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
                     let out = rysmo_io::obj::export(s.editor.doc(), &name);
                     rysmo_io::obj::write(&path, &out).map_err(|e| e.to_string())?;
                 }
-                "glb" => std::fs::write(&path, rysmo_io::gltf::export(s.editor.doc())).map_err(|e| e.to_string())?,
+                "glb" => rysmo_io::atomic::write(&path, &rysmo_io::gltf::export(s.editor.doc()))
+                    .map_err(|e| format!("cannot export {}: {e}", path.display()))?,
                 "stl" | "3mf" => {
                     let check = rysmo_io::print::check(s.editor.doc());
                     if !check.is_printable() {
@@ -584,7 +630,8 @@ pub fn call(s: &mut Session, name: &str, args: &Value) -> R {
                     } else {
                         rysmo_io::print::three_mf(s.editor.doc())?
                     };
-                    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+                    rysmo_io::atomic::write(&path, &bytes)
+                        .map_err(|e| format!("cannot export {}: {e}", path.display()))?;
                 }
                 other => return Err(format!("unknown format \"{other}\"; use obj, glb, stl or 3mf")),
             }

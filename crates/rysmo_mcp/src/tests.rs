@@ -296,3 +296,63 @@ fn arguments_of_the_wrong_type_are_refused() {
         assert_eq!(s.editor.doc(), &before, "{tool}");
     }
 }
+
+fn folder(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("rysmo-mcp-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+#[test]
+fn unsaved_changes_are_only_dropped_when_asked() {
+    let dir = folder("discard");
+    let path = dir.join("model.rysmo").display().to_string();
+    let mut s = Session::new();
+    ok(&call(&mut s, 1, "draw_line", json!({"points": [[0, 0, 0], [1, 0, 0]]})));
+    ok(&call(&mut s, 2, "save_document", json!({"path": path})));
+    // Saved, so another model may replace it.
+    ok(&call(&mut s, 3, "new_document", json!({})));
+    ok(&call(&mut s, 4, "draw_line", json!({"points": [[0, 0, 0], [0, 1, 0]]})));
+    let before = s.editor.doc().clone();
+    for (tool, args) in [("new_document", json!({})), ("open_document", json!({"path": path}))] {
+        let r = call(&mut s, 5, tool, args.clone());
+        assert_eq!(r["result"]["isError"], true, "{tool}: {r}");
+        assert!(r["result"]["content"][0]["text"].as_str().unwrap().contains("discard_changes"));
+        assert_eq!(s.editor.doc(), &before);
+    }
+    ok(&call(&mut s, 6, "open_document", json!({"path": path, "discard_changes": true})));
+    assert_eq!(s.editor.mesh().edge_count(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn files_of_other_kinds_are_not_overwritten() {
+    let dir = folder("overwrite");
+    let mut s = Session::new();
+    ok(&call(&mut s, 1, "draw_rectangle", json!({"corner": [0, 0, 0], "width": 1, "depth": 1})));
+    for name in [".profile", "notes.txt"] {
+        let path = dir.join(name);
+        std::fs::write(&path, "mine").unwrap();
+        let shown = path.display().to_string();
+        for (tool, args) in [
+            ("save_document", json!({"path": shown})),
+            ("export", json!({"path": shown, "format": "stl"})),
+            ("export", json!({"path": shown, "format": "glb"})),
+        ] {
+            let r = call(&mut s, 2, tool, args);
+            assert_eq!(r["result"]["isError"], true, "{tool} {name}: {r}");
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), "mine");
+        }
+    }
+    ok(&call(&mut s, 3, "export", json!({"path": dir.join("Box.GLB").display().to_string()})));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn only_regular_files_are_opened() {
+    let mut s = Session::new();
+    let r = call(&mut s, 1, "open_document", json!({"path": "/dev/null"}));
+    assert!(r["result"]["content"][0]["text"].as_str().unwrap().contains("not a regular file"), "{r}");
+}
