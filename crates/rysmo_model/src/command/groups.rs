@@ -1,6 +1,6 @@
 //! Group/component creation, extraction and definition lifetime.
 
-use super::transforms::{map_guide, split};
+use super::transforms::{map_guide, names_something, split};
 use super::types::{CommandError, invalid};
 use crate::{Definition, Document, Guide, Instance};
 use rysmo_math::{DMat4, DVec3};
@@ -37,6 +37,9 @@ pub(super) fn make_definition(
     }
     if dimensions.iter().any(|id| !doc.def(def).expect("checked").dimensions.contains_key(id)) {
         return invalid("dimension not found in this context");
+    }
+    if !names_something(doc.def(def).expect("checked"), elements) {
+        return invalid("nothing selected exists in this context any more");
     }
     let source_mesh = doc.def(def).expect("checked").mesh.clone();
     // Geometry out of the parent, with fresh ids.

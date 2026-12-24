@@ -63,6 +63,18 @@ pub(super) fn map_guide(g: &Guide, m: &DMat4) -> Result<Guide, CommandError> {
     })
 }
 
+/// Whether any of `elements` is there to edit.
+pub(super) fn names_something(definition: &crate::Definition, elements: &[Element]) -> bool {
+    elements.iter().any(|element| match element {
+        Element::Edge(_) | Element::Face(_) => definition.mesh.contains(*element),
+        Element::Instance(id) => definition.instances.contains_key(id),
+        Element::Guide(id) => definition.guides.contains_key(id),
+        Element::Dimension(id) => definition.dimensions.contains_key(id),
+        Element::Text(id) => definition.texts.contains_key(id),
+        Element::Section(id) => definition.sections.planes.contains_key(id),
+    })
+}
+
 fn instance_transform(transform: DMat4) -> Result<DMat4, CommandError> {
     if !transform.is_finite() || !transform.inverse().is_finite() {
         return invalid("transformed component needs a finite, invertible matrix");

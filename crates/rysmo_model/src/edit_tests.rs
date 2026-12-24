@@ -90,6 +90,16 @@ fn exploding_a_painted_group_keeps_the_paint_everywhere() {
 }
 
 #[test]
+fn grouping_only_missing_elements_is_refused() {
+    let mut e = Editor::new();
+    let before = e.doc().clone();
+    for element in [Element::Face(FaceId(999)), Element::Instance(InstanceId(998)), Element::Guide(GuideId(997))] {
+        assert!(e.apply(Command::MakeGroup { elements: vec![element] }).is_err());
+    }
+    assert_eq!(e.doc(), &before);
+}
+
+#[test]
 fn an_environment_a_scene_still_uses_is_kept() {
     let mut e = Editor::new();
     let environment =
@@ -156,6 +166,21 @@ fn colours_and_display_settings_must_be_finite() {
     ] {
         assert!(e.apply(Command::SetStyle { style }).is_err());
     }
+}
+
+#[test]
+fn edits_naming_only_missing_elements_add_no_undo_step() {
+    let mut e = Editor::new();
+    let face = FaceId(999);
+    let edges = vec![EdgeId(998)];
+    for command in [
+        Command::ReverseFaces { faces: vec![face] },
+        Command::SetEdges { edges: edges.clone(), soft: Some(true), smooth: None, hidden: None },
+        Command::SoftenEdges { edges, angle: 30. },
+    ] {
+        assert!(!e.apply(command).unwrap().changed);
+    }
+    assert!(!e.undo());
 }
 
 #[test]

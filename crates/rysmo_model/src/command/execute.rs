@@ -1266,12 +1266,15 @@ impl Command {
                 out.created = flipped.into_iter().map(Element::Face).collect();
             }
             Command::ReverseFaces { faces } => {
+                out.changed = faces.iter().any(|id| doc.def(def).expect("checked").mesh.face(*id).is_some());
                 doc.with_mesh(def, |m| m.reverse_faces(&faces));
             }
             Command::SetEdges { edges, soft, smooth, hidden } => {
+                out.changed = edges.iter().any(|id| doc.def(def).expect("checked").mesh.edge(*id).is_some());
                 doc.with_mesh(def, |m| m.set_edge_flags(&edges, soft, smooth, hidden));
             }
             Command::SoftenEdges { edges, angle } => {
+                out.changed = edges.iter().any(|id| doc.def(def).expect("checked").mesh.edge(*id).is_some());
                 doc.with_mesh(def, |m| {
                     m.set_edge_flags(&edges, Some(false), Some(false), None);
                     m.soften_by_angle(&edges, angle);
