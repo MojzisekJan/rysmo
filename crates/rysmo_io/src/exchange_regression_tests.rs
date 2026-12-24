@@ -215,3 +215,129 @@ fn opening_and_saving_keeps_guide_directions() {
         text = crate::save(&rysmo_model::Document::new());
     }
 }
+/// Whatever the editor accepts must open again after saving.
+#[test]
+fn random_edits_stay_loadable() {
+    let mut failures = Vec::new();
+    for seed in 0..std::env::var("RYSMO_FUZZ").ok().and_then(|n| n.parse().ok()).unwrap_or(30u64) {
+        let mut state = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
+        let mut unit = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut editor = Editor::new();
+        let mut log = Vec::new();
+        for _ in 0..40 {
+            let r: [f64; 8] = std::array::from_fn(|_| unit());
+            let point = |a: f64, b: f64, c: f64| {
+                ((DVec3::new(a, b, c) * 8.).round() - 4.) * if r[7] < 0.2 { 0.137 } else { 1. }
+            };
+            let p = point(r[1], r[2], r[3]);
+            let direction = DVec3::new(r[4] - 0.5, r[5] - 0.5, r[6] - 0.5).normalize_or(DVec3::Z);
+            let axis = if r[7] < 0.5 { DVec3::Z } else { direction };
+            let faces: Vec<_> = editor.mesh().faces().map(|(id, _)| id).collect();
+            let edges: Vec<_> = editor.mesh().edges().map(|(id, _)| id).collect();
+            let instances: Vec<_> =
+                editor.doc().def(editor.active_definition()).unwrap().instances.keys().copied().collect();
+            let pick = |n: usize| (r[1] * n as f64) as usize;
+            let mut elements: Vec<Element> = Vec::new();
+            if r[6] < 0.3 {
+                elements.extend(faces.iter().map(|f| Element::Face(*f)));
+                elements.extend(edges.iter().map(|e| Element::Edge(*e)));
+                elements.extend(instances.iter().map(|i| Element::Instance(*i)));
+            } else if !instances.is_empty() && r[6] < 0.5 {
+                elements.push(Element::Instance(instances[pick(instances.len())]));
+            } else if !faces.is_empty() && r[6] < 0.8 {
+                elements.push(Element::Face(faces[pick(faces.len())]));
+            } else if !edges.is_empty() {
+                elements.push(Element::Edge(edges[pick(edges.len())]));
+            }
+            let u = direction.any_orthonormal_vector();
+            let command = match (r[0] * 20.) as usize {
+                0 | 1 => Command::DrawRectangle {
+                    corner: p,
+                    u: DVec3::X * (r[4] * 5. + 0.1),
+                    v: DVec3::Y * (r[5] * 5. + 0.1),
+                    facing: None,
+                },
+                2 => {
+                    Command::DrawRectangle { corner: p, u: u * 2., v: direction.cross(u) * (r[1] + 0.1), facing: None }
+                }
+                3 => {
+                    Command::DrawCircle { centre: p, normal: axis, radius: r[4] * 3. + 0.01, segments: 12, start: None }
+                }
+                4..=6 if !faces.is_empty() => Command::PushPull {
+                    face: faces[pick(faces.len())],
+                    distance: r[2] * 4. - 2.,
+                    keep_base: r[3] < 0.2,
+                },
+                7 | 8 => Command::Move { elements, offset: direction * r[1] * if r[2] < 0.2 { 1e-5 } else { 1. } },
+                9 => Command::Copy { elements, offset: direction * 3., copies: 2 },
+                10 | 11 => Command::Rotate { elements, centre: p, axis, angle: r[2] * 360., copies: 0 },
+                12 => Command::Scale { elements, origin: p, factors: DVec3::new(r[1] * 2. + 0.01, r[2] - 0.7, 1.3) },
+                13 => Command::MakeGroup { elements },
+                14 if !instances.is_empty() => {
+                    if r[2] < 0.5 {
+                        Command::Explode { instance: instances[pick(instances.len())] }
+                    } else {
+                        log.push(format!("enter {}", editor.enter(instances[pick(instances.len())]).is_ok()));
+                        continue;
+                    }
+                }
+                15 => {
+                    editor.exit();
+                    log.push("exit".into());
+                    continue;
+                }
+                16 => Command::DrawLines { lines: vec![[p, point(r[4], r[5], r[6])]], facing: None },
+                17 if !edges.is_empty() => {
+                    let (from, to) = editor.mesh().edge_points(edges[pick(edges.len())]);
+                    use rysmo_model::dimensions::{Dimension, DimensionAnchor, DimensionMeasure};
+                    let normal = (to - from).any_orthonormal_vector();
+                    let anchor = |point| DimensionAnchor { point, reference: None };
+                    Command::AddDimension {
+                        dimension: Dimension {
+                            measure: DimensionMeasure::Linear { from: anchor(from), to: anchor(to), axis: None },
+                            normal,
+                            offset: normal.cross((to - from).normalize()) * r[3] * 50.,
+                            text: String::new(),
+                            alignment: Default::default(),
+                            font: Default::default(),
+                            text_position: Default::default(),
+                            endpoints: Default::default(),
+                        },
+                    }
+                }
+                18 if r[2] < 0.4 => Command::ResizeContext { factor: r[3] * 20. + 0.01 },
+                18 => Command::SetAxes { origin: p, x: u, y: direction.cross(u) },
+                19 if r[2] < 0.5 => Command::AddGuideLine { origin: p, dir: direction },
+                _ if !faces.is_empty() => Command::OffsetFace { face: faces[pick(faces.len())], distance: r[2] * 0.4 },
+                _ => continue,
+            };
+            let text = format!("{command:?}");
+            if editor.apply(command).is_err() {
+                continue;
+            }
+            log.push(text);
+            let saved = crate::save(editor.doc());
+            match crate::load(&saved) {
+                Ok(loaded) => {
+                    // Opening may mend a face; from then on the text stays the same.
+                    let mended = crate::save(&loaded);
+                    let again = crate::save(&crate::load(&mended).unwrap());
+                    if let Some((a, b)) = mended.lines().zip(again.lines()).find(|(a, b)| a != b) {
+                        failures.push(format!("seed {seed} changes when saved again\n  {a}\n  {b}"));
+                        break;
+                    }
+                }
+                Err(error) => {
+                    failures.push(format!("seed {seed}, step {}: {error}\n  {}", log.len(), log.last().unwrap()));
+                    break;
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
+}
