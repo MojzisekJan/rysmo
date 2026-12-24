@@ -752,7 +752,7 @@ impl Mesh {
     /// Splits edge `e` at vertex `v`, which must lie on it, and threads `v` into the
     /// loops of the faces along it. Returns the two halves.
     pub(crate) fn split_edge(&mut self, e: EdgeId, v: VertexId) -> (EdgeId, EdgeId) {
-        let faces: Vec<_> = self.faces.keys().copied().collect();
+        let faces = self.faces_of_edge(e);
         self.split_edge_in(e, v, &faces).0
     }
 
@@ -776,7 +776,12 @@ impl Mesh {
             edge.curve = curve;
         }
         let mut threaded = Vec::new();
+        let side = key(a, b);
         for id in faces {
+            // Look before `get_mut`, which copies storage shared with undo.
+            if !self.faces.get(id).is_some_and(|f| f.has_side(side)) {
+                continue;
+            }
             let Some(f) = self.faces.get_mut(id) else { continue };
             for l in std::iter::once(&mut f.outer).chain(f.holes.iter_mut()) {
                 let n = l.len();

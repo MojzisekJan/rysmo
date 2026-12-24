@@ -45,11 +45,13 @@ impl Mesh {
         let plan = self.divide_edges_plan(edges, segments)?;
         let mut staged = self.clone();
         let mut created = Vec::new();
+        let lines: Vec<_> = plan.iter().map(|division| staged.edge_points(division.edge)).collect();
+        let mut index = staged.line_index(&lines);
         for division in plan {
             let mut remaining = division.edge;
             for point in division.points {
-                let vertex = staged.add_vertex(point);
-                let (first, second) = staged.split_edge(remaining, vertex);
+                let vertex = staged.add_vertex_in(&mut index, point);
+                let (first, second) = staged.split_edge_indexed(&mut index, remaining, vertex);
                 created.push(first);
                 remaining = second;
             }
