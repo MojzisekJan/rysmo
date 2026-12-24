@@ -414,7 +414,7 @@ fn region_edges(r: &Region) -> impl Iterator<Item = (VertexId, VertexId)> + '_ {
 }
 
 /// Drops back-and-forth steps (`a, b, a`) left by edges that dangle into a region.
-fn remove_spikes(mut c: Vec<VertexId>) -> Vec<VertexId> {
+pub(crate) fn remove_spikes(mut c: Vec<VertexId>) -> Vec<VertexId> {
     loop {
         let n = c.len();
         if n < 3 {

@@ -46,6 +46,8 @@ mod view;
 mod tests;
 #[cfg(test)]
 mod tests2;
+#[cfg(test)]
+mod tests3;
 
 pub use curves::{Curve, CurveKind};
 pub use divide::EdgeDivision;

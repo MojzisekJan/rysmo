@@ -829,6 +829,7 @@ impl Mesh {
                 while l.len() > 1 && l.first() == l.last() {
                     l.pop();
                 }
+                *l = crate::region::remove_spikes(std::mem::take(l));
             }
             f.holes.retain(|h| h.len() >= 3);
             if f.outer.len() < 3 {

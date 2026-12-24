@@ -1,0 +1,36 @@
+//! Tests for edits near the tolerance, moved wires and invalid numbers.
+
+use rysmo_math::{DVec3, EPS};
+
+use crate::tests::{only_face, rect, v};
+use crate::*;
+
+fn polygon(m: &mut Mesh, points: &[DVec3]) {
+    let lines: Vec<_> = (0..points.len()).map(|i| (points[i], points[(i + 1) % points.len()])).collect();
+    m.add_lines(&lines, Some(DVec3::Z)).unwrap();
+}
+
+fn segments(m: &Mesh) -> Vec<(DVec3, DVec3)> {
+    m.edges().map(|(id, _)| m.edge_points(id)).collect()
+}
+
+fn has_segment(m: &Mesh, a: DVec3, b: DVec3) -> bool {
+    segments(m)
+        .iter()
+        .any(|(p, q)| (p.distance(a) < EPS && q.distance(b) < EPS) || (p.distance(b) < EPS && q.distance(a) < EPS))
+}
+
+#[test]
+fn a_corner_moved_onto_another_leaves_no_spike_in_the_face() {
+    let mut m = Mesh::new();
+    polygon(
+        &mut m,
+        &[v(0.0, 0.0, 0.0), v(2.0, 0.0, 0.0), v(3.0, 0.5, 0.0), v(2.0, 1.0, 0.0), v(2.0, 2.0, 0.0), v(0.0, 2.0, 0.0)],
+    );
+    let corner = m.find_vertex(v(2.0, 1.0, 0.0)).unwrap();
+    m.move_vertices(&[corner].into(), v(0.0, -1.0, 0.0)).unwrap();
+    m.validate().unwrap();
+    let face = m.face(only_face(&m)).unwrap();
+    assert_eq!(face.outer.len(), 4, "{:?}", m.loop_points(&face.outer));
+    assert!(has_segment(&m, v(2.0, 0.0, 0.0), v(3.0, 0.5, 0.0)));
+}
