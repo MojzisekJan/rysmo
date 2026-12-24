@@ -10,7 +10,7 @@ use rysmo_model::{Command, Editor};
 
 use super::{
     BLACK, Ctx, GRIP, Grip, Highlights, Last, MAGENTA, OffsetTarget, Preview, PreviewLine, State, ToolBox, ToolKind,
-    element_bounds_in_axes, element_lines, hovered, line_color,
+    element_bounds_in_axes, hovered, line_color,
 };
 use crate::vcb::{VcbInput, parse_length, parse_vcb};
 
@@ -1131,9 +1131,7 @@ impl ToolBox {
                     Ok(dimensions) => pv.moving_dimensions = dimensions,
                     Err(error) => pv.label = Some(error.to_string()),
                 }
-                for (a, b) in element_lines(editor, elements) {
-                    push(pv, a + *offset, b + *offset, MAGENTA, false);
-                }
+                pv.moved = Some(self.moved_lines(editor, elements, DMat4::from_translation(*offset)));
                 push(pv, *start, *start + *offset, line_color(self.inference.as_ref()), true);
             }
             State::RotatePivot { centre, axis, .. } => {
@@ -1162,9 +1160,7 @@ impl ToolBox {
                 }
                 push(pv, *centre, *centre + *from * r * 1.6, BLACK, true);
                 push(pv, *centre, m.transform_point3(*centre + *from * r * 1.6), BLACK, true);
-                for (a, b) in element_lines(editor, elements) {
-                    push(pv, m.transform_point3(a), m.transform_point3(b), MAGENTA, false);
-                }
+                pv.moved = Some(self.moved_lines(editor, elements, m));
                 pv.label = Some(editor.doc().measurement.format_angle(*angle));
                 match editor.preview_dimension_rotate(elements, *centre, *axis, *angle, self.preview_copy) {
                     Ok(dimensions) => pv.moving_dimensions = dimensions,
@@ -1189,9 +1185,7 @@ impl ToolBox {
                     Ok(dimensions) => pv.instanced_dimensions = dimensions,
                     Err(error) => pv.label = Some(error.to_string()),
                 }
-                for (a, b) in element_lines(editor, elements) {
-                    push(pv, m.transform_point3(a), m.transform_point3(b), MAGENTA, false);
-                }
+                pv.moved = Some(self.moved_lines(editor, elements, m));
                 match editor.preview_dimension_scale(elements, *fixed, *factors, *basis) {
                     Ok(dimensions) => pv.moving_dimensions = dimensions,
                     Err(error) => pv.label = Some(error.to_string()),

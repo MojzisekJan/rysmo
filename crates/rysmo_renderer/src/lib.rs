@@ -177,10 +177,12 @@ pub struct ViewParams<'a> {
     pub points: &'a [(Vec3d, [f32; 4])],
     /// Topology edges, as pairs, drawn only where visible against scene depth.
     pub edges: &'a [(Vec3d, [f32; 4])],
-    /// More topology edges, edges outside the context and section lines, drawn before
-    /// `faded_edges` and, the last, before `section_edges`. Each list is sent to the GPU
-    /// once for each `version`.
-    pub kept_lines: [Option<KeptLines<'a>>; 3],
+    /// More topology edges, edges outside the context, selection outlines and section
+    /// lines: two drawn before `faded_edges` and two before `section_edges`. Each list is
+    /// sent to the GPU once for each `version`.
+    pub kept_lines: [Option<KeptLines<'a>>; 4],
+    /// More preview lines, and the matrix (by columns) that puts them where they are now.
+    pub moved_lines: Option<(KeptLines<'a>, [[f32; 4]; 4])>,
     /// Edges outside the context being edited.
     pub faded_edges: &'a [(Vec3d, [f32; 4])],
     /// Silhouette and border profiles.
@@ -389,6 +391,16 @@ struct OverlayLine {
     width: f32,
 }
 
+/// How strongly a pass draws the overlay, and the matrix its lines go through.
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct Fade {
+    alpha: [f32; 4],
+    transform: [[f32; 4]; 4],
+}
+
+const UNMOVED: [[f32; 4]; 4] = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
+
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
 struct OverlayVertex {
@@ -522,8 +534,9 @@ struct Pipelines {
     lighting_layout: wgpu::BindGroupLayout,
     sky_lighting_layout: wgpu::BindGroupLayout,
     cascade_layout: wgpu::BindGroupLayout,
-    fade_groups: [wgpu::BindGroup; 2],
-    _fade_buffers: [wgpu::Buffer; 2],
+    /// For each pass of the overlay, and again for its moved lines.
+    fade_groups: [wgpu::BindGroup; 4],
+    fade_buffers: [wgpu::Buffer; 4],
     accumulate: wgpu::RenderPipeline,
     accumulated: wgpu::RenderPipeline,
     accumulate_layout: wgpu::BindGroupLayout,
@@ -574,9 +587,11 @@ pub struct Renderer {
     target_generation: u64,
     overlay_lines: Option<wgpu::Buffer>,
     overlay_points: Option<wgpu::Buffer>,
-    /// The kept lines, with their versions and widths and how many there are.
-    overlay_kept: [Option<wgpu::Buffer>; 3],
-    overlay_kept_of: [(u64, f32, u32); 3],
+    /// The kept lines, with their versions and widths and how many there are. The moved
+    /// ones are the last.
+    overlay_kept: [Option<wgpu::Buffer>; 5],
+    overlay_kept_of: [(u64, f32, u32); 5],
+    overlay_moved_by: [[f32; 4]; 4],
     /// The overlay's vertices, rebuilt every frame in vectors kept across frames.
     overlay_scratch: (Vec<OverlayLine>, Vec<OverlayVertex>),
     linear_sampler: wgpu::Sampler,
@@ -1069,7 +1084,7 @@ impl Renderer {
             label: Some("render_wgpu overlay fade"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 0,
-                visibility: wgpu::ShaderStages::FRAGMENT,
+                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
                 ty: wgpu::BindingType::Buffer {
                     ty: wgpu::BufferBindingType::Uniform,
                     has_dynamic_offset: false,
@@ -1572,17 +1587,18 @@ impl Renderer {
             },
         );
 
-        let fade_buffers = [1.0f32, 0.35].map(|a| {
+        // The last two are for the kept lines drawn under a matrix, which changes.
+        let fade_buffers = [1.0f32, 0.35, 1.0, 0.35].map(|a| {
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("overlay fade"),
-                size: 16,
+                size: std::mem::size_of::<Fade>() as u64,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
-            queue.write_buffer(&buffer, 0, bytemuck::cast_slice(&[a, 0.0, 0.0, 0.0]));
+            queue.write_buffer(&buffer, 0, bytemuck::bytes_of(&Fade { alpha: [a, 0.0, 0.0, 0.0], transform: UNMOVED }));
             buffer
         });
-        let fade_groups = [0, 1].map(|i| {
+        let fade_groups = [0, 1, 2, 3].map(|i| {
             device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("overlay fade"),
                 layout: &fade_layout,
@@ -1707,7 +1723,7 @@ impl Renderer {
                 sky_lighting_layout,
                 cascade_layout,
                 fade_groups,
-                _fade_buffers: fade_buffers,
+                fade_buffers,
                 accumulate,
                 accumulated,
                 accumulate_layout,
@@ -1716,8 +1732,9 @@ impl Renderer {
             target_generation: 0,
             overlay_lines: None,
             overlay_points: None,
-            overlay_kept: [None, None, None],
-            overlay_kept_of: [(0, 0.0, 0); 3],
+            overlay_kept: [None, None, None, None, None],
+            overlay_kept_of: [(0, 0.0, 0); 5],
+            overlay_moved_by: UNMOVED,
             overlay_scratch: (Vec::new(), Vec::new()),
             linear_sampler,
             shadow_sampler,
@@ -2192,8 +2209,25 @@ impl Renderer {
         points.clear();
         let usage = wgpu::BufferUsages::VERTEX;
         let settings = view.settings;
-        let widths = [settings.edge_width, settings.faded_edge_width, settings.section_width.clamp(0.5, 100.0)];
-        for (at, (kept, width)) in view.kept_lines.iter().zip(widths).enumerate() {
+        let section_width = settings.section_width.clamp(0.5, 100.0);
+        let widths = [
+            settings.edge_width,
+            settings.faded_edge_width,
+            settings.selected_width,
+            section_width,
+            settings.preview_width,
+        ];
+        if let Some((_, transform)) = view.moved_lines
+            && transform != self.overlay_moved_by
+        {
+            for buffer in &self.pipelines.fade_buffers[2..] {
+                let at = std::mem::offset_of!(Fade, transform) as u64;
+                self.queue.write_buffer(buffer, at, bytemuck::bytes_of(&transform));
+            }
+            self.overlay_moved_by = transform;
+        }
+        let kept_lines = view.kept_lines.into_iter().chain([view.moved_lines.map(|(lines, _)| lines)]);
+        for (at, (kept, width)) in kept_lines.zip(widths).enumerate() {
             let version = kept.map_or(0, |kept| kept.version);
             let (old_version, old_width, _) = self.overlay_kept_of[at];
             if old_version == version && (version == 0 || old_width == width) {
@@ -2234,7 +2268,7 @@ impl Renderer {
         convert(view.dashed, view.settings.dashed_width, &mut lines);
         convert(view.selected, view.settings.selected_width, &mut lines);
         let before_section = lines.len() as u32;
-        convert(view.section_edges, widths[2], &mut lines);
+        convert(view.section_edges, section_width, &mut lines);
         let depth = lines.len() as u32;
         convert(view.previews, view.settings.preview_width, &mut lines);
         convert(view.guides, view.settings.guide_width, &mut lines);
@@ -3025,6 +3059,7 @@ impl Renderer {
                     (&self.overlay_kept[1], 0..kept[1]),
                     (lines, overlay.edges..overlay.before_section),
                     (&self.overlay_kept[2], 0..kept[2]),
+                    (&self.overlay_kept[3], 0..kept[3]),
                     (lines, overlay.before_section..overlay.lines),
                 ];
                 let through = [(lines, overlay.depth..overlay.lines)];
@@ -3034,6 +3069,12 @@ impl Renderer {
                         rp.set_vertex_buffer(0, buffer.slice(..));
                         rp.draw(0..6, range.clone());
                     }
+                }
+                if let (Some(buffer), true) = (&self.overlay_kept[4], kept[4] > 0) {
+                    rp.set_bind_group(1, &p.fade_groups[2 + pass_index], &[]);
+                    rp.set_vertex_buffer(0, buffer.slice(..));
+                    rp.draw(0..6, 0..kept[4]);
+                    rp.set_bind_group(1, &p.fade_groups[pass_index], &[]);
                 }
                 if let (Some(buffer), true) = (&self.overlay_points, overlay.points > 0) {
                     rp.set_pipeline(&p.points[pass_index]);

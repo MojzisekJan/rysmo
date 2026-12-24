@@ -3,6 +3,8 @@
 
 struct Fade {
     alpha: vec4<f32>,
+    // Where the lines of this draw have been moved.
+    transform: mat4x4<f32>,
 };
 @group(1) @binding(0) var<uniform> fade: Fade;
 
@@ -66,20 +68,22 @@ fn vs_line(v: LineIn, @builtin(vertex_index) index: u32) -> LineOut {
     out.color = v.color;
     out.corner = corner;
     // An end behind the camera would turn over in the division, so the line is cut first.
-    let start_inside = inside_near(v.start);
-    let end_inside = inside_near(v.end);
+    let from_end = (fade.transform * vec4<f32>(v.start, 1.0)).xyz;
+    let to_end = (fade.transform * vec4<f32>(v.end, 1.0)).xyz;
+    let start_inside = inside_near(from_end);
+    let end_inside = inside_near(to_end);
     if (start_inside < 0.0 && end_inside < 0.0) {
         out.clip = vec4<f32>(2.0, 2.0, -1.0, 1.0);
-        out.world = v.start;
+        out.world = from_end;
         return out;
     }
-    var line_start = v.start;
-    var line_end = v.end;
+    var line_start = from_end;
+    var line_end = to_end;
     if (start_inside < 0.0) {
-        line_start = mix(v.start, v.end, start_inside / (start_inside - end_inside));
+        line_start = mix(from_end, to_end, start_inside / (start_inside - end_inside));
     }
     if (end_inside < 0.0) {
-        line_end = mix(v.end, v.start, end_inside / (end_inside - start_inside));
+        line_end = mix(to_end, from_end, end_inside / (end_inside - start_inside));
     }
     let start = overlay_clip(line_start);
     let end = overlay_clip(line_end);

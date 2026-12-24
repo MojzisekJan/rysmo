@@ -288,6 +288,10 @@ pub struct App {
     face_highlights_key: Option<u64>,
     /// Which scene the renderer has, for the lines it keeps.
     scene_number: u64,
+    /// The outlines of the selection, and the document and revision they are of.
+    selection_lines: KeptOverlay<(u64, u64)>,
+    /// The outlines a tool moves, and their version.
+    moved_lines: KeptOverlay<u64>,
     section_scratch: Vec<(rysmo_renderer::math::vec::Vec3d, [f32; 4])>,
     overlay: OverlayScratch,
     pointer_scratch: Vec<ViewportEvent>,
@@ -387,6 +391,8 @@ impl App {
             face_highlights: Vec::new(),
             face_highlights_key: None,
             scene_number: 0,
+            selection_lines: KeptOverlay::default(),
+            moved_lines: KeptOverlay::default(),
             section_scratch: Vec::new(),
             overlay: OverlayScratch::default(),
             pointer_scratch: Vec::new(),
@@ -492,7 +498,25 @@ impl App {
         if !continuing || !self.renderer.converged() || self.renderer.streaming() {
             let camera = adapter::camera(&self.editor.camera);
             let overlay = &mut self.overlay;
-            selection_lines_into(&self.editor.editor, &mut overlay.selected_edges, &mut overlay.selected);
+            let selection = self.selection_lines.of((document_generation, self.editor.editor.revision()), |lines| {
+                selection_lines_into(&self.editor.editor, &mut overlay.selected_edges, lines);
+            });
+            let to_units = rysmo_math::DMat4::from_scale(rysmo_math::DVec3::splat(rysmo_renderer::UNITS_PER_METRE));
+            let moved = preview.moved.as_ref().map(|moved| {
+                let color = [moved.color[0], moved.color[1], moved.color[2], 1.];
+                let lines = self.moved_lines.of(moved.version, |lines| {
+                    lines.clear();
+                    let ends = moved.lines.iter().flat_map(|(a, b)| [a, b]);
+                    let point = |end: &rysmo_math::DVec3| {
+                        rysmo_renderer::math::vec::Vec3d::from_array(to_units.transform_point3(*end).to_array())
+                    };
+                    lines.extend(ends.map(|end| (point(end), color)));
+                });
+                let transform =
+                    to_units * self.editor.editor.context_transform() * moved.transform * to_units.inverse();
+                (lines, transform.as_mat4().to_cols_array_2d())
+            });
+            overlay.selected.clear();
             preview_edge_lines_into(&self.editor.editor, &preview.edges, &mut overlay.selected);
             preview_instance_lines_into(&self.editor.editor, &preview.instances, &mut overlay.selected);
             guide_lines_into(
@@ -527,8 +551,12 @@ impl App {
             dashed_edges_into(&overlay.dashed_preview, &camera, size, &mut overlay.dashed);
             overlay.faded_edges.clear();
             let kept = |lines| Some(KeptLines { version: self.scene_number, lines });
-            let mut kept_lines =
-                [kept(&self.scene.edges[..]), kept(&self.scene.faded_edges), kept(&self.scene.section_edges)];
+            let mut kept_lines = [
+                kept(&self.scene.edges[..]),
+                kept(&self.scene.faded_edges),
+                Some(selection),
+                kept(&self.scene.section_edges),
+            ];
             if !model_edges_visible(style) {
                 kept_lines[..2].fill(None);
             }
@@ -568,6 +596,7 @@ impl App {
                 points: &[],
                 edges: &[],
                 kept_lines,
+                moved_lines: moved,
                 faded_edges: &overlay.faded_edges,
                 profiles: &overlay.profiles,
                 selected: &overlay.selected,
@@ -647,9 +676,8 @@ fn face_highlight_key(
 ) -> u64 {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     document_generation.hash(&mut hasher);
-    editor.content_revision().hash(&mut hasher);
-    editor.context().hash(&mut hasher);
-    editor.selection().hash(&mut hasher);
+    // It counts the changes of the document, the context and the selection.
+    editor.revision().hash(&mut hasher);
     preview_faces.hash(&mut hasher);
     preview_instances.hash(&mut hasher);
     hasher.finish()
@@ -1819,6 +1847,25 @@ fn selection_lines(editor: &Editor) -> Vec<(rysmo_renderer::math::vec::Vec3d, [f
     let mut lines = Vec::new();
     selection_lines_into(editor, &mut edge_ids, &mut lines);
     lines
+}
+
+/// Lines worked out once for each `key`, for the renderer to keep.
+#[derive(Default)]
+struct KeptOverlay<K> {
+    key: Option<K>,
+    version: u64,
+    lines: Vec<OverlayLine>,
+}
+
+impl<K: PartialEq> KeptOverlay<K> {
+    fn of(&mut self, key: K, collect: impl FnOnce(&mut Vec<OverlayLine>)) -> KeptLines<'_> {
+        if self.key.as_ref() != Some(&key) {
+            collect(&mut self.lines);
+            self.key = Some(key);
+            self.version += 1;
+        }
+        KeptLines { version: self.version, lines: &self.lines }
+    }
 }
 
 fn selection_lines_into(editor: &Editor, edge_ids: &mut Vec<rysmo_mesh::EdgeId>, output: &mut Vec<OverlayLine>) {

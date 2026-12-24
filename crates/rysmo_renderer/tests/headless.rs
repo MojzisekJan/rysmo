@@ -86,7 +86,8 @@ fn gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_mod
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &edges,
-            kept_lines: [None; 3],
+            kept_lines: [None; 4],
+            moved_lines: None,
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -162,7 +163,7 @@ fn gpu_kept_lines_draw_the_same_picture_and_follow_their_version() {
     for orthographic_height in [None, Some(100.)] {
         let mut camera = Camera3d { position: Vec3d::new(0., 0., 140.), orthographic_height, ..Default::default() };
         camera.look_along(Vec3d::new(0., 0., -1.));
-        let mut picture = |edges: &[_], kept_lines| {
+        let mut picture = |edges: &[_], kept_lines, moved_lines| {
             renderer.render(&ViewParams {
                 camera: &camera,
                 size: (128, 128),
@@ -172,6 +173,7 @@ fn gpu_kept_lines_draw_the_same_picture_and_follow_their_version() {
                 points: &[],
                 edges,
                 kept_lines,
+                moved_lines,
                 faded_edges: &[],
                 profiles: &[],
                 selected: &[],
@@ -188,16 +190,27 @@ fn gpu_kept_lines_draw_the_same_picture_and_follow_their_version() {
             });
             renderer.read_output().unwrap().2
         };
-        let kept = |version, lines| [Some(KeptLines { version, lines }), None, None];
-        let empty = picture(&[], [None; 3]);
-        assert!(picture(&behind, [None; 3]) == empty, "a line behind the camera stays out of the view");
-        let sent = picture(&lines, [None; 3]);
-        let first_only = picture(&lines[..2], [None; 3]);
+        let kept = |version, lines| [Some(KeptLines { version, lines }), None, None, None];
+        let empty = picture(&[], [None; 4], None);
+        assert!(picture(&behind, [None; 4], None) == empty, "a line behind the camera stays out of the view");
+        let sent = picture(&lines, [None; 4], None);
+        let first_only = picture(&lines[..2], [None; 4], None);
         assert!(sent != empty && first_only != empty && sent != first_only);
-        assert!(picture(&[], kept(1, &lines[..])) == sent);
-        assert!(picture(&[], kept(1, &lines[..])) == sent, "the lines stay for the next frame");
-        assert!(picture(&[], kept(2, &lines[..2])) == first_only, "another version replaces them");
-        assert!(picture(&[], [None; 3]) == empty, "and none removes them");
+        assert!(picture(&[], kept(1, &lines[..]), None) == sent);
+        assert!(picture(&[], kept(1, &lines[..]), None) == sent, "the lines stay for the next frame");
+        assert!(picture(&[], kept(2, &lines[..2]), None) == first_only, "another version replaces them");
+        assert!(picture(&[], [None; 4], None) == empty, "and none removes them");
+        // The same lines from somewhere else, brought back by the matrix.
+        let away = lines[..2].iter().map(|(p, color)| (*p - Vec3d::new(8., -16., 4.), *color)).collect::<Vec<_>>();
+        let mut back = [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.], [8., -16., 4., 1.]];
+        let moved = |matrix| Some((KeptLines { version: 7, lines: &away }, matrix));
+        let previewed = picture(&[], [None; 4], moved(back));
+        assert!(previewed != empty);
+        back[3][0] += 10.;
+        assert!(picture(&[], [None; 4], moved(back)) != previewed, "a new matrix alone moves the lines");
+        back[3][0] -= 10.;
+        assert!(picture(&[], [None; 4], moved(back)) == previewed);
+        assert!(picture(&[], [None; 4], None) == empty);
     }
 }
 
@@ -237,7 +250,8 @@ fn gpu_unpainted_front_face_is_not_overdrawn_by_its_reverse() {
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -332,7 +346,8 @@ fn gpu_screen_space_reflections_replace_environment_on_a_glossy_surface() {
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &[],
-            kept_lines: [None; 3],
+            kept_lines: [None; 4],
+            moved_lines: None,
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -436,7 +451,8 @@ fn gpu_bloom_spreads_emission_outside_the_surface() {
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &[],
-            kept_lines: [None; 3],
+            kept_lines: [None; 4],
+            moved_lines: None,
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -570,7 +586,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
                 tonemapper: Tonemapper::Agx,
                 points: &[],
                 edges: &edges,
-                kept_lines: [None; 3],
+                kept_lines: [None; 4],
+                moved_lines: None,
                 faded_edges: &[],
                 profiles: &[],
                 selected: &[],
@@ -662,7 +679,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -689,7 +707,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -722,7 +741,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
             tonemapper: Tonemapper::Agx,
             points: &[],
             edges: &[],
-            kept_lines: [None; 3],
+            kept_lines: [None; 4],
+            moved_lines: None,
             faded_edges: &[],
             profiles: &section,
             selected: &[],
@@ -762,7 +782,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -786,7 +807,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -829,7 +851,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -867,7 +890,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -919,7 +943,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1005,7 +1030,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1045,7 +1071,8 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1108,7 +1135,8 @@ fn msaa_fxaa_and_taa_change_edge_coverage() {
             tonemapper: Tonemapper::Agx,
             points: &[],
             edges: &[],
-            kept_lines: [None; 3],
+            kept_lines: [None; 4],
+            moved_lines: None,
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -1191,7 +1219,8 @@ fn gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host() {
         tonemapper: Tonemapper::None,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1320,7 +1349,8 @@ fn gpu_frame_benchmark_large_flat_scene() {
         tonemapper: Tonemapper::None,
         points: &[],
         edges: &[],
-        kept_lines: [None; 3],
+        kept_lines: [None; 4],
+        moved_lines: None,
         faded_edges: &[],
         profiles: &[],
         selected: &[],

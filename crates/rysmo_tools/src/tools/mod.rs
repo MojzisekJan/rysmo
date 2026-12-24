@@ -238,9 +238,36 @@ pub struct Highlights {
     pub instances: Vec<InstanceId>,
 }
 
+/// The outlines of what an operation moves, as they were before it, and the matrix that
+/// puts them where they are now. A drag changes only the matrix.
+#[derive(Clone, Debug)]
+pub struct MovedLines {
+    /// Another number for other lines, and never 0.
+    pub version: u64,
+    pub lines: Arc<Vec<(DVec3, DVec3)>>,
+    pub transform: DMat4,
+    pub color: [f32; 3],
+}
+
+impl PartialEq for MovedLines {
+    fn eq(&self, other: &Self) -> bool {
+        self.version == other.version && self.transform == other.transform && self.color == other.color
+    }
+}
+
+/// The outlines collected last, for the frames of a drag.
+#[derive(Default)]
+struct OutlineCache {
+    version: u64,
+    revision: u64,
+    elements: Vec<Element>,
+    lines: Arc<Vec<(DVec3, DVec3)>>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Preview {
     pub lines: Vec<PreviewLine>,
+    pub moved: Option<MovedLines>,
     pub dimension: Option<rysmo_model::dimensions::Dimension>,
     pub instanced_texts: Vec<(rysmo_model::text::Text, DMat4)>,
     pub moving_texts: Vec<rysmo_model::text::Text>,
@@ -528,6 +555,7 @@ pub(crate) enum Last {
 /// The active tool and everything it remembers between events.
 pub struct ToolBox {
     scenes: Mutex<SceneCache>,
+    outlines: Mutex<OutlineCache>,
     pub(crate) current_view: Option<View>,
     pub(crate) axes: rysmo_math::DrawingAxes,
     pub(crate) dimension_start: Option<rysmo_model::dimensions::DimensionAnchor>,
@@ -586,6 +614,7 @@ impl Default for ToolBox {
     fn default() -> Self {
         ToolBox {
             scenes: Mutex::default(),
+            outlines: Mutex::default(),
             active: ToolKind::Select,
             dimension_start: None,
             dimension_draft: None,
@@ -1068,6 +1097,20 @@ impl ToolBox {
             pv.lines.push(PreviewLine { a, b, color: kind.color(), dashed: true, thick: false });
         }
         pv
+    }
+
+    /// The outlines of `elements` under `transform`.
+    pub(crate) fn moved_lines(&self, editor: &Editor, elements: &[Element], transform: DMat4) -> MovedLines {
+        let mut cache = self.outlines.lock().expect("no panic while outlines are collected");
+        if cache.version == 0 || cache.revision != editor.revision() || cache.elements != elements {
+            *cache = OutlineCache {
+                version: cache.version + 1,
+                revision: editor.revision(),
+                elements: elements.to_vec(),
+                lines: Arc::new(element_lines(editor, elements)),
+            };
+        }
+        MovedLines { version: cache.version, lines: cache.lines.clone(), transform, color: MAGENTA }
     }
 
     // ----- events -----
