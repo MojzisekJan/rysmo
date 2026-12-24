@@ -81,11 +81,16 @@ impl Runtime {
     }
     #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
     pub fn start_recovery(&mut self, app: &EditorApp, allow_restore: bool) {
-        self.recovery.start(app, allow_restore && app.autosave_settings.enabled);
+        self.recovery.start(app, allow_restore);
     }
     #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
     pub fn recovery_heartbeat(&self, app: &EditorApp) -> bool {
         self.recovery.enabled(app)
+    }
+    /// Seconds until recovery must be written although no input arrives.
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+    pub fn recovery_wake_after(&self, time: f64) -> Option<f64> {
+        self.recovery.wake_after(time)
     }
     #[cfg(target_os = "android")]
     pub fn request_recovery_flush(&mut self) {
@@ -257,6 +262,7 @@ mod tests {
         assert!(!runtime.close_ready(&mut app));
         pump_recovery(&mut runtime, &mut app, 61.);
         assert!(runtime.close_ready(&mut app));
+        drop(runtime);
 
         let mut reopened = EditorApp::new(rysmo_model::Editor::new());
         reopened.platform_data_dir = Some(directory.clone());

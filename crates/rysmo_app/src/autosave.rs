@@ -26,6 +26,14 @@ impl Timer {
         self.retry_at = Some(now + 5.);
     }
 
+    /// Seconds from `now` until `due` can become true without further changes.
+    #[cfg(any(not(any(target_arch = "wasm32", target_os = "ios")), test))]
+    pub fn wake_after(&self, now: f64) -> Option<f64> {
+        let interval = f64::from(self.settings?.minutes.clamp(1, 120)) * 60.;
+        let at = self.retry_at.or(self.pending_since.map(|since| since + interval))?;
+        Some((at - now).max(0.))
+    }
+
     pub fn due(&mut self, now: f64, pending: bool, generation: u64, settings: Settings) -> bool {
         if self.settings != Some(settings) || self.generation != generation {
             self.pending_since = None;

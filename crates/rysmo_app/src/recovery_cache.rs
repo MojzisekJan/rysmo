@@ -231,6 +231,13 @@ impl Cache {
 
     #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
     pub fn snapshot_native_input(&mut self, input: NativeInput) -> Snapshot {
+        self.entries.retain(|id, entry| {
+            let keep = input.documents.iter().any(|document| document.id == *id);
+            if !keep {
+                self.bytes -= entry.text.text().capacity();
+            }
+            keep
+        });
         let records = input
             .documents
             .into_iter()
@@ -365,6 +372,22 @@ mod tests {
         assert_eq!(cache.entries.len(), 1);
         assert_eq!(cache.bytes, cache.entries.values().map(|entry| entry.text.text().capacity()).sum::<usize>());
         assert_legacy_equivalent(&app, &closed);
+    }
+
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+    #[test]
+    fn native_snapshots_evict_the_text_of_closed_tabs() {
+        let mut app = app();
+        draw(&mut app);
+        let mut cache = Cache::default();
+        assert!(crate::documents::create(&mut app));
+        draw(&mut app);
+        cache.snapshot_native_input(Cache::native_input(&app));
+        assert_eq!(cache.entries.len(), 2);
+        crate::documents::close(&mut app);
+        cache.snapshot_native_input(Cache::native_input(&app));
+        assert_eq!(cache.entries.len(), 1);
+        assert_eq!(cache.bytes, cache.entries.values().map(|entry| entry.text.text().capacity()).sum::<usize>());
     }
 
     #[test]

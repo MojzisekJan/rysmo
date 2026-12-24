@@ -951,6 +951,10 @@ impl eframe::App for App {
             if self.runtime.needs_poll(&self.editor) {
                 ctx.request_repaint_after(std::time::Duration::from_millis(50));
             }
+            #[cfg(not(target_os = "ios"))]
+            if let Some(delay) = self.runtime.recovery_wake_after(time) {
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64(delay));
+            }
             #[cfg(target_os = "android")]
             if self.runtime.recovery_heartbeat(&self.editor) {
                 ctx.request_repaint_after(std::time::Duration::from_secs(1));

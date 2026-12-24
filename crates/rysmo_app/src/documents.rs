@@ -107,17 +107,6 @@ fn shared(from: &mut App3d, to: &mut App3d) {
     }
 }
 
-/// Add a recovered background document while keeping the active session and its
-/// shared application services in place.
-#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
-pub(crate) fn insert_recovered(app: &mut App3d, mut session: App3d) -> bool {
-    if app.documents.full() {
-        return false;
-    }
-    shared(app, &mut session);
-    app.documents.insert_background(session)
-}
-
 pub fn switch(app: &mut App3d, id: u64) {
     if id == app.documents.active || app.unsaved.active() {
         return;
