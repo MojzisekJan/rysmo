@@ -76,5 +76,13 @@ class FirefoxSmokeTest(unittest.TestCase):
             self.assertEqual(list(root.glob("rysmo-firefox-smoke-*")), [])
 
 
+class PackagingTest(unittest.TestCase):
+    def test_binaries_come_from_the_directory_cargo_built_into(self):
+        for name in ("build-android-apk.sh", "build-macos.sh", "build-windows.ps1", "build-ios.sh"):
+            text = (scripts / name).read_text()
+            self.assertIn("CARGO_TARGET_DIR", text, name)
+            self.assertNotRegex(text, r'"(\$ROOT/)?target/[^"]*/(release|portable)/', name)
+
+
 if __name__ == "__main__":
     unittest.main()

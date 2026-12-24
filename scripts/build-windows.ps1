@@ -6,9 +6,10 @@ if ($LASTEXITCODE -ne 0) { throw "Windows build failed" }
 cargo build --locked -p rysmo_mcp --bin rysmo-mcp --target x86_64-pc-windows-msvc --profile portable
 if ($LASTEXITCODE -ne 0) { throw "Windows MCP server build failed" }
 $dest = "target/packages/windows"
+$built = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
 New-Item -ItemType Directory -Force $dest | Out-Null
-Copy-Item "target/x86_64-pc-windows-msvc/portable/rysmo.exe" $dest
-Copy-Item "target/x86_64-pc-windows-msvc/portable/rysmo-mcp.exe" $dest
+Copy-Item "$built/x86_64-pc-windows-msvc/portable/rysmo.exe" $dest
+Copy-Item "$built/x86_64-pc-windows-msvc/portable/rysmo-mcp.exe" $dest
 Copy-Item LICENSE, NOTICE.md $dest
 Copy-Item "docs/licenses/phosphor-icons-MIT.txt" $dest
 Copy-Item "crates/rysmo_app/brand/favicon.ico" "$dest/rysmo.ico"

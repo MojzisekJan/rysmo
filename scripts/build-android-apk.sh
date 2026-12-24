@@ -35,7 +35,7 @@ STAGING_DIR="$BUILD_DIR/staging"
 UNSIGNED_APK="$BUILD_DIR/rysmo-unsigned.apk"
 ALIGNED_APK="$BUILD_DIR/rysmo-aligned.apk"
 APK="$BUILD_DIR/rysmo-$ABI-debug.apk"
-LIBRARY="$ROOT/target/$RUST_TARGET/release/librysmo_eframe_android.so"
+LIBRARY="${CARGO_TARGET_DIR:-$ROOT/target}/$RUST_TARGET/release/librysmo_eframe_android.so"
 KEYSTORE="$BUILD_DIR/debug.keystore"
 mkdir -p "$BUILD_DIR"
 

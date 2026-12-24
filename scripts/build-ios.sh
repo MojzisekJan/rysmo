@@ -10,4 +10,4 @@ export IPHONEOS_DEPLOYMENT_TARGET=15.0
 rustup target add "$TARGET"
 cargo build --locked -p rysmo_mobile --target "$TARGET" --profile portable
 cargo rustc --locked -p rysmo_mobile --target "$TARGET" --profile portable -- --print native-static-libs
-printf 'Static library: target/%s/portable/librysmo_mobile.a\nHost main/Info.plist/icons: packaging/ios\n' "$TARGET"
+printf 'Static library: %s/%s/portable/librysmo_mobile.a\nHost main/Info.plist/icons: packaging/ios\n' "${CARGO_TARGET_DIR:-target}" "$TARGET"

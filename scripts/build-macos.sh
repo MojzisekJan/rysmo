@@ -8,7 +8,7 @@ export MACOSX_DEPLOYMENT_TARGET=12.0
 cargo build --locked -p rysmo_eframe --bin rysmo --target "$TARGET" --profile portable
 APP=target/packages/macos/Rysmo.app
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" target/packages/macos/Rysmo.iconset
-cp "target/$TARGET/portable/rysmo" "$APP/Contents/MacOS/"
+cp "${CARGO_TARGET_DIR:-target}/$TARGET/portable/rysmo" "$APP/Contents/MacOS/"
 cp LICENSE NOTICE.md docs/licenses/phosphor-icons-MIT.txt "$APP/Contents/Resources/"
 cp packaging/macos/Info.plist "$APP/Contents/Info.plist"
 for size in 16 32 128 256 512; do
