@@ -188,8 +188,9 @@ impl OrbitCamera {
         let forward = (self.target - view.eye).normalize();
         let depth = (self.target - ray.origin).dot(forward) / ray.dir.dot(forward).max(1e-3);
         let q = ray.at(depth);
-        self.target += (q - self.target) * (1.0 - factor);
-        self.distance = (self.distance * factor).clamp(0.01, 1e6);
+        let distance = (self.distance * factor).clamp(0.01, 1e6);
+        self.target += (q - self.target) * (1.0 - distance / self.distance);
+        self.distance = distance;
     }
 
     /// Focal length using a 36 mm reference image span.
@@ -477,6 +478,17 @@ mod parallel_tests {
 #[cfg(test)]
 mod window_tests {
     use super::*;
+    #[test]
+    fn zooming_at_the_distance_limits_leaves_the_target_in_place() {
+        let viewport = DVec2::new(800.0, 600.0);
+        for (distance, factor) in [(0.01, 0.5), (1e6, 2.0)] {
+            let mut camera = OrbitCamera { distance, ..Default::default() };
+            let target = camera.target;
+            camera.zoom_at(factor, DVec2::new(100.0, 100.0), viewport);
+            assert_eq!(camera.distance, distance);
+            assert!(camera.target.distance(target) < distance * 1e-9);
+        }
+    }
     #[test]
     fn window_zoom_centres_and_fits_both_projections_at_target_depth() {
         let viewport = DVec2::new(800.0, 600.0);
