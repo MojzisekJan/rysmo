@@ -460,8 +460,9 @@ those IDs remain reserved after deletion. Style adds `show_hidden_geometry`.
 Component records add `glue` as none/any/horizontal/vertical/sloped and
 `cut_opening` as a boolean. Instance `glued_to` references a host face in the same
 owner definition. Both fields default to disabled. Cutters use a closed outline
-in the insertion plane and affect a single face. Host links and contours are
-validated on loading. Openings are evaluated from component geometry for display,
+in the insertion plane and affect a single face. Host links and the contours of
+glued cutters are validated on loading. A component without glue or a closed outline
+cuts nothing. Openings are evaluated from component geometry for display,
 picking, navigation and export. Their generated boundary IDs are not serialized.
 Explode materializes an opening with reserved ordinary editable geometry IDs.
 

@@ -115,7 +115,8 @@ pub fn read(bytes: &[u8], options: Options) -> crate::import::Result<Imported> {
         } else {
             GlueMode::None
         };
-        value.component.cut_opening = definition.behaviour.cuts_opening;
+        // Rysmo cuts openings only through glued components.
+        value.component.cut_opening = definition.behaviour.cuts_opening && value.component.glue != GlueMode::None;
         if definition.behaviour.cuts_opening {
             warnings.insert(
                 "Existing glue attachments are not converted. Opening settings are retained for new placements.".into(),

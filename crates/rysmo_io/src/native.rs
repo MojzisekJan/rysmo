@@ -910,12 +910,8 @@ pub fn load(text: &str) -> Result<Document, IoError> {
         doc.scenes.push(scene);
     }
     for definition in std::iter::once(&doc.root).chain(doc.definitions.values()) {
-        if definition.component.cut_opening {
-            if definition.component.glue == rysmo_model::components::GlueMode::None {
-                return Err(IoError::Format("Cut Opening requires glue behaviour".into()));
-            }
-            rysmo_model::components::opening_outline(definition).map_err(|e| IoError::Format(e.to_string()))?;
-        }
+        // A component may set Cut Opening while it has no glue or no closed outline: an
+        // import or a later edit leaves it so. It cuts nothing until both are there.
         for instance in definition.instances.values() {
             if instance.glued_to.is_some_and(|face| definition.mesh.face(face).is_none()) {
                 return Err(IoError::Format("a glued component references a missing host face".into()));
