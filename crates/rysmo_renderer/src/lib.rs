@@ -1752,7 +1752,8 @@ impl Renderer {
         self.frame_timer.as_mut()?.take_ms(&self.device)
     }
 
-    /// The finished picture of the last [`Renderer::render`], in [`OUTPUT_FORMAT`].
+    /// The finished picture of the last [`Renderer::render`], in [`OUTPUT_FORMAT`]. The same
+    /// texture until the view's size changes.
     pub fn output(&self) -> Option<&wgpu::Texture> {
         self.targets.as_ref().map(|t| &t.output)
     }
@@ -1837,7 +1838,12 @@ impl Renderer {
             }
         });
         let ldr = view(&make("render_wgpu ldr", OUTPUT_FORMAT, size, 1, attach));
-        let output = make("render_wgpu output", OUTPUT_FORMAT, size, 1, attach | wgpu::TextureUsages::COPY_SRC);
+        // The host samples this one: it stays the same texture until the size changes, however
+        // often a mode or an effect replaces the targets behind it.
+        let output = self.targets.as_ref().filter(|t| t.size == size).map_or_else(
+            || make("render_wgpu output", OUTPUT_FORMAT, size, 1, attach | wgpu::TextureUsages::COPY_SRC),
+            |t| t.output.clone(),
+        );
         let output_view = view(&output);
         let half = (size.0.div_ceil(2).max(1), size.1.div_ceil(2).max(1));
         let ao_size = if features.ao { if ao_full_resolution(size) { size } else { half } } else { (1, 1) };
