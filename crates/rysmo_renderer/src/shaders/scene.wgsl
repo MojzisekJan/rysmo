@@ -185,7 +185,9 @@ fn fs_prepass(prepass: PrepassVertexOut, @builtin(front_facing) front: bool) -> 
         if (dot(n, towards_eye(in.world)) < 0.0) { n = -n; }
     }
     if (m.model_params.w == 1.0 && !front) { discard; }
-    if (frame.params1.x < 1.5 && frame.matcap.x < 0.5 && m.alpha_mode == 1u && sampled.a < m.model_params.z) {
+    // The modes in which the forward pass cuts holes; it tests against this depth.
+    let cuts_holes = frame.params1.x < 1.5 || frame.params1.x > 3.5;
+    if (cuts_holes && frame.matcap.x < 0.5 && m.alpha_mode == 1u && sampled.a < m.model_params.z) {
         discard;
     }
     if (section_clipped(in.world)) { discard; }

@@ -261,3 +261,23 @@ fn gpu_transparent_surface_lets_a_plain_background_through() {
     let pixel = center(&renderer);
     assert!(pixel[0] > 250, "white X-ray face darkened a white background: {pixel:?}");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_monochrome_masked_faces_have_no_black_holes() {
+    let mut renderer = renderer();
+    renderer.scene.set_materials(&[paint([255, 255, 255, 0], Alpha::Masked, 0.), paint([255; 4], Alpha::Opaque, 0.)]);
+    // A wall behind the masked face: the hole must show it or the face, never nothing.
+    let mut triangles = square(20., 32., Some(0), [1.; 3], 1.);
+    triangles.extend(square(0., 32., Some(1), [1.; 3], 1.));
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    renderer.scene.load_textures_now();
+    let camera = top();
+    for realistic_shading in [false, true] {
+        let settings = RenderSettings { realistic_shading, ..plain() };
+        renderer.render(&view(&camera, &settings, DisplayMode::Monochrome));
+        let pixel = center(&renderer);
+        assert!(pixel[0] > 60, "realistic {realistic_shading}: a hole shows neither surface: {pixel:?}");
+    }
+}
