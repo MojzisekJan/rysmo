@@ -906,8 +906,9 @@ pub fn entity_info_ui(ui: &mut egui::Ui, app: &mut App3d) {
             a.distance(b)
         })
         .sum();
-    let area: f64 =
-        faces.iter().map(|id| app.editor.doc().effective_mesh(app.editor.active_definition()).face_area(*id)).sum();
+    // Cutting glued openings copies the mesh, so do it once for the whole selection.
+    let cut = (!faces.is_empty()).then(|| app.editor.doc().effective_mesh(app.editor.active_definition()));
+    let area: f64 = cut.iter().flat_map(|cut| faces.iter().map(|id| cut.face_area(*id))).sum();
     let placement = faces.first().and_then(|id| mesh.face(*id)).map(|f| f.uv.unwrap_or_default());
     let selected_curves: std::collections::BTreeSet<_> =
         edges.iter().filter_map(|id| mesh.edge(*id).and_then(|e| e.curve)).collect();
