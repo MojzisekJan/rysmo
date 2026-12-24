@@ -573,13 +573,16 @@ fn base(point: DVec3, kind: Kind) -> Inference {
     }
 }
 
+/// How many points near the cursor are tried when faces hide the nearest ones.
+const MAX_POINTS: usize = 32;
+
 /// Snapped points (endpoints, midpoints, the origin) near the cursor, nearest first.
 fn point_snap(q: &Query) -> Option<Inference> {
     let tol = POINT_PX * q.scale;
-    let mut best: Option<(f64, Inference)> = None;
-    let consider = |d: f64, inf: Inference, best: &mut Option<(f64, Inference)>| {
-        if d <= tol && best.as_ref().is_none_or(|(bd, _)| d < *bd) {
-            *best = Some((d, inf));
+    let mut found: Vec<(f64, Inference)> = Vec::new();
+    let consider = |d: f64, inf: Inference, found: &mut Vec<(f64, Inference)>| {
+        if d <= tol {
+            found.push((d, inf));
         }
     };
     for src in q.sources_near_cursor(tol) {
@@ -600,7 +603,7 @@ fn point_snap(q: &Query) -> Option<Inference> {
                 if d <= tol {
                     let mut inf = base(p, Kind::Endpoint);
                     inf.instance = src.instance;
-                    consider(d, inf, &mut best);
+                    consider(d, inf, &mut found);
                 }
             }
         }
@@ -632,7 +635,7 @@ fn point_snap(q: &Query) -> Option<Inference> {
                     src.to_local.inverse().transpose().transform_vector3(curve.normal).normalize()
                 };
                 inf.plane = Some(Plane::new(normal, point));
-                consider(q.cursor.distance(screen) + 0.75, inf, &mut best);
+                consider(q.cursor.distance(screen) + 0.75, inf, &mut found);
             }
         }
         for (id, e) in near {
@@ -647,7 +650,7 @@ fn point_snap(q: &Query) -> Option<Inference> {
                     let mut inf = base(m, Kind::Midpoint);
                     inf.edge = src.active.then_some(id);
                     inf.instance = src.instance;
-                    consider(d, inf, &mut best);
+                    consider(d, inf, &mut found);
                 }
             }
         }
@@ -658,16 +661,15 @@ fn point_snap(q: &Query) -> Option<Inference> {
         {
             let mut inf = base(p, Kind::GuidePoint);
             inf.construction = Some(*id);
-            consider(q.cursor.distance(s), inf, &mut best);
+            consider(q.cursor.distance(s), inf, &mut found);
         }
     }
     if let Some(s) = q.screen(q.axes.origin) {
-        consider(q.cursor.distance(s) + 1.0, base(q.axes.origin, Kind::Origin), &mut best);
+        consider(q.cursor.distance(s) + 1.0, base(q.axes.origin, Kind::Origin), &mut found);
     }
-    let (_, mut inf) = best?;
-    if q.occluded(inf.point) {
-        return None;
-    }
+    // The nearest one in sight; a point behind a face must not take its place.
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut inf = found.into_iter().take(MAX_POINTS).map(|(_, inf)| inf).find(|inf| !q.occluded(inf.point))?;
     if inf.edge.is_none() && inf.kind == Kind::Endpoint && inf.instance.is_none() {
         inf.edge = q.mesh.find_vertex(inf.point).and_then(|v| q.mesh.edges_of_vertex(v).first().copied());
     }

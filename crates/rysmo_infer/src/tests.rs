@@ -738,6 +738,23 @@ fn accelerated_queries_find_what_a_full_scan_finds() {
 }
 
 #[test]
+fn a_hidden_point_does_not_take_the_place_of_a_visible_one() {
+    let mut mesh = Mesh::new();
+    let top = [(0., 0.), (2., 0.), (2., 2.), (0., 2.)].map(|(x, y)| DVec3::new(x, y, 2.));
+    mesh.add_lines(&closed(top), None).unwrap();
+    let mut camera = OrbitCamera { parallel: true, ..Default::default() };
+    camera.set_standard_view(rysmo_math::StandardView::Top);
+    camera.frame(DVec3::ZERO, DVec3::splat(2.));
+    let view = camera.view(DVec2::new(800., 600.));
+    let near = view.pixel_size_at(top[0]) * 4.;
+    let below = DVec3::new(near, near, 0.);
+    mesh.add_lines(&[(below, DVec3::new(1.3, 0.9, 0.))], None).unwrap();
+    let i = query(&mesh, &view, below, None, &[]);
+    assert_eq!(i.kind, Kind::Endpoint);
+    assert!(i.point.distance(top[0]) < 1e-9, "{}", i.point);
+}
+
+#[test]
 fn a_lock_taken_on_a_locked_axis_keeps_its_direction() {
     let m = unit_box();
     let v = view();
