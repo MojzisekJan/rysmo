@@ -210,24 +210,19 @@ impl Mesh {
             })
             .flatten()
             .collect();
-        let smooth_vertices: BTreeSet<_> = face
-            .loops()
-            .flatten()
-            .copied()
-            .filter(|v| {
-                let mut ids = BTreeMap::<crate::CurveId, usize>::new();
-                for edge in &boundary {
-                    let e = &self.edges[edge];
-                    if e.v.contains(v)
-                        && let Some(id) = e.curve
-                        && self.curves.get(&id).is_some_and(|c| !c.faceted && c.kind != crate::CurveKind::Polygon)
-                    {
-                        *ids.entry(id).or_default() += 1;
-                    }
+        let mut curved_ends = BTreeMap::<(VertexId, crate::CurveId), usize>::new();
+        for edge in &boundary {
+            let e = &self.edges[edge];
+            if let Some(id) = e.curve
+                && self.curves.get(&id).is_some_and(|c| !c.faceted && c.kind != crate::CurveKind::Polygon)
+            {
+                for v in e.v {
+                    *curved_ends.entry((v, id)).or_default() += 1;
                 }
-                ids.values().any(|count| *count >= 2)
-            })
-            .collect();
+            }
+        }
+        let smooth_vertices: BTreeSet<_> =
+            curved_ends.into_iter().filter(|(_, count)| *count >= 2).map(|((v, _), _)| v).collect();
         let curve_ids: BTreeSet<_> = boundary.iter().filter_map(|e| self.edges[e].curve).collect();
         let boundary_curves: Vec<_> =
             curve_ids.iter().map(|id| (*id, self.curves[id], self.curve_edges(*id))).collect();
@@ -235,12 +230,11 @@ impl Mesh {
         let keep_base = keep_base || free;
 
         let mut map: BTreeMap<VertexId, VertexId> = BTreeMap::new();
-        for l in face.loops() {
-            for v in l {
-                let p = self.pos(*v) + offset;
-                let n = self.add_vertex(p);
-                map.insert(*v, n);
-            }
+        let base: Vec<VertexId> = face.loops().flatten().copied().collect();
+        let raised: Vec<DVec3> = base.iter().map(|v| self.pos(*v) + offset).collect();
+        let found = self.locate(&raised, |_| true);
+        for ((v, p), n) in base.into_iter().zip(raised).zip(found) {
+            map.entry(v).or_insert_with(|| n.unwrap_or_else(|| self.raw_vertex(p)));
         }
         for (a, b) in face.loop_edges() {
             let flags = self.edges[&self.edge_between(a, b).expect("face edge")].flags();
@@ -355,12 +349,11 @@ impl Mesh {
     fn collapse_extrusion(&mut self, face_id: FaceId, offset: DVec3) -> Option<PushPullResult> {
         let face = self.faces.get(&face_id)?.clone();
         let vertices: BTreeSet<_> = face.loops().flatten().copied().collect();
+        let points: Vec<_> = vertices.iter().map(|v| self.pos(*v) + offset).collect();
         let mapped: Option<BTreeMap<_, _>> = vertices
             .iter()
-            .map(|v| {
-                let target = self.find_vertex(self.pos(*v) + offset)?;
-                (!vertices.contains(&target)).then_some((*v, target))
-            })
+            .zip(self.locate(&points, |_| true))
+            .map(|(v, target)| target.filter(|target| !vertices.contains(target)).map(|target| (*v, target)))
             .collect();
         let mapped = mapped?;
         let targets: BTreeSet<_> = mapped.values().copied().collect();
