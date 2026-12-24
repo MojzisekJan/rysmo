@@ -96,3 +96,6 @@ mod persistence_regression_tests;
 
 #[cfg(test)]
 mod architectural_attachment_tests;
+
+#[cfg(test)]
+mod exchange_regression_tests;

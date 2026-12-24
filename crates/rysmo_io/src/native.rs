@@ -426,7 +426,7 @@ fn save_document(doc: &Document) -> (String, std::ops::Range<usize>) {
         doc.materials.iter().map(|(id, m)| MaterialLine {
             id: *id,
             name: m.name.clone(),
-            color: m.color,
+            color: m.color.map(|c| if c.is_finite() { c } else { 1. }),
             texture: m.texture,
             glow: m.glow,
             pbr: m.pbr,
@@ -606,6 +606,9 @@ pub fn load(text: &str) -> Result<Document, IoError> {
         }
         if m.texture.is_some_and(|texture| !texture.size.iter().all(|v| v.is_finite() && *v > 0.0)) {
             return Err(IoError::Format(format!("material {} has an invalid texture size", m.id)));
+        }
+        if m.color.iter().any(|c| !c.is_finite()) {
+            return Err(IoError::Format(format!("material {} has an invalid colour", m.id)));
         }
         if !m.glow.is_finite() || m.glow < 0.0 {
             return Err(IoError::Format(format!("material {} has an invalid glow", m.id)));
