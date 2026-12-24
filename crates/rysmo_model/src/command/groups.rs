@@ -248,8 +248,10 @@ pub(crate) fn explode(
         doc.with_mesh(def, |m| {
             let fresh: Vec<FaceId> = m.faces().map(|(f, _)| f).filter(|f| !before.contains(f)).collect();
             for f in fresh {
-                if m.face(f).is_some_and(|x| x.material.is_none()) {
-                    let _ = m.paint(f, Some(mat), false);
+                let Some(face) = m.face(f) else { continue };
+                let (front, back) = (face.material.is_none(), face.back_material.is_none());
+                for (_, side) in [(front, false), (back, true)].into_iter().filter(|(bare, _)| *bare) {
+                    let _ = m.paint(f, Some(mat), side);
                 }
             }
         });
@@ -258,7 +260,8 @@ pub(crate) fn explode(
     for (old, x) in &source.instances {
         let id = InstanceId(doc.reserve_id());
         instance_map.insert(*old, id);
-        doc.def_mut(def).expect("checked").instances.insert(id, Instance { transform: t * x.transform, ..x.clone() });
+        let child = Instance { transform: t * x.transform, material: x.material.or(inst.material), ..x.clone() };
+        doc.def_mut(def).expect("checked").instances.insert(id, child);
         out.push(Element::Instance(id));
     }
     for g in source.guides.values() {

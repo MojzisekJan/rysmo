@@ -74,6 +74,22 @@ fn stamping_one_copy_of_a_terrain_group_leaves_the_other_alone() {
 }
 
 #[test]
+fn exploding_a_painted_group_keeps_the_paint_everywhere() {
+    let mut e = Editor::new();
+    let inner = rectangle(&mut e, 0., 0., 1., 1., 1.);
+    let inner = group(&mut e, vec![Element::Face(inner)]);
+    let outer = rectangle(&mut e, 5., 0., 1., 1., 1.);
+    let outer = group(&mut e, vec![Element::Face(outer), Element::Instance(inner)]);
+    let red = material(&mut e);
+    e.apply(Command::PaintInstances { instances: vec![outer], material: Some(red) }).unwrap();
+    e.apply(Command::Explode { instance: outer }).unwrap();
+    let child = e.doc().root.instances.values().next().unwrap();
+    assert_eq!(child.material, Some(red));
+    let (_, face) = e.mesh().faces().next().unwrap();
+    assert_eq!((face.material, face.back_material), (Some(red), Some(red)));
+}
+
+#[test]
 fn an_environment_a_scene_still_uses_is_kept() {
     let mut e = Editor::new();
     let environment =
