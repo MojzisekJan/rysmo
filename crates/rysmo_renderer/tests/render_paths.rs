@@ -313,3 +313,30 @@ fn gpu_streaming_settles_after_a_switch_to_an_untextured_mode() {
         }
     }
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_masked_shadow_follows_its_texture() {
+    let mut renderer = renderer();
+    // The host states the alpha mode, so it is known before the texture is resident.
+    renderer.scene.set_materials(&[paint([255, 255, 255, 0], Alpha::Masked, 0.), paint([255; 4], Alpha::Opaque, 0.)]);
+    let mut triangles = square(40., 20., Some(0), [1.; 3], 1.);
+    triangles.extend(square(0., 60., Some(1), [1.; 3], 1.));
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    let camera = top();
+    let settings = RenderSettings { shadows: true, sun_elevation: 89., ..plain() };
+    let start = std::time::Instant::now();
+    let mut frames = 0;
+    while frames < 3 || renderer.streaming() {
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        renderer.wait_idle();
+        frames += 1;
+        assert!(start.elapsed().as_secs() < 10);
+    }
+    let streamed = center(&renderer);
+    let unshadowed = RenderSettings { shadows: false, ..settings };
+    renderer.render(&view(&camera, &unshadowed, DisplayMode::Material));
+    let lit = center(&renderer);
+    assert!(lit[0].abs_diff(streamed[0]) < 6, "a clear texture still shadows: {streamed:?}, lit {lit:?}");
+}

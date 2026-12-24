@@ -316,7 +316,7 @@ impl Shadows {
 /// The cache key of a cascade: its matrix and the casters it covers.
 pub(crate) fn cascade_key(
     matrix: &[[f32; 4]; 4],
-    chunks: impl Iterator<Item = ((i32, i32, i32), u64)>,
+    chunks: impl Iterator<Item = ((i32, i32, i32), (u64, u64))>,
     hidden: u64,
     materials: u64,
 ) -> u64 {

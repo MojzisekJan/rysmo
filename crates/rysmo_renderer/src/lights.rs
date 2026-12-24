@@ -607,7 +607,7 @@ pub(crate) fn face_reached(face: usize, spot: Option<([f32; 3], f32, f32)>) -> b
 pub(crate) fn face_key(
     light: &SceneLight,
     face: usize,
-    chunks: impl Iterator<Item = ((i32, i32, i32), u64)>,
+    chunks: impl Iterator<Item = ((i32, i32, i32), (u64, u64))>,
     hidden: u64,
     materials: u64,
 ) -> u64 {

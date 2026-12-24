@@ -228,6 +228,15 @@ pub struct Chunk {
     dirty: bool,
 }
 
+impl Chunk {
+    /// Names what the chunk casts in a shadow map: its geometry and, where a texture cuts
+    /// holes or tints the light, the textures resident now.
+    pub(crate) fn shadow_generation(&self, textures: u64) -> (u64, u64) {
+        let textured = self.draws.iter().any(|d| matches!(d.phase, Phase::Masked | Phase::Refractive));
+        (self.generation, if textured { textures } else { 0 })
+    }
+}
+
 /// GPU textures for one base material: albedo and, when the material has one, its
 /// tangent-space normal map (else the shared flat one).
 struct MaterialTexture {

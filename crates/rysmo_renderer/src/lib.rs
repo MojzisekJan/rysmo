@@ -2599,6 +2599,7 @@ impl Renderer {
         if shadows_on {
             let hidden = self.scene.hidden_generation;
             let materials = self.scene.materials_generation;
+            let textures = self.scene.textures_generation;
             let shadows = self.shadows.as_mut().expect("made above");
             for (i, matrix) in fit.matrices.iter().enumerate() {
                 let cascade_planes = frustum_planes(matrix);
@@ -2610,7 +2611,12 @@ impl Renderer {
                         .iter()
                         .filter(|(_, c)| c.vertex_buffer.is_some() && !outside(&cascade_planes, c.bounds))
                 };
-                let key = shadows::cascade_key(matrix, casters().map(|(k, c)| (*k, c.generation)), hidden, materials);
+                let key = shadows::cascade_key(
+                    matrix,
+                    casters().map(|(k, c)| (*k, c.shadow_generation(textures))),
+                    hidden,
+                    materials,
+                );
                 if !shadows.claim(&self.queue, i, key, matrix) {
                     continue;
                 }
@@ -2714,6 +2720,7 @@ impl Renderer {
         if let Some(cubes) = self.lights.shadows.as_mut() {
             let hidden = self.scene.hidden_generation;
             let materials = self.scene.materials_generation;
+            let textures = self.scene.textures_generation;
             for &(slot, index) in &self.lights.shadowed {
                 let light = &self.scene.lights[index];
                 let position = [light.position.x() as f32, light.position.y() as f32, light.position.z() as f32];
@@ -2729,8 +2736,13 @@ impl Renderer {
                             .iter()
                             .filter(|(_, c)| c.vertex_buffer.is_some() && !outside(&face_planes, c.bounds))
                     };
-                    let key =
-                        lights::face_key(light, face, casters().map(|(k, c)| (*k, c.generation)), hidden, materials);
+                    let key = lights::face_key(
+                        light,
+                        face,
+                        casters().map(|(k, c)| (*k, c.shadow_generation(textures))),
+                        hidden,
+                        materials,
+                    );
                     if !cubes.claim(&self.queue, slot, face, key, &matrix) {
                         continue;
                     }
