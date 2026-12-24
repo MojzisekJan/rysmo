@@ -1,6 +1,9 @@
 use rysmo_math::DVec3;
 use rysmo_model::{Command, Editor, Element, FaceId, MaterialId};
 
+/// A place whose coordinates need more than the seven digits of an f32.
+const FAR: DVec3 = DVec3::new(742_345.123, 1_043_210.456, 312.789);
+
 fn rectangle(editor: &mut Editor, corner: DVec3, size: f64) -> FaceId {
     let before: Vec<_> = editor.mesh().faces().map(|(id, _)| id).collect();
     editor
@@ -59,6 +62,27 @@ fn obj_texture_is_tinted_only_when_the_material_says_so() {
     pbr.tint_texture = true;
     editor.apply(Command::SetMaterialPbr { material: id, pbr }).unwrap();
     assert!(crate::obj::export(editor.doc(), "m.mtl").mtl.contains("newmtl Brick\nKd 0.5 0.25 0.75\n"));
+}
+#[test]
+fn obj_and_glb_keep_millimetres_far_from_the_origin() {
+    let editor = cube(FAR, 0.5);
+    let (lo, hi) = editor.doc().definition_bounds(None).unwrap();
+    let obj = crate::obj::export(editor.doc(), "m.mtl").obj;
+    for (name, bytes) in [("far.obj", obj.into_bytes()), ("far.glb", crate::gltf::export(editor.doc()))] {
+        let imported = crate::import::read(name, &bytes, Default::default()).unwrap();
+        let (a, b) = imported.document.definition_bounds(None).unwrap();
+        assert!(a.distance(lo) < 1e-6 && b.distance(hi) < 1e-6, "{name}: {a} {b}");
+    }
+}
+#[test]
+fn stl_keeps_the_shape_far_from_the_origin() {
+    let bytes = crate::print::stl(cube(FAR, 0.5).doc());
+    let mut coordinates: Vec<f32> = bytes[84..]
+        .chunks(50)
+        .flat_map(|record| record[12..48].chunks(12).map(|p| f32::from_le_bytes(p[..4].try_into().unwrap())))
+        .collect();
+    coordinates.sort_by(f32::total_cmp);
+    assert!((coordinates.last().unwrap() - coordinates[0] - 500.).abs() < 1e-3, "{coordinates:?}");
 }
 #[test]
 fn a_colour_beyond_the_float_range_cannot_make_a_saved_model_unreadable() {

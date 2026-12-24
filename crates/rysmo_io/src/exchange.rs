@@ -17,6 +17,13 @@ pub(crate) struct Geometry {
     pub lines: Vec<[DVec3; 2]>,
 }
 
+/// A whole-metre point near the middle of bounds that lie further than `limit` from the
+/// origin, to subtract before rounding to `f32`; otherwise zero.
+pub(crate) fn far_origin(lo: DVec3, hi: DVec3, limit: f64) -> DVec3 {
+    let farthest = lo.abs().max(hi.abs()).max_element();
+    if farthest.is_finite() && farthest > limit { ((lo + hi) * 0.5).round() } else { DVec3::ZERO }
+}
+
 pub(crate) fn collect(doc: &Document) -> Vec<Geometry> {
     let mut result = Vec::new();
     for occurrence in doc.occurrences(&[]) {

@@ -89,8 +89,9 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
         let _ = writeln!(obj, "g {name}");
         let mut index: BTreeMap<VertexId, usize> = BTreeMap::new();
         for (i, (id, v)) in mesh.vertices().enumerate() {
-            let p = y_up(t.transform_point3(v.pos));
-            let _ = writeln!(obj, "v {} {} {}", p[0], p[1], p[2]);
+            let p = t.transform_point3(v.pos);
+            // Adding zero turns -0 into 0.
+            let _ = writeln!(obj, "v {} {} {}", p.x, p.z, 0. - p.y);
             index.insert(id, base + i + 1);
         }
         base += mesh.vertex_count();

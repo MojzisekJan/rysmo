@@ -8,7 +8,7 @@ use rysmo_model::Document;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
-use crate::exchange::{Geometry, collect};
+use crate::exchange::{Geometry, collect, far_origin};
 
 /// Model metres to print millimetres.
 const MM: f64 = 1000.;
@@ -121,16 +121,22 @@ fn check_geometries(geometries: &[Geometry]) -> PrintCheck {
     report
 }
 
-/// Binary STL in millimetres.
+/// Binary STL in millimetres. STL holds seven digits, so a model far from the origin
+/// is moved near it by whole metres; slicers centre the part anyway.
 pub fn stl(doc: &Document) -> Vec<u8> {
     let triangles: Vec<_> = collect(doc).into_iter().flat_map(|g| g.triangles).collect();
+    let (lo, hi) = triangles
+        .iter()
+        .flat_map(|t| t.points)
+        .fold((DVec3::splat(f64::INFINITY), DVec3::splat(f64::NEG_INFINITY)), |(lo, hi), p| (lo.min(p), hi.max(p)));
+    let origin = far_origin(lo, hi, 100.);
     let mut out = Vec::with_capacity(84 + triangles.len() * 50);
     let mut header = [b' '; 80];
     header[..22].copy_from_slice(b"Rysmo STL, millimetres");
     out.extend_from_slice(&header);
     out.extend_from_slice(&(triangles.len() as u32).to_le_bytes());
     for triangle in &triangles {
-        for p in std::iter::once(triangle.normal).chain(triangle.points.map(|p| p * MM)) {
+        for p in std::iter::once(triangle.normal).chain(triangle.points.map(|p| (p - origin) * MM)) {
             for c in p.to_array() {
                 out.extend_from_slice(&(c as f32).to_le_bytes());
             }

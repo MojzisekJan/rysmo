@@ -6,11 +6,12 @@
 
 use std::collections::BTreeMap;
 
+use rysmo_math::DVec3;
 use rysmo_mesh::{MaterialId, triangulate_face};
 use rysmo_model::Document;
 use serde_json::json;
 
-use crate::y_up;
+use crate::{exchange::far_origin, y_up};
 
 #[derive(Default)]
 struct Prim {
@@ -23,6 +24,8 @@ struct Prim {
 /// The `.glb` bytes for a document.
 pub fn export(doc: &Document) -> Vec<u8> {
     let mut prims: BTreeMap<Option<MaterialId>, Prim> = BTreeMap::new();
+    // Positions are f32. Far from the origin the node carries the distance.
+    let origin = doc.definition_bounds(None).map_or(DVec3::ZERO, |(lo, hi)| far_origin(lo, hi, 1000.));
     for occ in doc.occurrences(&[]) {
         let Some(_def) = doc.def(occ.definition) else { continue };
         let evaluated = doc.effective_mesh(occ.definition);
@@ -44,7 +47,7 @@ pub fn export(doc: &Document) -> Vec<u8> {
                 }
                 for v in tri {
                     prim.indices.push(prim.positions.len() as u32);
-                    prim.positions.push(y_up(t.transform_point3(mesh.pos(v))));
+                    prim.positions.push(y_up(t.transform_point3(mesh.pos(v)) - origin));
                     prim.normals.push(n);
                     let uv_size = texture.map(|t| t.size).or_else(|| {
                         mat.and_then(|id| doc.materials.get(&id))
@@ -235,6 +238,9 @@ pub fn export(doc: &Document) -> Vec<u8> {
         "bufferViews": views,
         "buffers": [{"byteLength": bin.len()}]
     });
+    if origin != DVec3::ZERO {
+        gltf["nodes"][0]["translation"] = json!([origin.x, origin.z, -origin.y]);
+    }
     if emissive_strength {
         gltf["extensionsUsed"] = json!(["KHR_materials_emissive_strength"]);
     }
