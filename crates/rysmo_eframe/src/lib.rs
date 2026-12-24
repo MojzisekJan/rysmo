@@ -175,6 +175,7 @@ mod viewport_capture {
                 tonemapper,
                 points: &[],
                 edges: &scene.edges,
+                kept_lines: [None; 3],
                 faded_edges: &scene.faded_edges,
                 profiles: &profiles,
                 selected: &[],

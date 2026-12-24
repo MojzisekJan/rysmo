@@ -152,6 +152,15 @@ pub enum DisplayMode {
 /// The curve that maps HDR light to the display.
 pub use crate::types::color::ToneMap as Tonemapper;
 
+/// Lines that stay the same between frames, as pairs of ends.
+#[derive(Clone, Copy)]
+pub struct KeptLines<'a> {
+    /// Another number for other lines, and never 0.
+    pub version: u64,
+    /// The ends with their colours.
+    pub lines: &'a [(Vec3d, [f32; 4])],
+}
+
 /// What one frame shows.
 pub struct ViewParams<'a> {
     /// The camera.
@@ -168,6 +177,10 @@ pub struct ViewParams<'a> {
     pub points: &'a [(Vec3d, [f32; 4])],
     /// Topology edges, as pairs, drawn only where visible against scene depth.
     pub edges: &'a [(Vec3d, [f32; 4])],
+    /// More topology edges, edges outside the context and section lines, drawn before
+    /// `faded_edges` and, the last, before `section_edges`. Each list is sent to the GPU
+    /// once for each `version`.
+    pub kept_lines: [Option<KeptLines<'a>>; 3],
     /// Edges outside the context being edited.
     pub faded_edges: &'a [(Vec3d, [f32; 4])],
     /// Silhouette and border profiles.
@@ -383,34 +396,25 @@ struct OverlayVertex {
     color: [f32; 4],
 }
 
-fn push_overlay_line(
-    lines: &mut Vec<OverlayLine>,
-    mut start: Vec3d,
-    mut end: Vec3d,
-    color: [f32; 4],
-    width: f32,
-    camera: &Camera3d,
-) {
-    let forward = camera.direction();
-    let depth = |point: Vec3d| crate::math::vec::dot(point - camera.position, forward);
-    let near = camera.near.max(1e-6);
-    let start_depth = depth(start);
-    let end_depth = depth(end);
-    if start_depth < near && end_depth < near {
-        return;
-    }
-    if start_depth < near {
-        start = start + (end - start) * ((near - start_depth) / (end_depth - start_depth));
-    }
-    if end_depth < near {
-        end = end + (start - end) * ((near - end_depth) / (start_depth - end_depth));
-    }
-    lines.push(OverlayLine {
+fn overlay_line(start: Vec3d, end: Vec3d, color: [f32; 4], width: f32) -> OverlayLine {
+    OverlayLine {
         start: [start.x() as f32, start.y() as f32, start.z() as f32],
         end: [end.x() as f32, end.y() as f32, end.z() as f32],
         color,
         width: if width.is_finite() { width.clamp(0.5, 100.0) } else { 1.0 },
-    });
+    }
+}
+
+/// Where the lines of a frame end in the overlay's buffer.
+struct OverlayCounts {
+    /// The edges that are not kept.
+    edges: u32,
+    /// What is drawn before the section lines.
+    before_section: u32,
+    /// Everything that hides behind the scene.
+    depth: u32,
+    lines: u32,
+    points: u32,
 }
 
 /// Everything sized to the view.
@@ -570,6 +574,9 @@ pub struct Renderer {
     target_generation: u64,
     overlay_lines: Option<wgpu::Buffer>,
     overlay_points: Option<wgpu::Buffer>,
+    /// The kept lines, with their versions and widths and how many there are.
+    overlay_kept: [Option<wgpu::Buffer>; 3],
+    overlay_kept_of: [(u64, f32, u32); 3],
     /// The overlay's vertices, rebuilt every frame in vectors kept across frames.
     overlay_scratch: (Vec<OverlayLine>, Vec<OverlayVertex>),
     linear_sampler: wgpu::Sampler,
@@ -1709,6 +1716,8 @@ impl Renderer {
             target_generation: 0,
             overlay_lines: None,
             overlay_points: None,
+            overlay_kept: [None, None, None],
+            overlay_kept_of: [(0, 0.0, 0); 3],
             overlay_scratch: (Vec::new(), Vec::new()),
             linear_sampler,
             shadow_sampler,
@@ -2177,10 +2186,28 @@ impl Renderer {
         (group, sky_group)
     }
 
-    fn write_overlay(&mut self, view: &ViewParams<'_>) -> (u32, u32, u32) {
+    fn write_overlay(&mut self, view: &ViewParams<'_>) -> OverlayCounts {
         let (mut lines, mut points) = std::mem::take(&mut self.overlay_scratch);
         lines.clear();
         points.clear();
+        let usage = wgpu::BufferUsages::VERTEX;
+        let settings = view.settings;
+        let widths = [settings.edge_width, settings.faded_edge_width, settings.section_width.clamp(0.5, 100.0)];
+        for (at, (kept, width)) in view.kept_lines.iter().zip(widths).enumerate() {
+            let version = kept.map_or(0, |kept| kept.version);
+            let (old_version, old_width, _) = self.overlay_kept_of[at];
+            if old_version == version && (version == 0 || old_width == width) {
+                continue;
+            }
+            let pairs = kept.map_or(&[][..], |kept| kept.lines.as_chunks::<2>().0);
+            lines.extend(pairs.iter().map(|[a, b]| overlay_line(a.0, b.0, a.1, width)));
+            write_vertices(&self.device, &self.queue, &mut self.overlay_kept[at], bytemuck::cast_slice(&lines), usage);
+            if lines.is_empty() {
+                self.overlay_kept[at] = None;
+            }
+            self.overlay_kept_of[at] = (version, width, lines.len() as u32);
+            lines.clear();
+        }
         if view.settings.show_axes
             && let Some(bounds) = view.world_bounds
         {
@@ -2193,34 +2220,33 @@ impl Renderer {
                 to[axis] = [bounds.max.x(), bounds.max.y(), bounds.max.z()][axis];
                 let from = Vec3d::from_array(from);
                 let to = Vec3d::from_array(to);
-                push_overlay_line(&mut lines, from, to, v4(*color), view.settings.axis_width, view.camera);
+                lines.push(overlay_line(from, to, v4(*color), view.settings.axis_width));
             }
         }
         let convert = |segments: &[(Vec3d, [f32; 4])], width: f32, lines: &mut Vec<OverlayLine>| {
-            for pair in segments.as_chunks::<2>().0 {
-                push_overlay_line(lines, pair[0].0, pair[1].0, pair[0].1, width, view.camera);
-            }
+            lines.extend(segments.as_chunks::<2>().0.iter().map(|[a, b]| overlay_line(a.0, b.0, a.1, width)));
         };
         convert(view.axes, view.settings.axis_width, &mut lines);
         convert(view.edges, view.settings.edge_width, &mut lines);
+        let edges = lines.len() as u32;
         convert(view.faded_edges, view.settings.faded_edge_width, &mut lines);
         convert(view.profiles, view.settings.profile_width, &mut lines);
         convert(view.dashed, view.settings.dashed_width, &mut lines);
         convert(view.selected, view.settings.selected_width, &mut lines);
-        convert(view.section_edges, view.settings.section_width.clamp(0.5, 100.0), &mut lines);
-        let depth_line_count = lines.len() as u32;
+        let before_section = lines.len() as u32;
+        convert(view.section_edges, widths[2], &mut lines);
+        let depth = lines.len() as u32;
         convert(view.previews, view.settings.preview_width, &mut lines);
         convert(view.guides, view.settings.guide_width, &mut lines);
-        let line_count = lines.len() as u32;
         let to_vertex = |(p, c): &(Vec3d, [f32; 4])| OverlayVertex {
             position: [p.x() as f32, p.y() as f32, p.z() as f32],
             color: *c,
         };
         points.extend(view.points.iter().map(to_vertex));
-        let usage = wgpu::BufferUsages::VERTEX;
         write_vertices(&self.device, &self.queue, &mut self.overlay_lines, bytemuck::cast_slice(&lines), usage);
         write_vertices(&self.device, &self.queue, &mut self.overlay_points, bytemuck::cast_slice(&points), usage);
-        let counts = (depth_line_count, line_count, points.len() as u32);
+        let counts =
+            OverlayCounts { edges, before_section, depth, lines: lines.len() as u32, points: points.len() as u32 };
         self.overlay_scratch = (lines, points);
         counts
     }
@@ -2555,7 +2581,7 @@ impl Renderer {
             table_light_indices: range_words(self.table_ranges.light_indices),
         };
         self.queue.write_buffer(&self.frame_buffer, 0, bytemuck::bytes_of(&uniform));
-        let (depth_line_count, line_count, point_count) = self.write_overlay(view);
+        let overlay = self.write_overlay(view);
         let frame_group = self.frame_group();
         if self.ibl.prepare_environment(&self.device, &self.queue, s.environment.as_ref()) {
             self.lighting_group = None;
@@ -2953,7 +2979,8 @@ impl Renderer {
         // The overlay goes into the picture before FXAA in the shaded modes, so its lines
         // are smoothed as the GL renderer's are; straight into the output in wireframe.
         let draw_overlay = |encoder: &mut wgpu::CommandEncoder, into: &wgpu::TextureView| {
-            if line_count + point_count == 0 {
+            let kept = self.overlay_kept_of.map(|(_, _, count)| count);
+            if overlay.lines + overlay.points + kept.iter().sum::<u32>() == 0 {
                 return;
             }
             let mut rp =
@@ -2962,16 +2989,27 @@ impl Renderer {
             for pass_index in 0..2 {
                 rp.set_bind_group(1, &p.fade_groups[pass_index], &[]);
                 // Axes and topology edges stay depth-tested. Only guides and handles show through.
-                let first = if pass_index == 0 { 0 } else { depth_line_count };
-                if let (Some(buffer), true) = (&self.overlay_lines, line_count > first) {
-                    rp.set_pipeline(&p.lines[pass_index]);
-                    rp.set_vertex_buffer(0, buffer.slice(..));
-                    rp.draw(0..6, first..line_count);
+                let lines = &self.overlay_lines;
+                let all = [
+                    (lines, 0..overlay.edges),
+                    (&self.overlay_kept[0], 0..kept[0]),
+                    (&self.overlay_kept[1], 0..kept[1]),
+                    (lines, overlay.edges..overlay.before_section),
+                    (&self.overlay_kept[2], 0..kept[2]),
+                    (lines, overlay.before_section..overlay.lines),
+                ];
+                let through = [(lines, overlay.depth..overlay.lines)];
+                rp.set_pipeline(&p.lines[pass_index]);
+                for (buffer, range) in if pass_index == 0 { &all[..] } else { &through[..] } {
+                    if let (Some(buffer), false) = (buffer, range.is_empty()) {
+                        rp.set_vertex_buffer(0, buffer.slice(..));
+                        rp.draw(0..6, range.clone());
+                    }
                 }
-                if let (Some(buffer), true) = (&self.overlay_points, point_count > 0) {
+                if let (Some(buffer), true) = (&self.overlay_points, overlay.points > 0) {
                     rp.set_pipeline(&p.points[pass_index]);
                     rp.set_vertex_buffer(0, buffer.slice(..));
-                    rp.draw(0..6, 0..point_count);
+                    rp.draw(0..6, 0..overlay.points);
                 }
             }
         };

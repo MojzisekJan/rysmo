@@ -49,14 +49,40 @@ fn overlay_clip(position: vec3<f32>) -> vec4<f32> {
     return vec4<f32>(clip.xy, biased_z, clip.w);
 }
 
+// How far inside the near plane a point is; reverse-Z puts the plane at z = w. It changes
+// evenly along a line in both projections.
+fn inside_near(position: vec3<f32>) -> f32 {
+    let clip = frame.view_proj_unjittered * vec4<f32>(position, 1.0);
+    return clip.w - clip.z;
+}
+
 @vertex
 fn vs_line(v: LineIn, @builtin(vertex_index) index: u32) -> LineOut {
     let corners = array<vec2<f32>, 6>(
         vec2<f32>(0.0, -1.0), vec2<f32>(1.0, -1.0), vec2<f32>(1.0, 1.0),
         vec2<f32>(0.0, -1.0), vec2<f32>(1.0, 1.0), vec2<f32>(0.0, 1.0));
     let corner = corners[index];
-    let start = overlay_clip(v.start);
-    let end = overlay_clip(v.end);
+    var out: LineOut;
+    out.color = v.color;
+    out.corner = corner;
+    // An end behind the camera would turn over in the division, so the line is cut first.
+    let start_inside = inside_near(v.start);
+    let end_inside = inside_near(v.end);
+    if (start_inside < 0.0 && end_inside < 0.0) {
+        out.clip = vec4<f32>(2.0, 2.0, -1.0, 1.0);
+        out.world = v.start;
+        return out;
+    }
+    var line_start = v.start;
+    var line_end = v.end;
+    if (start_inside < 0.0) {
+        line_start = mix(v.start, v.end, start_inside / (start_inside - end_inside));
+    }
+    if (end_inside < 0.0) {
+        line_end = mix(v.end, v.start, end_inside / (end_inside - start_inside));
+    }
+    let start = overlay_clip(line_start);
+    let end = overlay_clip(line_end);
     let start_ndc = start.xy / max(start.w, 1e-6);
     let end_ndc = end.xy / max(end.w, 1e-6);
     let pixels = (end_ndc - start_ndc) * frame.viewport.xy;
@@ -64,11 +90,8 @@ fn vs_line(v: LineIn, @builtin(vertex_index) index: u32) -> LineOut {
     let normal = vec2<f32>(-direction.y, direction.x);
     var clip = mix(start, end, corner.x);
     clip = vec4<f32>(clip.xy + normal * corner.y * v.width * frame.viewport.zw * clip.w, clip.zw);
-    var out: LineOut;
     out.clip = clip;
-    out.color = v.color;
-    out.world = mix(v.start, v.end, corner.x);
-    out.corner = corner;
+    out.world = mix(line_start, line_end, corner.x);
     return out;
 }
 

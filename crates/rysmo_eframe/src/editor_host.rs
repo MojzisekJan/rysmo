@@ -12,7 +12,7 @@ use rysmo_app::{
 use rysmo_math::{DVec2, DVec4};
 use rysmo_model::{AntiAliasing, FaceStyle, Lighting, StudioEnvironment, Style, ToneMapping};
 use rysmo_model::{Document, Editor};
-use rysmo_renderer::{DisplayMode, RenderSettings, Renderer, SceneSink, Tonemapper, Triangle, ViewParams};
+use rysmo_renderer::{DisplayMode, KeptLines, RenderSettings, Renderer, SceneSink, Tonemapper, Triangle, ViewParams};
 use std::{
     hash::{Hash, Hasher},
     sync::Arc,
@@ -286,7 +286,8 @@ pub struct App {
     material_glow: MaterialGlowCache,
     face_highlights: Vec<Triangle>,
     face_highlights_key: Option<u64>,
-    edge_scratch: Vec<(rysmo_renderer::math::vec::Vec3d, [f32; 4])>,
+    /// Which scene the renderer has, for the lines it keeps.
+    scene_number: u64,
     section_scratch: Vec<(rysmo_renderer::math::vec::Vec3d, [f32; 4])>,
     overlay: OverlayScratch,
     pointer_scratch: Vec<ViewportEvent>,
@@ -385,7 +386,7 @@ impl App {
             material_glow: MaterialGlowCache::default(),
             face_highlights: Vec::new(),
             face_highlights_key: None,
-            edge_scratch: Vec::new(),
+            scene_number: 0,
             section_scratch: Vec::new(),
             overlay: OverlayScratch::default(),
             pointer_scratch: Vec::new(),
@@ -430,6 +431,7 @@ impl App {
                     #[cfg(target_arch = "wasm32")]
                     rysmo_app::profile_eframe_surfaces_uploaded(&self.editor);
                     self.scene = scene;
+                    self.scene_number += 1;
                     self.scene_version = (document_generation, content_revision, context.to_vec());
                     self.last_view = None;
                     self.error = None;
@@ -523,18 +525,15 @@ impl App {
             // always-visible annotation layer, just like solid point-guide arms.
             dashed_edges_into(&overlay.guide_dashes, &camera, size, &mut overlay.guides);
             dashed_edges_into(&overlay.dashed_preview, &camera, size, &mut overlay.dashed);
-            let edges = &mut self.edge_scratch;
-            edges.clear();
-            if model_edges_visible(style) {
-                edges.extend(self.scene.edges.iter().copied());
-            }
             overlay.faded_edges.clear();
-            if model_edges_visible(style) {
-                overlay.faded_edges.extend(self.scene.faded_edges.iter().copied());
+            let kept = |lines| Some(KeptLines { version: self.scene_number, lines });
+            let mut kept_lines =
+                [kept(&self.scene.edges[..]), kept(&self.scene.faded_edges), kept(&self.scene.section_edges)];
+            if !model_edges_visible(style) {
+                kept_lines[..2].fill(None);
             }
             let section_edges = &mut self.section_scratch;
             section_edges.clear();
-            section_edges.extend(self.scene.section_edges.iter().copied());
             section_plane_lines_into(&self.scene.section_plane_glyphs, &self.editor.editor, style, section_edges);
             overlay.profiles.clear();
             if style.profiles && style.faces != FaceStyle::Wireframe {
@@ -567,7 +566,8 @@ impl App {
                 mode,
                 tonemapper,
                 points: &[],
-                edges,
+                edges: &[],
+                kept_lines,
                 faded_edges: &overlay.faded_edges,
                 profiles: &overlay.profiles,
                 selected: &overlay.selected,

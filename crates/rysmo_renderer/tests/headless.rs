@@ -1,8 +1,8 @@
 //! Manual native GPU checks. No adapter is a failure rather than a passing skip.
 use rysmo_renderer::math::vec::{Vec2f, Vec3d};
 use rysmo_renderer::{
-    Camera3d, DisplayMode, Image, Material, ObjectState, RenderSettings, Renderer, SceneSink, SurfaceMaterial,
-    Tonemapper, Triangle, ViewParams,
+    Camera3d, DisplayMode, Image, KeptLines, Material, ObjectState, RenderSettings, Renderer, SceneSink,
+    SurfaceMaterial, Tonemapper, Triangle, ViewParams,
 };
 fn triangles() -> [Triangle; 2] {
     let p = [Vec3d::new(0., 0., 0.), Vec3d::new(64., 0., 0.), Vec3d::new(64., 64., 0.), Vec3d::new(0., 64., 0.)];
@@ -86,6 +86,7 @@ fn gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_mod
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &edges,
+            kept_lines: [None; 3],
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -125,6 +126,82 @@ fn gpu_transparent_output_preserves_scene_coverage_in_material_and_wireframe_mod
 }
 
 #[test]
+#[ignore = "Manual GPU check; compares lines kept on the GPU with the same lines sent every frame"]
+fn gpu_kept_lines_draw_the_same_picture_and_follow_their_version() {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle().with_env());
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
+        .expect("A GPU/software adapter is required for this manual check");
+    let backend = adapter.get_info().backend;
+    let limits =
+        if backend == wgpu::Backend::Gl { wgpu::Limits::downlevel_webgl2_defaults() } else { Default::default() };
+    let (device, queue) = pollster::block_on(
+        adapter.request_device(&wgpu::DeviceDescriptor { required_limits: limits, ..Default::default() }),
+    )
+    .unwrap();
+    let mut renderer = Renderer::new_for_backend(&device, &queue, backend);
+    renderer.scene.finish();
+    let settings = RenderSettings {
+        accumulate: false,
+        temporal_antialiasing: false,
+        antialiasing: false,
+        show_axes: false,
+        show_ground: false,
+        procedural_sky: false,
+        transparent_background: true,
+        ..Default::default()
+    };
+    let red = [1., 0., 0., 1.];
+    // Across the view, and past the camera from in front of it to behind it.
+    let lines = [
+        (Vec3d::new(-40., 10., 0.), red),
+        (Vec3d::new(40., 20., 0.), red),
+        (Vec3d::new(-30., -30., 0.), red),
+        (Vec3d::new(5., 5., 300.), red),
+    ];
+    let behind = [(Vec3d::new(-9., 0., 200.), red), (Vec3d::new(9., 0., 260.), red)];
+    for orthographic_height in [None, Some(100.)] {
+        let mut camera = Camera3d { position: Vec3d::new(0., 0., 140.), orthographic_height, ..Default::default() };
+        camera.look_along(Vec3d::new(0., 0., -1.));
+        let mut picture = |edges: &[_], kept_lines| {
+            renderer.render(&ViewParams {
+                camera: &camera,
+                size: (128, 128),
+                settings: &settings,
+                mode: DisplayMode::Wireframe,
+                tonemapper: Tonemapper::None,
+                points: &[],
+                edges,
+                kept_lines,
+                faded_edges: &[],
+                profiles: &[],
+                selected: &[],
+                previews: &[],
+                dashed: &[],
+                axes: &[],
+                section_edges: &[],
+                guides: &[],
+                world_bounds: None,
+                outline_width: 0,
+                sample: None,
+                lights: true,
+                continuing: false,
+            });
+            renderer.read_output().unwrap().2
+        };
+        let kept = |version, lines| [Some(KeptLines { version, lines }), None, None];
+        let empty = picture(&[], [None; 3]);
+        assert!(picture(&behind, [None; 3]) == empty, "a line behind the camera stays out of the view");
+        let sent = picture(&lines, [None; 3]);
+        let first_only = picture(&lines[..2], [None; 3]);
+        assert!(sent != empty && first_only != empty && sent != first_only);
+        assert!(picture(&[], kept(1, &lines[..])) == sent);
+        assert!(picture(&[], kept(1, &lines[..])) == sent, "the lines stay for the next frame");
+        assert!(picture(&[], kept(2, &lines[..2])) == first_only, "another version replaces them");
+        assert!(picture(&[], [None; 3]) == empty, "and none removes them");
+    }
+}
+
+#[test]
 #[ignore = "Manual GPU check; verifies renderer default single-sided face behavior"]
 fn gpu_unpainted_front_face_is_not_overdrawn_by_its_reverse() {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle().with_env());
@@ -160,6 +237,7 @@ fn gpu_unpainted_front_face_is_not_overdrawn_by_its_reverse() {
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -254,6 +332,7 @@ fn gpu_screen_space_reflections_replace_environment_on_a_glossy_surface() {
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &[],
+            kept_lines: [None; 3],
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -357,6 +436,7 @@ fn gpu_bloom_spreads_emission_outside_the_surface() {
             tonemapper: Tonemapper::None,
             points: &[],
             edges: &[],
+            kept_lines: [None; 3],
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -490,6 +570,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
                 tonemapper: Tonemapper::Agx,
                 points: &[],
                 edges: &edges,
+                kept_lines: [None; 3],
                 faded_edges: &[],
                 profiles: &[],
                 selected: &[],
@@ -581,6 +662,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -607,6 +689,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -639,6 +722,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
             tonemapper: Tonemapper::Agx,
             points: &[],
             edges: &[],
+            kept_lines: [None; 3],
             faded_edges: &[],
             profiles: &section,
             selected: &[],
@@ -678,6 +762,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -701,6 +786,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -743,6 +829,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -780,6 +867,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -831,6 +919,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -916,6 +1005,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -955,6 +1045,7 @@ fn gpu_draws_material_solid_wireframe_and_selection_without_geometry_reupload() 
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1017,6 +1108,7 @@ fn msaa_fxaa_and_taa_change_edge_coverage() {
             tonemapper: Tonemapper::Agx,
             points: &[],
             edges: &[],
+            kept_lines: [None; 3],
             faded_edges: &[],
             profiles: &[],
             selected: &[],
@@ -1099,6 +1191,7 @@ fn gpu_procedural_sky_interpolates_in_srgb_like_the_bevy_host() {
         tonemapper: Tonemapper::None,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
@@ -1227,6 +1320,7 @@ fn gpu_frame_benchmark_large_flat_scene() {
         tonemapper: Tonemapper::None,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],

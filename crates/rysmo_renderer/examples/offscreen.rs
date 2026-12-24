@@ -65,6 +65,7 @@ async fn render() {
         tonemapper: Tonemapper::Agx,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],

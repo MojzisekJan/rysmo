@@ -89,6 +89,7 @@ fn view<'a>(camera: &'a Camera3d, settings: &'a RenderSettings, mode: DisplayMod
         tonemapper: Tonemapper::None,
         points: &[],
         edges: &[],
+        kept_lines: [None; 3],
         faded_edges: &[],
         profiles: &[],
         selected: &[],
