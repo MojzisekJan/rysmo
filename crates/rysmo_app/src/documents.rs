@@ -187,6 +187,7 @@ pub fn close(app: &mut App3d) {
         crate::web::persist_tabs(app);
     } else {
         app.editor.mark_saved();
+        app.path = None;
         app.welcome = true;
         crate::files::new(app);
         app.welcome = true;
@@ -270,6 +271,18 @@ mod tests {
         assert!(!app.documents.single());
         close(&mut app);
         assert!(app.documents.single());
+    }
+    #[test]
+    fn closing_the_last_saved_document_leaves_no_tab_behind() {
+        let mut app = App3d::new(Editor::new());
+        app.welcome = false;
+        app.editor.apply(Command::DrawLines { lines: vec![[DVec3::ZERO, DVec3::X]], facing: None }).unwrap();
+        app.editor.mark_saved();
+        app.path = Some("saved.rysmo".into());
+        close(&mut app);
+        assert!(app.documents.single());
+        assert!(app.path.is_none() && app.welcome);
+        assert_eq!(app.editor.mesh().edge_count(), 0);
     }
     #[test]
     fn closing_app_checks_dirty_background_documents() {
