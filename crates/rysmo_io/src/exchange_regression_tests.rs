@@ -99,6 +99,25 @@ fn print_check_measures_the_same_volume_anywhere() {
     }
 }
 #[test]
+fn control_characters_in_names_do_not_break_svg_and_3mf() {
+    let mut editor = cube(DVec3::ZERO, 1.);
+    let elements = editor.mesh().faces().map(|(id, _)| Element::Face(id)).collect();
+    editor.apply(Command::MakeComponent { elements, name: Some("Leg\u{b}\u{0} <1>".into()) }).unwrap();
+    let text = String::from_utf8_lossy(&crate::print::three_mf(editor.doc()).unwrap()).into_owned();
+    let xml = &text[text.find("<model").unwrap()..text.find("</model>").unwrap()];
+    assert!(xml.contains("Leg") && xml.contains("&lt;1&gt;"));
+    let drawing = crate::drawing::Drawing {
+        page_mm: [100., 100.],
+        lines: vec![],
+        fills: vec![],
+        labels: vec![crate::drawing::Label { at: Default::default(), text: "A\u{b}B\tC\u{ffff}".into(), size: 3. }],
+        scale: 1.,
+    };
+    for xml in [xml, &drawing.svg()] {
+        assert!(!xml.chars().any(|c| c.is_control() && !"\t\r\n".contains(c) || c == '\u{ffff}'), "{xml:?}");
+    }
+}
+#[test]
 fn a_colour_beyond_the_float_range_cannot_make_a_saved_model_unreadable() {
     let mut editor = Editor::new();
     material(&mut editor, "Bright", [f32::INFINITY, f32::NAN, 0.5, 1.]);

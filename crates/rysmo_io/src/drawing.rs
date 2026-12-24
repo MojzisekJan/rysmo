@@ -379,9 +379,6 @@ pub(crate) fn text_width(text: &str, size: f64) -> f64 {
         * size
         / face.units_per_em() as f64
 }
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
-}
 impl Drawing {
     pub fn svg(&self) -> String {
         let [w, h] = self.page_mm;
@@ -413,7 +410,7 @@ impl Drawing {
                 label.at.x,
                 label.at.y,
                 label.size,
-                escape(&label.text)
+                crate::xml_escape(&label.text)
             )
             .unwrap();
         }

@@ -147,10 +147,6 @@ pub fn stl(doc: &Document) -> Vec<u8> {
     out
 }
 
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
-}
-
 /// A 3MF package in millimetres, one object per group, component or the model itself.
 pub fn three_mf(doc: &Document) -> Result<Vec<u8>, String> {
     let mut model = String::from(
@@ -182,7 +178,7 @@ pub fn three_mf(doc: &Document) -> Result<Vec<u8>, String> {
             model,
             "<object id=\"{id}\" name=\"{}\" type=\"model\">\n<mesh>\n<vertices>\n{vertices}</vertices>\n\
              <triangles>\n{triangles}</triangles>\n</mesh>\n</object>\n",
-            escape(&geometry.name)
+            crate::xml_escape(&geometry.name)
         );
     }
     if ids.is_empty() {
