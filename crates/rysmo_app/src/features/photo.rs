@@ -7,7 +7,8 @@ pub struct State {
     pub active: bool,
     setup: Option<Setup>,
     saved_setup: Option<Setup>,
-    texture: Option<(ImageId, egui::TextureHandle)>,
+    /// The decoded photograph, or `None` for one that cannot be decoded.
+    texture: Option<(ImageId, Option<egui::TextureHandle>)>,
     generation: u64,
     last_camera: Option<OrbitCamera>,
     error: Option<String>,
@@ -29,8 +30,14 @@ fn texture(ctx: &egui::Context, app: &App3d, state: &mut State) -> Option<egui::
     if let Some((id, texture)) = &state.texture
         && *id == setup.image
     {
-        return Some(texture.clone());
+        return texture.clone();
     }
+    let texture = decode(ctx, app, state);
+    state.texture = Some((state.setup.as_ref()?.image, texture.clone()));
+    texture
+}
+fn decode(ctx: &egui::Context, app: &App3d, state: &mut State) -> Option<egui::TextureHandle> {
+    let setup = state.setup.as_ref()?;
     let image = app.editor.doc().images.get(&setup.image)?;
     let format = image::guess_format(&image.bytes).ok()?;
     let (w, h) = image::ImageReader::with_format(std::io::Cursor::new(&*image.bytes), format).into_dimensions().ok()?;
@@ -50,9 +57,7 @@ fn texture(ctx: &egui::Context, app: &App3d, state: &mut State) -> Option<egui::
         [decoded.width() as usize, decoded.height() as usize],
         decoded.as_raw(),
     );
-    let handle = ctx.load_texture(format!("photo-{}", setup.image.0), pixels, egui::TextureOptions::LINEAR);
-    state.texture = Some((setup.image, handle.clone()));
-    Some(handle)
+    Some(ctx.load_texture(format!("photo-{}", setup.image.0), pixels, egui::TextureOptions::LINEAR))
 }
 fn fitted(rect: egui::Rect, size: [u32; 2]) -> egui::Rect {
     let factor = (rect.width() / size[0] as f32).min(rect.height() / size[1] as f32);
@@ -183,4 +188,22 @@ fn handle(ui: &egui::Ui, rect: egui::Rect, point: &mut DVec2, id: egui::Id, colo
     }
     ui.painter().circle_filled(at, 5., color);
     ui.painter().circle_stroke(at, 5., egui::Stroke::new(1., egui::Color32::BLACK));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_damaged_photograph_is_decoded_only_once() {
+        let mut app = App3d::new(rysmo_model::Editor::new());
+        let id = ImageId(1);
+        let mut document = app.editor.doc().clone();
+        let bytes = std::sync::Arc::new(b"damaged".to_vec());
+        document.images.insert(id, rysmo_model::Image { name: "photo".into(), mime: "image/png".into(), bytes });
+        app.editor.replace_document(document);
+        let mut state = State { setup: Some(Setup::new(id, [8, 8])), ..State::default() };
+        assert!(texture(&egui::Context::default(), &app, &mut state).is_none());
+        assert!(matches!(state.texture, Some((image, None)) if image == id));
+    }
 }
