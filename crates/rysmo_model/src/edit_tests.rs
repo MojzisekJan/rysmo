@@ -138,6 +138,16 @@ fn colours_and_display_settings_must_be_finite() {
 }
 
 #[test]
+fn stamping_a_terrain_that_faces_down_keeps_its_facing() {
+    let mut mesh = terrain::grid(6., 6., 1.).unwrap();
+    let faces: Vec<_> = mesh.faces().map(|(id, _)| id).collect();
+    mesh.reverse_faces(&faces);
+    let segments = [[rysmo_math::DVec2::new(1.5, 1.2), rysmo_math::DVec2::new(3.5, 1.3)]];
+    let cut = terrain_surface::TerrainSurface::imprint(&mesh, &segments, mesh.next_id()).unwrap();
+    assert!(cut.faces().all(|(id, _)| cut.face_normal(id).unwrap().z < 0.));
+}
+
+#[test]
 fn stamping_a_terrain_group_does_not_drop_its_loose_lines() {
     let mut e = Editor::new();
     let made = e

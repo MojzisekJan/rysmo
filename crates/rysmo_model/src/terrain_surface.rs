@@ -186,6 +186,10 @@ impl TerrainSurface {
                 });
                 value.outer.push(id);
             }
+            // The triangulation runs counter-clockwise seen from above.
+            if mesh.face_normal(source).is_some_and(|n| n.z < 0.) {
+                value.outer.reverse();
+            }
             let mut original = mesh.face(source).unwrap().outer.clone();
             let mut replacement = value.outer.clone();
             original.sort_unstable();
