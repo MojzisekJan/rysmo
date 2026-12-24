@@ -126,3 +126,62 @@ fn gpu_output_texture_survives_a_change_of_effects_at_the_same_size() {
     renderer.render(&view(&camera, &sampled, DisplayMode::Material));
     assert_eq!(renderer.output(), Some(&texture), "a host samples the output until its size changes");
 }
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_nearer_surface_wins_without_a_depth_prepass_attachment() {
+    let mut renderer = renderer();
+    renderer
+        .scene
+        .set_materials(&[paint([255, 0, 0, 255], Alpha::Opaque, 0.), paint([0, 255, 0, 255], Alpha::Opaque, 0.)]);
+    // The near red square is drawn before the far green one.
+    let mut triangles = square(20., 32., Some(0), [1.; 3], 1.);
+    triangles.extend(square(0., 32., Some(1), [1.; 3], 1.));
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    renderer.scene.load_textures_now();
+    let camera = top();
+    for (msaa, mode) in [
+        (false, DisplayMode::Material),
+        (true, DisplayMode::Material),
+        (true, DisplayMode::Solid),
+        (false, DisplayMode::Solid),
+    ] {
+        let settings = RenderSettings { msaa, ..plain() };
+        renderer.render(&view(&camera, &settings, mode));
+        let pixel = center(&renderer);
+        assert!(
+            pixel[0] > pixel[1].saturating_add(50),
+            "{mode:?}, msaa {msaa}: the far surface covered the near one: {pixel:?}"
+        );
+    }
+    // Overlay lines behind a surface stay behind it.
+    let color = [0., 0., 1., 1.];
+    let edges = [(Vec3d::new(0., 32., -10.), color), (Vec3d::new(64., 32., -10.), color)];
+    let settings = plain();
+    renderer.render(&ViewParams { edges: &edges, ..view(&camera, &settings, DisplayMode::Solid) });
+    let pixel = center(&renderer);
+    assert!(pixel[2] < 100, "an edge behind the surface shows through it: {pixel:?}");
+}
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_glass_behind_a_wall_stays_hidden_with_msaa() {
+    let mut renderer = renderer();
+    renderer
+        .scene
+        .set_materials(&[paint([255, 0, 0, 255], Alpha::Opaque, 0.), paint([0, 255, 0, 255], Alpha::Opaque, 0.9)]);
+    let mut triangles = square(20., 32., Some(0), [1.; 3], 1.);
+    triangles.extend(square(0., 32., Some(1), [1.; 3], 1.));
+    renderer.scene.upsert(1, &triangles, ObjectState::default());
+    renderer.scene.finish();
+    renderer.scene.load_textures_now();
+    let camera = top();
+    let mut pixels = Vec::new();
+    for msaa in [false, true] {
+        let settings = RenderSettings { msaa, ..plain() };
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        pixels.push(center(&renderer));
+    }
+    assert!((0..3).all(|c| pixels[0][c].abs_diff(pixels[1][c]) < 4), "glass drew over the wall: {pixels:?}");
+}

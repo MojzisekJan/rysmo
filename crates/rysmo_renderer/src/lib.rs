@@ -482,6 +482,8 @@ struct MsaaTargets {
 struct Pipelines {
     prepass: wgpu::RenderPipeline,
     forward: wgpu::RenderPipeline,
+    /// As `forward`, writing the depth itself: for a frame without a prepass.
+    forward_depth: wgpu::RenderPipeline,
     blended: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
     forward_msaa: wgpu::RenderPipeline,
@@ -1192,6 +1194,21 @@ impl Renderer {
                 depth_state(C::GreaterEqual, false),
             ),
         );
+        let forward_depth = pipeline(
+            device,
+            spec(
+                "forward with depth",
+                &forward_layout,
+                &scene_module,
+                "vs_main",
+                "fs_forward",
+                &vertex_layout,
+                tri,
+                &lit,
+                depth_state(C::GreaterEqual, true),
+            ),
+        );
+        // The prepass is single-sampled, so this pass fills its own depth.
         let forward_msaa = pipeline_samples(
             device,
             spec(
@@ -1203,7 +1220,7 @@ impl Renderer {
                 &vertex_layout,
                 tri,
                 &lit,
-                depth_state(C::GreaterEqual, false),
+                depth_state(C::GreaterEqual, true),
             ),
             4,
         );
@@ -1643,6 +1660,7 @@ impl Renderer {
             pipelines: Pipelines {
                 prepass,
                 forward,
+                forward_depth,
                 blended,
                 sky,
                 forward_msaa,
@@ -3074,7 +3092,13 @@ impl Renderer {
                     }
                 } else {
                     if has_opaque_or_masked {
-                        rp.set_pipeline(if msaa_on { &p.forward_msaa } else { &p.forward });
+                        rp.set_pipeline(if msaa_on {
+                            &p.forward_msaa
+                        } else if direct_solid_depth {
+                            &p.forward_depth
+                        } else {
+                            &p.forward
+                        });
                         rp.set_bind_group(2, &lighting_group, &[]);
                         draw_phase(&mut rp, &[Phase::Opaque, Phase::Masked], false, false, &mut stats);
                     }
@@ -3104,6 +3128,11 @@ impl Renderer {
                     // Cap full-frame copies. In crowded scenes the farthest panes
                     // share the initial snapshot, and the nearest seven keep layers.
                     if !panes.is_empty() {
+                        // The multisampled depth holds the opaque scene now: keep it.
+                        let mut layer_depth = forward_depth.clone();
+                        if let Some(ops) = &mut layer_depth.depth_ops {
+                            ops.load = wgpu::LoadOp::Load;
+                        }
                         const MAX_COPIES: usize = 8;
                         let first = panes.len().saturating_sub(MAX_COPIES - 1).max(1);
                         let groups = std::iter::once(&panes[..first]).chain(panes[first..].chunks(1));
@@ -3127,7 +3156,7 @@ impl Renderer {
                                         color(&targets.reflectivity, wgpu::LoadOp::Load),
                                     ]
                                 },
-                                Some(forward_depth.clone()),
+                                Some(layer_depth.clone()),
                                 timer.as_mut().and_then(|t| t.writes("refraction")),
                             );
                             layer.set_bind_group(0, &frame_group, &[]);
