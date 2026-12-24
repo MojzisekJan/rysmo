@@ -142,6 +142,13 @@ impl Template {
             let (a, b) = (find(&mut parent, line.ends[0]), find(&mut parent, line.ends[1]));
             parent.insert(a, b);
         }
+        // Only the face joins its outline to its holes.
+        for face in &self.faces {
+            for hole in &face.loops[1..] {
+                let (a, b) = (find(&mut parent, face.loops[0][0]), find(&mut parent, hole[0]));
+                parent.insert(a, b);
+            }
+        }
         let mut uses: FxHashMap<(VertexId, VertexId), u32> = FxHashMap::default();
         for face in &self.faces {
             for l in &face.loops {
@@ -232,11 +239,12 @@ impl Mesh {
         }
         let touched = self.view().faces_touching(self, vertices);
         let mut diagonals: Vec<EdgeId> = Vec::new();
+        let mut folded = Vec::new();
         for face in &touched {
             if m.face_is_flat(*face) {
                 continue;
             }
-            let tris = crate::triangulate_face(self, *face);
+            let tris = self.fold_triangles(*face);
             let old = m.faces.remove(face).expect("touched face exists");
             for t in tris {
                 for k in 0..3 {
@@ -245,16 +253,17 @@ impl Mesh {
                         diagonals.push(m.raw_edge(a, b));
                     }
                 }
-                m.raw_face(Face {
+                folded.push(m.raw_face(Face {
                     hidden: old.hidden,
                     outer: t.to_vec(),
                     holes: Vec::new(),
                     material: old.material,
                     back_material: old.back_material,
                     uv: old.uv,
-                });
+                }));
             }
         }
+        m.close_flat_triangles(&folded);
         for e in diagonals {
             if m.edges.contains_key(&e) {
                 m.merge_coplanar_at(e);
@@ -297,6 +306,53 @@ impl Mesh {
         m.prune_curves();
         *self = m;
         Ok(())
+    }
+
+    /// The triangles a face folds into, using every corner of its loops. A corner in the
+    /// middle of a straight side gets a triangle without area, for it may be the one moving.
+    fn fold_triangles(&self, face: FaceId) -> Vec<[VertexId; 3]> {
+        let mut triangles = crate::triangulate_face(self, face);
+        let used: BTreeSet<_> = triangles.iter().flatten().copied().collect();
+        let corners: BTreeSet<_> = self.faces[&face].loops().flatten().copied().collect();
+        for v in corners.difference(&used) {
+            // Take the shortest side, which reaches no further than the corners next to `v`.
+            let sides = triangles.iter().flat_map(|t| (0..3).map(|k| (t[k], t[(k + 1) % 3])));
+            let around = sides.filter(|(a, b)| a != v && b != v && self.is_between(*v, *a, *b));
+            let length = |(a, b): &(VertexId, VertexId)| self.pos(*a).distance(self.pos(*b));
+            if let Some((a, b)) = around.min_by(|x, y| length(x).total_cmp(&length(y))) {
+                triangles.push([a, *v, b]);
+            }
+        }
+        triangles
+    }
+
+    /// Whether `v` lies on the segment `a..b`.
+    fn is_between(&self, v: VertexId, a: VertexId, b: VertexId) -> bool {
+        let p = self.pos(v);
+        closest_on_segment(self.pos(a), self.pos(b), p).0.distance(p) < EPS
+    }
+
+    /// Removes the triangles whose corners ended up on one line. What lies across the long
+    /// side takes the middle corner in instead, so no gap opens there.
+    fn close_flat_triangles(&mut self, triangles: &[FaceId]) {
+        let mut flat = Vec::new();
+        for id in triangles {
+            let [a, b, c] = self.faces[id].outer[..] else { continue };
+            let side = |a, b| self.pos(a).distance(self.pos(b));
+            let sides = [(side(a, b), a, b, c), (side(b, c), b, c, a), (side(c, a), c, a, b)];
+            let (length, a, b, middle) = sides.into_iter().max_by(|x, y| x.0.total_cmp(&y.0)).expect("three sides");
+            if self.is_between(middle, a, b) {
+                flat.push((length, *id, a, b, middle));
+            }
+        }
+        // Longest first: the triangle across a long side then still has three corners.
+        flat.sort_by(|x, y| y.0.total_cmp(&x.0));
+        for (_, id, a, b, middle) in flat {
+            self.faces.remove(&id);
+            if let Some(edge) = self.edge_between(a, b) {
+                self.split_edge(edge, middle);
+            }
+        }
     }
 
     /// Moves `vertices` in place if that is all there is to it: nothing attaches them to
@@ -434,6 +490,53 @@ impl Mesh {
         }
     }
 
+    /// Folds the faces changed since `before` that are no longer flat. Each step of an edit
+    /// keeps to the tolerance, but over many edits a face can drift past it. The folds are
+    /// too small to see, so their edges are soft.
+    pub fn fold_bent_faces(&mut self, before: &Mesh) {
+        let (faces, vertices) = self.changed_since(before);
+        let moved: BTreeSet<_> = vertices.into_iter().filter(|v| before.vertices.contains_key(v)).collect();
+        let mut faces: BTreeSet<_> = faces.into_iter().filter(|id| self.faces.contains_key(id)).collect();
+        if !moved.is_empty() {
+            faces.extend(self.view().faces_touching(self, &moved));
+        }
+        for id in faces {
+            if self.face_is_flat(id) {
+                continue;
+            }
+            let triangles = self.fold_triangles(id);
+            let old = self.faces.remove(&id).expect("face exists");
+            let mut seen = BTreeSet::new();
+            let mut folded = Vec::new();
+            for triangle in triangles {
+                if !seen.insert(canonical(&triangle)) {
+                    continue;
+                }
+                for k in 0..3 {
+                    let (a, b) = (triangle[k], triangle[(k + 1) % 3]);
+                    if self.edge_between(a, b).is_none() {
+                        let edge = self.raw_edge(a, b);
+                        self.set_edge_flags(&[edge], Some(true), Some(true), None);
+                    }
+                }
+                let part = Face { outer: triangle.to_vec(), holes: Vec::new(), ..old.clone() };
+                // The first part keeps the id, so what refers to the face still finds it.
+                if folded.is_empty() {
+                    self.faces.insert(id, part);
+                    folded.push(id);
+                } else {
+                    folded.push(self.raw_face(part));
+                }
+            }
+            self.close_flat_triangles(&folded);
+            for id in folded {
+                if self.faces.contains_key(&id) && !self.face_is_flat(id) {
+                    self.faces.remove(&id);
+                }
+            }
+        }
+    }
+
     /// Whether a face is flat and not degenerate.
     pub(crate) fn face_is_flat(&self, f: FaceId) -> bool {
         let face = &self.faces[&f];
@@ -531,7 +634,7 @@ impl Mesh {
             let outer: Vec<_> = face.outer.iter().map(|p| f(*p)).collect();
             Plane::from_polygon(&outer).is_some_and(|plane| {
                 let holes = face.holes.iter().flatten().map(|p| f(*p));
-                outer.iter().copied().chain(holes).all(|p| plane.distance(p).abs() <= EPS)
+                outer.iter().copied().chain(holes).all(|p| plane.distance(p).abs() <= EPS * 10.0)
             })
         };
         let area = |shell: &Shell| {

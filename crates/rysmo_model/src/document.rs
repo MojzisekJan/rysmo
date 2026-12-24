@@ -403,12 +403,14 @@ impl Document {
     }
 
     /// Runs `f` on a definition's mesh with the document's id counter, so ids stay
-    /// unique across meshes.
+    /// unique across meshes. Faces that `f` leaves slightly bent are folded.
     pub fn with_mesh<R>(&mut self, def: Option<DefinitionId>, f: impl FnOnce(&mut Mesh) -> R) -> Option<R> {
         let next = self.next_id;
         let d = self.def_mut(def)?;
         d.mesh.ensure_next_id(next);
+        let before = d.mesh.clone();
         let r = f(&mut d.mesh);
+        d.mesh.fold_bent_faces(&before);
         let after = d.mesh.next_id();
         self.next_id = self.next_id.max(after);
         Some(r)

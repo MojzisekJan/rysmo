@@ -131,10 +131,16 @@ impl Mesh {
         if !a.same_surface(&b) || a.normal.dot(b.normal) <= 0.0 {
             return false;
         }
+        // The rebuild leaves out a face that is not wholly in the plane, and the face would
+        // still run along the removed edge.
+        let corners = || faces.iter().flat_map(|f| self.faces[f].loops().flatten());
+        let Some(plane) = [a, b].into_iter().find(|plane| corners().all(|v| plane.contains(self.pos(*v)))) else {
+            return false;
+        };
         let [v0, v1] = self.edges[&e].v;
         let start: Vec<_> = faces.iter().flat_map(|f| self.face_edges(*f)).filter(|id| *id != e).collect();
         self.remove_edge_raw(e);
-        self.rebuild_plane_around(&a, &start);
+        self.rebuild_plane_around(&plane, &start);
         self.heal_vertex(v0);
         self.heal_vertex(v1);
         true

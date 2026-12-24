@@ -768,9 +768,14 @@ impl Mesh {
         let flags = self.edges[&e].flags();
         let curve = self.edges[&e].curve;
         self.remove_edge_raw(e);
+        let known = [a, b].map(|end| self.edge_between(end, v).is_some());
         let e1 = self.raw_edge(a, v);
         let e2 = self.raw_edge(v, b);
-        for h in [e1, e2] {
+        for (h, known) in [e1, e2].into_iter().zip(known) {
+            // A half that was there already keeps its own look.
+            if known {
+                continue;
+            }
             let edge = self.edges.get_mut(&h).expect("just made");
             edge.set_flags(flags);
             edge.curve = curve;
@@ -784,19 +789,25 @@ impl Mesh {
             }
             let Some(f) = self.faces.get_mut(id) else { continue };
             for l in std::iter::once(&mut f.outer).chain(f.holes.iter_mut()) {
-                let n = l.len();
+                let known = l.contains(&v);
                 let mut i = 0;
                 while i < l.len() {
                     let x = l[i];
                     let y = l[(i + 1) % l.len()];
                     if (x == a && y == b) || (x == b && y == a) {
                         l.insert(i + 1, v);
-                        threaded.push(*id);
-                        break;
+                        i += 1;
                     }
+                    // A loop that reaches a hole along a bridge edge runs along it twice.
                     i += 1;
                 }
-                debug_assert!(l.len() <= n + 1);
+                // A corner can lie on another side of a very thin face.
+                if known {
+                    *l = crate::region::remove_spikes(std::mem::take(l));
+                }
+            }
+            if self.keep_if_whole(*id) {
+                threaded.push(*id);
             }
         }
         ((e1, e2), threaded)
@@ -836,11 +847,20 @@ impl Mesh {
                 }
                 *l = crate::region::remove_spikes(std::mem::take(l));
             }
-            f.holes.retain(|h| h.len() >= 3);
-            if f.outer.len() < 3 {
-                self.faces.remove(&id);
-            }
+            self.keep_if_whole(id);
         }
         self.vertices.remove(&from);
+    }
+
+    /// Drops the holes of a face that collapsed, or the face when its outline did.
+    /// Returns whether the face is still there.
+    fn keep_if_whole(&mut self, id: FaceId) -> bool {
+        let Some(f) = self.faces.get_mut(&id) else { return false };
+        f.holes.retain(|h| h.len() >= 3);
+        let whole = f.outer.len() >= 3;
+        if !whole {
+            self.faces.remove(&id);
+        }
+        whole
     }
 }

@@ -101,3 +101,120 @@ fn invalid_numbers_are_refused_without_changing_the_mesh() {
     }
     assert_eq!(m, before);
 }
+
+fn moved(mesh: &Mesh, from: DVec3, offset: DVec3) -> Mesh {
+    let mut mesh = mesh.clone();
+    let corner = mesh.find_vertex(from).unwrap();
+    mesh.move_vertices(&[corner].into(), offset).unwrap();
+    mesh
+}
+
+#[test]
+fn folding_a_face_with_corners_along_a_straight_side_leaves_no_empty_face() {
+    let mut mesh = Mesh::new();
+    rect(&mut mesh, 0., 0., 3., 1., 0.);
+    // These lines keep a corner in the middle of the side.
+    for x in [1., 2.] {
+        mesh.add_line(DVec3::X * x, DVec3::new(x, 0., -1.), None).unwrap();
+    }
+    for corner in [DVec3::ZERO, DVec3::X, DVec3::X * 2., DVec3::X * 3., DVec3::new(3., 1., 0.), DVec3::Y] {
+        for offset in [DVec3::Z * 0.5, DVec3::new(0.2, 0.1, 0.7)] {
+            let folded = moved(&mesh, corner, offset);
+            folded.validate().unwrap();
+            // No gap: every edge of the old outline still has one face, every fold two.
+            for (id, edge) in folded.edges() {
+                let count = folded.faces_of_edge(id).len();
+                let hanging = edge.v.iter().any(|v| folded.pos(*v).z == -1.);
+                assert!(if hanging { count == 0 } else { count == 1 || count == 2 }, "{corner}: {count}");
+            }
+            let boundary = folded.edges().filter(|(id, _)| folded.faces_of_edge(*id).len() == 1).count();
+            assert_eq!(boundary, 6, "{corner} by {offset}");
+        }
+    }
+}
+
+#[test]
+fn splitting_a_bridge_edge_threads_both_passes_of_its_face() {
+    let mut mesh = Mesh::new();
+    rect(&mut mesh, 0., 0., 4., 4., 0.);
+    rect(&mut mesh, 1., 1., 3., 3., 0.);
+    mesh.add_line(DVec3::new(0., 0., 0.), DVec3::new(1., 1., 0.), None).unwrap();
+    let bridge = mesh.edges_along(DVec3::ZERO, DVec3::new(1., 1., 0.))[0];
+    let [a, b] = mesh.edge(bridge).unwrap().v;
+    let passes = |f: &crate::Face| f.loop_edges().iter().filter(|s| **s == (a, b) || **s == (b, a)).count();
+    assert!(mesh.faces().any(|(_, f)| passes(f) == 2));
+    mesh.add_line(DVec3::new(0.5, 0.5, -1.), DVec3::new(0.5, 0.5, 1.), None).unwrap();
+    mesh.validate().unwrap();
+}
+
+#[test]
+fn erasing_an_edge_between_nearly_coplanar_faces_keeps_every_boundary_edge() {
+    let mut mesh = Mesh::new();
+    rect(&mut mesh, 0., 0., 1., 1., 0.);
+    rect(&mut mesh, 1., 0., 9., 1., 0.);
+    let far = [DVec3::new(9., 0., 0.), DVec3::new(9., 1., 0.)].map(|p| mesh.find_vertex(p).unwrap());
+    for drop in [2e-6, 4e-6, 8e-6, 1.6e-5] {
+        let mut mesh = mesh.clone();
+        mesh.move_vertices(&far.into(), DVec3::NEG_Z * drop).unwrap();
+        let shared = mesh.edges_along(DVec3::X, DVec3::new(1., 1., 0.))[0];
+        mesh.erase(&[Element::Edge(shared)]);
+        mesh.validate().unwrap();
+    }
+}
+
+#[test]
+fn copying_a_box_with_a_hole_through_it_keeps_the_hole() {
+    let mut mesh = Mesh::new();
+    rect(&mut mesh, 0., 0., 4., 4., 0.);
+    mesh.push_pull(only_face(&mesh), -1., false).unwrap();
+    rect(&mut mesh, 1., 1., 2., 2., 1.);
+    let inner = mesh.pick_face(&rysmo_math::Ray::new(DVec3::new(1.5, 1.5, 5.), DVec3::NEG_Z)).unwrap().0;
+    mesh.push_pull(inner, -1., false).unwrap();
+    assert_eq!(mesh.faces().filter(|(_, f)| f.holes.len() == 1).count(), 2);
+    // One wall of the hole is less flat than the rest of the box.
+    let corner = mesh.find_vertex(DVec3::new(1., 1., 1.)).unwrap();
+    mesh.deform_vertices(&[corner].into(), |p| p + DVec3::X * 6e-6).unwrap();
+    let all: Vec<_> = mesh.faces().map(|(id, _)| Element::Face(id)).collect();
+    mesh.copy_elements(&all, DVec3::X * 10., 1).unwrap();
+    mesh.validate().unwrap();
+    assert_eq!(mesh.face_count(), all.len() * 2);
+    assert_eq!(mesh.faces().filter(|(_, f)| f.holes.len() == 1).count(), 4);
+}
+
+#[test]
+fn folding_away_from_a_slanted_side_leaves_no_empty_face() {
+    let mut mesh = Mesh::new();
+    // The third corner lies on the line between its neighbours, held there by a loose edge.
+    let corners = [v(0.5, 2., 0.), v(0., 0., 0.), v(6., 5., 0.) * 0.4, v(6., 5., 0.), v(2., 6., 0.)];
+    polygon(&mut mesh, &corners);
+    mesh.add_line(corners[2], corners[2] - DVec3::Z, None).unwrap();
+    for moving in [&corners[..1], &corners[4..], &corners[1..4]] {
+        let mut mesh = mesh.clone();
+        let vertices = moving.iter().map(|p| mesh.find_vertex(*p).unwrap()).collect();
+        mesh.move_vertices(&vertices, DVec3::Z * 0.5).unwrap();
+        mesh.validate().unwrap();
+        // The faces along the side still end at its middle corner.
+        let lift = if moving.len() == 3 { DVec3::Z * 0.5 } else { DVec3::ZERO };
+        for (a, b) in [(1, 2), (2, 3)] {
+            let edge = mesh.edges_along(corners[a] + lift, corners[b] + lift)[0];
+            assert_eq!(mesh.faces_of_edge(edge).len(), 1);
+        }
+    }
+}
+
+#[test]
+fn a_face_that_drifted_off_its_plane_is_folded_with_soft_edges() {
+    let mut mesh = Mesh::new();
+    rect(&mut mesh, 0., 0., 4., 4., 0.);
+    let face = only_face(&mesh);
+    let before = mesh.clone();
+    let corner = mesh.find_vertex(DVec3::ZERO).unwrap();
+    mesh.vertices.get_mut(&corner).unwrap().pos.z = 1e-4;
+    assert!(mesh.validate().is_err());
+    mesh.fold_bent_faces(&before);
+    mesh.validate().unwrap();
+    assert_eq!(mesh.face_count(), 2);
+    assert!(mesh.face(face).is_some());
+    let folds: Vec<_> = mesh.edges().filter(|(id, _)| mesh.faces_of_edge(*id).len() == 2).collect();
+    assert!(folds.len() == 1 && folds[0].1.soft && folds[0].1.smooth);
+}

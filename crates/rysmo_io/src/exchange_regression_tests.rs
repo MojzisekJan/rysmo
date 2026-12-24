@@ -217,9 +217,24 @@ fn opening_and_saving_keeps_guide_directions() {
         text = crate::save(&rysmo_model::Document::new());
     }
 }
-/// Whatever the editor accepts must open again after saving.
+/// The first mesh in a document that breaks the rules a stored one has to keep.
+fn broken_mesh(doc: &rysmo_model::Document) -> Option<String> {
+    let meshes = std::iter::once(doc.mesh()).chain(doc.definitions.values().map(|definition| &definition.mesh));
+    let check = |mesh: &rysmo_mesh::Mesh| {
+        let rebuilt = rysmo_mesh::Mesh::from_blocks_with_curves(
+            mesh.vertices().map(|(id, vertex)| (id, vertex.clone())).collect(),
+            mesh.edges().map(|(id, edge)| (id, edge.clone())).collect(),
+            mesh.faces().map(|(id, face)| (id, face.clone())).collect(),
+            mesh.curves().map(|(id, curve)| (id, *curve)).collect(),
+        );
+        mesh.validate().and(rebuilt).err().map(|error| error.to_string())
+    };
+    meshes.filter_map(check).next()
+}
+
+/// Whatever the editor accepts must be a sound mesh and open again after saving.
 #[test]
-fn random_edits_stay_loadable() {
+fn random_edits_stay_sound_and_loadable() {
     let mut failures = Vec::new();
     for seed in 0..std::env::var("RYSMO_FUZZ").ok().and_then(|n| n.parse().ok()).unwrap_or(30u64) {
         let mut state = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
@@ -323,6 +338,10 @@ fn random_edits_stay_loadable() {
                 continue;
             }
             log.push(text);
+            if let Some(error) = broken_mesh(editor.doc()) {
+                failures.push(format!("seed {seed}, step {}: {error}\n  {}", log.len(), log.last().unwrap()));
+                break;
+            }
             let saved = crate::save(editor.doc());
             match crate::load(&saved) {
                 Ok(loaded) => {

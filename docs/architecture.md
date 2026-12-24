@@ -89,6 +89,10 @@ into triangles worked out before the move (so they are valid), the move is appli
 triangles that ended up coplanar are merged back, which leaves the fewest folds. A face
 that would collapse makes the whole operation fail with nothing changed.
 
+Every step keeps faces flat to a tolerance, so many edits in a row can add up to more. After
+a command `fold_bent_faces` splits the changed faces that went past it into triangles with
+soft edges.
+
 Copies go through a `Template`, the edges and faces of a selection lifted out of a mesh,
 which `stamp` draws back under a map with the sticky line routine and then gives the
 new faces their facing (from the mapped normal, so mirror images stay right), materials
