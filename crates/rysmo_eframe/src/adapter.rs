@@ -663,7 +663,8 @@ pub fn scene_with_context_cached(
                                 rysmo_renderer::material::srgb_to_linear((c.clamp(0., 1.) * 255.).round() as u8)
                             }),
                             alpha: if doc.style.faces == FaceStyle::XRay {
-                                doc.style.xray_opacity
+                                // The shader applies the opacity from the render settings.
+                                1.
                             } else if face.hidden {
                                 0.12
                             } else {
@@ -1039,12 +1040,13 @@ mod tests {
         xray.style.faces = FaceStyle::XRay;
         let xray_scene = scene(&xray).unwrap();
         assert!(xray_scene.materials.is_empty());
+        // The shader applies the X-ray opacity from the render settings.
         assert!(
             xray_scene
                 .objects
                 .iter()
                 .flat_map(|object| &object.triangles)
-                .all(|triangle| { triangle.material.is_none() && triangle.alpha == xray.style.xray_opacity })
+                .all(|triangle| triangle.material.is_none() && triangle.alpha == 1.)
         );
     }
     #[test]
