@@ -84,6 +84,20 @@ pub(crate) fn decode(generation: u64, index: usize, material: &Material) -> Deco
     }
 }
 
+/// [`decode`], with a decoder that panics counting as an image that cannot be decoded:
+/// the caller always gets an answer for the material it waits for.
+pub(crate) fn try_decode(generation: u64, index: usize, material: &Material) -> Decoded {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| decode(generation, index, material))).unwrap_or(Decoded {
+        generation,
+        index,
+        albedo: None,
+        normal: None,
+        pbr: None,
+        sheen: None,
+        info: None,
+    })
+}
+
 /// The worker threads and the queues to and from them.
 pub(crate) struct Workers {
     jobs: Option<mpsc::Sender<Job>>,
@@ -129,7 +143,7 @@ impl Workers {
                             Err(_) => return,
                         };
                         let Ok(job) = job else { return };
-                        if done.send(decode(job.generation, job.index, &job.material)).is_err() {
+                        if done.send(try_decode(job.generation, job.index, &job.material)).is_err() {
                             return;
                         }
                     }
@@ -141,10 +155,13 @@ impl Workers {
 
     /// Queues `material` for decoding.
     pub fn request(&mut self, generation: u64, index: usize, material: Material) {
-        if let Some(jobs) = &self.jobs
-            && jobs.send(Job { generation, index, material }).is_ok()
-        {
-            self.in_flight += 1;
+        let Some(jobs) = &self.jobs else { return };
+        match jobs.send(Job { generation, index, material }) {
+            Ok(()) => self.in_flight += 1,
+            // No thread could be started: decode here, slowly, rather than never.
+            Err(mpsc::SendError(job)) => {
+                self.backlog.push_back(try_decode(job.generation, job.index, &job.material));
+            }
         }
     }
 
@@ -162,7 +179,7 @@ impl Workers {
                 let start = web_time::Instant::now();
                 while start.elapsed() < BUDGET {
                     let Ok(job) = queue.try_recv() else { break };
-                    let _ = done.send(decode(job.generation, job.index, &job.material));
+                    let _ = done.send(try_decode(job.generation, job.index, &job.material));
                 }
                 worked.set(Some(web_time::Instant::now()));
             }

@@ -1613,7 +1613,7 @@ impl RenderScene {
                 .chunks(chunk)
                 .map(|part| {
                     scope.spawn(move || {
-                        part.iter().map(|m| textures::decode(epoch, *m, &materials[*m])).collect::<Vec<_>>()
+                        part.iter().map(|m| textures::try_decode(epoch, *m, &materials[*m])).collect::<Vec<_>>()
                     })
                 })
                 .collect();

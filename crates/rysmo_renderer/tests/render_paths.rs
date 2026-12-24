@@ -423,3 +423,32 @@ fn gpu_offline_average_follows_effects_and_reads_back() {
     let black = center(&renderer);
     assert!(black[0] < 30, "the average still reads the old targets: {black:?}");
 }
+
+#[derive(Debug)]
+struct Broken;
+impl rysmo_renderer::material::ImageSource for Broken {
+    fn pixels(&self) -> Result<Arc<[u8]>, String> {
+        panic!("a decoder fails on this image");
+    }
+}
+
+#[test]
+#[ignore = "Manual GPU check"]
+fn gpu_streaming_ends_when_a_decoder_panics() {
+    let mut renderer = renderer();
+    let broken = |i| Material::from_source(format!("broken {i}"), 4, 4, Arc::new(Broken), None).unwrap();
+    renderer.scene.set_materials(&(0..6).map(broken).collect::<Vec<_>>());
+    for i in 0..6 {
+        renderer.scene.upsert(i, &square(0., 32., Some(i as usize), [1.; 3], 1.), ObjectState::default());
+    }
+    renderer.scene.finish();
+    let (camera, settings) = (top(), plain());
+    let start = std::time::Instant::now();
+    let mut frames = 0;
+    while frames < 3 || renderer.streaming() {
+        renderer.render(&view(&camera, &settings, DisplayMode::Material));
+        renderer.wait_idle();
+        frames += 1;
+        assert!(start.elapsed().as_secs() < 5, "the view asks for frames for ever");
+    }
+}
