@@ -771,3 +771,14 @@ fn a_lock_taken_on_a_locked_axis_keeps_its_direction() {
     // A corner level with the start gives no direction at all.
     assert_eq!(locked(DVec3::new(1.0, 0.0, 0.0)), None);
 }
+
+#[test]
+fn a_plane_lock_above_the_horizon_stays_on_the_plane_near_the_start() {
+    let m = Mesh::new();
+    let v = view();
+    let from = DVec3::new(1.0, 2.0, 0.0);
+    let mut q = Query::simple(&m, &v, DVec2::new(400.0, -3000.0), 1.0);
+    q.from = Some(from);
+    q.lock = Some(Lock::Plane(Plane::new(DVec3::Z, DVec3::ZERO)));
+    assert!(infer(&q).point.distance(from) < 1e-9);
+}

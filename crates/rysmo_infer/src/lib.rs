@@ -984,8 +984,10 @@ fn locked_plane(q: &Query, plane: Plane) -> Inference {
         return inf;
     }
     let ray = q.ray();
-    let t = plane.intersect_ray(&ray).or_else(|| plane.flipped().intersect_ray(&ray)).unwrap_or(0.0);
-    let mut inf = base(ray.at(t), Kind::OnFace);
+    let hit = plane.intersect_ray(&ray).or_else(|| plane.flipped().intersect_ray(&ray)).map(|t| ray.at(t));
+    // A cursor above the horizon of the plane has no point on it.
+    let point = hit.unwrap_or_else(|| plane.project(q.from.unwrap_or_else(|| ray.at(10.0))));
+    let mut inf = base(point, Kind::OnFace);
     inf.plane = Some(plane);
     inf
 }

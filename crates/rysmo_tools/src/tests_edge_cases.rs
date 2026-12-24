@@ -39,3 +39,17 @@ fn shift_after_an_arrow_key_holds_that_axis() {
         assert!((p.y - start.y).abs() < 1e-9 && (p.z - start.z).abs() < 1e-9, "{p}");
     }
 }
+
+#[test]
+fn a_freehand_curve_dragged_over_the_horizon_does_not_jump() {
+    let mut r = Rig::new(ToolKind::Freehand);
+    r.hover(v(0.5, 0.5, 0.0));
+    r.ev(v(0.5, 0.5, 0.0), Pointer::Down { clicks: 1 });
+    r.hover(v(1.0, 1.0, 0.0));
+    r.hover(v(1.5, 1.8, 0.0));
+    let sky = Ctx { view: &r.view, cursor: rysmo_math::DVec2::new(500.0, -2000.0), modifiers: r.mods, scale: 1.0 };
+    r.tools.pointer(&mut r.editor, &sky, Pointer::Move);
+    r.tools.pointer(&mut r.editor, &sky, Pointer::Up);
+    let s = size(&r.editor);
+    assert!(s.x < 1.01 && s.y < 1.31, "{s}");
+}

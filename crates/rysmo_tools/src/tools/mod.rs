@@ -1618,6 +1618,17 @@ impl ToolBox {
             guides: &sc.guides,
         };
         let mut inf = infer(&q);
+        if let Some(Lock::Plane(plane)) = q.lock
+            && inf.guide.is_none()
+            && {
+                let ray = ctx.view.ray(ctx.cursor);
+                plane.intersect_ray(&ray).or_else(|| plane.flipped().intersect_ray(&ray)).is_none()
+            }
+        {
+            // Above the horizon of the plane: nothing to point at.
+            self.inference = None;
+            return;
+        }
         if self.shift_lock.is_some()
             && inf.kind == Kind::Free
             && let Some(kind @ (Kind::Parallel | Kind::Perpendicular | Kind::Tangent)) = self.inference.map(|i| i.kind)
