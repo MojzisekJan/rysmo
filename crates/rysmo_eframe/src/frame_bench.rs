@@ -216,3 +216,23 @@ fn window_frames() {
     }
     let _ = std::fs::remove_dir_all(settings);
 }
+
+#[test]
+#[ignore = "Needs a GPU"]
+fn a_moved_selection_is_in_motion_for_one_frame() {
+    let settings = std::env::temp_dir().join(format!("rysmo-motion-{}", std::process::id()));
+    std::fs::create_dir_all(&settings).unwrap();
+    let mut window = Window::open(&gpu(), placed(4, false), &settings);
+    window.app.editor.welcome = false;
+    let elements = everything(&window.app.editor.editor);
+    window.app.editor.editor.set_selection(elements.clone());
+    window.frame(Vec::new());
+    assert!(!window.app.renderer.scene.moving());
+    window.app.editor.editor.apply(Command::Move { elements, offset: DVec3::Z }).unwrap();
+    window.frame(Vec::new());
+    assert!(window.app.renderer.scene.moving());
+    window.app.editor.camera.yaw += 0.01;
+    window.frame(Vec::new());
+    assert!(!window.app.renderer.scene.moving());
+    std::fs::remove_dir_all(settings).unwrap();
+}

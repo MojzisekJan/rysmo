@@ -358,6 +358,7 @@ impl App {
         )?;
         let mut renderer = Renderer::new_for_backend(&gpu.device, &gpu.queue, gpu.adapter.get_info().backend);
         scene.upload(&mut renderer.scene, None);
+        renderer.scene.finish();
         #[allow(unused_mut)]
         let mut runtime = Runtime::default();
         #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
@@ -425,6 +426,7 @@ impl App {
         let document_generation = self.editor.document_generation;
         let content_revision = self.editor.editor.content_revision();
         let context = self.editor.editor.context();
+        let mut sent = false;
         if !scene_version_matches(&self.scene_version, document_generation, content_revision, context) {
             match adapter::scene_with_context_cached(
                 self.editor.editor.doc(),
@@ -435,6 +437,7 @@ impl App {
                 Ok(mut scene) => {
                     scene.upload(&mut self.renderer.scene, Some(&self.scene));
                     self.adapter_cache.release_triangles(&mut scene);
+                    sent = true;
                     #[cfg(target_arch = "wasm32")]
                     rysmo_app::profile_eframe_surfaces_uploaded(&self.editor);
                     self.scene = scene;
@@ -450,7 +453,10 @@ impl App {
             }
         }
         let preview = drawn_in_scene(self.editor.tools.preview(&self.editor.editor));
-        self.sync_face_highlights(&preview.faces, &preview.instances);
+        sent |= self.sync_face_highlights(&preview.faces, &preview.instances);
+        if sent {
+            self.renderer.scene.finish();
+        }
         let canvas_size = self.editor.canvas_size();
         let style = self.editor.editor.doc().style;
         let size = viewport_target_size(
@@ -640,32 +646,30 @@ impl App {
         }
     }
 
+    /// Sends the highlight of the selected and pointed at faces. Returns whether it changed.
     fn sync_face_highlights(
         &mut self,
         preview_faces: &[rysmo_mesh::FaceId],
         preview_instances: &[rysmo_mesh::InstanceId],
-    ) {
+    ) -> bool {
         const HIGHLIGHT_KEY: u64 = u64::MAX;
         let key =
             face_highlight_key(&self.editor.editor, self.editor.document_generation, preview_faces, preview_instances);
         if self.face_highlights_key == Some(key) {
-            return;
+            return false;
         }
         let triangles = face_highlight_triangles(&self.editor.editor, preview_faces, preview_instances);
         self.face_highlights_key = Some(key);
         if triangles == self.face_highlights {
-            return;
+            return false;
         }
         if triangles.is_empty() {
-            if !self.face_highlights.is_empty() {
-                self.renderer.scene.remove(HIGHLIGHT_KEY);
-                self.renderer.scene.finish();
-            }
+            self.renderer.scene.remove(HIGHLIGHT_KEY);
         } else {
             self.renderer.scene.upsert(HIGHLIGHT_KEY, &triangles, Default::default());
-            self.renderer.scene.finish();
         }
         self.face_highlights = triangles;
+        true
     }
 }
 

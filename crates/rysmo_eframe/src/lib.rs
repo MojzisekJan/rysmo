@@ -153,6 +153,7 @@ mod viewport_capture {
                 .collect();
             let mut renderer = Renderer::new_for_backend(&device, &queue, backend);
             scene.upload(&mut renderer.scene, None);
+            rysmo_renderer::SceneSink::finish(&mut renderer.scene);
             let size = (1280, 720);
             let (settings, mode, tonemapper) = editor_host::renderer_configuration(
                 style,

@@ -4,7 +4,7 @@ use rysmo_mesh::{
     DefinitionId, EdgeId, FaceId, GuideId, InstanceId, MaterialId, Mesh, MeshView, SmoothNormals, VertexId,
 };
 use rysmo_model::sections::SectionPlane;
-use rysmo_model::{Document, EdgeColor, FaceStyle, Guide, Lighting};
+use rysmo_model::{Document, EdgeColor, FaceStyle, Guide, Lighting, Occurrence};
 use rysmo_renderer::material::Alpha;
 use rysmo_renderer::material_pbr::ModelPbr;
 use rysmo_renderer::math::vec::{Vec2f, Vec3d};
@@ -31,6 +31,9 @@ pub struct SceneCache {
     look: Option<Look>,
     materials: Option<CachedMaterials>,
     last_key: u64,
+    /// Buffers of the previous conversion.
+    placed: Vec<Occurrence>,
+    scratch: Scratch,
     source_hits: u64,
     source_misses: u64,
     #[cfg(test)]
@@ -253,14 +256,30 @@ impl SceneCache {
         }
     }
 
-    /// Forgets the triangles of the scene converted last, once they are on the GPU.
+    /// Forgets the triangles of the scene converted last, once they are on the GPU. Some
+    /// of the buffers stay for the next conversion.
     pub fn release_triangles(&mut self, scene: &mut Scene) {
+        const KEPT_TRIANGLES: usize = 1 << 15;
         let none = Arc::default();
-        let pieces = self.occurrences.values_mut().flat_map(|converted| converted.faces.values_mut());
-        let kept = pieces.map(|piece| &mut piece.triangles);
-        for triangles in kept.chain(scene.objects.iter_mut().map(|object| &mut object.triangles)) {
-            *triangles = Arc::clone(&none);
+        for piece in self.occurrences.values_mut().flat_map(|converted| converted.faces.values_mut()) {
+            piece.triangles = Arc::clone(&none);
         }
+        let spare = &mut self.scratch.triangles;
+        spare.clear();
+        let mut room = KEPT_TRIANGLES;
+        for object in &mut scene.objects {
+            let mut triangles = std::mem::replace(&mut object.triangles, Arc::clone(&none));
+            if triangles.capacity() > 0
+                && let Some(rest) = room.checked_sub(triangles.capacity())
+                && let Some(buffer) = Arc::get_mut(&mut triangles)
+            {
+                buffer.clear();
+                room = rest;
+                spare.push(triangles);
+            }
+        }
+        // The next conversion takes them from the end, most likely for the same objects.
+        spare.reverse();
     }
 
     #[cfg(test)]
@@ -320,6 +339,8 @@ pub struct Scene {
     _material_image_owners: Vec<std::sync::Arc<Vec<u8>>>,
 }
 impl Scene {
+    /// Sends what differs from `previous`. The caller finishes the update, once for
+    /// everything that goes into a frame, or what has moved counts as standing still.
     pub fn upload(&self, sink: &mut impl rysmo_renderer::SceneSink, previous: Option<&Self>) {
         let materials_changed =
             previous.is_none_or(|previous| previous.material_fingerprint != self.material_fingerprint);
@@ -351,7 +372,6 @@ impl Scene {
         for object in changed {
             sink.upsert(object.key, &object.triangles, ObjectState::default());
         }
-        sink.finish();
     }
 }
 fn vector(p: DVec3) -> Vec3d {
@@ -454,10 +474,23 @@ pub fn scene_with_context_cached(
     rysmo_model::limits::validate_document(doc)?;
     let platform_limit = if cfg!(target_arch = "wasm32") { 4096 } else { 8192 };
     let platform_limit = device_limit.min(platform_limit).max(1);
-    let occurrences = doc.occurrences(context);
     // A failed conversion leaves a cache that matches no scene, so it is given back only
     // at the end.
     let mut kept = std::mem::take(cache);
+    let mut occurrences = std::mem::take(&mut kept.placed);
+    let mut count = 0;
+    doc.visit_occurrences(context, |occurrence| {
+        match occurrences.get_mut(count) {
+            Some(place) => {
+                let mut path = std::mem::take(&mut place.path);
+                path.clone_from(&occurrence.path);
+                *place = Occurrence { path, ..*occurrence };
+            }
+            None => occurrences.push(occurrence.clone()),
+        }
+        count += 1;
+    });
+    occurrences.truncate(count);
     let active_sources: BTreeSet<_> = occurrences.iter().map(|occurrence| occurrence.definition).collect();
     kept.sources.retain(|owner, _| active_sources.contains(owner));
     for owner in active_sources {
@@ -467,7 +500,7 @@ pub fn scene_with_context_cached(
     let lit = doc.style.lighting != Lighting::Flat;
     let show_hidden = doc.style.show_hidden_geometry;
     let mut used = BTreeSet::new();
-    let mut glowing = Vec::new();
+    let mut glowing = Vec::with_capacity(occurrences.len());
     for occurrence in &occurrences {
         let mut glows: Vec<MaterialId> = Vec::new();
         for (paint, hidden) in kept.sources[&occurrence.definition].paints.values().flatten() {
@@ -623,9 +656,9 @@ pub fn scene_with_context_cached(
         _material_image_owners: material_image_owners,
     };
     let mut glow_areas: BTreeMap<(u64, MaterialId), (f64, DVec3)> = BTreeMap::new();
-    let mut scratch = Scratch::default();
+    let mut scratch = std::mem::take(&mut kept.scratch);
     let (mut faces, mut edges): (Vec<u64>, Vec<u64>) = (Vec::new(), Vec::new());
-    for (key, (mut occurrence, glowing)) in occurrences.into_iter().zip(glowing).enumerate() {
+    for (key, (occurrence, glowing)) in occurrences.iter().zip(glowing).enumerate() {
         let source = &kept.sources[&occurrence.definition];
         let world = occurrence.transform;
         let cuts = doc.section_planes(&occurrence.path);
@@ -674,9 +707,8 @@ pub fn scene_with_context_cached(
             }
         }
         // What can stay is what was converted from the same mesh at the same place.
-        let converted = match kept.occurrences.entry(std::mem::take(&mut occurrence.path)) {
-            Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(place) => place.insert(Converted {
+        if !kept.occurrences.contains_key(&occurrence.path) {
+            let new = Converted {
                 definition: None,
                 transform: DMat4::NAN,
                 in_context: false,
@@ -686,8 +718,10 @@ pub fn scene_with_context_cached(
                 faces: BTreeMap::new(),
                 edges: BTreeMap::new(),
                 used: false,
-            }),
-        };
+            };
+            kept.occurrences.insert(occurrence.path.clone(), new);
+        }
+        let converted = kept.occurrences.get_mut(&occurrence.path).expect("just made");
         converted.used = true;
         let same = converted.definition == occurrence.definition
             && converted.transform == world
@@ -721,7 +755,7 @@ pub fn scene_with_context_cached(
                 doc,
                 look,
                 source,
-                occurrence: &occurrence,
+                occurrence,
                 cuts: &cuts,
                 glowing: &glowing,
                 normal_matrix,
@@ -834,13 +868,16 @@ pub fn scene_with_context_cached(
             }
         };
     }
+    kept.placed = occurrences;
+    kept.scratch = scratch;
     *cache = kept;
     Ok(result)
 }
 
-/// Room for one face at a time, by corner.
+/// Room for one face at a time, by corner, and empty buffers for the triangles of a piece.
 #[derive(Default)]
 struct Scratch {
+    triangles: Vec<Arc<Vec<Triangle>>>,
     facets: rysmo_mesh::Facets,
     placed: Vec<DVec3>,
     uvs: Vec<Vec2f>,
@@ -854,7 +891,7 @@ struct Conversion<'a> {
     doc: &'a Document,
     look: Look,
     source: &'a Source,
-    occurrence: &'a rysmo_model::Occurrence,
+    occurrence: &'a Occurrence,
     cuts: &'a [SectionPlane],
     glowing: &'a [(MaterialId, usize)],
     normal_matrix: DMat4,
@@ -957,9 +994,11 @@ impl Conversion<'_> {
         let mut count = 0;
         let mut glows: BTreeMap<MaterialId, (f64, DVec3)> = BTreeMap::new();
         let mirrored = world.determinant() < 0.;
+        let Scratch { triangles: spare, facets, placed, uvs, corner_normals: normals_at } = scratch;
+        let mut converted = spare.pop().unwrap_or_default();
+        let triangles = Arc::get_mut(&mut converted).expect("a spare buffer has no other owner");
         // Most faces are quads, seen from both sides.
-        let mut triangles = Vec::with_capacity(faces_in(mesh, piece).count() * 4);
-        let Scratch { facets, placed, uvs, corner_normals: normals_at } = scratch;
+        triangles.reserve_exact(faces_in(mesh, piece).count() * 4);
         for (face_id, face) in faces_in(mesh, piece).filter(|(_, face)| !face.hidden || self.look.show_hidden) {
             let front_normal = facets.fill(mesh, face_id);
             placed.clear();
@@ -1126,12 +1165,11 @@ impl Conversion<'_> {
                 }
             }
         }
-        triangles.shrink_to_fit();
         Ok(FacePiece {
             key: 0,
             version: LAST_VERSION.fetch_add(1, Ordering::Relaxed) + 1,
             drawn: !triangles.is_empty(),
-            triangles: Arc::new(triangles),
+            triangles: converted,
             count,
             section_edges,
             glow: glows,
