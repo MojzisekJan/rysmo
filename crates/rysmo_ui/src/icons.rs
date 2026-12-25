@@ -1,9 +1,13 @@
 //! Rysmo's vector tool icons.
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use crate::actions::Action;
 use egui::{self, Color32, Pos2, Rect, Response, Sense, Stroke};
 use rysmo_tools::ToolKind;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Icon {
     Tool(ToolKind),
     Action(Action),
@@ -78,24 +82,27 @@ pub fn tab(ui: &mut egui::Ui, label: &str, selected: bool) -> Response {
 }
 
 struct Mark<'a> {
-    painter: &'a egui::Painter,
+    shapes: &'a RefCell<Vec<egui::Shape>>,
     rect: Rect,
 }
 
 impl Mark<'_> {
+    fn add(&self, shape: impl Into<egui::Shape>) {
+        self.shapes.borrow_mut().push(shape.into());
+    }
+
     fn p(&self, x: f32, y: f32) -> Pos2 {
         self.rect.min + egui::vec2(x, y) * self.rect.width() / 24.
     }
 
     fn line(&self, points: &[(f32, f32)], color: Color32) {
         if points.len() >= 2 {
-            self.painter
-                .add(egui::Shape::line(points.iter().map(|&(x, y)| self.p(x, y)).collect(), Stroke::new(1.65, color)));
+            self.add(egui::Shape::line(points.iter().map(|&(x, y)| self.p(x, y)).collect(), Stroke::new(1.65, color)));
         }
     }
 
     fn bezier(&self, points: [(f32, f32); 4], color: Color32) {
-        self.painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
+        self.add(egui::epaint::CubicBezierShape::from_points_stroke(
             points.map(|(x, y)| self.p(x, y)),
             false,
             Color32::TRANSPARENT,
@@ -105,7 +112,7 @@ impl Mark<'_> {
 
     fn fill(&self, points: &[(f32, f32)], color: Color32) {
         if points.len() >= 3 {
-            self.painter.add(egui::Shape::convex_polygon(
+            self.add(egui::Shape::convex_polygon(
                 points.iter().map(|&(x, y)| self.p(x, y)).collect(),
                 color,
                 Stroke::new(1., color),
@@ -114,15 +121,15 @@ impl Mark<'_> {
     }
 
     fn ring(&self, center: (f32, f32), radius: f32, color: Color32) {
-        self.painter.circle_stroke(
+        self.add(egui::Shape::circle_stroke(
             self.p(center.0, center.1),
             radius * self.rect.width() / 24.,
             Stroke::new(1.65, color),
-        );
+        ));
     }
 
     fn dot(&self, center: (f32, f32), radius: f32, color: Color32) {
-        self.painter.circle_filled(self.p(center.0, center.1), radius * self.rect.width() / 24., color);
+        self.add(egui::Shape::circle_filled(self.p(center.0, center.1), radius * self.rect.width() / 24., color));
     }
 
     fn arrow(&self, start: (f32, f32), end: (f32, f32), color: Color32) {
@@ -161,8 +168,45 @@ impl Mark<'_> {
     }
 }
 
-fn draw(ui: &egui::Ui, rect: Rect, icon: Icon, tint: Color32) {
-    let mark = Mark { painter: ui.painter(), rect };
+/// Icons cut into triangles, for as long as they stay where they are.
+#[derive(Clone, Default)]
+struct Drawn {
+    options: egui::epaint::TessellationOptions,
+    pixels_per_point: f32,
+    icons: HashMap<(Icon, [u32; 4], Color32), Arc<egui::Mesh>>,
+}
+
+/// More than any window shows at once. Scrolling leaves icons at their old places behind.
+const MOST_DRAWN: usize = 1024;
+
+fn draw(ui: &egui::Ui, rect: Rect, icon: Icon, color: Color32) {
+    let options = ui.ctx().tessellation_options(|options| *options);
+    let pixels_per_point = ui.pixels_per_point();
+    let place = [rect.min.x, rect.min.y, rect.max.x, rect.max.y].map(f32::to_bits);
+    let mesh = ui.data_mut(|data| {
+        let drawn = data.get_temp_mut_or_default::<Drawn>(egui::Id::NULL);
+        if drawn.options != options || drawn.pixels_per_point != pixels_per_point || drawn.icons.len() > MOST_DRAWN {
+            *drawn = Drawn { options, pixels_per_point, icons: HashMap::new() };
+        }
+        let mesh = drawn.icons.entry((icon, place, color));
+        mesh.or_insert_with(|| {
+            // Discs come from the font texture otherwise, whose layout changes.
+            let options = egui::epaint::TessellationOptions { prerasterized_discs: false, ..options };
+            let mut tessellator = egui::epaint::Tessellator::new(pixels_per_point, options, [1, 1], Vec::new());
+            let mut mesh = egui::Mesh::default();
+            for shape in shapes(rect, icon, color) {
+                tessellator.tessellate_shape(shape, &mut mesh);
+            }
+            Arc::new(mesh)
+        })
+        .clone()
+    });
+    ui.painter().add(egui::Shape::Mesh(mesh));
+}
+
+fn shapes(rect: Rect, icon: Icon, tint: Color32) -> Vec<egui::Shape> {
+    let shapes = RefCell::new(Vec::new());
+    let mark = Mark { shapes: &shapes, rect };
     let blue = Color32::from_rgb(92, 163, 246);
     let orange = Color32::from_rgb(248, 157, 64);
     let green = Color32::from_rgb(117, 204, 143);
@@ -683,11 +727,43 @@ fn draw(ui: &egui::Ui, rect: Rect, icon: Icon, tint: Color32) {
             }
         }
     }
+    shapes.into_inner()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_kept_icon_looks_like_a_new_one() {
+        let ctx = egui::Context::default();
+        ctx.tessellation_options_mut(|options| options.prerasterized_discs = false);
+        let icons = [Icon::Tool(ToolKind::Select), Icon::Tool(ToolKind::Circle), Icon::Extents];
+        let places = icons.map(|icon| (icon, Rect::from_min_size(egui::pos2(7.3, 20.5), egui::vec2(22., 22.))));
+        let color = Color32::from_rgb(157, 166, 181);
+        let frame = |scale: f32, paint: &dyn Fn(&egui::Ui)| {
+            let mut input = egui::RawInput::default();
+            input.viewports.entry(egui::ViewportId::ROOT).or_default().native_pixels_per_point = Some(scale);
+            let mut output = ctx.run_ui(input, |ui| paint(ui));
+            output.textures_delta.clear();
+            let primitives = ctx.tessellate(output.shapes, output.pixels_per_point);
+            let meshes = primitives.into_iter().filter_map(|primitive| match primitive.primitive {
+                egui::epaint::Primitive::Mesh(mesh) => Some((mesh.vertices, mesh.indices)),
+                egui::epaint::Primitive::Callback(_) => None,
+            });
+            meshes.collect::<Vec<_>>()
+        };
+        for scale in [1., 1., 2., 2.] {
+            let kept = frame(scale, &|ui| places.iter().for_each(|(icon, rect)| draw(ui, *rect, *icon, color)));
+            let new = frame(scale, &|ui| {
+                places.iter().for_each(|(icon, rect)| {
+                    ui.painter().extend(shapes(*rect, *icon, color));
+                });
+            });
+            assert!(!new.is_empty());
+            assert_eq!(kept, new);
+        }
+    }
 
     #[test]
     fn selection_and_hover_preserve_toolbar_and_tab_positions() {

@@ -1,5 +1,5 @@
 //! Command identities and English labels, independent of application state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Action {
     SectionPlane,
     IntersectModel,
