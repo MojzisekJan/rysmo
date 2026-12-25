@@ -1929,9 +1929,11 @@ fn face_highlight_triangles(
     let doc = editor.doc();
     let transform = editor.context_transform();
     let mut result = Vec::new();
+    let mut facets = rysmo_mesh::Facets::default();
     if !faces.is_empty() {
         append_face_highlights(
             &mut result,
+            &mut facets,
             editor.mesh(),
             faces,
             transform,
@@ -1955,6 +1957,7 @@ fn face_highlight_triangles(
             let mesh = doc.effective_mesh(occurrence.definition);
             append_face_highlights(
                 &mut result,
+                &mut facets,
                 &mesh,
                 mesh.faces().map(|(id, _)| id),
                 occurrence.transform,
@@ -1986,6 +1989,7 @@ fn append_box_lines(
 
 fn append_face_highlights(
     output: &mut Vec<Triangle>,
+    facets: &mut rysmo_mesh::Facets,
     mesh: &rysmo_mesh::Mesh,
     faces: impl IntoIterator<Item = rysmo_mesh::FaceId>,
     transform: rysmo_math::DMat4,
@@ -1996,17 +2000,19 @@ fn append_face_highlights(
     let color = [0.35, 0.55, 1.].map(srgb_linear);
     let faces = faces.into_iter();
     output.reserve(faces.size_hint().0 * 2);
-    let mut triangles = Vec::new();
     for id in faces {
         let Some(face) = mesh.face(id) else { continue };
         if face.hidden && !show_hidden {
             continue;
         }
-        let Some(normal) = rysmo_mesh::triangulate_into(mesh, id, &mut triangles) else { continue };
+        let Some(normal) = facets.fill(mesh, id) else { continue };
         let normal = normal_transform.transform_vector3(normal).normalize_or_zero();
         let offset = normal * (0.0001 * rysmo_renderer::UNITS_PER_METRE);
-        for source in triangles.iter().copied() {
-            let positions = source.map(|vertex| transform.transform_point3(mesh.pos(vertex)));
+        for point in &mut facets.points {
+            *point = transform.transform_point3(*point);
+        }
+        for corners in &facets.triangles {
+            let positions = corners.map(|corner| facets.points[corner as usize]);
             let clipped: Vec<_>;
             let polygon = if cuts.is_empty() {
                 &positions[..]
