@@ -140,6 +140,9 @@ impl Window {
             if step >= 3 {
                 times.push(start.elapsed().as_secs_f64() * 1000.);
             }
+            // A window never gets more than a few frames ahead of the GPU.
+            let wait = wgpu::PollType::Wait { submission_index: None, timeout: None };
+            self.app.gpu.device.poll(wait).unwrap();
         }
         times.sort_by(f64::total_cmp);
         println!("| {name} | {:.3} | {:.3} |", times[runs / 2], times[(runs * 95).div_ceil(100) - 1]);
