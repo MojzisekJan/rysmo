@@ -397,7 +397,7 @@ impl Editor {
         }
         let inverse = self.context_transform().inverse();
         let mut result = Vec::new();
-        for occurrence in self.doc.occurrences(self.context()) {
+        for occurrence in self.doc.annotation_occurrences(self.context()) {
             if !occurrence.in_context
                 || !occurrence.path.get(self.context.len()).is_some_and(|id| instances.contains(id))
             {
@@ -439,7 +439,7 @@ impl Editor {
         }
         let inverse = self.context_transform().inverse();
         let mut previews = Vec::new();
-        for occurrence in self.doc.occurrences(self.context()) {
+        for occurrence in self.doc.annotation_occurrences(self.context()) {
             if !occurrence.in_context
                 || !occurrence.path.get(self.context.len()).is_some_and(|id| instances.contains(id))
             {
