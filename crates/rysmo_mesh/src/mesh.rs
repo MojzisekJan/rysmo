@@ -688,6 +688,19 @@ impl Mesh {
     }
 
     pub fn vertices_of(&self, elements: &[Element]) -> BTreeSet<VertexId> {
+        self.vertex_list(elements).into_iter().collect()
+    }
+
+    /// How many vertices elements touch.
+    pub fn vertex_count_of(&self, elements: &[Element]) -> usize {
+        let mut vertices = self.vertex_list(elements);
+        vertices.sort_unstable();
+        vertices.dedup();
+        vertices.len()
+    }
+
+    /// The vertices of each element, one after another.
+    fn vertex_list(&self, elements: &[Element]) -> Vec<VertexId> {
         let mut out = Vec::new();
         for e in elements {
             match e {
@@ -710,7 +723,7 @@ impl Mesh {
                 | Element::Section(_) => {}
             }
         }
-        out.into_iter().collect()
+        out
     }
 
     // ----- low-level edits -----

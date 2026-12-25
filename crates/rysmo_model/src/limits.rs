@@ -101,7 +101,7 @@ pub(crate) fn validate_copies(
         return Ok(());
     }
     let source = doc.def(def).ok_or_else(|| CommandError::Invalid("Missing copy context".into()))?;
-    let vertices = source.mesh.vertices_of(elements).len();
+    let vertices = source.mesh.vertex_count_of(elements);
     if vertices.saturating_add(elements.len()).saturating_mul(copies as usize) > MAX_COPY_ITEMS {
         return Err(CommandError::Invalid("Copy array exceeds one million elements. Use fewer copies.".into()));
     }
@@ -109,7 +109,10 @@ pub(crate) fn validate_copies(
         .with_graph(doc, |graph| {
             let mut hierarchy = Hierarchy { graph: Some(graph), ..Default::default() };
             let mut added = Expansion { vertices, ..Default::default() };
-            for element in elements.iter().collect::<BTreeSet<_>>() {
+            let mut unique = elements.to_vec();
+            unique.sort();
+            unique.dedup();
+            for element in &unique {
                 match element {
                     Element::Instance(id) => {
                         let instance = source

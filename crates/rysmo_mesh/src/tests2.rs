@@ -358,6 +358,65 @@ fn copying_a_clear_shell_matches_copying_through_the_lines() {
     }
 }
 
+/// Two clear boxes, one that lands on another, a loose line, and a curve on each box.
+#[test]
+fn copying_a_mixed_selection_matches_copying_through_the_lines() {
+    let mut original = Mesh::new();
+    let piece = Template::whole(&unit_box());
+    let places = [DVec3::ZERO, DVec3::Y * 3., DVec3::Y * 6.];
+    for (n, at) in places.into_iter().enumerate() {
+        let made = original.stamp(&piece, |p| p + at).unwrap();
+        let edges: Vec<_> =
+            made.iter().filter_map(|e| if let Element::Edge(id) = e { Some(*id) } else { None }).collect();
+        let curve = crate::Curve {
+            kind: crate::CurveKind::Polyline,
+            faceted: false,
+            centre: at,
+            normal: DVec3::Z,
+            start: DVec3::X,
+            radius: 0.,
+            segments: n as u32 + 2,
+            sweep: 0.,
+        };
+        original.register_curve(&edges[..n + 2], curve).unwrap();
+        for (id, _) in original.faces().map(|(id, f)| (id, f.material)).filter(|(_, m)| m.is_none()).collect::<Vec<_>>()
+        {
+            original.face_mut(id).unwrap().material = Some(MaterialId(n as u64 + 1));
+        }
+    }
+    original.add_line(DVec3::Y * 9., DVec3::new(1., 10., 0.), None).unwrap();
+    let all: Vec<_> = original
+        .faces()
+        .map(|(id, _)| Element::Face(id))
+        .chain(original.edges().map(|(id, _)| Element::Edge(id)))
+        .collect();
+    let template = Template::of(&original, &all);
+    assert_eq!(template.shells().len(), 3);
+    // What the second box lands on.
+    original.stamp(&piece, |p| p + DVec3::new(11., 3., 0.)).unwrap();
+
+    let mut copied = original.clone();
+    copied.copy_elements_with(&all, 1, |p, _| p + DVec3::X * 10.).unwrap();
+    let mut lines = original.clone();
+    lines.stamp(&template, |p| p + DVec3::X * 10.).unwrap();
+    copied.validate().unwrap();
+    let shape = |m: &Mesh| {
+        let faces = m.faces().map(|(id, f)| {
+            let centre = m.loop_points(&f.outer).iter().sum::<DVec3>() / f.outer.len() as f64;
+            format!("face {centre:.3} {:.3} {:?}", m.face_normal(id).unwrap(), f.material)
+        });
+        let edges = m.edges().map(|(id, e)| {
+            let (a, b) = m.edge_points(id);
+            format!("edge {:.3} {:?}", a + b, e.curve.map(|curve| m.curve(curve).unwrap().segments))
+        });
+        let mut out: Vec<_> = faces.chain(edges).collect();
+        out.sort();
+        out
+    };
+    assert_eq!(shape(&copied), shape(&lines));
+    assert_eq!(copied.curves().count(), 6);
+}
+
 #[test]
 fn a_copy_that_lands_on_geometry_still_joins_it() {
     let mut m = unit_box();

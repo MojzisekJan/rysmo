@@ -1,14 +1,15 @@
 //! Moving, rotating, scaling and copying geometry, with auto-fold, and
 //! moving geometry between meshes (making groups and exploding them).
 
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashMap;
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 
 use rysmo_math::{DVec3, EPS, Plane, closest_on_segment, parallel, segment_intersection};
 
 use crate::curves::on_segment;
 use crate::ids::{EdgeId, Element, FaceId, MaterialId, VertexId};
-use crate::mesh::{Face, Mesh, MeshError};
+use crate::mesh::{Edge, Face, Mesh, MeshError};
 use crate::region::canonical;
 use crate::spatial::{Aabb, Bvh};
 
@@ -23,24 +24,25 @@ struct EdgeAppearance {
 
 #[derive(Clone, Debug)]
 struct TemplateLine {
-    start: DVec3,
-    end: DVec3,
-    ends: [VertexId; 2],
-    curve: Option<usize>,
+    /// Its ends in `Template::points`.
+    ends: [u32; 2],
+    /// How often the outlines of the template's faces run along it.
+    sides: u32,
+    curve: Option<u32>,
     appearance: EdgeAppearance,
 }
 
 #[derive(Clone, Debug)]
 struct TemplateCurve {
     curve: crate::Curve,
-    segments: Vec<(DVec3, DVec3)>,
+    /// The template's lines that belong to it.
+    lines: Vec<u32>,
 }
 
 #[derive(Clone, Debug)]
 struct TemplateFace {
-    loops: Vec<Vec<VertexId>>,
-    outer: Vec<DVec3>,
-    holes: Vec<Vec<DVec3>>,
+    /// Its loops in `Template::loops`, the outer one first.
+    loops: Range<usize>,
     normal: DVec3,
     material: Option<MaterialId>,
     back_material: Option<MaterialId>,
@@ -51,65 +53,104 @@ struct TemplateFace {
 /// Geometry lifted out of a mesh so it can be stamped somewhere else, transformed.
 #[derive(Clone, Debug, Default)]
 pub struct Template {
+    /// Every vertex once; the rest refers to them by index.
+    points: Vec<DVec3>,
     lines: Vec<TemplateLine>,
     curves: Vec<TemplateCurve>,
     faces: Vec<TemplateFace>,
+    /// Parts of `corners`, one for each loop.
+    loops: Vec<Range<usize>>,
+    corners: Vec<u32>,
 }
 
 impl Template {
     /// The edges and faces of `elements` (faces bring their edges).
     pub fn of(mesh: &Mesh, elements: &[Element]) -> Template {
-        let mut edges: BTreeSet<EdgeId> = BTreeSet::new();
-        let mut t = Template::default();
+        let mut faces = Vec::new();
+        let mut along = Vec::new();
+        let mut edges: Vec<(EdgeId, u32)> = Vec::new();
         for e in elements {
             match e {
-                Element::Edge(id) if mesh.edges.contains_key(id) => {
-                    edges.insert(*id);
-                }
+                Element::Edge(id) if mesh.edges.contains_key(id) => edges.push((*id, 0)),
                 Element::Face(id) if mesh.faces.contains_key(id) => {
-                    edges.extend(mesh.face_edges(*id));
-                    let f = &mesh.faces[id];
-                    let n = mesh.face_normal(*id).unwrap_or(DVec3::Z);
-                    t.faces.push(TemplateFace {
-                        loops: f.loops().cloned().collect(),
-                        outer: mesh.loop_points(&f.outer),
-                        holes: f.holes.iter().map(|h| mesh.loop_points(h)).collect(),
-                        normal: n,
-                        material: f.material,
-                        back_material: f.back_material,
-                        uv: f.uv,
-                        hidden: f.hidden,
-                    });
+                    along.clear();
+                    mesh.face_edges_into(*id, &mut along);
+                    edges.extend(along.iter().map(|edge| (*edge, 1)));
+                    faces.push(*id);
                 }
                 _ => {}
             }
         }
-        let curve_ids: BTreeSet<_> = edges.iter().filter_map(|id| mesh.edges[id].curve).collect();
-        let mut curve_members = mesh.curve_members();
-        let curve_slots: FxHashMap<_, _> = curve_ids.iter().enumerate().map(|(slot, id)| (*id, slot)).collect();
-        for id in curve_ids {
-            let all = curve_members.remove(&id).unwrap_or_default();
-            let members: Vec<_> = all.iter().copied().filter(|id| edges.contains(id)).collect();
-            let mut curve = mesh.curves[&id];
-            if members.len() != all.len() {
-                curve.kind = crate::CurveKind::Polyline;
+        edges.sort_unstable();
+        edges.dedup_by(|next, kept| {
+            let same = next.0 == kept.0;
+            if same {
+                kept.1 += next.1;
             }
-            t.curves.push(TemplateCurve { curve, segments: members.iter().map(|e| mesh.edge_points(*e)).collect() });
+            same
+        });
+
+        let mut t = Template { lines: Vec::with_capacity(edges.len()), ..Template::default() };
+        let mut slots: BTreeMap<_, u32> = edges.iter().filter_map(|(id, _)| Some((mesh.edges[id].curve?, 0))).collect();
+        for (slot, (id, at)) in slots.iter_mut().enumerate() {
+            *at = slot as u32;
+            t.curves.push(TemplateCurve { curve: mesh.curves[id], lines: Vec::new() });
         }
-        for e in edges {
-            let (a, b) = mesh.edge_points(e);
-            let edge = &mesh.edges[&e];
+        let mut places: FxHashMap<VertexId, u32> = FxHashMap::default();
+        places.reserve(edges.len());
+        for (id, sides) in edges {
+            let edge = &mesh.edges[&id];
+            let ends = edge.v.map(|v| {
+                *places.entry(v).or_insert_with(|| {
+                    t.points.push(mesh.pos(v));
+                    t.points.len() as u32 - 1
+                })
+            });
+            let curve = edge.curve.map(|id| slots[&id]);
+            if let Some(curve) = curve {
+                t.curves[curve as usize].lines.push(t.lines.len() as u32);
+            }
             t.lines.push(TemplateLine {
-                start: a,
-                end: b,
-                ends: edge.v,
-                curve: edge.curve.map(|id| curve_slots[&id]),
+                ends,
+                sides,
+                curve,
                 appearance: EdgeAppearance {
                     soft: edge.soft,
                     smooth: edge.smooth,
                     hidden: edge.hidden,
                     material: edge.material,
                 },
+            });
+        }
+        if !slots.is_empty() {
+            // Part of a circle or an arc is no longer one.
+            let mut whole = vec![0; t.curves.len()];
+            for curve in mesh.edges.values().filter_map(|edge| edge.curve) {
+                if let Some(slot) = slots.get(&curve) {
+                    whole[*slot as usize] += 1;
+                }
+            }
+            for (curve, whole) in t.curves.iter_mut().zip(whole) {
+                if curve.lines.len() != whole {
+                    curve.curve.kind = crate::CurveKind::Polyline;
+                }
+            }
+        }
+        for id in faces {
+            let f = &mesh.faces[&id];
+            let first = t.loops.len();
+            for l in f.loops() {
+                let start = t.corners.len();
+                t.corners.extend(l.iter().map(|v| places[v]));
+                t.loops.push(start..t.corners.len());
+            }
+            t.faces.push(TemplateFace {
+                loops: first..t.loops.len(),
+                normal: mesh.face_normal(id).unwrap_or(DVec3::Z),
+                material: f.material,
+                back_material: f.back_material,
+                uv: f.uv,
+                hidden: f.hidden,
             });
         }
         t
@@ -126,88 +167,215 @@ impl Template {
         self.lines.is_empty()
     }
 
+    /// The loops of a face as indices of points, the outer one first.
+    fn loops_of(&self, face: &TemplateFace) -> impl Iterator<Item = &[u32]> {
+        self.loops[face.loops.clone()].iter().map(|l| &self.corners[l.clone()])
+    }
+
+    fn outer(&self, face: &TemplateFace) -> &[u32] {
+        &self.corners[self.loops[face.loops.start].clone()]
+    }
+
+    fn holes(&self, face: &TemplateFace) -> impl Iterator<Item = &[u32]> {
+        self.loops_of(face).skip(1)
+    }
+
+    /// Where the points land under `f`, unless one is not finite.
+    fn placed(&self, f: impl Fn(DVec3) -> DVec3, placed: &mut Vec<DVec3>) -> bool {
+        placed.clear();
+        placed.extend(self.points.iter().map(|p| f(*p)));
+        placed.iter().all(|p| p.is_finite())
+    }
+
+    /// Which way a face looks once `f` has moved it. Mapping the normal as a direction
+    /// from the outline's centre keeps the copy facing the right side, mirror images
+    /// included.
+    fn facing(&self, face: &TemplateFace, f: &impl Fn(DVec3) -> DVec3) -> DVec3 {
+        let outer = self.outer(face);
+        let centre = outer.iter().map(|i| self.points[*i as usize]).sum::<DVec3>() / outer.len() as f64;
+        f(centre + face.normal) - f(centre)
+    }
+
     /// The connected pieces that are closed shells: every line has two faces of the
     /// template along it, so copying one cannot leave a loop for a new face to fill.
-    pub(crate) fn shells(&self) -> Vec<Shell> {
-        let mut parent: FxHashMap<VertexId, VertexId> = FxHashMap::default();
-        fn find(parent: &mut FxHashMap<VertexId, VertexId>, v: VertexId) -> VertexId {
-            let mut root = *parent.entry(v).or_insert(v);
-            while parent[&root] != root {
-                root = parent[&root];
+    pub(crate) fn shells(&self) -> Shells {
+        let mut parent: Vec<u32> = (0..self.points.len() as u32).collect();
+        fn find(parent: &mut [u32], mut v: u32) -> u32 {
+            while parent[v as usize] != v {
+                let next = parent[parent[v as usize] as usize];
+                parent[v as usize] = next;
+                v = next;
             }
-            parent.insert(v, root);
-            root
+            v
         }
+        let mut join = |a: u32, b: u32| {
+            let (a, b) = (find(&mut parent, a), find(&mut parent, b));
+            // The lowest point stands for its piece.
+            parent[a.max(b) as usize] = a.min(b);
+        };
         for line in &self.lines {
-            let (a, b) = (find(&mut parent, line.ends[0]), find(&mut parent, line.ends[1]));
-            parent.insert(a, b);
+            join(line.ends[0], line.ends[1]);
         }
         // Only the face joins its outline to its holes.
         for face in &self.faces {
-            for hole in &face.loops[1..] {
-                let (a, b) = (find(&mut parent, face.loops[0][0]), find(&mut parent, hole[0]));
-                parent.insert(a, b);
+            let first = self.outer(face)[0];
+            for hole in self.holes(face) {
+                join(first, hole[0]);
             }
         }
-        let mut uses: FxHashMap<(VertexId, VertexId), u32> = FxHashMap::default();
-        for face in &self.faces {
-            for l in &face.loops {
-                for k in 0..l.len() {
-                    *uses.entry(crate::mesh::key(l[k], l[(k + 1) % l.len()])).or_default() += 1;
+        for v in 0..parent.len() as u32 {
+            parent[v as usize] = find(&mut parent, v);
+        }
+        let piece = |v: u32| parent[v as usize];
+
+        let mut open = vec![false; self.points.len()];
+        for line in self.lines.iter().filter(|line| line.sides < 2) {
+            open[piece(line.ends[0]) as usize] = true;
+        }
+        let of_line = |line: u32| piece(self.lines[line as usize].ends[0]);
+        for curve in &self.curves {
+            let first = of_line(curve.lines[0]);
+            if curve.lines.iter().any(|line| of_line(*line) != first) {
+                for line in &curve.lines {
+                    open[of_line(*line) as usize] = true;
                 }
             }
         }
-        let mut pieces: BTreeMap<VertexId, Shell> = BTreeMap::new();
-        let mut open = BTreeSet::new();
-        let mut curve_piece: FxHashMap<usize, VertexId> = FxHashMap::default();
-        for (index, line) in self.lines.iter().enumerate() {
-            let root = find(&mut parent, line.ends[0]);
-            pieces.entry(root).or_default().lines.push(index);
-            if uses.get(&crate::mesh::key(line.ends[0], line.ends[1])).is_none_or(|count| *count < 2) {
-                open.insert(root);
-            }
-            if let Some(curve) = line.curve
-                && *curve_piece.entry(curve).or_insert(root) != root
-            {
-                open.insert(root);
-                open.insert(curve_piece[&curve]);
+
+        let mut shells = Shells::default();
+        // The number of each closed piece, in the order of their first points.
+        const OPEN: u32 = u32::MAX;
+        let mut numbers = vec![OPEN; self.points.len()];
+        for v in 0..self.points.len() {
+            if parent[v] == v as u32 && !open[v] {
+                numbers[v] = shells.pieces.len() as u32;
+                shells.pieces.push(Shell::default());
             }
         }
-        for (index, face) in self.faces.iter().enumerate() {
-            let root = find(&mut parent, face.loops[0][0]);
-            pieces.entry(root).or_default().faces.push(index);
+        let number = |v: u32| numbers[piece(v) as usize];
+        let lines = self.lines.iter().map(|line| number(line.ends[0]));
+        shells.lines = gather(&mut shells.pieces, lines, |shell| &mut shell.lines);
+        let faces = self.faces.iter().map(|face| number(self.outer(face)[0]));
+        shells.faces = gather(&mut shells.pieces, faces, |shell| &mut shell.faces);
+        let curves = self.curves.iter().map(|curve| numbers[of_line(curve.lines[0]) as usize]);
+        shells.curves = gather(&mut shells.pieces, curves, |shell| &mut shell.curves);
+        return shells;
+
+        /// Sorts the members of the pieces by piece, keeping their order inside each.
+        fn gather(
+            pieces: &mut [Shell],
+            members: impl Iterator<Item = u32> + Clone,
+            part: impl Fn(&mut Shell) -> &mut Range<usize>,
+        ) -> Vec<u32> {
+            for number in members.clone().filter(|number| *number != OPEN) {
+                part(&mut pieces[number as usize]).end += 1;
+            }
+            let mut start = 0;
+            for piece in pieces.iter_mut() {
+                let part = part(piece);
+                let count = part.end;
+                *part = start..start;
+                start += count;
+            }
+            let mut out = vec![0; start];
+            for (member, number) in members.enumerate().filter(|(_, number)| *number != OPEN) {
+                let part = part(&mut pieces[number as usize]);
+                out[part.end] = member as u32;
+                part.end += 1;
+            }
+            out
         }
-        for (curve, root) in curve_piece {
-            pieces.entry(root).or_default().curves.push(curve);
-        }
-        pieces.into_iter().filter(|(root, _)| !open.contains(root)).map(|(_, shell)| shell).collect()
     }
 
-    /// The lines, faces and curves outside `shells`.
-    fn without(&self, shells: &[&Shell]) -> Template {
-        let lines: FxHashSet<_> = shells.iter().flat_map(|s| s.lines.iter().copied()).collect();
-        let faces: FxHashSet<_> = shells.iter().flat_map(|s| s.faces.iter().copied()).collect();
-        let curves: FxHashSet<_> = shells.iter().flat_map(|s| s.curves.iter().copied()).collect();
-        Template {
-            lines: self.lines.iter().enumerate().filter(|(i, _)| !lines.contains(i)).map(|(_, l)| l.clone()).collect(),
-            faces: self.faces.iter().enumerate().filter(|(i, _)| !faces.contains(i)).map(|(_, f)| f.clone()).collect(),
-            curves: self
-                .curves
-                .iter()
-                .enumerate()
-                .filter(|(i, _)| !curves.contains(i))
-                .map(|(_, c)| c.clone())
-                .collect(),
+    /// The template without the lines, faces and curves of some of its `shells`.
+    fn without(&self, shells: &Shells, gone: &[Shell]) -> Template {
+        if gone.is_empty() {
+            return self.clone();
         }
+        let left = |count: usize, members: &[u32], part: fn(&Shell) -> Range<usize>| {
+            let mut left = vec![true; count];
+            for member in gone.iter().flat_map(|shell| &members[part(shell)]) {
+                left[*member as usize] = false;
+            }
+            left
+        };
+        let lines = left(self.lines.len(), &shells.lines, |shell| shell.lines.clone());
+        let faces = left(self.faces.len(), &shells.faces, |shell| shell.faces.clone());
+        let curves = left(self.curves.len(), &shells.curves, |shell| shell.curves.clone());
+        // The numbers the lines and curves that stay get, and the points still in use.
+        let number = |left: &[bool]| -> Vec<u32> {
+            let next = |next: &mut u32, left: &bool| {
+                *next += u32::from(*left);
+                Some(*next - u32::from(*left))
+            };
+            left.iter().scan(0, next).collect()
+        };
+        let (line_numbers, curve_numbers) = (number(&lines), number(&curves));
+        let mut used = vec![false; self.points.len()];
+        for (line, _) in self.lines.iter().zip(&lines).filter(|(_, left)| **left) {
+            line.ends.iter().for_each(|end| used[*end as usize] = true);
+        }
+        let point_numbers = number(&used);
+        let mut out = Template {
+            points: self.points.iter().zip(&used).filter(|(_, used)| **used).map(|(p, _)| *p).collect(),
+            ..Template::default()
+        };
+        for (line, _) in self.lines.iter().zip(&lines).filter(|(_, left)| **left) {
+            out.lines.push(TemplateLine {
+                ends: line.ends.map(|end| point_numbers[end as usize]),
+                curve: line.curve.map(|curve| curve_numbers[curve as usize]),
+                ..line.clone()
+            });
+        }
+        for (curve, _) in self.curves.iter().zip(&curves).filter(|(_, left)| **left) {
+            let lines = curve.lines.iter().map(|line| line_numbers[*line as usize]).collect();
+            out.curves.push(TemplateCurve { lines, ..*curve });
+        }
+        for (face, _) in self.faces.iter().zip(&faces).filter(|(_, left)| **left) {
+            let first = out.loops.len();
+            for l in self.loops_of(face) {
+                let start = out.corners.len();
+                out.corners.extend(l.iter().map(|corner| point_numbers[*corner as usize]));
+                out.loops.push(start..out.corners.len());
+            }
+            out.faces.push(TemplateFace { loops: first..out.loops.len(), ..face.clone() });
+        }
+        out
     }
 }
 
-/// Indices into a template of one closed piece.
+/// The closed pieces of a template.
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Shell {
-    lines: Vec<usize>,
-    faces: Vec<usize>,
-    curves: Vec<usize>,
+pub(crate) struct Shells {
+    pieces: Vec<Shell>,
+    /// Indices into the template, those of one piece next to each other.
+    lines: Vec<u32>,
+    faces: Vec<u32>,
+    curves: Vec<u32>,
+}
+
+impl Shells {
+    #[cfg(test)]
+    pub(crate) fn len(&self) -> usize {
+        self.pieces.len()
+    }
+}
+
+/// One closed piece: its parts of the lists in `Shells`.
+#[derive(Clone, Debug, Default)]
+struct Shell {
+    lines: Range<usize>,
+    faces: Range<usize>,
+    curves: Range<usize>,
+}
+
+/// What a copy has added so far, by the template's indices.
+#[derive(Default)]
+struct Made {
+    vertices: Vec<Option<VertexId>>,
+    edges: Vec<EdgeId>,
+    /// Scratch for the edges of one curve.
+    members: Vec<EdgeId>,
 }
 
 /// All faces are looked through once this part of the vertices has moved.
@@ -628,92 +796,105 @@ impl Mesh {
     ) -> Result<Vec<Element>, MeshError> {
         let t = Template::of(self, elements);
         let shells = t.shells();
-        let mut out = Vec::new();
+        let mut out = Vec::with_capacity((t.lines.len() + t.faces.len()) * copies.max(1));
+        let (mut placed, mut made) = (Vec::new(), Made::default());
         for k in 1..=copies.max(1) {
             let map = |p| f(p, k);
-            if t.lines.iter().any(|line| !map(line.start).is_finite() || !map(line.end).is_finite()) {
+            if !t.placed(map, &mut placed) {
                 return Err(MeshError::Invalid("copy produced a non-finite point".into()));
             }
-            let clear = self.clear_shells(&t, &shells, &map);
+            let clear = self.clear_shells(&t, &shells, &placed);
+            made.vertices.clear();
+            made.vertices.resize(t.points.len(), None);
+            made.edges.resize(t.lines.len(), EdgeId(0));
             for shell in &clear {
-                out.extend(self.place_shell(&t, shell, &map)?);
+                self.place_shell(&t, &shells, shell, &placed, &map, &mut made, &mut out)?;
             }
-            if clear.len() == shells.len() && t.lines.len() == shells.iter().map(|s| s.lines.len()).sum::<usize>() {
+            if clear.len() == shells.pieces.len() && t.lines.len() == shells.lines.len() {
                 continue;
             }
-            out.extend(self.stamp(&t.without(&clear), map)?);
+            out.extend(self.stamp(&t.without(&shells, &clear), map)?);
         }
         self.prune_curves();
         Ok(out)
     }
 
-    /// The shells that keep their shape under `f` and land clear of the mesh and of
+    /// The shells that keep their shape at `placed` and land clear of the mesh and of
     /// each other, so nothing can cross or join them. Those need no intersecting and no
     /// face finding.
-    fn clear_shells<'a>(&self, t: &Template, shells: &'a [Shell], f: &impl Fn(DVec3) -> DVec3) -> Vec<&'a Shell> {
-        let flat = |face: &TemplateFace| {
-            let outer: Vec<_> = face.outer.iter().map(|p| f(*p)).collect();
-            Plane::from_polygon(&outer).is_some_and(|plane| {
-                let holes = face.holes.iter().flatten().map(|p| f(*p));
-                outer.iter().copied().chain(holes).all(|p| plane.distance(p).abs() <= EPS * 10.0)
-            })
+    fn clear_shells(&self, t: &Template, shells: &Shells, placed: &[DVec3]) -> Vec<Shell> {
+        let at = |i: &u32| placed[*i as usize];
+        let ends = |i: &u32| t.lines[*i as usize].ends.map(|end| placed[end as usize]);
+        let mut outline = Vec::new();
+        let mut flat = |face: &TemplateFace| {
+            outline.clear();
+            outline.extend(t.outer(face).iter().map(at));
+            Plane::from_polygon(&outline)
+                .is_some_and(|plane| t.loops_of(face).flatten().all(|i| plane.distance(at(i)).abs() <= EPS * 10.0))
         };
-        let area = |shell: &Shell| {
-            let ends = shell.lines.iter().flat_map(|i| [f(t.lines[*i].start), f(t.lines[*i].end)]);
-            Aabb::of(ends).expanded(EPS * 4.0)
+        let mut usable = |shell: &Shell| {
+            let long = |i: &u32| {
+                let [a, b] = ends(i);
+                a.distance(b) >= EPS
+            };
+            shells.lines[shell.lines.clone()].iter().all(long)
+                && shells.faces[shell.faces.clone()].iter().all(|i| flat(&t.faces[*i as usize]))
         };
-        let usable = |shell: &&Shell| {
-            shell.lines.iter().all(|i| f(t.lines[*i].start).distance(f(t.lines[*i].end)) >= EPS)
-                && shell.faces.iter().all(|i| flat(&t.faces[*i]))
-        };
-        let candidates: Vec<_> = shells.iter().filter(usable).collect();
+        let area =
+            |shell: &Shell| Aabb::of(shells.lines[shell.lines.clone()].iter().flat_map(ends)).expanded(EPS * 4.0);
+        let candidates: Vec<_> =
+            shells.pieces.iter().filter(|shell| usable(shell)).map(|shell| (area(shell), shell)).collect();
         if candidates.is_empty() {
-            return candidates;
+            return Vec::new();
         }
-        let tree = Bvh::new(candidates.iter().enumerate().map(|(i, shell)| (area(shell), i)).collect());
+        let tree = Bvh::new(candidates.iter().enumerate().map(|(i, (area, _))| (*area, i)).collect());
         let view = self.view();
-        let clear = |(i, shell): &(usize, &&Shell)| {
-            let reach = area(shell);
-            !tree.any(reach, |other| other != i)
-                && view.edges_in(self, reach).is_empty()
-                && view.faces_in(self, reach).is_empty()
+        let clear = |(i, (reach, _)): &(usize, &(Aabb, &Shell))| {
+            !tree.any(*reach, |other| other != i)
+                && view.edges_in(self, *reach).is_empty()
+                && view.faces_in(self, *reach).is_empty()
         };
-        candidates.iter().enumerate().filter(clear).map(|(_, shell)| *shell).collect()
+        candidates.iter().enumerate().filter(clear).map(|(_, (_, shell))| (*shell).clone()).collect()
     }
 
-    /// Adds a shell as it is, mapped by `f`. See `clear_shells` for when that is right.
+    /// Adds a shell as it is, moved to `placed` by `f`. See `clear_shells` for when that
+    /// is right.
+    #[expect(clippy::too_many_arguments)]
     fn place_shell(
         &mut self,
         t: &Template,
+        shells: &Shells,
         shell: &Shell,
+        placed: &[DVec3],
         f: &impl Fn(DVec3) -> DVec3,
-    ) -> Result<Vec<Element>, MeshError> {
-        let mut out = Vec::with_capacity(shell.lines.len() + shell.faces.len());
-        let mut vertices: FxHashMap<VertexId, VertexId> = FxHashMap::default();
-        let mut members: FxHashMap<usize, Vec<EdgeId>> = FxHashMap::default();
-        for line in shell.lines.iter().map(|i| &t.lines[*i]) {
-            let mut end = |mesh: &mut Mesh, old: VertexId, at: DVec3| {
-                *vertices.entry(old).or_insert_with(|| mesh.raw_vertex(f(at)))
-            };
-            let a = end(self, line.ends[0], line.start);
-            let b = end(self, line.ends[1], line.end);
-            let id = self.raw_edge(a, b);
-            let edge = self.edges.get_mut(&id).ok_or(MeshError::Missing(id.0))?;
+        made: &mut Made,
+        out: &mut Vec<Element>,
+    ) -> Result<(), MeshError> {
+        for index in &shells.lines[shell.lines.clone()] {
+            let line = &t.lines[*index as usize];
+            let v = line.ends.map(|end| {
+                let end = end as usize;
+                *made.vertices[end].get_or_insert_with(|| self.raw_vertex(placed[end]))
+            });
+            let id = EdgeId(self.reserve_id());
+            let mut edge = Edge::new(v[0], v[1]);
             let appearance = &line.appearance;
             edge.soft = appearance.soft;
             edge.smooth = appearance.smooth;
             edge.hidden = appearance.hidden;
             edge.material = appearance.material;
-            if let Some(curve) = line.curve {
-                members.entry(curve).or_default().push(id);
-            }
+            self.link_edge(id, edge);
+            made.edges[*index as usize] = id;
             out.push(Element::Edge(id));
         }
-        for curve in &shell.curves {
-            self.register_curve_unpruned(&members[curve], t.curves[*curve].curve.mapped(f))?;
+        for curve in shells.curves[shell.curves.clone()].iter().map(|i| &t.curves[*i as usize]) {
+            made.members.clear();
+            made.members.extend(curve.lines.iter().map(|line| made.edges[*line as usize]));
+            self.register_curve_unpruned(&made.members, curve.curve.mapped(f))?;
         }
-        for face in shell.faces.iter().map(|i| &t.faces[*i]) {
-            let mut loops = face.loops.iter().map(|l| l.iter().map(|v| vertices[v]).collect::<Vec<_>>());
+        for face in shells.faces[shell.faces.clone()].iter().map(|i| &t.faces[*i as usize]) {
+            let corner = |i: &u32| made.vertices[*i as usize].expect("a face brings its edges");
+            let mut loops = t.loops_of(face).map(|l| l.iter().map(corner).collect::<Vec<_>>());
             let outer = loops.next().expect("a face has an outer loop");
             let id = self.raw_face(Face {
                 hidden: face.hidden,
@@ -723,30 +904,32 @@ impl Mesh {
                 back_material: face.back_material,
                 uv: face.uv,
             });
-            let c = face.outer.iter().copied().sum::<DVec3>() / face.outer.len() as f64;
-            let wanted = f(c + face.normal) - f(c);
+            let wanted = t.facing(face, f);
             if self.face_normal(id).is_some_and(|n| n.dot(wanted) < 0.0) {
                 self.faces.get_mut(&id).ok_or(MeshError::Missing(id.0))?.reverse();
             }
             out.push(Element::Face(id));
         }
-        Ok(out)
+        Ok(())
     }
 
     /// Draws a template's lines mapped by `f`, then gives the faces that formed the
     /// template's facing, materials and edge flags. Returns the new elements.
     pub fn stamp(&mut self, t: &Template, f: impl Fn(DVec3) -> DVec3) -> Result<Vec<Element>, MeshError> {
         let mut out = Vec::new();
-        let mut lines: Vec<(DVec3, DVec3)> = t.lines.iter().map(|line| (f(line.start), f(line.end))).collect();
-        if lines.iter().any(|(a, b)| !a.is_finite() || !b.is_finite()) {
+        let mut placed = Vec::new();
+        if !t.placed(&f, &mut placed) {
             return Err(MeshError::Invalid("stamp produced a non-finite point".into()));
         }
+        let at = |i: &u32| placed[*i as usize];
+        let ends = |line: &TemplateLine| line.ends.map(|end| placed[end as usize]);
+        let mut lines: Vec<(DVec3, DVec3)> = t.lines.iter().map(ends).map(|[a, b]| (a, b)).collect();
         lines.retain(|(a, b)| a.distance(*b) >= EPS);
         if lines.is_empty() {
             return Ok(out);
         }
         let has_holes =
-            t.faces.iter().any(|face| !face.holes.is_empty()) || self.faces.values().any(|face| !face.holes.is_empty());
+            t.faces.iter().any(|face| face.loops.len() > 1) || self.faces.values().any(|face| !face.holes.is_empty());
         let existing = has_holes.then(|| self.clone());
         let before: BTreeSet<_> = self.faces.keys().copied().collect();
         let edges = self.add_lines(&lines, None)?;
@@ -759,7 +942,7 @@ impl Mesh {
                 appearance.soft || appearance.smooth || appearance.hidden || appearance.material.is_some()
             })
             .collect();
-        let ends: Vec<_> = styled.iter().flat_map(|line| [f(line.start), f(line.end)]).collect();
+        let ends: Vec<_> = styled.iter().flat_map(|line| ends(line)).collect();
         let found = self.locate(&ends, |_| true);
         for (line, ends) in styled.into_iter().zip(found.as_chunks::<2>().0) {
             let appearance = &line.appearance;
@@ -774,7 +957,7 @@ impl Mesh {
             }
         }
         if !t.curves.is_empty() {
-            for (template, members) in t.curves.iter().zip(self.stamped_curves(t, &f)) {
+            for (template, members) in t.curves.iter().zip(self.stamped_curves(t, &placed)) {
                 if !members.is_empty() {
                     self.register_curve_unpruned(&members, template.curve.mapped(&f))?;
                 }
@@ -786,17 +969,14 @@ impl Mesh {
                 .faces
                 .iter()
                 .filter_map(|face| {
-                    let mapped = face.outer.iter().map(|p| f(*p)).collect::<Vec<_>>();
+                    let mapped = t.outer(face).iter().map(at).collect::<Vec<_>>();
                     let plane = Plane::from_polygon(&mapped)?;
                     let (u, v) = plane.basis();
                     let project = |p: DVec3| rysmo_math::DVec2::new(p.dot(u), p.dot(v));
                     Some((
                         plane,
                         mapped.into_iter().map(project).collect::<Vec<_>>(),
-                        face.holes
-                            .iter()
-                            .map(|h| h.iter().map(|p| project(f(*p))).collect::<Vec<_>>())
-                            .collect::<Vec<_>>(),
+                        t.holes(face).map(|h| h.iter().map(|i| project(at(i))).collect::<Vec<_>>()).collect::<Vec<_>>(),
                     ))
                 })
                 .collect::<Vec<_>>();
@@ -858,7 +1038,7 @@ impl Mesh {
                 self.faces.remove(&face);
             }
         }
-        let mapped: Vec<Vec<DVec3>> = t.faces.iter().map(|face| face.outer.iter().map(|p| f(*p)).collect()).collect();
+        let mapped: Vec<Vec<DVec3>> = t.faces.iter().map(|face| t.outer(face).iter().map(at).collect()).collect();
         let found = self.locate(&mapped.concat(), |_| true);
         let mut found = found.as_slice();
         let view = self.view();
@@ -875,13 +1055,8 @@ impl Mesh {
                 c == want || (c.len() >= want.len() && want.iter().all(|v| g.outer.contains(v)))
             });
             let Some(id) = found else { continue };
-            // Map the normal as a direction from the outline's centre: that keeps the
-            // copy facing the right side, mirror images included.
-            let c = face.outer.iter().copied().sum::<DVec3>() / face.outer.len() as f64;
-            let want_normal = Some(f(c + face.normal) - f(c));
-            if let (Some(n), Some(w)) = (self.face_normal(id), want_normal)
-                && n.dot(w) < 0.0
-            {
+            let wanted = t.facing(face, &f);
+            if self.face_normal(id).is_some_and(|n| n.dot(wanted) < 0.0) {
                 self.faces.get_mut(&id).ok_or(MeshError::Missing(id.0))?.reverse();
             }
             let g = self.faces.get_mut(&id).ok_or(MeshError::Missing(id.0))?;
@@ -894,13 +1069,13 @@ impl Mesh {
         Ok(out)
     }
 
-    /// For each template curve, the edges along its mapped segments.
-    fn stamped_curves(&self, t: &Template, f: impl Fn(DVec3) -> DVec3) -> Vec<Vec<EdgeId>> {
+    /// For each template curve, the edges along its lines at `placed`.
+    fn stamped_curves(&self, t: &Template, placed: &[DVec3]) -> Vec<Vec<EdgeId>> {
         let view = self.view();
         let along = |template: &TemplateCurve| {
             let mut members = BTreeSet::new();
-            for (a, b) in &template.segments {
-                let (a, b) = (f(*a), f(*b));
+            for line in &template.lines {
+                let [a, b] = t.lines[*line as usize].ends.map(|end| placed[end as usize]);
                 for id in view.edges_in(self, Aabb::of([a, b]).expanded(EPS * 4.0)) {
                     let (p, q) = self.edge_points(id);
                     if on_segment(p, a, b) && on_segment(q, a, b) {
