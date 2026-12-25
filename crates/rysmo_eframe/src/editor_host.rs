@@ -284,7 +284,7 @@ pub struct App {
     adapter_cache: adapter::SceneCache,
     world_bounds: WorldBoundsCache,
     material_glow: MaterialGlowCache,
-    face_highlights: Vec<Triangle>,
+    face_highlights: FaceHighlights,
     face_highlights_key: Option<u64>,
     /// Which scene the renderer has, for the lines it keeps.
     scene_number: u64,
@@ -389,7 +389,7 @@ impl App {
             adapter_cache,
             world_bounds: WorldBoundsCache::default(),
             material_glow: MaterialGlowCache::default(),
-            face_highlights: Vec::new(),
+            face_highlights: FaceHighlights::default(),
             face_highlights_key: None,
             scene_number: 0,
             selection_lines: KeptOverlay::default(),
@@ -658,17 +658,16 @@ impl App {
         if self.face_highlights_key == Some(key) {
             return false;
         }
-        let triangles = face_highlight_triangles(&self.editor.editor, preview_faces, preview_instances);
         self.face_highlights_key = Some(key);
-        if triangles == self.face_highlights {
+        if !self.face_highlights.update(&self.editor.editor, preview_faces, preview_instances) {
             return false;
         }
+        let triangles = &self.face_highlights.triangles;
         if triangles.is_empty() {
             self.renderer.scene.remove(HIGHLIGHT_KEY);
         } else {
-            self.renderer.scene.upsert(HIGHLIGHT_KEY, &triangles, Default::default());
+            self.renderer.scene.upsert(HIGHLIGHT_KEY, triangles, Default::default());
         }
-        self.face_highlights = triangles;
         true
     }
 }
@@ -1582,6 +1581,31 @@ mod touch_tests {
     }
 
     #[test]
+    fn rewritten_face_highlights_report_changes_and_match_fresh_ones() {
+        let mut editor = Editor::new();
+        for x in [0., 3., 6.] {
+            let corner = rysmo_math::DVec3::X * x;
+            let (u, v) = (rysmo_math::DVec3::X, rysmo_math::DVec3::Y);
+            editor.apply(rysmo_model::Command::DrawRectangle { corner, u, v, facing: None }).unwrap();
+        }
+        let faces: Vec<_> = editor.mesh().faces().map(|(id, _)| id).collect();
+        let mut kept = FaceHighlights::default();
+        for (picked, changed) in [
+            (&faces[..2], true),
+            (&faces[..2], false),
+            (&faces[..], true),
+            (&faces[1..], true),
+            (&faces[1..2], true),
+            (&[][..], true),
+            (&[][..], false),
+            (&faces[..1], true),
+        ] {
+            assert_eq!(kept.update(&editor, picked, &[]), changed, "{picked:?}");
+            assert!(kept.triangles == face_highlight_triangles(&editor, picked, &[]), "{picked:?}");
+        }
+    }
+
+    #[test]
     fn selected_face_preview_is_translucent_and_section_clipped() {
         let mut editor = Editor::new();
         editor
@@ -1920,11 +1944,68 @@ fn selection_lines_into(editor: &Editor, edge_ids: &mut Vec<rysmo_mesh::EdgeId>,
     }
 }
 
+/// The triangles of the face highlight. New ones are written over the old ones, which
+/// tells whether anything changed and needs no second buffer.
+#[derive(Default)]
+struct FaceHighlights {
+    triangles: Vec<Triangle>,
+    written: usize,
+    changed: bool,
+    facets: rysmo_mesh::Facets,
+}
+
+impl FaceHighlights {
+    /// Returns whether the triangles differ from the last ones.
+    fn update(
+        &mut self,
+        editor: &Editor,
+        preview_faces: &[rysmo_mesh::FaceId],
+        preview_instances: &[rysmo_mesh::InstanceId],
+    ) -> bool {
+        const KEPT_WHEN_EMPTY: usize = 4096;
+        (self.written, self.changed) = (0, false);
+        collect_face_highlights(self, editor, preview_faces, preview_instances);
+        self.changed |= self.written < self.triangles.len();
+        self.triangles.truncate(self.written);
+        if self.triangles.is_empty() {
+            self.triangles.shrink_to(KEPT_WHEN_EMPTY);
+        }
+        self.changed
+    }
+
+    fn push(&mut self, triangle: Triangle) {
+        match self.triangles.get_mut(self.written) {
+            Some(old) if *old == triangle => {}
+            Some(old) => {
+                *old = triangle;
+                self.changed = true;
+            }
+            None => {
+                self.triangles.push(triangle);
+                self.changed = true;
+            }
+        }
+        self.written += 1;
+    }
+}
+
+#[cfg(test)]
 fn face_highlight_triangles(
     editor: &Editor,
     preview_faces: &[rysmo_mesh::FaceId],
     preview_instances: &[rysmo_mesh::InstanceId],
 ) -> Vec<Triangle> {
+    let mut highlights = FaceHighlights::default();
+    highlights.update(editor, preview_faces, preview_instances);
+    highlights.triangles
+}
+
+fn collect_face_highlights(
+    output: &mut FaceHighlights,
+    editor: &Editor,
+    preview_faces: &[rysmo_mesh::FaceId],
+    preview_instances: &[rysmo_mesh::InstanceId],
+) {
     use rysmo_mesh::Element;
     let mut faces = preview_faces.to_vec();
     faces.extend(editor.selection().iter().filter_map(|element| match element {
@@ -1935,12 +2016,9 @@ fn face_highlight_triangles(
     faces.dedup();
     let doc = editor.doc();
     let transform = editor.context_transform();
-    let mut result = Vec::new();
-    let mut facets = rysmo_mesh::Facets::default();
     if !faces.is_empty() {
         append_face_highlights(
-            &mut result,
-            &mut facets,
+            output,
             editor.mesh(),
             faces,
             transform,
@@ -1964,8 +2042,7 @@ fn face_highlight_triangles(
             }
             let mesh = doc.effective_mesh(occurrence.definition);
             append_face_highlights(
-                &mut result,
-                &mut facets,
+                output,
                 &mesh,
                 mesh.faces().map(|(id, _)| id),
                 occurrence.transform,
@@ -1974,7 +2051,6 @@ fn face_highlight_triangles(
             );
         });
     }
-    result
 }
 
 fn append_box_lines(
@@ -1996,8 +2072,7 @@ fn append_box_lines(
 }
 
 fn append_face_highlights(
-    output: &mut Vec<Triangle>,
-    facets: &mut rysmo_mesh::Facets,
+    output: &mut FaceHighlights,
     mesh: &rysmo_mesh::Mesh,
     faces: impl IntoIterator<Item = rysmo_mesh::FaceId>,
     transform: rysmo_math::DMat4,
@@ -2007,7 +2082,9 @@ fn append_face_highlights(
     let normal_transform = transform.inverse().transpose();
     let color = [0.35, 0.55, 1.].map(srgb_linear);
     let faces = faces.into_iter();
-    output.reserve(faces.size_hint().0 * 2);
+    let expected = output.written + faces.size_hint().0 * 2;
+    output.triangles.reserve(expected.saturating_sub(output.triangles.len()));
+    let mut facets = std::mem::take(&mut output.facets);
     for id in faces {
         let Some(face) = mesh.face(id) else { continue };
         if face.hidden && !show_hidden {
@@ -2052,6 +2129,7 @@ fn append_face_highlights(
             }
         }
     }
+    output.facets = facets;
 }
 
 #[cfg(test)]
