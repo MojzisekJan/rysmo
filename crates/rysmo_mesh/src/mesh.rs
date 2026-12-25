@@ -194,6 +194,29 @@ pub struct Mesh {
     pub(crate) snapshot: crate::view::SnapshotSlot,
 }
 
+/// A set of vertices in one list, in id order.
+pub(crate) struct SortedVertices(Vec<VertexId>);
+
+impl SortedVertices {
+    pub(crate) fn new(mut vertices: Vec<VertexId>) -> Self {
+        vertices.sort_unstable();
+        vertices.dedup();
+        Self(vertices)
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub(crate) fn iter(&self) -> std::slice::Iter<'_, VertexId> {
+        self.0.iter()
+    }
+
+    pub(crate) fn contains(&self, vertex: &VertexId) -> bool {
+        self.0.binary_search(vertex).is_ok()
+    }
+}
+
 impl Mesh {
     /// Background work owns its lookup mutex. Native jobs can reuse immutable trees.
     pub fn with_independent_view_cache(mut self) -> Self {
@@ -682,21 +705,22 @@ impl Mesh {
             .fold(None, |bounds, p| Some(bounds.map_or((p, p), |(lo, hi): (DVec3, DVec3)| (lo.min(p), hi.max(p)))))
     }
 
-    /// The vertices an element set touches.
-    pub(crate) fn is_every_vertex(&self, vertices: &BTreeSet<VertexId>) -> bool {
+    pub(crate) fn is_every_vertex(&self, vertices: &SortedVertices) -> bool {
         vertices.len() == self.vertices.len() && self.vertices.keys().eq(vertices.iter())
     }
 
+    /// The vertices an element set touches.
     pub fn vertices_of(&self, elements: &[Element]) -> BTreeSet<VertexId> {
         self.vertex_list(elements).into_iter().collect()
     }
 
     /// How many vertices elements touch.
     pub fn vertex_count_of(&self, elements: &[Element]) -> usize {
-        let mut vertices = self.vertex_list(elements);
-        vertices.sort_unstable();
-        vertices.dedup();
-        vertices.len()
+        self.sorted_vertices_of(elements).len()
+    }
+
+    pub(crate) fn sorted_vertices_of(&self, elements: &[Element]) -> SortedVertices {
+        SortedVertices::new(self.vertex_list(elements))
     }
 
     /// The vertices of each element, one after another.

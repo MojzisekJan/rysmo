@@ -807,18 +807,15 @@ impl Editor {
     /// a hidden tag. Neither is drawn, even with hidden geometry shown.
     fn prune_selection(&mut self) {
         let (doc, active) = (&self.doc, self.active());
-        let keep: BTreeSet<Element> = self
-            .selection
-            .iter()
-            .copied()
-            .filter(|e| match e {
-                Element::Instance(i) => {
-                    active.instances.get(i).is_some_and(|inst| !inst.hidden && doc.tag_visible(inst.tag))
-                }
-                _ => self.contains(*e),
-            })
-            .collect();
-        self.selection = keep;
+        let stays = |e: &Element| match e {
+            Element::Instance(i) => {
+                active.instances.get(i).is_some_and(|inst| !inst.hidden && doc.tag_visible(inst.tag))
+            }
+            _ => self.contains(*e),
+        };
+        if !self.selection.iter().all(stays) {
+            self.selection = self.selection.iter().copied().filter(stays).collect();
+        }
     }
 
     /// Camera to remember in the file; not an undo step.

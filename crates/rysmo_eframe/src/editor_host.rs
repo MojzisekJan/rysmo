@@ -1921,11 +1921,13 @@ fn face_highlight_triangles(
     preview_instances: &[rysmo_mesh::InstanceId],
 ) -> Vec<Triangle> {
     use rysmo_mesh::Element;
-    let mut faces: std::collections::BTreeSet<_> = preview_faces.iter().copied().collect();
+    let mut faces = preview_faces.to_vec();
     faces.extend(editor.selection().iter().filter_map(|element| match element {
         Element::Face(id) => Some(*id),
         _ => None,
     }));
+    faces.sort_unstable();
+    faces.dedup();
     let doc = editor.doc();
     let transform = editor.context_transform();
     let mut result = Vec::new();
@@ -1941,18 +1943,19 @@ fn face_highlight_triangles(
             doc.style.show_hidden_geometry,
         );
     }
-    let mut instances: std::collections::BTreeSet<_> = preview_instances.iter().copied().collect();
+    let mut instances = preview_instances.to_vec();
     instances.extend(editor.selection().iter().filter_map(|element| match element {
         Element::Instance(id) => Some(*id),
         _ => None,
     }));
+    instances.sort_unstable();
     if !instances.is_empty() {
-        for occurrence in doc.occurrences(editor.context()) {
-            if !occurrence.in_context || !occurrence.top.is_some_and(|id| instances.contains(&id)) {
-                continue;
+        doc.visit_occurrences(editor.context(), |occurrence| {
+            if !occurrence.in_context || !occurrence.top.is_some_and(|id| instances.binary_search(&id).is_ok()) {
+                return;
             }
             if doc.def(occurrence.definition).is_none() {
-                continue;
+                return;
             }
             let mesh = doc.effective_mesh(occurrence.definition);
             append_face_highlights(
@@ -1964,7 +1967,7 @@ fn face_highlight_triangles(
                 doc.section_planes(&occurrence.path),
                 doc.style.show_hidden_geometry,
             );
-        }
+        });
     }
     result
 }

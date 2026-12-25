@@ -1,5 +1,6 @@
 //! Curve entities retain their analytic parameters alongside the sticky edge mesh.
-use crate::{CurveId, EdgeId, Mesh, MeshError, VertexId};
+use crate::mesh::SortedVertices;
+use crate::{CurveId, EdgeId, Mesh, MeshError};
 use rysmo_math::{DVec3, EPS};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -330,7 +331,7 @@ impl Mesh {
         Ok(result)
     }
 
-    pub(crate) fn map_touched_curves(&mut self, vertices: &BTreeSet<VertexId>, f: &impl Fn(DVec3) -> DVec3) {
+    pub(crate) fn map_touched_curves(&mut self, vertices: &SortedVertices, f: &impl Fn(DVec3) -> DVec3) {
         if self.is_every_vertex(vertices) {
             for curve in self.curves.values_mut() {
                 *curve = curve.mapped(f);
@@ -341,14 +342,12 @@ impl Mesh {
             vertices.iter().flat_map(|v| self.edges_of_vertex(*v)).filter_map(|e| self.edges[&e].curve).collect();
         let view = self.view();
         for id in curves {
-            let members: BTreeSet<_> = view.curve_edges(self, id).iter().flat_map(|e| self.edges[e].v).collect();
-            if members.is_disjoint(vertices) {
-                continue;
-            }
+            let edges = view.curve_edges(self, id);
+            let mut members = edges.iter().flat_map(|e| self.edges[e].v);
             let curve = self.curves[&id];
             self.curves.insert(
                 id,
-                if members.is_subset(vertices) {
+                if members.all(|v| vertices.contains(&v)) {
                     curve.mapped(f)
                 } else {
                     Curve { kind: CurveKind::Polyline, ..curve }

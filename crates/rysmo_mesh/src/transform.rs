@@ -9,7 +9,7 @@ use rysmo_math::{DVec3, EPS, Plane, closest_on_segment, parallel, segment_inters
 
 use crate::curves::on_segment;
 use crate::ids::{EdgeId, Element, FaceId, MaterialId, VertexId};
-use crate::mesh::{Edge, Face, Mesh, MeshError};
+use crate::mesh::{Edge, Face, Mesh, MeshError, SortedVertices};
 use crate::region::canonical;
 use crate::spatial::{Aabb, Bvh};
 
@@ -392,7 +392,11 @@ impl Mesh {
         vertices: &BTreeSet<VertexId>,
         f: impl Fn(DVec3) -> DVec3,
     ) -> Result<(), MeshError> {
-        for id in vertices {
+        self.transform_sorted(&SortedVertices::new(vertices.iter().copied().collect()), f)
+    }
+
+    fn transform_sorted(&mut self, vertices: &SortedVertices, f: impl Fn(DVec3) -> DVec3) -> Result<(), MeshError> {
+        for id in vertices.iter() {
             let vertex = self.vertex(*id).ok_or(MeshError::Missing(id.0))?;
             if !f(vertex.pos).is_finite() {
                 return Err(MeshError::Invalid("transform produced a non-finite point".into()));
@@ -403,12 +407,12 @@ impl Mesh {
         }
         let mut m = self.clone();
         m.map_touched_curves(vertices, &f);
-        for v in vertices {
+        for v in vertices.iter() {
             if let Some(vx) = m.vertices.get_mut(v) {
                 vx.pos = f(vx.pos);
             }
         }
-        let touched = self.view().faces_touching(self, vertices);
+        let touched = self.view().faces_touching(self, vertices.iter());
         let mut diagonals: Vec<EdgeId> = Vec::new();
         let mut folded = Vec::new();
         for face in &touched {
@@ -440,7 +444,7 @@ impl Mesh {
                 m.merge_coplanar_at(e);
             }
         }
-        for face in m.view().faces_touching(&m, vertices) {
+        for face in m.view().faces_touching(&m, vertices.iter()) {
             if !m.face_is_flat(face) {
                 return Err(MeshError::WouldBend(face));
             }
@@ -529,14 +533,14 @@ impl Mesh {
     /// Moves `vertices` in place if that is all there is to it: nothing attaches them to
     /// the rest, their faces stay flat, and they land clear of everything else, so
     /// there is nothing to fold, weld or split. Returns whether it did.
-    fn move_clear_of_the_rest(&mut self, vertices: &BTreeSet<VertexId>, f: &impl Fn(DVec3) -> DVec3) -> bool {
+    fn move_clear_of_the_rest(&mut self, vertices: &SortedVertices, f: &impl Fn(DVec3) -> DVec3) -> bool {
         // With every vertex moving there is no rest to attach to or land on.
         let whole = self.is_every_vertex(vertices);
         let mut moved_edges = Vec::new();
         if whole {
             moved_edges.extend(self.edges.keys().copied());
         } else {
-            for v in vertices {
+            for v in vertices.iter() {
                 for id in self.vertex_edges.get(v).into_iter().flatten() {
                     if !self.edges[id].v.iter().all(|end| vertices.contains(end)) {
                         return false;
@@ -547,8 +551,11 @@ impl Mesh {
             moved_edges.sort_unstable();
             moved_edges.dedup();
         }
-        let touched =
-            if whole { self.faces.keys().copied().collect() } else { self.view().faces_touching(self, vertices) };
+        let touched = if whole {
+            self.faces.keys().copied().collect()
+        } else {
+            self.view().faces_touching(self, vertices.iter())
+        };
         let mapped = |v: &VertexId| self.vertices.get(v).map(|x| f(x.pos));
         let mut outer = Vec::new();
         for id in &touched {
@@ -592,7 +599,7 @@ impl Mesh {
             }
         }
         self.map_touched_curves(vertices, f);
-        for v in vertices {
+        for v in vertices.iter() {
             if let Some(vertex) = self.vertices.get_mut(v) {
                 vertex.pos = f(vertex.pos);
             }
@@ -685,7 +692,7 @@ impl Mesh {
             let has_moved = |v: &VertexId| before.vertices.get(v).is_some_and(|old| *old != self.vertices[v]);
             faces.extend(self.faces.iter().filter(|(_, f)| f.loops().flatten().any(has_moved)).map(|(id, _)| *id));
         } else if !moved.is_empty() {
-            faces.extend(self.view().faces_touching(self, &moved.into_iter().collect()));
+            faces.extend(self.view().faces_touching(self, &moved));
         }
         faces.sort_unstable();
         faces.dedup();
@@ -744,7 +751,7 @@ impl Mesh {
             return Err(MeshError::Invalid("deformation vertex is missing".into()));
         }
         let mut candidate = self.clone();
-        candidate.map_touched_curves(vertices, &f);
+        candidate.map_touched_curves(&SortedVertices::new(vertices.iter().copied().collect()), &f);
         for id in vertices {
             let vertex = candidate.vertices.get_mut(id).unwrap();
             vertex.pos = f(vertex.pos);
@@ -763,14 +770,12 @@ impl Mesh {
 
     /// Moves elements: the vertices they touch.
     pub fn move_elements(&mut self, elements: &[Element], offset: DVec3) -> Result<(), MeshError> {
-        let vs = self.vertices_of(elements);
-        self.move_vertices(&vs, offset)
+        self.transform_elements(elements, |p| p + offset)
     }
 
     /// Applies `f` to the vertices of elements (Rotate, Scale).
     pub fn transform_elements(&mut self, elements: &[Element], f: impl Fn(DVec3) -> DVec3) -> Result<(), MeshError> {
-        let vs = self.vertices_of(elements);
-        self.transform_vertices(&vs, f)
+        self.transform_sorted(&self.sorted_vertices_of(elements), f)
     }
 
     /// Copies elements `copies` times, each `offset` further on, as Move with Ctrl does

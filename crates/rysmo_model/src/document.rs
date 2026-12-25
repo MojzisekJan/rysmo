@@ -479,8 +479,21 @@ impl Document {
     /// the path being edited.
     pub fn occurrences(&self, context: &[InstanceId]) -> Vec<Occurrence> {
         let mut out = Vec::new();
-        self.walk(None, DMat4::IDENTITY, &mut Vec::new(), context, None, None, &mut out, 0, false);
+        self.visit_occurrences(context, |occurrence| out.push(occurrence.clone()));
         out
+    }
+
+    /// Shows `visit` what `occurrences` lists, one after another.
+    pub fn visit_occurrences(&self, context: &[InstanceId], mut visit: impl FnMut(&Occurrence)) {
+        let mut root = Occurrence {
+            definition: None,
+            path: Vec::new(),
+            transform: DMat4::IDENTITY,
+            in_context: false,
+            top: None,
+            material: None,
+        };
+        self.walk(&mut root, context, 0, &mut visit);
     }
 
     /// Visible occurrences with text or dimensions, preserving context and inherited materials.
@@ -491,53 +504,37 @@ impl Document {
             .any(|definition| !definition.texts.is_empty() || !definition.dimensions.is_empty());
         let mut out = Vec::new();
         if has_annotations {
-            self.walk(None, DMat4::IDENTITY, &mut Vec::new(), context, None, None, &mut out, 0, true);
+            self.visit_occurrences(context, |occurrence| {
+                let annotated = |d: &Definition| !d.texts.is_empty() || !d.dimensions.is_empty();
+                if self.def(occurrence.definition).is_some_and(annotated) {
+                    out.push(occurrence.clone());
+                }
+            });
         }
         out
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn walk(
-        &self,
-        def: Option<DefinitionId>,
-        t: DMat4,
-        path: &mut Vec<InstanceId>,
-        context: &[InstanceId],
-        top: Option<InstanceId>,
-        material: Option<MaterialId>,
-        out: &mut Vec<Occurrence>,
-        depth: usize,
-        annotations_only: bool,
-    ) {
-        let Some(d) = self.def(def) else { return };
+    /// Visits the occurrence `at` and then turns it into each one inside it.
+    fn walk(&self, at: &mut Occurrence, context: &[InstanceId], depth: usize, visit: &mut dyn FnMut(&Occurrence)) {
+        let Some(d) = self.def(at.definition) else { return };
         if depth > 64 {
             return;
         }
-        let in_context = path.len() >= context.len() && path[..context.len()] == *context;
-        if !annotations_only || !d.texts.is_empty() || !d.dimensions.is_empty() {
-            out.push(Occurrence { definition: def, path: path.clone(), transform: t, in_context, top, material });
-        }
+        at.in_context = at.path.starts_with(context);
+        visit(at);
+        let (transform, top, material) = (at.transform, at.top, at.material);
         for (id, inst) in &d.instances {
             if inst.hidden || !self.tag_visible(inst.tag) {
                 continue;
             }
-            path.push(*id);
+            at.path.push(*id);
+            at.definition = Some(inst.definition);
+            at.transform = transform * inst.transform;
             // The instance a click selects: the child of the active context on this path.
-            let top =
-                if path.len() == context.len() + 1 && path[..context.len()] == *context { Some(*id) } else { top };
-            let material = inst.material.or(material);
-            self.walk(
-                Some(inst.definition),
-                t * inst.transform,
-                path,
-                context,
-                top,
-                material,
-                out,
-                depth + 1,
-                annotations_only,
-            );
-            path.pop();
+            at.top = if at.path.len() == context.len() + 1 && at.path.starts_with(context) { Some(*id) } else { top };
+            at.material = inst.material.or(material);
+            self.walk(at, context, depth + 1, visit);
+            at.path.pop();
         }
     }
 

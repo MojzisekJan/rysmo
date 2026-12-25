@@ -6,7 +6,6 @@
 //! the two share, so its cost follows the size of the change, not of the mesh.
 
 use rustc_hash::FxHashMap;
-use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use rysmo_math::{EPS, Plane};
@@ -251,7 +250,7 @@ impl MeshView {
     }
 
     /// The faces with a loop through any of `vertices`, in id order.
-    pub fn faces_touching(&self, mesh: &Mesh, vertices: &BTreeSet<VertexId>) -> Vec<FaceId> {
+    pub fn faces_touching<'a>(&self, mesh: &Mesh, vertices: impl IntoIterator<Item = &'a VertexId>) -> Vec<FaceId> {
         let around = self.base.around();
         let mut found = Vec::new();
         for v in vertices {
