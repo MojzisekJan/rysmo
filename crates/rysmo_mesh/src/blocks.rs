@@ -329,12 +329,39 @@ impl<K: BlockKey + Clone, V: Clone, const N: usize> From<[(K, V); N]> for BlockM
     }
 }
 
+type Entries<'a, K, V> = std::iter::Zip<std::slice::Iter<'a, K>, std::slice::Iter<'a, V>>;
+type Numbered<K, V> = (u64, Arc<Block<K, V>>);
+
+type Chained<'a, K, V> = std::iter::FlatMap<std::slice::Iter<'a, Numbered<K, V>>, Entries<'a, K, V>, Open<'a, K, V>>;
+type Open<'a, K, V> = fn(&'a Numbered<K, V>) -> Entries<'a, K, V>;
+
+/// The entries of a map in order.
+pub struct Iter<'a, K, V>(Chained<'a, K, V>);
+
+impl<'a, K, V> Iterator for Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl<K, V> DoubleEndedIterator for Iter<'_, K, V> {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        self.0.next_back()
+    }
+}
+
 impl<'a, K: BlockKey, V> IntoIterator for &'a BlockMap<K, V> {
     type Item = (&'a K, &'a V);
-    type IntoIter = Box<dyn DoubleEndedIterator<Item = (&'a K, &'a V)> + 'a>;
+    type IntoIter = Iter<'a, K, V>;
 
     fn into_iter(self) -> Self::IntoIter {
-        Box::new(self.iter())
+        Iter(self.blocks.iter().flat_map(|(_, block)| block.keys.iter().zip(&block.values)))
     }
 }
 

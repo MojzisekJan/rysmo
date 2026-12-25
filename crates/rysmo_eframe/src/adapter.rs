@@ -605,7 +605,7 @@ pub fn scene_with_context_cached(
         _material_image_owners: material_image_owners,
     };
     let mut glow_areas: BTreeMap<(u64, MaterialId), (f64, DVec3)> = BTreeMap::new();
-    for (key, (occurrence, glowing)) in occurrences.iter().zip(glowing).enumerate() {
+    for (key, (mut occurrence, glowing)) in occurrences.into_iter().zip(glowing).enumerate() {
         let source = &kept.sources[&occurrence.definition];
         let world = occurrence.transform;
         let cuts = doc.section_planes(&occurrence.path);
@@ -654,7 +654,7 @@ pub fn scene_with_context_cached(
             }
         }
         // What can stay is what was converted from the same mesh at the same place.
-        let converted = match kept.occurrences.entry(occurrence.path.clone()) {
+        let converted = match kept.occurrences.entry(std::mem::take(&mut occurrence.path)) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(place) => place.insert(Converted {
                 definition: None,
@@ -695,7 +695,7 @@ pub fn scene_with_context_cached(
                 doc,
                 look,
                 source,
-                occurrence,
+                occurrence: &occurrence,
                 cuts: &cuts,
                 glowing: &glowing,
                 normal_matrix,
