@@ -840,15 +840,21 @@ impl eframe::App for App {
             DVec2::new(f64::from(ctx.content_rect().width()), f64::from(ctx.content_rect().height()));
         self.render(ctx);
         rysmo_app::ui::show(ctx, &mut self.editor, self.texture, false);
-        #[cfg(target_os = "macos")]
+        #[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "android", target_os = "ios"))))]
         {
-            let action = rysmo_app::macos::take_titlebar_action(ctx);
+            let action = rysmo_app::titlebar::take_action(ctx);
             if action.drag {
                 ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
             }
             if action.zoom {
                 let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+            }
+            if action.minimize {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            }
+            if action.close {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }
         input::egui_keyboard(&mut self.editor, &events, modifiers, ctx.egui_wants_keyboard_input());

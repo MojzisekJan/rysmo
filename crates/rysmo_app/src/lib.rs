@@ -80,6 +80,8 @@ mod text_tool;
 mod texture_pins;
 mod texture_view;
 mod theme;
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+pub mod titlebar;
 mod tool_panel;
 pub mod ui;
 mod unsaved;

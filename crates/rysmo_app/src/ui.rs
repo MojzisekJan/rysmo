@@ -69,16 +69,103 @@ pub(crate) fn slot_button(ui: &mut egui::Ui, app: &mut App3d, slot: &Slot, icon_
     }
 }
 
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+fn fill_native_backdrop(ctx: &egui::Context, root: &egui::Ui) {
+    let viewport = ctx.viewport_rect();
+    ctx.layer_painter(egui::LayerId::background()).with_clip_rect(viewport).rect_filled(
+        viewport,
+        0.,
+        root.visuals().panel_fill,
+    );
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+fn native_titlebar(root: &mut egui::Ui, app: &mut App3d) {
+    egui::Panel::top("native-titlebar")
+        .show_separator_line(false)
+        .frame(egui::Frame::new().fill(egui::Color32::TRANSPARENT).inner_margin(egui::Margin::ZERO))
+        .show(root, |ui| {
+            let height = 36.;
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
+            let painter = ui.painter_at(rect);
+            painter.rect_filled(rect, 0., ui.visuals().panel_fill);
+            painter.line_segment(
+                [egui::pos2(rect.left(), rect.bottom() - 0.5), egui::pos2(rect.right(), rect.bottom() - 0.5)],
+                egui::Stroke::new(1., ui.visuals().widgets.noninteractive.bg_stroke.color.gamma_multiply(0.38)),
+            );
+
+            // Register the drag surface first so menu and window-control widgets drawn
+            // later keep their own clicks. Double-click zoom works across the whole bar.
+            crate::titlebar::drag_area(ui, rect);
+            let maximized = ui.ctx().input(|input| input.viewport().maximized.unwrap_or(false));
+            let right_edge = crate::titlebar::controls(ui, rect, maximized);
+            let left_edge = rect.left() + 10. + crate::titlebar::traffic_light_inset(ui.ctx());
+            let menu_rect = egui::Rect::from_min_max(
+                egui::pos2(left_edge, rect.top()),
+                egui::pos2((right_edge - 88.).max(left_edge), rect.bottom()),
+            );
+            let mut menu_ui = ui.new_child(
+                egui::UiBuilder::new().max_rect(menu_rect).layout(egui::Layout::left_to_right(egui::Align::Center)),
+            );
+            menu_ui.set_clip_rect(menu_rect);
+            if crate::brand::image(&mut menu_ui, 18.)
+                .interact(egui::Sense::click())
+                .on_hover_text("About Rysmo")
+                .clicked()
+            {
+                app.show_about = true;
+            }
+            egui::MenuBar::new()
+                .style(|style: &mut egui::Style| {
+                    menu::style(style);
+                    style.spacing.button_padding = egui::vec2(8., 3.);
+                    style.spacing.item_spacing.x = 2.;
+                    style.spacing.interact_size = egui::vec2(0., 26.);
+                    style.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(14.));
+                    let visuals = &mut style.visuals.widgets;
+                    visuals.inactive.bg_fill = egui::Color32::TRANSPARENT;
+                    visuals.inactive.bg_stroke = egui::Stroke::NONE;
+                    visuals.inactive.corner_radius = egui::CornerRadius::same(4);
+                    visuals.hovered.bg_fill = style.visuals.faint_bg_color;
+                    visuals.hovered.bg_stroke = egui::Stroke::NONE;
+                    visuals.hovered.corner_radius = egui::CornerRadius::same(4);
+                    visuals.open.bg_fill = style.visuals.faint_bg_color;
+                    visuals.open.bg_stroke = egui::Stroke::NONE;
+                    visuals.open.corner_radius = egui::CornerRadius::same(4);
+                })
+                .config(egui::containers::menu::MenuConfig::new().style(menu::style))
+                .ui(&mut menu_ui, |ui| menus(ui, app));
+
+            // Keep the title centred in the actual free span. Long names are clipped
+            // before reaching the menus or controls, never painted over them.
+            let room_left = left_edge + 390.;
+            let room = egui::Rect::from_min_max(
+                egui::pos2(room_left, rect.top()),
+                egui::pos2(right_edge - 12., rect.bottom()),
+            );
+            if room.width() > 80. {
+                let title = app.document_title();
+                let galley =
+                    painter.layout_no_wrap(title, egui::FontId::proportional(12.), ui.visuals().weak_text_color());
+                let width = galley.size().x.min(room.width());
+                let x = (rect.center().x - width / 2.).clamp(room.left(), room.right() - width);
+                painter.with_clip_rect(room).galley(
+                    egui::pos2(x, rect.center().y - galley.size().y / 2.),
+                    galley,
+                    ui.visuals().weak_text_color(),
+                );
+            }
+        });
+}
+
 /// Inner height of toolbar trays: a 20-point icon button.
 const TRAY_HEIGHT: f32 = 34.;
-const TRAY_MARGIN: i8 = 4;
-const TRAY_SPACING: f32 = 2.;
 
-/// A frameless icon button for the end of the tool row.
-fn tray_icon(ui: &mut egui::Ui, glyph: &str, label: &str, icon_size: f32) -> egui::Response {
+/// A frameless icon button for search and sidebar controls.
+fn tray_icon(ui: &mut egui::Ui, glyph: &str, label: &str, icon_size: f32, selected: bool) -> egui::Response {
     let response = ui.add(egui::Button::new("").frame(false).min_size(egui::Vec2::splat(TRAY_HEIGHT)));
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
-    let color = crate::icons::chrome(ui, &response, false);
+    let color = crate::icons::chrome(ui, &response, selected);
     let font = egui::FontId::new(icon_size, egui::FontFamily::Name("phosphor".into()));
     let galley = ui.painter().layout_no_wrap(glyph.to_owned(), font, color);
     // Center the visible glyph rather than the font's line box.
@@ -87,59 +174,41 @@ fn tray_icon(ui: &mut egui::Ui, glyph: &str, label: &str, icon_size: f32) -> egu
     response.on_hover_text(label)
 }
 
-/// A rounded tray grouping related tool buttons.
-fn tool_tray(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Frame::new()
-        .fill(ui.visuals().faint_bg_color)
-        .corner_radius(8)
-        .inner_margin(egui::Margin::symmetric(TRAY_MARGIN, 3))
-        .show(ui, |ui| {
-            ui.spacing_mut().item_spacing = egui::vec2(TRAY_SPACING, 2.);
-            // A fixed inner height keeps every tray, and what sits in it, on one centre line.
-            ui.set_height(TRAY_HEIGHT);
-            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), add);
-        });
-}
-
-/// Width of a palette tray: its icon grid plus the tray's margins.
+/// Width of the left tool shelf: its icon grid plus modest side insets.
 fn palette_tray_width(columns: usize, touch: bool) -> f32 {
     let icon = if touch { 26. } else { 22. } + 14.;
-    columns as f32 * icon + (columns - 1) as f32 * 3. + 8.
+    columns as f32 * icon + (columns - 1) as f32 * 2. + 8.
 }
 
-/// Compact tool shelf: each group in a rounded tray, trays centred in the panel.
-/// Short viewports use more columns instead of scrolling.
+/// Compact two-column tool shelf with separators between tool families.
 fn tool_palette(ui: &mut egui::Ui, app: &mut App3d, columns: usize) {
     let icon_size = if app.touch.enabled { 26. } else { 22. };
-    let tray = palette_tray_width(columns, app.touch.enabled);
     for (group, slots) in LEFT_TOOLS.split(|slot| matches!(slot, Slot::Gap)).enumerate() {
         if group > 0 {
-            ui.add_space(6.);
+            ui.add_space(5.);
+            let rect = ui.available_rect_before_wrap();
+            ui.painter().hline(
+                rect.x_range().shrink(4.),
+                ui.cursor().min.y + 0.5,
+                egui::Stroke::new(1., ui.visuals().widgets.noninteractive.bg_stroke.color.gamma_multiply(0.35)),
+            );
+            ui.add_space(7.);
         }
-        ui.vertical_centered(|ui| {
-            egui::Frame::new()
-                .fill(ui.visuals().faint_bg_color)
-                .corner_radius(8)
-                .inner_margin(egui::Margin::same(4))
-                .show(ui, |ui| {
-                    ui.set_width(tray - 8.);
-                    egui::Grid::new(("tool-group", group))
-                        .num_columns(columns)
-                        .min_col_width(icon_size + 14.)
-                        .spacing(egui::vec2(3., 3.))
-                        .show(ui, |ui| {
-                            for (index, slot) in slots.iter().enumerate() {
-                                slot_button(ui, app, slot, icon_size);
-                                if (index + 1) % columns == 0 {
-                                    ui.end_row();
-                                }
-                            }
-                            if slots.len() % columns != 0 {
-                                ui.end_row();
-                            }
-                        });
-                });
-        });
+        egui::Grid::new(("tool-group", group))
+            .num_columns(columns)
+            .min_col_width(icon_size + 14.)
+            .spacing(egui::vec2(2., 2.))
+            .show(ui, |ui| {
+                for (index, slot) in slots.iter().enumerate() {
+                    slot_button(ui, app, slot, icon_size);
+                    if (index + 1) % columns == 0 {
+                        ui.end_row();
+                    }
+                }
+                if slots.len() % columns != 0 {
+                    ui.end_row();
+                }
+            });
     }
 }
 
@@ -175,6 +244,15 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
     }
     crate::preferences::begin(ctx, app);
     if crate::welcome::show(ctx, app) {
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        {
+            let root = egui::Ui::new(
+                ctx.clone(),
+                egui::Id::unique("welcome-chrome-root"),
+                egui::UiBuilder::new().layer_id(egui::LayerId::background()).max_rect(ctx.content_rect()),
+            );
+            fill_native_backdrop(ctx, &root);
+        }
         crate::preferences::end(ctx, app);
         return;
     }
@@ -185,66 +263,51 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
         egui::Id::unique("root"),
         egui::UiBuilder::new().layer_id(egui::LayerId::background()).max_rect(ctx.content_rect()),
     );
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    fill_native_backdrop(ctx, &root);
     let mut rects = Vec::new();
 
     if touch {
         crate::tablet::chrome(ctx, &mut root, app, &mut rects);
     } else {
         crate::theme::undock(ctx);
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        native_titlebar(&mut root, app);
         let top = egui::Panel::top("menu")
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(root.visuals().panel_fill).inner_margin(egui::Margin::symmetric(10, 6)))
+            .frame(egui::Frame::new().fill(root.visuals().panel_fill).inner_margin(egui::Margin::symmetric(10, 4)))
             .show(&mut root, |ui| {
-                #[cfg(target_os = "macos")]
-                crate::macos::titlebar_area(ui, ui.max_rect().expand2(egui::vec2(100., 6.)));
-                egui::MenuBar::new()
-                    .style(|style: &mut egui::Style| {
-                        menu::style(style);
-                        style.spacing.button_padding.x = 6.;
-                        style.spacing.interact_size.x = 0.;
-                    })
-                    .config(egui::containers::menu::MenuConfig::new().style(menu::style))
-                    .ui(ui, |ui| {
-                        // On macOS the menu row is the title bar; it starts after the traffic lights.
-                        #[cfg(target_os = "macos")]
-                        ui.add_space(crate::macos::TRAFFIC_LIGHTS);
-                        if crate::brand::image(ui, 22.)
-                            .interact(egui::Sense::click())
-                            .on_hover_text("About Rysmo")
-                            .clicked()
-                        {
-                            app.show_about = true;
-                        }
-                        menus(ui, app);
-                    });
                 crate::documents::panel(ui, app);
                 ui.add_space(2.);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.x = 6.;
-                    let controls_width = 2. * (TRAY_HEIGHT + f32::from(TRAY_MARGIN)) + TRAY_SPACING;
+                    let controls_width = 2. * TRAY_HEIGHT + 4.;
                     let tools_width = (ui.available_width() - controls_width - ui.spacing().item_spacing.x).max(0.);
                     let tools_size = egui::vec2(tools_width, TRAY_HEIGHT + 6.);
                     ui.allocate_ui_with_layout(
                         tools_size,
                         egui::Layout::left_to_right(egui::Align::Center).with_main_wrap(true),
                         |ui| {
-                            ui.spacing_mut().item_spacing = egui::vec2(6., 3.);
+                            ui.spacing_mut().item_spacing = egui::vec2(0., 2.);
                             ui.set_min_width(tools_width);
-                            let tray_inset = 2. * f32::from(TRAY_MARGIN) - TRAY_SPACING;
-                            let slot_width = TRAY_HEIGHT + TRAY_SPACING;
-                            let row_capacity = (((ui.available_width() - tray_inset) / slot_width) as usize).max(1);
-                            for slots in TOP_TOOLS.split(|slot| matches!(slot, Slot::Gap)) {
+                            let slot_width = TRAY_HEIGHT;
+                            let row_capacity = ((ui.available_width() / slot_width) as usize).max(1);
+                            for (group, slots) in TOP_TOOLS.split(|slot| matches!(slot, Slot::Gap)).enumerate() {
+                                if group > 0 {
+                                    ui.add_space(3.);
+                                    ui.separator();
+                                    ui.add_space(3.);
+                                }
                                 for row in slots.chunks(row_capacity) {
-                                    let width = row.len() as f32 * slot_width + tray_inset;
+                                    let width = row.len() as f32 * slot_width;
                                     ui.allocate_ui_with_layout(
                                         egui::vec2(width, TRAY_HEIGHT + 6.),
-                                        egui::Layout::top_down(egui::Align::Min),
+                                        egui::Layout::left_to_right(egui::Align::Center),
                                         |ui| {
-                                            tool_tray(ui, |ui| {
-                                                for slot in row {
-                                                    slot_button(ui, app, slot, 20.);
-                                                }
-                                            })
+                                            ui.spacing_mut().item_spacing.x = 0.;
+                                            for slot in row {
+                                                slot_button(ui, app, slot, 20.);
+                                            }
                                         },
                                     );
                                 }
@@ -255,18 +318,17 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
                         egui::vec2(controls_width, TRAY_HEIGHT + 6.),
                         egui::Layout::right_to_left(egui::Align::Min),
                         |ui| {
-                            tool_tray(ui, |ui| {
-                                if tray_icon(ui, menu::glyph::MAGNIFYING_GLASS, "Search commands (Shift+S)", 20.)
-                                    .clicked()
-                                {
-                                    crate::command_search::open(app);
-                                }
-                                let panel_open = crate::tablet::sidebar_open(app);
-                                let text = if panel_open { "Hide panel" } else { "Show panel" };
-                                if tray_icon(ui, menu::glyph::SIDEBAR_SIMPLE, text, 23.).clicked() {
-                                    crate::tablet::toggle_sidebar(app, ui.ctx());
-                                }
-                            });
+                            ui.spacing_mut().item_spacing.x = 0.;
+                            if tray_icon(ui, menu::glyph::MAGNIFYING_GLASS, "Search commands (Shift+S)", 20., false)
+                                .clicked()
+                            {
+                                crate::command_search::open(app);
+                            }
+                            let panel_open = crate::tablet::sidebar_open(app);
+                            let text = if panel_open { "Hide panel" } else { "Show panel" };
+                            if tray_icon(ui, menu::glyph::SIDEBAR_SIMPLE, text, 23., panel_open).clicked() {
+                                crate::tablet::toggle_sidebar(app, ui.ctx());
+                            }
                         },
                     );
                 });
@@ -522,30 +584,36 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
     if std::env::var_os("RYSMO_SCREENSHOT").is_some() && std::env::var_os("RYSMO_ICON_PREVIEW").is_some() {
         crate::theme::window("Rysmo tool icons")
             .default_pos(egui::pos2(180., 40.))
-            .default_size(egui::vec2(830., 570.))
+            .default_size(egui::vec2(1080., 700.))
             .resizable(false)
             .collapsible(false)
             .vscroll(true)
             .show(ctx, |ui| {
                 egui::Grid::new("icon-preview-grid")
-                    .num_columns(7)
-                    .min_col_width(100.)
+                    .num_columns(8)
+                    .min_col_width(112.)
                     .spacing(egui::vec2(12., 8.))
                     .show(ui, |ui| {
                         let mut count = 0;
-                        for slot in LEFT_TOOLS.iter().chain(TOP_TOOLS) {
-                            let (icon, label) = match slot {
-                                Slot::Tool(tool) => (crate::icons::Icon::Tool(*tool), tool.name()),
-                                Slot::Action(action) => (crate::icons::Icon::Action(*action), action.label()),
-                                Slot::Extents => (crate::icons::Icon::Extents, "Zoom Extents"),
-                                Slot::Gap => continue,
-                            };
+                        for tool in rysmo_tools::ToolKind::ALL {
+                            ui.vertical_centered(|ui| {
+                                let _ = crate::icons::button(ui, crate::icons::Icon::Tool(tool), false, 40.);
+                                ui.small(tool.name());
+                            });
+                            count += 1;
+                            if count % 8 == 0 {
+                                ui.end_row();
+                            }
+                        }
+                        for action in actions::Action::ALL {
+                            let icon = crate::icons::Icon::Action(*action);
+                            let label = action.label();
                             ui.vertical_centered(|ui| {
                                 let _ = crate::icons::button(ui, icon, false, 40.);
                                 ui.small(label);
                             });
                             count += 1;
-                            if count % 7 == 0 {
+                            if count % 8 == 0 {
                                 ui.end_row();
                             }
                         }
@@ -642,6 +710,8 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
         app.show_about = open;
     }
     crate::preferences::end(ctx, app);
+    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    crate::titlebar::resize_edges(&root, ctx.content_rect());
 }
 
 /// The Measurements box's label and the value it shows before anything is typed.

@@ -34,17 +34,23 @@ pub fn show(ctx: &egui::Context, app: &mut App3d) -> bool {
     }
     let content = ctx.content_rect();
     let margin = if content.width() < 600. { 16 } else { 24 };
-    // The macOS title bar is transparent; keep its strip clear for the traffic lights.
-    let title = if cfg!(target_os = "macos") { 28 } else { 0 };
+    // Keep the strip of the title bar clear for the window controls.
+    let desktop = !cfg!(any(target_arch = "wasm32", target_os = "android", target_os = "ios"));
+    let title = if desktop { 42 } else { 0 };
     egui::Area::new(egui::Id::unique("welcome-page"))
         .fixed_pos(content.min)
         .order(egui::Order::Background)
         // A fade-in can stall half way when the renderer goes idle, leaving the editor showing through.
         .fade_in(false)
         .show(ctx, |ui| {
-            #[cfg(target_os = "macos")]
-            crate::macos::titlebar_area(ui, egui::Rect::from_min_size(content.min, egui::vec2(content.width(), 28.)));
             paint_glow(ui, content);
+            #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+            {
+                let titlebar = egui::Rect::from_min_size(content.min, egui::vec2(content.width(), 42.));
+                crate::titlebar::drag_area(ui, titlebar);
+                let maximized = ctx.input(|input| input.viewport().maximized.unwrap_or(false));
+                crate::titlebar::controls(ui, titlebar, maximized);
+            }
             let frame =
                 egui::Frame::new().inner_margin(egui::Margin { top: margin + title, ..egui::Margin::same(margin) });
             frame.show(ui, |ui| {
@@ -54,24 +60,33 @@ pub fn show(ctx: &egui::Context, app: &mut App3d) -> bool {
                 let page = (content.size() - inset).max(egui::vec2(240., 240.));
                 ui.set_min_size(page);
                 ui.set_max_size(page);
-                egui::ScrollArea::vertical().id_salt("welcome-scroll").show(ui, |ui| {
-                    // Centre the column vertically using the height measured in the previous frame.
-                    let height_id = egui::Id::unique("welcome-height");
-                    let last = ui.ctx().data(|d| d.get_temp::<f32>(height_id)).unwrap_or(page.y);
-                    ui.add_space(((page.y - last) / 2.).max(0.));
-                    let width = ui.available_width().min(COLUMN);
-                    let top = ui.cursor().top();
-                    ui.horizontal(|ui| {
-                        ui.add_space(((ui.available_width() - width) / 2.).max(0.));
-                        ui.vertical(|ui| {
-                            ui.set_width(width);
-                            page_contents(ui, app, width);
+                ui.style_mut().spacing.scroll.bar_width = 5.;
+                egui::ScrollArea::vertical()
+                    .id_salt("welcome-scroll")
+                    .max_height(page.y)
+                    .auto_shrink([false, false])
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
+                    .show(ui, |ui| {
+                        // Centre the column vertically using the height measured in the previous frame.
+                        let height_id = egui::Id::unique("welcome-height");
+                        let last = ui.ctx().data(|d| d.get_temp::<f32>(height_id)).unwrap_or(page.y);
+                        ui.add_space(((page.y - last) / 2.).max(0.));
+                        let width = ui.available_width().min(COLUMN);
+                        let top = ui.cursor().top();
+                        ui.horizontal(|ui| {
+                            ui.add_space(((ui.available_width() - width) / 2.).max(0.));
+                            ui.vertical(|ui| {
+                                ui.set_width(width);
+                                page_contents(ui, app, width);
+                            });
                         });
+                        let height = ui.cursor().top() - top;
+                        ui.ctx().data_mut(|d| d.insert_temp(height_id, height));
                     });
-                    let height = ui.cursor().top() - top;
-                    ui.ctx().data_mut(|d| d.insert_temp(height_id, height));
-                });
             });
+            // Last, so the borders take the pointer before the page does.
+            #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+            crate::titlebar::resize_edges(ui, content);
         });
     crate::panels::settings(ctx, app);
     crate::help::panel(ctx, app);

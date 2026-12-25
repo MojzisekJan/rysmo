@@ -6,9 +6,26 @@ fn native_options() -> eframe::NativeOptions {
         .expect("embedded Rysmo icon")
         .to_rgba8();
     let icon = eframe::egui::IconData { width: icon.width(), height: icon.height(), rgba: icon.into_raw() };
+    let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_inner_size(native_window_size())
+        .with_min_inner_size([640., 420.])
+        .with_transparent(true)
+        .with_icon(icon);
+    #[cfg(target_os = "macos")]
+    {
+        viewport = viewport
+            .with_fullsize_content_view(true)
+            .with_titlebar_shown(false)
+            .with_title_shown(false)
+            .with_titlebar_buttons_shown(true);
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        viewport = viewport.with_decorations(false);
+    }
     eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
-        viewport: eframe::egui::ViewportBuilder::default().with_inner_size(native_window_size()).with_icon(icon),
+        viewport,
         wgpu_options: eframe::egui_wgpu::WgpuConfiguration::default().with_surface_config(
             eframe::egui_wgpu::SurfaceConfig {
                 present_mode: eframe::egui_wgpu::wgpu::PresentMode::AutoNoVsync,

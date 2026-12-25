@@ -12,9 +12,6 @@ pub const TEXT: Color32 = Color32::from_rgb(0xe8, 0xe8, 0xea);
 /// The size of a menu's text and icons.
 pub const MENU_ICON: f32 = 15.;
 
-/// Width of the traffic-light buttons the transparent title bar draws over the menu row.
-pub const TRAFFIC_LIGHTS: f32 = 72.;
-
 /// Puts the system's faces in front of egui's.
 pub fn fonts(fonts: &mut egui::FontDefinitions) {
     look::install_fonts(fonts, look::Look::Mac);
