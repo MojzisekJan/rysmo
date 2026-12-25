@@ -13,12 +13,15 @@ use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Faces and edges are converted in pieces covering this many bits of their ids, so an
 /// edit converts and uploads the pieces it touches and not the whole mesh.
 const PIECE_BITS: u32 = 10;
 
 type Line = (Vec3d, [f32; 4]);
+
+static LAST_VERSION: AtomicU64 = AtomicU64::new(0);
 
 /// What was converted for the previous scene, for the next one to reuse.
 #[derive(Default)]
@@ -194,6 +197,10 @@ struct Converted {
 
 struct FacePiece {
     key: u64,
+    /// Another number for every conversion, whichever cache it is for.
+    version: u64,
+    /// Whether it has triangles, even if they were released.
+    drawn: bool,
     triangles: Arc<Vec<Triangle>>,
     count: usize,
     section_edges: Vec<Line>,
@@ -246,6 +253,16 @@ impl SceneCache {
         }
     }
 
+    /// Forgets the triangles of the scene converted last, once they are on the GPU.
+    pub fn release_triangles(&mut self, scene: &mut Scene) {
+        let none = Arc::default();
+        let pieces = self.occurrences.values_mut().flat_map(|converted| converted.faces.values_mut());
+        let kept = pieces.map(|piece| &mut piece.triangles);
+        for triangles in kept.chain(scene.objects.iter_mut().map(|object| &mut object.triangles)) {
+            *triangles = Arc::clone(&none);
+        }
+    }
+
     #[cfg(test)]
     fn source_counts(&self) -> (u64, u64) {
         (self.source_hits, self.source_misses)
@@ -254,6 +271,8 @@ impl SceneCache {
 
 pub struct Object {
     pub key: u64,
+    version: u64,
+    /// Empty once released.
     pub triangles: Arc<Vec<Triangle>>,
 }
 pub struct GuideInstance {
@@ -306,7 +325,7 @@ impl Scene {
             previous.is_none_or(|previous| previous.material_fingerprint != self.material_fingerprint);
         let mut old_objects: HashMap<_, _> = previous
             .into_iter()
-            .flat_map(|previous| previous.objects.iter().map(|object| (object.key, &object.triangles)))
+            .flat_map(|previous| previous.objects.iter().map(|object| (object.key, object)))
             .collect();
         // What is left of the old objects is gone, what is left here has to be sent.
         let changed: Vec<_> = self
@@ -315,7 +334,7 @@ impl Scene {
             .filter(|object| {
                 let old = old_objects.remove(&object.key);
                 materials_changed
-                    || old.is_none_or(|old| !Arc::ptr_eq(old, &object.triangles) && *old != object.triangles)
+                    || old.is_none_or(|old| old.version != object.version && old.triangles != object.triangles)
             })
             .collect();
         if materials_changed {
@@ -579,7 +598,8 @@ pub fn scene_with_context_cached(
         edge_color: doc.style.edge_color,
         section_lines: doc.style.section_lines,
         section_color: doc.style.section_color,
-        materials: material_fingerprint,
+        // Every object is sent again with other materials, so it has to be converted again.
+        materials: scene_fingerprint,
         edge_materials,
     };
     if kept.look != Some(look) {
@@ -748,8 +768,9 @@ pub fn scene_with_context_cached(
                 sum.0 += area;
                 sum.1 += *centre;
             }
-            if !piece.triangles.is_empty() {
-                result.objects.push(Object { key: piece.key, triangles: piece.triangles.clone() });
+            if piece.drawn {
+                let triangles = piece.triangles.clone();
+                result.objects.push(Object { key: piece.key, version: piece.version, triangles });
             }
         }
         for piece in converted.edges.values() {
@@ -1106,7 +1127,15 @@ impl Conversion<'_> {
             }
         }
         triangles.shrink_to_fit();
-        Ok(FacePiece { key: 0, triangles: Arc::new(triangles), count, section_edges, glow: glows })
+        Ok(FacePiece {
+            key: 0,
+            version: LAST_VERSION.fetch_add(1, Ordering::Relaxed) + 1,
+            drawn: !triangles.is_empty(),
+            triangles: Arc::new(triangles),
+            count,
+            section_edges,
+            glow: glows,
+        })
     }
 }
 
@@ -1183,9 +1212,7 @@ mod tests {
     impl Follower {
         fn check(&mut self, step: &str, doc: &Document, context: &[InstanceId]) {
             let fresh = scene_with_context_cached(doc, context, 4096, &mut SceneCache::default()).unwrap();
-            let next = scene_with_context_cached(doc, context, 4096, &mut self.cache).unwrap();
-            let all = |scene: &Scene| scene.objects.iter().flat_map(|o| o.triangles.to_vec()).collect::<Vec<_>>();
-            assert!(all(&next) == all(&fresh), "triangles after {step}");
+            let mut next = scene_with_context_cached(doc, context, 4096, &mut self.cache).unwrap();
             assert_eq!(next.triangles, fresh.triangles, "count after {step}");
             assert!(next.edges == fresh.edges, "edges after {step}");
             assert!(next.faded_edges == fresh.faded_edges, "faded edges after {step}");
@@ -1195,9 +1222,13 @@ mod tests {
             assert!(next.lights == fresh.lights, "lights after {step}");
             assert_eq!(next.materials.len(), fresh.materials.len(), "materials after {step}");
             next.upload(&mut self.uploaded, self.previous.as_ref());
-            let expected: BTreeMap<_, _> = next.objects.iter().map(|o| (o.key, o.triangles.to_vec())).collect();
-            assert_eq!(expected.len(), next.objects.len(), "keys repeat after {step}");
-            assert!(self.uploaded.0 == expected, "uploaded objects after {step}");
+            let keys: BTreeSet<_> = next.objects.iter().map(|object| object.key).collect();
+            assert_eq!(keys.len(), next.objects.len(), "keys repeat after {step}");
+            assert!(self.uploaded.0.keys().eq(&keys), "uploaded objects after {step}");
+            let uploaded: Vec<_> = next.objects.iter().flat_map(|object| &self.uploaded.0[&object.key]).collect();
+            let expected: Vec<_> = fresh.objects.iter().flat_map(|object| object.triangles.iter()).collect();
+            assert!(uploaded == expected, "triangles after {step}");
+            self.cache.release_triangles(&mut next);
             self.previous = Some(next);
         }
     }
@@ -1303,6 +1334,27 @@ mod tests {
             doc.style.show_hidden_geometry ^= true;
             follower.check("a style", &doc, &[]);
         }
+    }
+
+    #[test]
+    fn a_failed_conversion_leaves_nothing_stale_on_the_gpu() {
+        use rysmo_mesh::Element;
+        use rysmo_model::Command;
+        let mut editor = boxes_and_cylinders();
+        let mut follower = Follower::default();
+        follower.check("opening", editor.doc(), &[]);
+        let elements: Vec<_> = editor.mesh().faces().take(6).map(|(id, _)| Element::Face(id)).collect();
+        editor.apply(Command::MakeGroup { elements }).unwrap();
+        follower.check("a group", editor.doc(), &[]);
+        let mut far = editor.doc().clone();
+        for instance in far.root_mut().instances.values_mut() {
+            instance.transform = DMat4::from_translation(DVec3::X * 1e39);
+        }
+        let error = scene_with_context_cached(&far, &[], 4096, &mut follower.cache).err();
+        assert_eq!(error.as_deref(), Some("Model coordinates exceed renderer precision range"));
+        let edge = Element::Edge(editor.mesh().edges().next().unwrap().0);
+        editor.apply(Command::Move { elements: vec![edge], offset: DVec3::Z * 0.2 }).unwrap();
+        follower.check("a failed conversion", editor.doc(), &[]);
     }
 
     #[test]

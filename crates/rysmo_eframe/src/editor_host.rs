@@ -432,8 +432,9 @@ impl App {
                 self.gpu.device.limits().max_texture_dimension_2d,
                 &mut self.adapter_cache,
             ) {
-                Ok(scene) => {
+                Ok(mut scene) => {
                     scene.upload(&mut self.renderer.scene, Some(&self.scene));
+                    self.adapter_cache.release_triangles(&mut scene);
                     #[cfg(target_arch = "wasm32")]
                     rysmo_app::profile_eframe_surfaces_uploaded(&self.editor);
                     self.scene = scene;
