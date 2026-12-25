@@ -1,6 +1,4 @@
-//! Rysmo's vector tool icons. Geometry and hit areas stay fixed in every interaction state.
-use std::cell::RefCell;
-
+//! Rysmo's vector tool icons.
 use crate::actions::Action;
 use egui::{self, Color32, Pos2, Rect, Response, Sense, Stroke};
 use rysmo_tools::ToolKind;
@@ -12,24 +10,28 @@ pub enum Icon {
     Extents,
 }
 
-pub fn chrome(ui: &egui::Ui, r: &Response, selected: bool) -> Color32 {
-    let hovered = r.hovered();
-    let fill = if selected && hovered {
+pub fn chrome(ui: &egui::Ui, response: &Response, selected: bool) -> Color32 {
+    let fill = if selected && response.hovered() {
         Color32::from_rgb(43, 77, 119)
     } else if selected {
         Color32::from_rgb(35, 61, 96)
-    } else if hovered {
+    } else if response.hovered() {
         Color32::from_rgb(49, 53, 62)
     } else {
         Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(r.rect.shrink(1.), 6., fill);
+    ui.painter().rect_filled(response.rect.shrink(1.), 6., fill);
     if selected {
-        ui.painter().rect_stroke(r.rect.shrink(1.5), 6., Stroke::new(1., crate::ACCENT), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(
+            response.rect.shrink(1.5),
+            6.,
+            Stroke::new(1., crate::ACCENT),
+            egui::StrokeKind::Inside,
+        );
     }
     if selected {
         Color32::from_rgb(105, 169, 255)
-    } else if hovered {
+    } else if response.hovered() {
         Color32::from_rgb(238, 242, 250)
     } else {
         Color32::from_rgb(157, 166, 181)
@@ -75,502 +77,618 @@ pub fn tab(ui: &mut egui::Ui, label: &str, selected: bool) -> Response {
     response
 }
 
-struct Pen<'a> {
-    shapes: &'a RefCell<Vec<egui::Shape>>,
+struct Mark<'a> {
+    painter: &'a egui::Painter,
     rect: Rect,
-    stroke: Stroke,
 }
-impl Pen<'_> {
-    fn add(&self, shape: impl Into<egui::Shape>) {
-        self.shapes.borrow_mut().push(shape.into());
+
+impl Mark<'_> {
+    fn p(&self, x: f32, y: f32) -> Pos2 {
+        self.rect.min + egui::vec2(x, y) * self.rect.width() / 24.
     }
 
-    fn p(&self, x: f32, y: f32) -> Pos2 {
-        self.rect.min + egui::vec2(x, y) * (self.rect.width() / 24.)
+    fn line(&self, points: &[(f32, f32)], color: Color32) {
+        if points.len() >= 2 {
+            self.painter
+                .add(egui::Shape::line(points.iter().map(|&(x, y)| self.p(x, y)).collect(), Stroke::new(1.65, color)));
+        }
     }
-    fn line(&self, points: &[(f32, f32)]) {
-        self.add(egui::Shape::line(points.iter().map(|&(x, y)| self.p(x, y)).collect(), self.stroke));
-    }
-    fn bezier(&self, points: [(f32, f32); 4]) {
-        self.add(egui::epaint::CubicBezierShape::from_points_stroke(
+
+    fn bezier(&self, points: [(f32, f32); 4], color: Color32) {
+        self.painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
             points.map(|(x, y)| self.p(x, y)),
             false,
             Color32::TRANSPARENT,
-            self.stroke,
+            Stroke::new(1.65, color),
         ));
     }
-    fn rounded_rect(&self, min: (f32, f32), max: (f32, f32), radius: f32) {
-        self.add(egui::Shape::rect_stroke(
-            Rect::from_min_max(self.p(min.0, min.1), self.p(max.0, max.1)),
+
+    fn fill(&self, points: &[(f32, f32)], color: Color32) {
+        if points.len() >= 3 {
+            self.painter.add(egui::Shape::convex_polygon(
+                points.iter().map(|&(x, y)| self.p(x, y)).collect(),
+                color,
+                Stroke::new(1., color),
+            ));
+        }
+    }
+
+    fn ring(&self, center: (f32, f32), radius: f32, color: Color32) {
+        self.painter.circle_stroke(
+            self.p(center.0, center.1),
             radius * self.rect.width() / 24.,
-            self.stroke,
-            egui::StrokeKind::Middle,
-        ));
+            Stroke::new(1.65, color),
+        );
     }
-    fn ring(&self, x: f32, y: f32, r: f32) {
-        self.add(egui::Shape::circle_stroke(self.p(x, y), r * self.rect.width() / 24., self.stroke));
+
+    fn dot(&self, center: (f32, f32), radius: f32, color: Color32) {
+        self.painter.circle_filled(self.p(center.0, center.1), radius * self.rect.width() / 24., color);
     }
-    fn arc(&self, x: f32, y: f32, r: f32, start: f32, end: f32) {
-        let points: Vec<_> = (0..=24)
-            .map(|i| {
-                let a = (start + (end - start) * i as f32 / 24.).to_radians();
-                (x + r * a.cos(), y + r * a.sin())
+
+    fn arrow(&self, start: (f32, f32), end: (f32, f32), color: Color32) {
+        self.line(&[start, end], color);
+        let direction = egui::vec2(end.0 - start.0, end.1 - start.1).normalized();
+        let normal = egui::vec2(-direction.y, direction.x);
+        self.line(
+            &[
+                (end.0 - direction.x * 3.2 + normal.x * 2., end.1 - direction.y * 3.2 + normal.y * 2.),
+                end,
+                (end.0 - direction.x * 3.2 - normal.x * 2., end.1 - direction.y * 3.2 - normal.y * 2.),
+            ],
+            color,
+        );
+    }
+
+    fn arc(&self, center: (f32, f32), radius: f32, start: f32, end: f32, color: Color32) {
+        let points: Vec<_> = (0..=32)
+            .map(|index| {
+                let angle = (start + (end - start) * index as f32 / 32.).to_radians();
+                (center.0 + radius * angle.cos(), center.1 + radius * angle.sin())
             })
             .collect();
-        self.line(&points);
+        self.line(&points, color);
     }
-    fn arrow(&self, a: (f32, f32), b: (f32, f32)) {
-        self.line(&[a, b]);
-        let d = egui::vec2(b.0 - a.0, b.1 - a.1).normalized();
-        let n = egui::vec2(-d.y, d.x);
-        self.line(&[
-            (b.0 - d.x * 3. + n.x * 2., b.1 - d.y * 3. + n.y * 2.),
-            b,
-            (b.0 - d.x * 3. - n.x * 2., b.1 - d.y * 3. - n.y * 2.),
-        ]);
-    }
-    fn colored(&self, color: Color32) -> Pen<'_> {
-        Pen { shapes: self.shapes, rect: self.rect, stroke: Stroke::new(1.55, color) }
-    }
-    fn polygon(&self, points: &[(f32, f32)], alpha: u8) {
-        self.add(egui::Shape::convex_polygon(
-            points.iter().map(|&(x, y)| self.p(x, y)).collect(),
-            self.stroke.color.gamma_multiply(alpha as f32 / 255.),
-            self.stroke,
-        ));
-    }
-    fn cube(&self) {
-        self.polygon(&[(4., 10.), (12., 6.), (20., 10.), (12., 14.)], 40);
-        self.polygon(&[(4., 10.), (12., 14.), (12., 22.), (4., 18.)], 18);
-        self.polygon(&[(12., 14.), (20., 10.), (20., 18.), (12., 22.)], 28);
-    }
-    /// Elliptical path with an arrowhead tangent to its actual endpoint.
-    fn curved_arrow(&self, centre: (f32, f32), radii: (f32, f32), start: f32, end: f32) {
-        let points: Vec<_> = (0..=40)
-            .map(|i| {
-                let a = (start + (end - start) * i as f32 / 40.).to_radians();
-                (centre.0 + radii.0 * a.cos(), centre.1 + radii.1 * a.sin())
-            })
-            .collect();
-        self.line(&points);
-        let angle = end.to_radians();
-        let tip = *points.last().unwrap();
-        let tangent = egui::vec2(-radii.0 * angle.sin(), radii.1 * angle.cos()).normalized() * (end - start).signum();
-        let normal = egui::vec2(-tangent.y, tangent.x);
-        self.line(&[
-            (tip.0 - tangent.x * 3. + normal.x * 1.8, tip.1 - tangent.y * 3. + normal.y * 1.8),
-            tip,
-            (tip.0 - tangent.x * 3. - normal.x * 1.8, tip.1 - tangent.y * 3. - normal.y * 1.8),
-        ]);
+
+    fn iso_box(&self, body: Color32, shade: Color32, highlight: Color32) {
+        let top = [(12., 3.), (21., 8.), (12., 13.), (3., 8.)];
+        let left = [(3., 8.), (12., 13.), (12., 22.), (3., 17.)];
+        let right = [(12., 13.), (21., 8.), (21., 17.), (12., 22.)];
+        self.fill(&left, shade);
+        self.fill(&right, body);
+        self.fill(&top, highlight.gamma_multiply(0.65));
+        self.line(&[(12., 13.), (12., 22.)], highlight);
+        self.line(&[(3., 8.), (12., 3.), (21., 8.), (21., 17.), (12., 22.), (3., 17.), (3., 8.)], highlight);
     }
 }
 
-fn draw(ui: &egui::Ui, rect: Rect, icon: Icon, color: Color32) {
-    let body = if color == Color32::from_rgb(105, 169, 255) { Color32::from_rgb(182, 193, 209) } else { color };
-    let shapes = RefCell::new(Vec::new());
-    let p = Pen { shapes: &shapes, rect, stroke: Stroke::new(1.25, body) };
-    let action = p.colored(Color32::from_rgb(239, 155, 67));
-    let guide = p.colored(Color32::from_rgb(89, 157, 240));
-    let measure = p.colored(Color32::from_rgb(112, 199, 142));
+fn draw(ui: &egui::Ui, rect: Rect, icon: Icon, tint: Color32) {
+    let mark = Mark { painter: ui.painter(), rect };
+    let blue = Color32::from_rgb(92, 163, 246);
+    let orange = Color32::from_rgb(248, 157, 64);
+    let green = Color32::from_rgb(117, 204, 143);
+    let body = if tint == Color32::from_rgb(105, 169, 255) { Color32::from_rgb(205, 215, 231) } else { tint };
+
     match icon {
         Icon::Tool(ToolKind::Select) => {
-            let points = [(5., 2.), (5., 19.), (9.3, 14.8), (12.8, 22.), (16.1, 20.4), (12.6, 13.4), (19., 13.4)];
-            let mut fill = egui::Mesh::default();
-            for (x, y) in points {
-                fill.colored_vertex(p.p(x, y), guide.stroke.color.gamma_multiply(0.22));
-            }
-            for [a, b, c] in [[0, 1, 2], [0, 2, 5], [0, 5, 6], [2, 3, 4], [2, 4, 5]] {
-                fill.add_triangle(a, b, c);
-            }
-            p.add(egui::Shape::mesh(fill));
-            guide.line(&[
-                (5., 2.),
-                (5., 19.),
-                (9.3, 14.8),
-                (12.8, 22.),
-                (16.1, 20.4),
-                (12.6, 13.4),
-                (19., 13.4),
-                (5., 2.),
-            ]);
+            mark.fill(&[(5., 2.), (5., 19.), (9.5, 15.)], body.gamma_multiply(0.3));
+            mark.fill(&[(5., 2.), (9.5, 15.), (19., 13.5)], body.gamma_multiply(0.3));
+            mark.fill(&[(9.5, 15.), (13., 22.), (16., 20.5), (12.5, 13.5)], body.gamma_multiply(0.3));
+            mark.line(
+                &[(5., 2.), (5., 19.), (9.5, 15.), (13., 22.), (16., 20.5), (12.5, 13.5), (19., 13.5), (5., 2.)],
+                body,
+            );
         }
         Icon::Tool(ToolKind::Eraser) => {
-            action.line(&[(3., 14.5), (14.8, 2.7)]);
-            action.bezier([(14.8, 2.7), (15.7, 1.8), (16.8, 1.8), (17.7, 2.7)]);
-            action.line(&[(17.7, 2.7), (21.3, 6.3)]);
-            action.bezier([(21.3, 6.3), (22.2, 7.2), (22.2, 8.3), (21.3, 9.2)]);
-            action.line(&[(21.3, 9.2), (10.5, 20.), (5.5, 20.), (2.8, 17.3)]);
-            action.bezier([(2.8, 17.3), (2., 16.5), (2.2, 15.3), (3., 14.5)]);
-            p.line(&[(7.5, 10.), (14.3, 16.2)]);
+            mark.fill(&[(4., 15.), (15., 4.), (21., 10.), (10., 21.), (6., 21.)], orange.gamma_multiply(0.26));
+            mark.line(&[(4., 15.), (15., 4.), (21., 10.), (10., 21.), (6., 21.), (4., 15.)], body);
+            mark.line(&[(10., 9.), (16., 15.)], orange);
+            mark.line(&[(10., 21.), (21., 10.)], blue);
         }
-        Icon::Tool(
-            ToolKind::Line
-            | ToolKind::Freehand
-            | ToolKind::Arc
-            | ToolKind::ThreePointArc
-            | ToolKind::CenterArc
-            | ToolKind::Pie
-            | ToolKind::Rectangle
-            | ToolKind::RotatedRectangle
-            | ToolKind::Circle
-            | ToolKind::Polygon,
-        ) => match icon {
-            Icon::Tool(ToolKind::Line) => {
-                action.line(&[(4., 19.), (20., 5.)]);
-                guide.ring(4., 19., 1.5);
-                guide.ring(20., 5., 1.5);
+        Icon::Tool(ToolKind::Line) => {
+            mark.line(&[(4., 19.), (20., 5.)], orange);
+            mark.dot((4., 19.), 2., blue);
+            mark.dot((20., 5.), 2., blue);
+        }
+        Icon::Tool(ToolKind::Freehand) => {
+            mark.bezier([(3., 17.), (7., 4.), (9., 21.), (13., 12.)], orange);
+            mark.bezier([(13., 12.), (16., 5.), (18., 8.), (21., 6.)], orange);
+        }
+        Icon::Tool(ToolKind::Arc) => {
+            mark.arc((12., 17.), 8., 185., 355., orange);
+            mark.dot((4., 17.), 1.6, blue);
+            mark.dot((20., 17.), 1.6, blue);
+            mark.dot((12., 9.), 1.2, orange);
+        }
+        Icon::Tool(ToolKind::ThreePointArc) => {
+            mark.arc((12., 17.), 8., 185., 355., orange);
+            for point in [(4., 17.), (12., 9.), (20., 17.)] {
+                mark.dot(point, 1.7, blue);
             }
-            Icon::Tool(ToolKind::Freehand) => {
-                let points: Vec<_> = (0..=40)
-                    .map(|i| {
-                        let t = i as f32 / 40.;
-                        (3. + 18. * t, 12. + 5. * (t * std::f32::consts::TAU).sin() - 2. * t)
-                    })
-                    .collect();
-                action.line(&points);
-            }
-            Icon::Tool(ToolKind::ThreePointArc) => {
-                action.arc(12., 17., 8., 180., 360.);
-                guide.ring(4., 17., 1.2);
-                guide.ring(12., 9., 1.2);
-                guide.ring(20., 17., 1.2);
-            }
-            Icon::Tool(ToolKind::CenterArc) => {
-                action.arc(12., 13., 8., 195., 345.);
-                guide.line(&[(4.3, 11.), (12., 13.), (19.7, 11.)]);
-                guide.ring(12., 13., 1.2);
-            }
-            Icon::Tool(ToolKind::Pie) => {
-                let mut sector = vec![(4., 20.)];
-                sector.extend((0..=24).map(|i| {
-                    let angle = (-90. + 90. * i as f32 / 24.).to_radians();
-                    (4. + 16. * angle.cos(), 20. + 16. * angle.sin())
-                }));
-                action.polygon(&sector, 65);
-                guide.line(&[(4., 4.), (4., 20.), (20., 20.)]);
-                guide.ring(4., 20., 1.1);
-            }
-            Icon::Tool(ToolKind::Arc) => {
-                action.arc(12., 17., 8., 180., 360.);
-                guide.ring(4., 17., 1.2);
-                guide.ring(20., 17., 1.2);
-            }
-            Icon::Tool(ToolKind::RotatedRectangle) => {
-                action.polygon(&[(3., 10.), (15., 3.), (21., 14.), (9., 21.)], 25);
-                guide.ring(3., 10., 1.3);
-                guide.ring(15., 3., 1.3);
-                guide.ring(21., 14., 1.3);
-            }
-            Icon::Tool(ToolKind::Rectangle) => {
-                action.polygon(&[(3., 6.), (21., 6.), (21., 18.), (3., 18.)], 25);
-            }
-            Icon::Tool(ToolKind::Circle) => {
-                action.ring(12., 12., 8.);
-                guide.line(&[(12., 12.), (20., 12.)]);
-            }
-            _ => {
-                action.polygon(&[(8., 4.), (16., 4.), (21., 12.), (16., 20.), (8., 20.), (3., 12.)], 25);
-            }
-        },
+        }
+        Icon::Tool(ToolKind::CenterArc) => {
+            mark.arc((12., 14.), 8., 200., 340., orange);
+            mark.line(&[(12., 14.), (4.5, 11.3)], blue);
+            mark.line(&[(12., 14.), (19.5, 11.3)], blue);
+            mark.dot((12., 14.), 1.8, blue);
+        }
+        Icon::Tool(ToolKind::Pie) => {
+            mark.fill(&[(5., 19.), (5., 5.), (19., 19.)], orange.gamma_multiply(0.3));
+            mark.arc((5., 19.), 14., 270., 360., orange);
+            mark.line(&[(5., 5.), (5., 19.), (19., 19.)], orange);
+            mark.dot((5., 19.), 1.4, body);
+        }
+        Icon::Tool(ToolKind::Rectangle) => {
+            mark.fill(&[(3., 6.), (21., 6.), (21., 18.), (3., 18.)], orange.gamma_multiply(0.12));
+            mark.line(&[(3., 6.), (21., 6.), (21., 18.), (3., 18.), (3., 6.)], orange);
+        }
+        Icon::Tool(ToolKind::RotatedRectangle) => {
+            mark.fill(&[(4., 11.), (15., 4.), (21., 13.), (10., 20.)], orange.gamma_multiply(0.16));
+            mark.line(&[(4., 11.), (15., 4.), (21., 13.), (10., 20.), (4., 11.)], orange);
+            mark.dot((4., 11.), 1.4, blue);
+        }
+        Icon::Tool(ToolKind::Circle) => {
+            mark.dot((12., 12.), 8.5, orange.gamma_multiply(0.13));
+            mark.ring((12., 12.), 8.5, orange);
+            mark.line(&[(12., 12.), (19., 8.)], blue);
+            mark.dot((12., 12.), 1.5, blue);
+        }
+        Icon::Tool(ToolKind::Polygon) => {
+            mark.fill(
+                &[(12., 3.), (20., 7.5), (20., 16.5), (12., 21.), (4., 16.5), (4., 7.5)],
+                orange.gamma_multiply(0.17),
+            );
+            mark.line(&[(12., 3.), (20., 7.5), (20., 16.5), (12., 21.), (4., 16.5), (4., 7.5), (12., 3.)], orange);
+            mark.line(&[(12., 3.), (12., 12.), (20., 16.5)], blue);
+        }
         Icon::Tool(ToolKind::PushPull) => {
-            p.cube();
-            action.polygon(&[(4., 10.), (12., 6.), (20., 10.), (12., 14.)], 55);
-            action.arrow((12., 10.), (12., 1.));
+            mark.iso_box(blue, blue.gamma_multiply(0.55), body);
+            mark.arrow((12., 13.), (12., 1.), orange);
+            mark.line(&[(9., 4.), (12., 1.), (15., 4.)], orange);
         }
         Icon::Tool(ToolKind::Offset) => {
-            p.line(&[(3., 4.), (21., 4.), (21., 20.), (3., 20.), (3., 4.)]);
-            action.polygon(&[(7., 8.), (17., 8.), (17., 16.), (7., 16.)], 20);
+            mark.line(&[(4., 6.), (19., 6.), (19., 18.), (4., 18.), (4., 6.)], body);
+            mark.line(&[(8., 10.), (22., 10.), (22., 21.), (8., 21.), (8., 10.)], orange);
+            mark.arrow((7., 4.), (4., 4.), blue);
         }
         Icon::Tool(ToolKind::FollowMe) => {
-            p.line(&[
-                (3., 21.),
-                (3., 11.),
-                (13., 11.),
-                (13., 4.),
-                (20., 4.),
-                (20., 8.),
-                (17., 8.),
-                (17., 15.),
-                (7., 15.),
-                (7., 21.),
-            ]);
-            p.line(&[(3., 11.), (7., 15.), (7., 21.)]);
-            p.line(&[(13., 11.), (17., 15.)]);
-            action.polygon(&[(3., 17.), (7., 17.), (7., 21.), (3., 21.)], 60);
-            guide.arrow((9., 9.), (19., 2.));
+            mark.line(&[(3., 20.), (3., 12.), (10., 12.), (10., 5.), (17., 5.)], body);
+            mark.line(&[(7., 20.), (7., 16.), (14., 16.), (14., 9.), (21., 9.)], blue);
+            mark.arrow((15., 5.), (21., 5.), orange);
+            mark.line(&[(21., 5.), (21., 9.)], orange);
         }
         Icon::Tool(ToolKind::Move) => {
-            for tip in [(12., 2.), (22., 12.), (12., 22.), (2., 12.)] {
-                guide.arrow((12., 12.), tip);
+            mark.dot((12., 12.), 2.2, orange);
+            for (start, end) in
+                [((12., 10.), (12., 2.)), ((14., 12.), (22., 12.)), ((12., 14.), (12., 22.)), ((10., 12.), (2., 12.))]
+            {
+                mark.arrow(start, end, blue);
             }
         }
         Icon::Tool(ToolKind::Rotate) => {
-            action.curved_arrow((12., 12.), (9., 9.), 25., 325.);
-            p.ring(12., 12., 1.3);
+            mark.arc((12., 12.), 9., 35., 320., orange);
+            mark.arrow((18., 5.), (21., 8.), orange);
+            mark.dot((12., 12.), 1.3, blue);
         }
         Icon::Tool(ToolKind::Scale) => {
-            p.line(&[(3., 10.), (3., 21.), (14., 21.)]);
-            action.polygon(&[(3., 15.), (9., 15.), (9., 21.), (3., 21.)], 25);
-            guide.arrow((10., 14.), (21., 3.));
-            guide.line(&[(14., 3.), (21., 3.), (21., 10.)]);
+            mark.line(&[(4., 13.), (4., 20.), (11., 20.)], body);
+            mark.line(&[(13., 4.), (20., 4.), (20., 11.)], body);
+            mark.arrow((8., 16.), (3., 21.), orange);
+            mark.arrow((16., 8.), (21., 3.), blue);
         }
         Icon::Tool(ToolKind::TapeMeasure) => {
-            p.line(&[(2., 19.), (2., 9.)]);
-            p.bezier([(2., 9.), (2., 6.8), (3.8, 5.), (6., 5.)]);
-            p.line(&[(6., 5.), (12., 5.)]);
-            p.bezier([(12., 5.), (14.2, 5.), (16., 6.8), (16., 9.)]);
-            p.line(&[(16., 9.), (16., 19.), (2., 19.)]);
-            p.ring(9., 12., 3.2);
-            measure.line(&[(16., 15.), (22., 15.), (22., 19.), (16., 19.)]);
-            measure.line(&[(19., 15.), (19., 17.)]);
-            measure.line(&[(22., 14.), (22., 20.)]);
+            // Rendered tape measure casing, with a dimensional belt and a short blade.
+            mark.fill(&[(4., 7.), (10., 3.), (20., 8.), (14., 12.)], Color32::from_rgb(255, 190, 88));
+            mark.fill(&[(4., 7.), (14., 12.), (14., 20.), (4., 15.)], Color32::from_rgb(236, 139, 43));
+            mark.fill(&[(14., 12.), (20., 8.), (20., 16.), (14., 20.)], Color32::from_rgb(194, 99, 34));
+            mark.line(&[(4., 7.), (10., 3.), (20., 8.), (20., 16.), (14., 20.), (4., 15.), (4., 7.)], body);
+            mark.line(&[(14., 12.), (14., 20.)], body);
+            mark.line(&[(6., 13.), (11., 16.)], Color32::from_rgb(255, 224, 153));
+            mark.line(&[(8., 13.), (8., 15.)], green);
+            mark.line(&[(10., 14.), (10., 16.)], green);
+            mark.line(&[(12., 15.), (12., 17.)], green);
+            mark.line(&[(20., 10.), (22., 9.), (22., 13.), (20., 14.)], Color32::from_rgb(232, 236, 243));
+            mark.line(&[(20., 10.), (22., 9.), (22., 13.)], body);
         }
         Icon::Tool(ToolKind::Protractor) => {
-            p.arc(12., 18., 9., 180., 360.);
-            p.line(&[(3., 18.), (21., 18.)]);
+            mark.fill(
+                &[(3., 18.), (5., 12.), (9., 8.), (12., 7.), (15., 8.), (19., 12.), (21., 18.)],
+                green.gamma_multiply(0.16),
+            );
+            mark.arc((12., 18.), 9., 180., 360., green);
+            mark.line(&[(3., 18.), (21., 18.)], body);
             for angle in [210_f32, 240., 270., 300., 330.] {
-                let a = angle.to_radians();
-                p.line(&[(12. + 7. * a.cos(), 18. + 7. * a.sin()), (12. + 9. * a.cos(), 18. + 9. * a.sin())]);
+                let radians = angle.to_radians();
+                mark.line(
+                    &[
+                        (12. + 6.5 * radians.cos(), 18. + 6.5 * radians.sin()),
+                        (12. + 9. * radians.cos(), 18. + 9. * radians.sin()),
+                    ],
+                    green,
+                );
             }
-            measure.line(&[(12., 18.), (18., 8.)]);
+            mark.arrow((12., 18.), (17., 9.), orange);
         }
         Icon::Tool(ToolKind::Axes) => {
-            p.colored(Color32::from_rgb(225, 100, 85)).arrow((11., 14.), (22., 20.));
-            p.colored(Color32::from_rgb(120, 191, 113)).arrow((11., 14.), (2., 20.));
-            guide.arrow((11., 14.), (11., 2.));
+            mark.dot((5., 18.), 1.8, body);
+            mark.arrow((5., 18.), (21., 18.), Color32::from_rgb(238, 95, 82));
+            mark.arrow((5., 18.), (5., 3.), blue);
+            mark.arrow((5., 18.), (16., 10.), green);
         }
         Icon::Tool(ToolKind::PaintBucket) => {
-            // A tapered pail with an oval opening, tilted toward the paint drop.
             let tilt = |(x, y): (f32, f32)| {
                 let (sin, cos) = 35_f32.to_radians().sin_cos();
                 (11. + (x - 11.) * cos - (y - 12.) * sin, 12. + (x - 11.) * sin + (y - 12.) * cos)
             };
-            p.line(&[(5., 8.), (6.8, 18.)].map(tilt));
-            p.bezier([(6.8, 18.), (7., 19.5), (15., 19.5), (15.2, 18.)].map(tilt));
-            p.line(&[(15.2, 18.), (17., 8.)].map(tilt));
-            action.bezier([(5., 8.), (5., 5.6), (17., 5.6), (17., 8.)].map(tilt));
-            action.bezier([(17., 8.), (17., 10.4), (5., 10.4), (5., 8.)].map(tilt));
-            action.bezier([(18.2, 12.2), (19.5, 12.5), (20.5, 13.), (20.5, 14.)]);
-            action.bezier([(20.5, 14.), (20., 16.), (18.4, 17.), (18.4, 18.5)]);
-            action.bezier([(18.4, 18.5), (18.4, 21.3), (22.6, 21.3), (22.6, 18.5)]);
-            action.bezier([(22.6, 18.5), (22.6, 17.), (21., 16.), (20.5, 14.)]);
-        }
-        Icon::Action(Action::SelectSimilar) => {
-            p.rounded_rect((3., 4.), (10., 11.), 1.);
-            p.rounded_rect((14., 13.), (21., 20.), 1.);
-            action.line(&[(13., 6.), (21., 6.)]);
-            action.line(&[(13., 9.), (21., 9.)]);
-        }
-        Icon::Action(Action::PasteOnFace) => {
-            guide.line(&[(3., 18.), (12., 13.), (22., 18.), (12., 23.), (3., 18.)]);
-            p.rounded_rect((8., 2.), (16., 10.), 1.);
-            action.line(&[(12., 11.), (12., 17.), (9., 14.)]);
-            action.line(&[(12., 17.), (15., 14.)]);
-        }
-        Icon::Action(Action::SolidCheck) => {
-            p.cube();
-            action.line(&[(13., 17.), (16., 20.), (22., 12.)]);
-        }
-        Icon::Action(Action::WeldEdges) => {
-            guide.line(&[(3., 17.), (10., 7.)]);
-            guide.line(&[(10., 7.), (21., 15.)]);
-            action.ring(10., 7., 3.);
-        }
-        Icon::Action(Action::ExplodeCurves) => {
-            guide.line(&[(3., 18.), (8., 11.)]);
-            guide.line(&[(14., 7.), (22., 14.)]);
-            action.line(&[(9., 4.), (12., 1.)]);
-            action.line(&[(13., 12.), (16., 15.)]);
-        }
-        Icon::Action(Action::OrientFaces) => {
-            p.line(&[(3., 18.), (3., 8.), (10., 4.), (10., 14.), (3., 18.)]);
-            p.line(&[(13., 18.), (13., 8.), (20., 4.), (20., 14.), (13., 18.)]);
-            action.line(&[(6., 11.), (10., 8.)]);
-            action.line(&[(16., 11.), (20., 8.)]);
-        }
-        Icon::Action(Action::EditCurvePoints) => {
-            p.line(&[(3., 18.), (10., 7.), (21., 12.)]);
-            for (x, y) in [(3., 18.), (10., 7.), (21., 12.)] {
-                guide.ring(x, y, 2.);
-            }
-            action.line(&[(14., 3.), (18., 3.), (18., 7.)]);
-        }
-        Icon::Action(Action::ArrayAlongPath) => {
-            guide.bezier([(2., 20.), (10., 20.), (14., 6.), (22., 6.)]);
-            for (x, y) in [(3., 15.), (11., 10.), (18., 2.)] {
-                p.line(&[(x, y), (x + 4., y), (x + 4., y + 4.), (x, y + 4.), (x, y)]);
-            }
-        }
-        Icon::Action(Action::DivideEdges) => {
-            p.line(&[(3., 12.), (21., 12.)]);
-            for x in [3., 9., 15., 21.] {
-                guide.line(&[(x, 8.), (x, 16.)]);
-            }
-        }
-        Icon::Action(Action::Fillet) => {
-            guide.line(&[(3., 3.), (3., 21.), (21., 21.)]);
-            action.line(&[(7., 3.), (7., 11.)]);
-            action.bezier([(7., 11.), (7., 16.5), (10.5, 20.), (16., 20.)]);
-            action.line(&[(16., 20.), (22., 20.)]);
-        }
-        Icon::Action(Action::MakeComponent) => {
-            p.cube();
-            guide.line(&[(12., 6.), (20., 10.), (20., 18.), (12., 22.), (4., 18.), (4., 10.), (12., 6.)]);
-            action.polygon(&[(12., 14.), (20., 10.), (20., 18.), (12., 22.)], 55);
+            mark.line(&[(5., 8.), (6.8, 18.)].map(tilt), body);
+            mark.bezier([(6.8, 18.), (7., 19.5), (15., 19.5), (15.2, 18.)].map(tilt), body);
+            mark.line(&[(15.2, 18.), (17., 8.)].map(tilt), body);
+            mark.bezier([(5., 8.), (5., 5.6), (17., 5.6), (17., 8.)].map(tilt), orange);
+            mark.bezier([(17., 8.), (17., 10.4), (5., 10.4), (5., 8.)].map(tilt), orange);
+            mark.bezier([(18.2, 12.2), (19.5, 12.5), (20.5, 13.), (20.5, 14.)], orange);
+            mark.bezier([(20.5, 14.), (20., 16.), (18.4, 17.), (18.4, 18.5)], orange);
+            mark.bezier([(18.4, 18.5), (18.4, 21.3), (22.6, 21.3), (22.6, 18.5)], orange);
+            mark.bezier([(22.6, 18.5), (22.6, 17.), (21., 16.), (20.5, 14.)], orange);
         }
         Icon::Tool(ToolKind::Orbit) => {
-            let points: Vec<_> = (0..=32)
-                .map(|i| {
-                    let a = i as f32 / 32. * std::f32::consts::TAU;
-                    (12. + 4. * a.cos(), 12. + 10. * a.sin())
-                })
-                .collect();
-            p.line(&points);
-            guide.curved_arrow((12., 12.), (10., 5.), 205., 510.);
+            mark.arc((12., 12.), 9., 35., 320., blue);
+            mark.arc((12., 12.), 5., 210., 30., body);
+            mark.arrow((17., 7.), (21., 5.), orange);
+            mark.dot((12., 12.), 1.4, orange);
         }
         Icon::Tool(ToolKind::Pan) => {
-            let hand = Pen { shapes: p.shapes, rect: p.rect, stroke: Stroke::new(1.25, guide.stroke.color) };
-            hand.bezier([(8., 22.), (6., 20.), (4., 16.), (2.5, 14.)]);
-            hand.bezier([(2.5, 14.), (0.8, 11.5), (2.8, 10.2), (4.2, 11.8)]);
-            hand.line(&[(4.2, 11.8), (6., 14.), (6., 6.5)]);
-            hand.bezier([(6., 6.5), (6., 3.5), (8.4, 3.5), (8.4, 6.5)]);
-            hand.line(&[(8.4, 6.5), (8.4, 11.)]);
-            hand.bezier([(8.4, 11.), (8.4, 12.), (9.8, 12.), (9.8, 11.)]);
-            hand.line(&[(9.8, 11.), (9.8, 3.5)]);
-            hand.bezier([(9.8, 3.5), (9.8, 0.5), (12.2, 0.5), (12.2, 3.5)]);
-            hand.line(&[(12.2, 3.5), (12.2, 10.)]);
-            hand.bezier([(12.2, 10.), (12.2, 11.), (13.6, 11.), (13.6, 10.)]);
-            hand.line(&[(13.6, 10.), (13.6, 5.)]);
-            hand.bezier([(13.6, 5.), (13.6, 2.), (16., 2.), (16., 5.)]);
-            hand.line(&[(16., 5.), (16., 11.5)]);
-            hand.bezier([(16., 11.5), (16., 12.5), (17.4, 12.5), (17.4, 11.5)]);
-            hand.line(&[(17.4, 11.5), (17.4, 8.)]);
-            hand.bezier([(17.4, 8.), (17.4, 5.), (19.8, 5.), (19.8, 8.)]);
-            hand.line(&[(19.8, 8.), (19.8, 15.)]);
-            hand.bezier([(19.8, 15.), (19.8, 18.), (17., 20.), (17., 22.)]);
-            hand.line(&[(17., 22.), (8., 22.)]);
+            mark.bezier([(8., 22.), (6., 20.), (4., 16.), (2.5, 14.)], blue);
+            mark.bezier([(2.5, 14.), (0.8, 11.5), (2.8, 10.2), (4.2, 11.8)], blue);
+            mark.line(&[(4.2, 11.8), (6., 14.), (6., 6.5)], blue);
+            mark.bezier([(6., 6.5), (6., 3.5), (8.4, 3.5), (8.4, 6.5)], blue);
+            mark.line(&[(8.4, 6.5), (8.4, 11.), (9.8, 11.), (9.8, 3.5)], blue);
+            mark.bezier([(9.8, 3.5), (9.8, 0.5), (12.2, 0.5), (12.2, 3.5)], blue);
+            mark.line(&[(12.2, 3.5), (12.2, 10.), (13.6, 10.), (13.6, 5.)], blue);
+            mark.bezier([(13.6, 5.), (13.6, 2.), (16., 2.), (16., 5.)], blue);
+            mark.line(&[(16., 5.), (16., 11.5), (17.4, 11.5), (17.4, 8.)], blue);
+            mark.bezier([(17.4, 8.), (17.4, 5.), (19.8, 5.), (19.8, 8.)], blue);
+            mark.line(&[(19.8, 8.), (19.8, 15.)], blue);
+            mark.bezier([(19.8, 15.), (19.8, 18.), (17., 20.), (17., 22.)], blue);
+            mark.line(&[(17., 22.), (8., 22.)], blue);
         }
-        Icon::Tool(ToolKind::Zoom | ToolKind::ZoomWindow) => {
-            if matches!(icon, Icon::Tool(ToolKind::Zoom)) {
-                guide.ring(10., 10., 7.);
-                guide.line(&[(15., 15.), (22., 22.)]);
-                action.line(&[(7., 10.), (13., 10.)]);
-                action.line(&[(10., 7.), (10., 13.)]);
-            } else {
-                guide.line(&[(3., 9.), (3., 3.), (9., 3.)]);
-                guide.line(&[(15., 3.), (21., 3.), (21., 9.)]);
-                guide.line(&[(3., 15.), (3., 21.), (9., 21.)]);
-                guide.line(&[(15., 21.), (21., 21.), (21., 15.)]);
-                action.ring(11., 11., 4.);
-                action.line(&[(14., 14.), (18., 18.)]);
-            }
+        Icon::Tool(ToolKind::Zoom) => {
+            mark.ring((10., 10.), 7., blue);
+            mark.line(&[(15., 15.), (22., 22.)], blue);
+            mark.line(&[(7., 10.), (13., 10.)], orange);
+            mark.line(&[(10., 7.), (10., 13.)], orange);
+        }
+        Icon::Tool(ToolKind::ZoomWindow) => {
+            mark.line(&[(3., 8.), (3., 3.), (8., 3.)], blue);
+            mark.line(&[(16., 3.), (21., 3.), (21., 8.)], blue);
+            mark.line(&[(3., 16.), (3., 21.), (8., 21.)], blue);
+            mark.line(&[(16., 21.), (21., 21.), (21., 16.)], blue);
+            mark.ring((11., 11.), 4., orange);
+            mark.line(&[(14., 14.), (19., 19.)], orange);
         }
         Icon::Tool(ToolKind::PositionCamera) => {
-            guide.rounded_rect((2., 7.), (22., 20.), 2.);
-            guide.line(&[(7., 7.), (9., 4.), (15., 4.), (17., 7.)]);
-            action.ring(12., 13.5, 4.);
+            // A compact rendered camera: raised top plate, shaded body, lens barrel and glass.
+            mark.fill(&[(3., 9.), (8., 6.), (21., 6.), (17., 9.)], Color32::from_rgb(168, 186, 209));
+            mark.fill(&[(3., 9.), (17., 9.), (17., 20.), (3., 17.)], Color32::from_rgb(93, 139, 197));
+            mark.fill(&[(17., 9.), (21., 6.), (21., 17.), (17., 20.)], Color32::from_rgb(58, 95, 145));
+            mark.line(&[(3., 9.), (8., 6.), (21., 6.), (21., 17.), (17., 20.), (3., 17.), (3., 9.)], body);
+            mark.line(&[(17., 9.), (17., 20.)], Color32::from_rgb(201, 213, 230));
+            mark.fill(&[(7., 8.), (10., 5.), (14., 5.), (16., 8.)], Color32::from_rgb(226, 151, 59));
+            mark.line(&[(7., 8.), (10., 5.), (14., 5.), (16., 8.)], body);
+            mark.fill(&[(9., 10.), (14., 11.), (14., 16.), (9., 15.)], Color32::from_rgb(54, 74, 103));
+            mark.fill(&[(9., 10.), (12., 8.5), (17., 10.), (14., 11.)], Color32::from_rgb(218, 227, 239));
+            mark.fill(&[(14., 11.), (17., 10.), (17., 15.), (14., 16.)], Color32::from_rgb(46, 72, 110));
+            mark.fill(&[(9., 10.), (14., 11.), (14., 16.), (9., 15.)], Color32::from_rgb(75, 171, 224));
+            mark.ring((11.5, 13.), 1.5, Color32::from_rgb(190, 231, 250));
         }
         Icon::Tool(ToolKind::LookAround) => {
-            guide.bezier([(2., 12.), (7., 3.), (17., 3.), (22., 12.)]);
-            guide.bezier([(22., 12.), (17., 21.), (7., 21.), (2., 12.)]);
-            action.ring(12., 12., 3.);
+            mark.bezier([(2., 12.), (7., 4.), (17., 4.), (22., 12.)], blue);
+            mark.bezier([(22., 12.), (17., 20.), (7., 20.), (2., 12.)], blue);
+            mark.fill(
+                &[(8., 12.), (10., 9.), (14., 9.), (16., 12.), (14., 15.), (10., 15.)],
+                orange.gamma_multiply(0.32),
+            );
+            mark.ring((12., 12.), 3.4, orange);
+            mark.dot((12., 12.), 1.2, blue);
         }
         Icon::Tool(ToolKind::Walk) => {
-            guide.ring(12., 3., 2.);
-            guide.line(&[(12., 7.), (12., 13.5)]);
-            guide.line(&[(12., 8.), (8., 10.5), (6., 14.)]);
-            guide.line(&[(12., 8.), (16., 11.), (19., 11.)]);
-            guide.line(&[(12., 13.5), (15., 17.), (17., 22.)]);
-            guide.line(&[(12., 13.5), (9., 18.), (5., 21.)]);
+            mark.dot((12., 4.), 2., orange);
+            mark.bezier([(12., 7.), (9., 8.), (9., 11.), (11., 14.)], blue);
+            mark.bezier([(12., 7.), (15., 8.), (16., 11.), (11., 14.)], blue);
+            mark.bezier([(11., 9.), (8., 9.), (6., 11.), (5., 14.)], body);
+            mark.bezier([(12., 9.), (15., 9.), (17., 10.), (19., 10.)], body);
+            mark.bezier([(11., 14.), (9., 16.), (8., 19.), (7., 22.)], orange);
+            mark.bezier([(11., 14.), (14., 15.), (16., 18.), (18., 22.)], blue);
         }
         Icon::Tool(ToolKind::Dimension) => {
-            p.line(&[(3., 3.), (3., 21.)]);
-            p.line(&[(21., 3.), (21., 21.)]);
-            measure.arrow((12., 16.), (3., 16.));
-            measure.arrow((12., 16.), (21., 16.));
-            p.line(&[(9., 8.), (12., 4.), (12., 11.)]);
+            mark.line(&[(4., 5.), (4., 20.)], body);
+            mark.line(&[(20., 5.), (20., 20.)], body);
+            mark.arrow((6., 15.), (18., 15.), green);
+            mark.arrow((18., 15.), (6., 15.), green);
+            mark.dot((4., 15.), 1.3, orange);
+            mark.dot((20., 15.), 1.3, orange);
         }
         Icon::Tool(ToolKind::Text) => {
-            action.line(&[(8., 3.), (22., 3.)]);
-            action.line(&[(15., 3.), (15., 15.)]);
-            guide.line(&[(3., 20.), (8., 15.), (12., 15.)]);
-            guide.ring(3., 20., 1.);
+            mark.line(&[(4., 5.), (20., 5.)], orange);
+            mark.line(&[(12., 5.), (12., 19.)], orange);
+            mark.line(&[(8., 19.), (16., 19.)], orange);
         }
         Icon::Action(Action::Text3d) => {
-            p.line(&[(3., 8.), (7., 3.), (22., 3.), (18., 8.), (3., 8.)]);
-            p.line(&[(18., 8.), (22., 3.), (22., 7.), (18., 12.)]);
-            action.polygon(&[(3., 8.), (18., 8.), (18., 12.), (3., 12.)], 50);
-            action.polygon(&[(9., 12.), (13., 12.), (13., 22.), (9., 22.)], 50);
-            p.line(&[(13., 22.), (17., 17.), (17., 12.)]);
+            // Extruded capital T with three clean, shaded faces.
+            mark.fill(&[(5., 5.), (19., 5.), (22., 3.), (8., 3.)], Color32::from_rgb(255, 190, 94));
+            mark.fill(&[(19., 5.), (22., 3.), (22., 8.), (19., 10.)], Color32::from_rgb(189, 91, 37));
+            mark.fill(
+                &[(6., 6.), (18., 6.), (18., 9.), (13.5, 9.), (13.5, 19.), (10.5, 19.), (10.5, 9.), (6., 9.)],
+                orange,
+            );
+            mark.fill(&[(18., 6.), (21., 4.), (21., 7.), (18., 9.)], Color32::from_rgb(189, 91, 37));
+            mark.fill(&[(13.5, 9.), (16.5, 7.), (16.5, 17.), (13.5, 19.)], Color32::from_rgb(189, 91, 37));
+            mark.line(&[(6., 6.), (9., 4.), (22., 3.), (22., 8.), (19., 10.)], body);
+            mark.line(&[(19., 5.), (19., 10.)], body);
+            mark.line(&[(13.5, 9.), (16.5, 7.), (16.5, 17.), (13.5, 19.)], body);
+            mark.line(&[(10.5, 9.), (13.5, 9.), (13.5, 19.)], body);
         }
         Icon::Action(Action::SectionPlane) => {
-            p.cube();
-            action.polygon(&[(1., 12.), (15., 5.), (23., 14.), (9., 21.)], 60);
-            guide.line(&[(12., 6.), (12., 22.)]);
+            mark.iso_box(blue, blue.gamma_multiply(0.55), body);
+            mark.fill(&[(1., 12.), (14., 5.), (23., 11.), (10., 18.)], orange.gamma_multiply(0.48));
+            mark.line(&[(1., 12.), (14., 5.), (23., 11.), (10., 18.), (1., 12.)], orange);
         }
         Icon::Action(Action::TerrainGrid) => {
-            for x in [4., 12., 20.] {
-                p.line(&[(x, 4.), (x, 20.)]);
+            mark.line(&[(3., 17.), (8., 14.), (13., 15.), (20., 10.)], body);
+            for index in 0..4 {
+                let x = 5. + index as f32 * 4.;
+                mark.line(&[(x, 7.), (x, 19.)], blue);
             }
-            for y in [4., 12., 20.] {
-                action.line(&[(4., y), (20., y)]);
+            for y in [8., 12., 16.] {
+                mark.line(&[(4., y), (20., y)], orange);
             }
         }
         Icon::Action(Action::FromContours) => {
-            for y in [6., 12., 18.] {
-                action.line(&[(2., y + 2.), (7., y - 1.), (14., y + 1.), (22., y - 2.)]);
+            for (y, width) in [(6., 7.), (11., 10.), (16., 12.)] {
+                mark.bezier([(12. - width, y + 1.), (8., y - 2.), (16., y + 3.), (12. + width, y - 1.)], orange);
             }
+            mark.arrow((12., 18.), (12., 7.), blue);
         }
         Icon::Action(Action::Smoove) => {
-            p.line(&[(2., 20.), (7., 18.), (12., 12.), (17., 18.), (22., 20.)]);
-            action.arrow((12., 11.), (12., 2.));
+            mark.line(&[(2., 19.), (7., 17.), (12., 12.), (17., 17.), (22., 19.)], blue);
+            mark.arrow((12., 13.), (12., 2.), orange);
         }
         Icon::Action(Action::Drape) => {
-            p.line(&[(2., 21.), (8., 16.), (16., 20.), (22., 15.)]);
-            action.line(&[(4., 4.), (20., 4.), (20., 8.), (4., 8.), (4., 4.)]);
-            guide.arrow((12., 9.), (12., 18.));
+            mark.line(&[(2., 19.), (8., 16.), (15., 19.), (22., 15.)], blue);
+            mark.line(&[(4., 4.), (20., 4.), (20., 8.), (4., 8.), (4., 4.)], orange);
+            mark.arrow((12., 9.), (12., 17.), orange);
         }
         Icon::Action(Action::Stamp) => {
-            p.line(&[(2., 21.), (8., 16.), (16., 16.), (22., 21.)]);
-            action.polygon(&[(7., 8.), (17., 8.), (17., 13.), (7., 13.)], 30);
-            action.line(&[(10., 8.), (10., 3.), (14., 3.), (14., 8.)]);
+            mark.line(&[(2., 20.), (8., 16.), (16., 16.), (22., 20.)], blue);
+            mark.fill(&[(7., 8.), (17., 8.), (17., 13.), (7., 13.)], orange.gamma_multiply(0.24));
+            mark.line(&[(7., 8.), (17., 8.), (17., 13.), (7., 13.), (7., 8.)], orange);
+            mark.line(&[(10., 8.), (10., 4.), (14., 4.), (14., 8.)], body);
         }
         Icon::Action(Action::AddDetail) => {
-            p.line(&[(3., 20.), (12., 4.), (21., 20.), (3., 20.)]);
-            guide.line(&[(3., 20.), (12., 14.), (21., 20.)]);
-            guide.line(&[(12., 4.), (12., 14.)]);
-            action.line(&[(9., 14.), (15., 14.)]);
-            action.line(&[(12., 11.), (12., 17.)]);
+            mark.line(&[(3., 20.), (12., 4.), (21., 20.), (3., 20.)], blue);
+            mark.line(&[(3., 20.), (12., 14.), (21., 20.)], body);
+            mark.line(&[(12., 11.), (12., 18.)], orange);
+            mark.line(&[(8.5, 14.5), (15.5, 14.5)], orange);
         }
         Icon::Action(Action::FlipEdge) => {
-            p.line(&[(3., 5.), (21., 5.), (21., 19.), (3., 19.), (3., 5.)]);
-            guide.line(&[(3., 19.), (9., 14.)]);
-            guide.line(&[(15., 10.), (21., 5.)]);
-            action.line(&[(3., 5.), (21., 19.)]);
+            mark.fill(&[(3., 5.), (21., 5.), (21., 19.), (3., 19.)], blue.gamma_multiply(0.12));
+            mark.line(&[(3., 5.), (21., 5.), (21., 19.), (3., 19.), (3., 5.)], body);
+            mark.line(&[(3., 19.), (10., 13.), (14., 10.), (21., 5.)], blue);
+            mark.line(&[(3., 5.), (21., 19.)], orange);
         }
-        Icon::Extents => {
-            for (corner, tip) in
-                [((3., 3.), (9., 9.)), ((21., 3.), (15., 9.)), ((21., 21.), (15., 15.)), ((3., 21.), (9., 15.))]
-            {
-                guide.arrow(corner, tip);
+        Icon::Action(Action::MakeComponent) => {
+            mark.iso_box(orange, orange.gamma_multiply(0.58), body);
+            mark.line(&[(12., 13.), (12., 22.)], body);
+            mark.dot((12., 8.), 1.3, blue);
+        }
+        Icon::Action(Action::SolidCheck) => {
+            mark.iso_box(blue, blue.gamma_multiply(0.55), body);
+            mark.line(&[(13., 16.), (16., 19.), (22., 12.)], green);
+        }
+        Icon::Action(Action::WeldEdges) => {
+            mark.line(&[(3., 18.), (10., 7.), (21., 15.)], blue);
+            mark.dot((10., 7.), 3.5, orange.gamma_multiply(0.35));
+            mark.dot((10., 7.), 2., orange);
+        }
+        Icon::Action(Action::ExplodeCurves) => {
+            mark.line(&[(3., 18.), (8., 11.)], blue);
+            mark.line(&[(15., 7.), (21., 14.)], blue);
+            mark.line(&[(10., 4.), (13., 1.)], orange);
+            mark.line(&[(13., 12.), (17., 16.)], orange);
+        }
+        Icon::Action(Action::OrientFaces) => {
+            mark.fill(&[(3., 6.), (10., 3.), (10., 15.), (3., 19.)], blue.gamma_multiply(0.22));
+            mark.fill(&[(13., 6.), (20., 3.), (20., 15.), (13., 19.)], orange.gamma_multiply(0.2));
+            mark.line(&[(3., 6.), (10., 3.), (10., 15.), (3., 19.), (3., 6.)], body);
+            mark.line(&[(13., 6.), (20., 3.), (20., 15.), (13., 19.), (13., 6.)], body);
+            mark.arrow((5., 12.), (9., 9.), orange);
+            mark.arrow((15., 12.), (19., 9.), blue);
+        }
+        Icon::Action(Action::EditCurvePoints) => {
+            mark.bezier([(3., 18.), (8., 3.), (16., 22.), (21., 7.)], blue);
+            for point in [(3., 18.), (12., 12.), (21., 7.)] {
+                mark.dot(point, 1.8, orange);
             }
         }
-        _ => p.cube(),
-    }
-    let mut shapes = shapes.into_inner();
-    let bounds = shapes.iter().fold(Rect::NOTHING, |bounds, shape| bounds.union(shape.visual_bounding_rect()));
-    if bounds.is_finite() {
-        let offset = rect.center() - bounds.center();
-        for shape in &mut shapes {
-            shape.translate(offset);
+        Icon::Action(Action::ArrayAlongPath) => {
+            mark.bezier([(2., 19.), (9., 20.), (14., 4.), (22., 5.)], blue);
+            for (x, y) in [(3., 12.), (10., 11.), (18., 3.)] {
+                mark.line(&[(x, y), (x + 4., y), (x + 4., y + 4.), (x, y + 4.), (x, y)], orange);
+            }
         }
-        ui.painter().extend(shapes);
+        Icon::Action(Action::DivideEdges) => {
+            mark.line(&[(3., 12.), (21., 12.)], body);
+            for x in [3., 9., 15., 21.] {
+                mark.dot((x, 12.), 1.5, blue);
+            }
+            mark.line(&[(6., 8.), (6., 16.)], orange);
+            mark.line(&[(12., 8.), (12., 16.)], orange);
+            mark.line(&[(18., 8.), (18., 16.)], orange);
+        }
+        Icon::Action(Action::Fillet) => {
+            mark.line(&[(3., 3.), (3., 21.), (21., 21.)], blue);
+            mark.line(&[(8., 3.), (8., 11.)], orange);
+            mark.bezier([(8., 11.), (8., 17.), (12., 21.), (18., 21.)], orange);
+            mark.line(&[(18., 21.), (22., 21.)], orange);
+        }
+        Icon::Action(Action::SelectSimilar) => {
+            mark.line(&[(3., 4.), (10., 4.), (10., 11.), (3., 11.), (3., 4.)], blue);
+            mark.line(&[(14., 13.), (21., 13.), (21., 20.), (14., 20.), (14., 13.)], orange);
+            mark.line(&[(13., 5.), (21., 5.)], body);
+            mark.line(&[(13., 8.), (21., 8.)], body);
+        }
+        Icon::Action(Action::PasteOnFace) => {
+            mark.fill(&[(3., 18.), (12., 13.), (22., 18.), (12., 23.)], blue.gamma_multiply(0.18));
+            mark.line(&[(3., 18.), (12., 13.), (22., 18.), (12., 23.), (3., 18.)], blue);
+            mark.line(&[(8., 3.), (16., 3.), (16., 10.), (8., 10.), (8., 3.)], orange);
+            mark.arrow((12., 10.), (12., 17.), orange);
+        }
+        Icon::Action(Action::IntersectModel | Action::IntersectSelection) => {
+            mark.ring((8., 11.), 6., blue);
+            mark.ring((16., 11.), 6., orange);
+            mark.fill(&[(12., 6.), (17., 11.), (12., 16.), (7., 11.)], orange.gamma_multiply(0.35));
+        }
+        Icon::Action(Action::SolidTools) => {
+            mark.iso_box(blue, blue.gamma_multiply(0.55), body);
+            mark.line(&[(3., 4.), (8., 4.), (8., 9.)], orange);
+            mark.line(&[(16., 15.), (21., 15.), (21., 20.)], orange);
+        }
+        Icon::Action(Action::ComponentData) => {
+            mark.line(&[(5., 5.), (19., 5.), (19., 19.), (5., 19.), (5., 5.)], blue);
+            mark.line(&[(5., 10.), (19., 10.)], orange);
+            mark.line(&[(10., 5.), (10., 19.)], orange);
+            mark.dot((15., 15.), 1.8, green);
+        }
+        Icon::Action(Action::LiveOperations) => {
+            mark.ring((12., 12.), 8., blue);
+            mark.arc((12., 12.), 5., 205., 35., orange);
+            mark.arrow((17., 7.), (21., 6.), orange);
+            mark.dot((12., 12.), 2., green);
+        }
+        Icon::Action(Action::MakeGroup) => {
+            mark.line(&[(4., 7.), (10., 7.), (12., 4.), (20., 4.), (20., 19.), (4., 19.), (4., 7.)], orange);
+            mark.line(&[(7., 10.), (17., 10.)], blue);
+            mark.line(&[(7., 14.), (14., 14.)], blue);
+        }
+        Icon::Action(Action::MakeUnique) => {
+            mark.line(&[(4., 5.), (10., 5.), (10., 11.), (4., 11.), (4., 5.)], blue);
+            mark.line(&[(14., 13.), (20., 13.), (20., 19.), (14., 19.), (14., 13.)], orange);
+            mark.arrow((10., 8.), (15., 13.), green);
+        }
+        Icon::Action(Action::Unglue) => {
+            mark.line(&[(3., 12.), (9., 7.), (12., 12.), (15., 7.), (21., 12.)], blue);
+            mark.arrow((10., 15.), (4., 20.), orange);
+            mark.arrow((14., 15.), (20., 20.), orange);
+        }
+        Icon::Action(Action::OpenGroup) => {
+            mark.line(&[(3., 8.), (9., 8.), (11., 5.), (21., 5.)], body);
+            mark.line(&[(3., 8.), (3., 19.), (18., 19.), (21., 9.)], body);
+            mark.arrow((12., 15.), (12., 7.), orange);
+        }
+        Icon::Action(Action::CloseGroup) => {
+            mark.line(&[(3., 8.), (9., 8.), (11., 5.), (21., 5.)], body);
+            mark.line(&[(3., 8.), (3., 19.), (18., 19.), (21., 9.)], body);
+            mark.arrow((12., 7.), (12., 15.), orange);
+        }
+        Icon::Action(Action::Explode) => {
+            mark.line(&[(3., 4.), (9., 4.), (9., 10.), (3., 10.), (3., 4.)], blue);
+            mark.line(&[(15., 14.), (21., 14.), (21., 20.), (15., 20.), (15., 14.)], orange);
+            mark.arrow((10., 10.), (15., 14.), green);
+            mark.arrow((14., 9.), (19., 4.), orange);
+        }
+        Icon::Action(Action::SoftenEdges) => {
+            mark.bezier([(3., 17.), (8., 4.), (16., 20.), (21., 7.)], blue);
+            mark.dot((3., 17.), 1.4, orange);
+            mark.dot((21., 7.), 1.4, orange);
+            mark.line(&[(8., 6.), (16., 18.)], green);
+        }
+        Icon::Action(Action::UnsoftenEdges) => {
+            mark.line(&[(3., 17.), (10., 7.), (14., 17.), (21., 7.)], blue);
+            mark.line(&[(8., 6.), (16., 18.)], orange);
+            mark.dot((3., 17.), 1.4, orange);
+            mark.dot((21., 7.), 1.4, orange);
+        }
+        Icon::Action(Action::HideGeometry) => {
+            mark.bezier([(3., 12.), (8., 5.), (16., 5.), (21., 12.)], blue);
+            mark.bezier([(21., 12.), (16., 19.), (8., 19.), (3., 12.)], blue);
+            mark.line(&[(5., 19.), (19., 5.)], orange);
+        }
+        Icon::Action(Action::HideEdges) => {
+            mark.line(&[(3., 5.), (21., 5.), (21., 19.), (3., 19.), (3., 5.)], body);
+            mark.line(&[(3., 19.), (12., 5.), (21., 19.)], blue);
+            mark.line(&[(3., 12.), (21., 12.)], orange);
+            mark.line(&[(5., 20.), (19., 4.)], orange);
+        }
+        Icon::Action(Action::HideInstances) => {
+            mark.line(&[(3., 7.), (10., 7.), (12., 4.), (21., 4.), (21., 19.), (3., 19.), (3., 7.)], body);
+            mark.line(&[(5., 19.), (19., 5.)], orange);
+        }
+        Icon::Action(
+            Action::UnhideGeometry | Action::UnhideSelectedGeometry | Action::UnhideInstances | Action::UnhideEdges,
+        ) => {
+            mark.bezier([(3., 12.), (8., 5.), (16., 5.), (21., 12.)], blue);
+            mark.bezier([(21., 12.), (16., 19.), (8., 19.), (3., 12.)], blue);
+            mark.dot((12., 12.), 2.3, green);
+            if matches!(icon, Icon::Action(Action::UnhideSelectedGeometry)) {
+                mark.line(&[(4., 20.), (9., 15.)], orange);
+            } else if matches!(icon, Icon::Action(Action::UnhideInstances)) {
+                mark.line(&[(4., 5.), (9., 5.), (9., 10.)], orange);
+            } else if matches!(icon, Icon::Action(Action::UnhideEdges)) {
+                mark.line(&[(3., 18.), (12., 5.), (21., 18.)], orange);
+            }
+        }
+        Icon::Action(Action::ReverseFaces) => {
+            mark.fill(&[(4., 6.), (12., 3.), (12., 19.), (4., 16.)], blue.gamma_multiply(0.25));
+            mark.fill(&[(12., 3.), (20., 6.), (20., 16.), (12., 19.)], orange.gamma_multiply(0.25));
+            mark.line(&[(4., 6.), (12., 3.), (20., 6.), (20., 16.), (12., 19.), (4., 16.), (4., 6.)], body);
+            mark.arrow((8., 11.), (16., 11.), orange);
+        }
+        Icon::Action(Action::DeleteGuides) => {
+            mark.line(&[(4., 3.), (4., 21.)], green);
+            mark.line(&[(10., 3.), (10., 21.)], green);
+            mark.line(&[(16., 3.), (16., 21.)], green);
+            mark.line(&[(21., 5.), (3., 19.)], orange);
+        }
+        Icon::Action(Action::Erase) => {
+            mark.fill(&[(4., 15.), (15., 4.), (21., 10.), (10., 21.), (6., 21.)], orange.gamma_multiply(0.26));
+            mark.line(&[(4., 15.), (15., 4.), (21., 10.), (10., 21.), (6., 21.), (4., 15.)], body);
+            mark.line(&[(10., 21.), (21., 10.)], blue);
+        }
+        Icon::Action(Action::SelectAll | Action::SelectNone) => {
+            for (x, y) in [(4., 4.), (13., 4.), (4., 13.), (13., 13.)] {
+                mark.line(
+                    &[(x, y), (x + 6., y), (x + 6., y + 6.), (x, y + 6.), (x, y)],
+                    if (x + y) as i32 % 2 == 0 { blue } else { orange },
+                );
+            }
+            if matches!(icon, Icon::Action(Action::SelectAll)) {
+                mark.line(&[(4., 11.), (9., 16.), (19., 5.)], green);
+            }
+        }
+        Icon::Action(Action::ZoomExtents) => {
+            for (start, end) in
+                [((8., 8.), (3., 3.)), ((16., 8.), (21., 3.)), ((16., 16.), (21., 21.)), ((8., 16.), (3., 21.))]
+            {
+                mark.arrow(start, end, blue);
+            }
+            mark.ring((12., 12.), 3., orange);
+        }
+        Icon::Action(Action::Undo) => {
+            mark.line(&[(9., 7.), (4., 12.), (9., 17.)], orange);
+            mark.bezier([(5., 12.), (12., 12.), (16., 11.), (20., 17.)], blue);
+        }
+        Icon::Extents => {
+            for (start, end) in
+                [((8., 8.), (3., 3.)), ((16., 8.), (21., 3.)), ((16., 16.), (21., 21.)), ((8., 16.), (3., 21.))]
+            {
+                mark.arrow(start, end, blue);
+            }
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn selection_and_hover_preserve_toolbar_and_tab_positions() {
         let ctx = egui::Context::default();
@@ -593,8 +711,8 @@ mod tests {
                         rects.push(button(ui, Icon::Extents, false, 22.).rect);
                     });
                     ui.horizontal(|ui| {
-                        for (i, label) in ["Model", "Properties", "Appearance"].iter().enumerate() {
-                            rects.push(tab(ui, label, if selected { i == 1 } else { i == 0 }).rect);
+                        for (index, label) in ["Model", "Properties", "Appearance"].iter().enumerate() {
+                            rects.push(tab(ui, label, if selected { index == 1 } else { index == 0 }).rect);
                         }
                     });
                 },
