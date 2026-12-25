@@ -690,8 +690,10 @@ mod tests {
                         next += 1;
                     }
                 }
-                faces
-                    .insert(FaceId(next), rysmo_mesh::Face { outer: triangle.to_vec(), holes: vec![], ..face.clone() });
+                faces.insert(
+                    FaceId(next),
+                    rysmo_mesh::Face { outer: rysmo_mesh::Loop::from_slice(&triangle), holes: vec![], ..face.clone() },
+                );
                 next += 1;
             }
         }
@@ -1077,7 +1079,7 @@ mod tests {
                     faces.insert(
                         FaceId(next),
                         rysmo_mesh::Face {
-                            outer: ids.to_vec(),
+                            outer: rysmo_mesh::Loop::from_slice(&ids),
                             holes: Vec::new(),
                             material: None,
                             back_material: None,

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use rysmo_math::{DVec3, EPS, PolygonSide, Ray, point_in_polygon_2d};
 
 use crate::ids::{EdgeId, Element, FaceId, MaterialId, VertexId};
-use crate::mesh::{Face, Mesh, MeshError};
+use crate::mesh::{Face, Loop, Mesh, MeshError};
 use crate::region::canonical;
 
 /// What a push/pull made.
@@ -285,7 +285,7 @@ impl Mesh {
         }
         let mut sides = Vec::new();
         for (a, b) in face.loop_edges() {
-            let mut quad = vec![a, b, map[&b], map[&a]];
+            let mut quad = Loop::from([a, b, map[&b], map[&a]]);
             if flip {
                 quad.reverse();
             }
@@ -546,7 +546,7 @@ impl Mesh {
             mesh.edges.get_mut(&edge).unwrap().hidden = true;
             mesh.edges.get_mut(&edge).unwrap().procedural = true;
         }
-        mesh.faces.get_mut(&face).unwrap().holes.push(vertices);
+        mesh.faces.get_mut(&face).unwrap().holes.push(vertices.into());
         mesh.validate()?;
         Ok(mesh)
     }

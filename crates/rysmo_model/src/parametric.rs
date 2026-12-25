@@ -235,7 +235,7 @@ fn extrude(outer: &[DVec3], holes: &[Vec<DVec3>], normal: DVec3, depth: f64) -> 
     let mut vertices = BTreeMap::new();
     let mut edges = BTreeMap::new();
     let mut boundary = |points: &[DVec3]| {
-        let ids: Vec<_> = points
+        let ids: rysmo_mesh::Loop = points
             .iter()
             .map(|p| {
                 next += 1;

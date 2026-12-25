@@ -1,7 +1,7 @@
 //! Repairs of small mesh defects in a saved model. Editing can leave a face that has lost
 //! its area, is slightly bent or misses an edge. Refusing such a file would lose the work.
 use rysmo_math::{DVec2, EPS, Plane};
-use rysmo_mesh::{Edge, EdgeId, Face, FaceId, Vertex, VertexId, blocks::BlockMap};
+use rysmo_mesh::{Edge, EdgeId, Face, FaceId, Loop, Vertex, VertexId, blocks::BlockMap};
 use std::collections::{BTreeSet, HashSet};
 
 /// Mends the faces and returns those left out because they have no area. New elements take
@@ -102,7 +102,7 @@ fn triangles(vertices: &BlockMap<VertexId, Vertex>, face: &Face, plane: &Plane) 
         if (points[b] - points[a]).perp_dot(points[c] - points[a]) < 0. {
             (b, c) = (c, b);
         }
-        let outer = vec![ids[a], ids[b], ids[c]];
+        let outer = Loop::from_slice(&[ids[a], ids[b], ids[c]]);
         let mut key = outer.clone();
         key.sort();
         (is_flat(vertices, &outer) && seen.insert(key)).then(|| Face {

@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-use rysmo_mesh::{MaterialId, VertexId, triangulate_face};
+use rysmo_mesh::{Loop, MaterialId, VertexId, triangulate_face};
 use rysmo_model::Document;
 
 use crate::y_up;
@@ -106,10 +106,10 @@ pub fn export(doc: &Document, mtl_name: &str) -> ObjExport {
                 let _ = writeln!(obj, "usemtl {mat}");
                 current = Some(mat);
             }
-            let polys: Vec<Vec<VertexId>> = if face.holes.is_empty() {
+            let polys: Vec<Loop> = if face.holes.is_empty() {
                 vec![face.outer.clone()]
             } else {
-                triangulate_face(mesh, fid).into_iter().map(|t| t.to_vec()).collect()
+                triangulate_face(mesh, fid).into_iter().map(|t| Loop::from_slice(&t)).collect()
             };
             let texture = face.material.or(occ.material).and_then(|m| doc.materials.get(&m)).and_then(|m| m.texture);
             let local_n = mesh.face_normal(fid).unwrap_or_default();

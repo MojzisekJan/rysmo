@@ -1,6 +1,6 @@
 //! Triangulated terrain geometry shared by the Sandbox tools.
 use rysmo_math::{DVec2, DVec3};
-use rysmo_mesh::{Edge, EdgeId, Face, FaceId, Mesh, Vertex, VertexId};
+use rysmo_mesh::{Edge, EdgeId, Face, FaceId, Loop, Mesh, Vertex, VertexId};
 use std::collections::BTreeMap;
 
 /// Builds an XY grid. Boundary cells retain the exact requested dimensions;
@@ -73,7 +73,7 @@ pub(crate) fn grid_with_ids(length: f64, width: f64, spacing: f64, first_id: u64
                     FaceId(next),
                     Face {
                         hidden: false,
-                        outer: triangle.to_vec(),
+                        outer: Loop::from_slice(&triangle),
                         holes: vec![],
                         material: None,
                         back_material: None,

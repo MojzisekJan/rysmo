@@ -179,7 +179,7 @@ mod tests {
     use super::*;
     use crate::{Face, MaterialId, TexturePlacement};
     fn triangle(mesh: &mut Mesh, points: [DVec3; 3]) -> FaceId {
-        let outer: Vec<_> = points.into_iter().map(|p| mesh.add_vertex(p)).collect();
+        let outer: crate::Loop = points.into_iter().map(|p| mesh.add_vertex(p)).collect();
         for i in 0..3 {
             mesh.raw_edge(outer[i], outer[(i + 1) % 3]);
         }

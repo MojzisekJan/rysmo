@@ -1,5 +1,5 @@
 //! Local topology edits for triangulated terrain.
-use crate::{CurveKind, Edge, EdgeId, FaceId, Mesh, MeshError, VertexId};
+use crate::{CurveKind, Edge, EdgeId, FaceId, Loop, Mesh, MeshError, VertexId};
 use rysmo_math::{DVec3, EPS, closest_on_segment};
 /// A validated replacement for the diagonal shared by exactly two triangles.
 struct FlipPlan {
@@ -86,7 +86,7 @@ impl Mesh {
                     }
                 }
                 let mut new_face = old.clone();
-                new_face.outer = outer;
+                new_face.outer = outer.into();
                 if index == 0 {
                     candidate.faces.insert(id, new_face);
                 } else {
@@ -154,7 +154,7 @@ impl Mesh {
         let new_edge = candidate.raw_edge(c, d);
         candidate.edges.get_mut(&new_edge).ok_or(MeshError::Missing(new_edge.0))?.set_flags(original.flags());
         for (face, triangle) in faces.into_iter().zip(triangles) {
-            candidate.faces.get_mut(&face).ok_or(MeshError::Missing(face.0))?.outer = triangle.to_vec();
+            candidate.faces.get_mut(&face).ok_or(MeshError::Missing(face.0))?.outer = Loop::from_slice(&triangle);
         }
         if let Some(curve) = original.curve {
             let count = candidate.curve_edges(curve).len();
@@ -195,7 +195,7 @@ mod tests {
                     FaceId(i as u64 + 10),
                     Face {
                         hidden: false,
-                        outer: outer.map(VertexId).to_vec(),
+                        outer: Loop::from_slice(&outer.map(VertexId)),
                         holes: vec![],
                         material: Some(MaterialId(i as u64 + 42)),
                         back_material: Some(MaterialId(90)),

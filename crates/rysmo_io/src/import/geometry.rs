@@ -1,6 +1,6 @@
 use super::{Result, error};
 use rysmo_math::{DVec2, DVec3, EPS, Plane};
-use rysmo_mesh::{Edge, EdgeId, Face, FaceId, MaterialId, Mesh, TexturePlacement, Vertex, VertexId};
+use rysmo_mesh::{Edge, EdgeId, Face, FaceId, Loop, MaterialId, Mesh, TexturePlacement, Vertex, VertexId};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default)]
@@ -128,7 +128,7 @@ impl Geometry {
             self.faces.insert(
                 id,
                 Face {
-                    outer: ids.to_vec(),
+                    outer: Loop::from_slice(&ids),
                     holes: Vec::new(),
                     material,
                     back_material: material,
@@ -173,11 +173,11 @@ impl Geometry {
         if outline < 1e-12 || (outline - covered).abs() > 1e-9 * outline.max(1.) {
             return Ok(false);
         }
-        let mut corners = Vec::with_capacity(points.len());
+        let mut corners = Loop::with_capacity(points.len());
         for p in points {
             corners.push(self.vertex(*p)?);
         }
-        let mut key = corners.clone();
+        let mut key = corners.to_vec();
         key.sort();
         if key.windows(2).any(|pair| pair[0] == pair[1]) {
             return Ok(false);

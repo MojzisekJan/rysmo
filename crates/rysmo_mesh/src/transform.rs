@@ -9,7 +9,7 @@ use rysmo_math::{DVec3, EPS, Plane, closest_on_segment, parallel, segment_inters
 
 use crate::curves::on_segment;
 use crate::ids::{EdgeId, Element, FaceId, MaterialId, VertexId};
-use crate::mesh::{Edge, Face, Mesh, MeshError, SortedVertices};
+use crate::mesh::{Edge, Face, Loop, Mesh, MeshError, SortedVertices};
 use crate::region::canonical;
 use crate::spatial::{Aabb, Bvh};
 
@@ -430,7 +430,7 @@ impl Mesh {
                 }
                 folded.push(m.raw_face(Face {
                     hidden: old.hidden,
-                    outer: t.to_vec(),
+                    outer: Loop::from_slice(&t),
                     holes: Vec::new(),
                     material: old.material,
                     back_material: old.back_material,
@@ -715,7 +715,7 @@ impl Mesh {
                         self.set_edge_flags(&[edge], Some(true), Some(true), None);
                     }
                 }
-                let part = Face { outer: triangle.to_vec(), holes: Vec::new(), ..old.clone() };
+                let part = Face { outer: Loop::from_slice(&triangle), holes: Vec::new(), ..old.clone() };
                 // The first part keeps the id, so what refers to the face still finds it.
                 if folded.is_empty() {
                     self.faces.insert(id, part);
@@ -899,7 +899,7 @@ impl Mesh {
         }
         for face in shells.faces[shell.faces.clone()].iter().map(|i| &t.faces[*i as usize]) {
             let corner = |i: &u32| made.vertices[*i as usize].expect("a face brings its edges");
-            let mut loops = t.loops_of(face).map(|l| l.iter().map(corner).collect::<Vec<_>>());
+            let mut loops = t.loops_of(face).map(|l| l.iter().map(corner).collect::<Loop>());
             let outer = loops.next().expect("a face has an outer loop");
             let id = self.raw_face(Face {
                 hidden: face.hidden,

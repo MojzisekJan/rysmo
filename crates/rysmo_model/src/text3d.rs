@@ -203,7 +203,7 @@ pub fn build_text(content: &str, settings: &Text3dSettings) -> Result<Mesh, Stri
                 if (area(&points) > 0.) != (depth % 2 == 0) {
                     points.reverse();
                 }
-                let loop_ids: Vec<_> = points
+                let loop_ids: rysmo_mesh::Loop = points
                     .iter()
                     .map(|p| {
                         let id = VertexId(next);

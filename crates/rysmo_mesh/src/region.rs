@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use rysmo_math::{DVec2, DVec3, EPS, Plane, PolygonSide, point_in_polygon_2d, polygon_area_2d};
 
 use crate::ids::{EdgeId, FaceId, VertexId};
-use crate::mesh::{Face, Mesh};
+use crate::mesh::{Face, Loop, Mesh};
 use crate::spatial::{Aabb, Bvh};
 use crate::view::MeshView;
 
@@ -43,8 +43,8 @@ impl OldFace {
 }
 
 struct Region {
-    outer: Vec<VertexId>,
-    holes: Vec<Vec<VertexId>>,
+    outer: Loop,
+    holes: Vec<Loop>,
 }
 
 /// Finds what a run of plane rebuilds needs. The edges do not change during the run;
@@ -286,13 +286,13 @@ impl Mesh {
 
         // Trace every directed edge once.
         let mut visited: BTreeSet<(VertexId, VertexId)> = BTreeSet::new();
-        let mut cycles: Vec<Vec<VertexId>> = Vec::new();
+        let mut cycles: Vec<Loop> = Vec::new();
         for (_, [a, b]) in &edges {
             for (u, v) in [(*a, *b), (*b, *a)] {
                 if visited.contains(&(u, v)) {
                     continue;
                 }
-                let mut cycle = Vec::new();
+                let mut cycle = Loop::new();
                 let (mut cu, mut cv) = (u, v);
                 loop {
                     if !visited.insert((cu, cv)) {
@@ -332,8 +332,8 @@ impl Mesh {
             }
         }
 
-        let mut bounded: Vec<(Vec<VertexId>, f64, VertexId)> = Vec::new();
-        let mut outlines: Vec<(Vec<VertexId>, VertexId)> = Vec::new();
+        let mut bounded: Vec<(Loop, f64, VertexId)> = Vec::new();
+        let mut outlines: Vec<(Loop, VertexId)> = Vec::new();
         for c in cycles {
             let c = remove_spikes(c);
             if c.len() < 3 {
@@ -495,11 +495,11 @@ fn region_edges(r: &Region) -> impl Iterator<Item = (VertexId, VertexId)> + '_ {
 }
 
 /// Drops back-and-forth steps (`a, b, a`) left by edges that dangle into a region.
-pub(crate) fn remove_spikes(mut c: Vec<VertexId>) -> Vec<VertexId> {
+pub(crate) fn remove_spikes(mut c: Loop) -> Loop {
     loop {
         let n = c.len();
         if n < 3 {
-            return if n == 2 { Vec::new() } else { c };
+            return if n == 2 { Loop::new() } else { c };
         }
         let mut changed = false;
         for i in 0..n {

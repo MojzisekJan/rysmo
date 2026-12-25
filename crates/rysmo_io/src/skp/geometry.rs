@@ -1,5 +1,5 @@
 use rysmo_math::{DVec3, EPS, Plane};
-use rysmo_mesh::{Curve, CurveId, CurveKind, Edge, EdgeId, Face, FaceId, MaterialId, Mesh, Vertex, VertexId};
+use rysmo_mesh::{Curve, CurveId, CurveKind, Edge, EdgeId, Face, FaceId, Loop, MaterialId, Mesh, Vertex, VertexId};
 use rysmo_model::Document;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -59,8 +59,8 @@ pub(super) fn read(
     }
     let mut faces = BTreeMap::new();
     for face in &run.mesh.faces {
-        let outer: Vec<_> = face.outer.iter().map(|&i| vertex(i)).collect::<Result<_, _>>()?;
-        let holes: Vec<Vec<_>> =
+        let outer: Loop = face.outer.iter().map(|&i| vertex(i)).collect::<Result<_, _>>()?;
+        let holes: Vec<Loop> =
             face.holes.iter().map(|ring| ring.iter().rev().map(|&i| vertex(i)).collect()).collect::<Result<_, _>>()?;
         if outer.len() < 3 || outer.len() > 16_384 || holes.iter().any(|ring| ring.len() < 3 || ring.len() > 16_384) {
             return Err("SKP contains an invalid face loop.".into());
@@ -234,7 +234,7 @@ fn planar_parts(face: Face, vertices: &BTreeMap<VertexId, Vertex>) -> Result<Vec
             if (points[indices[1]] - points[indices[0]]).perp_dot(points[indices[2]] - points[indices[0]]) < 0. {
                 indices.swap(1, 2);
             }
-            let outer = indices.map(|i| ids[i]).to_vec();
+            let outer = Loop::from_slice(&indices.map(|i| ids[i]));
             let positions: Vec<_> = outer.iter().map(|v| vertices[v].pos).collect();
             // A triangle without an area covers nothing.
             Plane::from_polygon(&positions)?;

@@ -92,6 +92,9 @@ impl Default for TexturePlacement {
     }
 }
 
+/// The corners of one boundary of a face. Up to four are kept in the face itself.
+pub type Loop = smallvec::SmallVec<[VertexId; 4]>;
+
 /// A planar face. The outer loop runs counter-clockwise seen from the front (the side
 /// the normal points to); holes run clockwise. Consecutive loop vertices are joined by
 /// edges, including the last back to the first.
@@ -99,9 +102,9 @@ impl Default for TexturePlacement {
 pub struct Face {
     #[serde(default)]
     pub hidden: bool,
-    pub outer: Vec<VertexId>,
+    pub outer: Loop,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub holes: Vec<Vec<VertexId>>,
+    pub holes: Vec<Loop>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub material: Option<MaterialId>,
     /// The material of the back side.
@@ -113,7 +116,7 @@ pub struct Face {
 }
 
 impl Face {
-    pub fn loops(&self) -> impl Iterator<Item = &Vec<VertexId>> {
+    pub fn loops(&self) -> impl Iterator<Item = &Loop> {
         std::iter::once(&self.outer).chain(self.holes.iter())
     }
 

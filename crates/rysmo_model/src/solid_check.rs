@@ -210,7 +210,7 @@ mod tests {
         let mut edges = BTreeMap::new();
         let mut faces = BTreeMap::new();
         for outline in loops {
-            let outer: Vec<_> = outline.iter().map(|i| VertexId(*i as u64 + 1)).collect();
+            let outer: rysmo_mesh::Loop = outline.iter().map(|i| VertexId(*i as u64 + 1)).collect();
             for i in 0..3 {
                 let (a, b) = (outer[i], outer[(i + 1) % 3]);
                 let key = (a.min(b), a.max(b));

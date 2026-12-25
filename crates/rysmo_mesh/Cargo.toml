@@ -12,6 +12,7 @@ serde.workspace = true
 thiserror.workspace = true
 earcut = "0.4.11"
 rustc-hash = "2.1"
+smallvec = { version = "1.15", features = ["serde", "union"] }
 
 [dev-dependencies]
 serde_json.workspace = true

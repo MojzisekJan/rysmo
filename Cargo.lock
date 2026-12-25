@@ -2782,6 +2782,7 @@ dependencies = [
  "rysmo_math",
  "serde",
  "serde_json",
+ "smallvec",
  "thiserror 2.0.21",
 ]
 
@@ -3042,6 +3043,9 @@ name = "smallvec"
 version = "1.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "smithay-client-toolkit"

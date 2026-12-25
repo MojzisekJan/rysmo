@@ -1,6 +1,6 @@
 //! Curve entities retain their analytic parameters alongside the sticky edge mesh.
 use crate::mesh::SortedVertices;
-use crate::{CurveId, EdgeId, Mesh, MeshError};
+use crate::{CurveId, EdgeId, Loop, Mesh, MeshError};
 use rysmo_math::{DVec3, EPS};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -283,10 +283,11 @@ impl Mesh {
                 if closed {
                     let forward =
                         rysmo_math::Plane::from_polygon(&self.loop_points(boundary)).unwrap().normal.dot(normal) > 0.0;
-                    *boundary = if forward { vertices.clone() } else { vertices.iter().rev().copied().collect() };
+                    *boundary =
+                        if forward { Loop::from_slice(&vertices) } else { vertices.iter().rev().copied().collect() };
                 } else {
                     let original = boundary.clone();
-                    let mut replacement = Vec::new();
+                    let mut replacement = Loop::new();
                     for (i, vertex) in original.iter().enumerate() {
                         if removed.contains(vertex) {
                             continue;
