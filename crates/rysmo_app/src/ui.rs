@@ -79,6 +79,43 @@ fn fill_native_backdrop(ctx: &egui::Context, root: &egui::Ui) {
     );
 }
 
+/// The brand mark and the menus in one row.
+fn menu_bar(ui: &mut egui::Ui, app: &mut App3d) {
+    if crate::brand::image(ui, 18.).interact(egui::Sense::click()).on_hover_text("About Rysmo").clicked() {
+        app.show_about = true;
+    }
+    egui::MenuBar::new()
+        .style(|style: &mut egui::Style| {
+            menu::style(style);
+            style.spacing.button_padding = egui::vec2(8., 3.);
+            style.spacing.item_spacing.x = 2.;
+            style.spacing.interact_size = egui::vec2(0., 26.);
+            style.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(14.));
+            let visuals = &mut style.visuals.widgets;
+            visuals.inactive.bg_fill = egui::Color32::TRANSPARENT;
+            visuals.inactive.bg_stroke = egui::Stroke::NONE;
+            visuals.inactive.corner_radius = egui::CornerRadius::same(4);
+            visuals.hovered.bg_fill = style.visuals.faint_bg_color;
+            visuals.hovered.bg_stroke = egui::Stroke::NONE;
+            visuals.hovered.corner_radius = egui::CornerRadius::same(4);
+            visuals.open.bg_fill = style.visuals.faint_bg_color;
+            visuals.open.bg_stroke = egui::Stroke::NONE;
+            visuals.open.corner_radius = egui::CornerRadius::same(4);
+        })
+        .config(egui::containers::menu::MenuConfig::new().style(menu::style))
+        .ui(ui, |ui| menus(ui, app));
+}
+
+/// Whether the editor draws the title bar of its window; a browser page and a phone have none.
+fn draws_titlebar(ctx: &egui::Context) -> bool {
+    #[cfg(test)]
+    if ctx.data(|data| data.get_temp::<()>(egui::Id::unique("rysmo-no-titlebar"))).is_some() {
+        return false;
+    }
+    let _ = ctx;
+    !cfg!(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))
+}
+
 #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 fn native_titlebar(root: &mut egui::Ui, app: &mut App3d) {
     egui::Panel::top("native-titlebar")
@@ -108,33 +145,7 @@ fn native_titlebar(root: &mut egui::Ui, app: &mut App3d) {
                 egui::UiBuilder::new().max_rect(menu_rect).layout(egui::Layout::left_to_right(egui::Align::Center)),
             );
             menu_ui.set_clip_rect(menu_rect);
-            if crate::brand::image(&mut menu_ui, 18.)
-                .interact(egui::Sense::click())
-                .on_hover_text("About Rysmo")
-                .clicked()
-            {
-                app.show_about = true;
-            }
-            egui::MenuBar::new()
-                .style(|style: &mut egui::Style| {
-                    menu::style(style);
-                    style.spacing.button_padding = egui::vec2(8., 3.);
-                    style.spacing.item_spacing.x = 2.;
-                    style.spacing.interact_size = egui::vec2(0., 26.);
-                    style.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(14.));
-                    let visuals = &mut style.visuals.widgets;
-                    visuals.inactive.bg_fill = egui::Color32::TRANSPARENT;
-                    visuals.inactive.bg_stroke = egui::Stroke::NONE;
-                    visuals.inactive.corner_radius = egui::CornerRadius::same(4);
-                    visuals.hovered.bg_fill = style.visuals.faint_bg_color;
-                    visuals.hovered.bg_stroke = egui::Stroke::NONE;
-                    visuals.hovered.corner_radius = egui::CornerRadius::same(4);
-                    visuals.open.bg_fill = style.visuals.faint_bg_color;
-                    visuals.open.bg_stroke = egui::Stroke::NONE;
-                    visuals.open.corner_radius = egui::CornerRadius::same(4);
-                })
-                .config(egui::containers::menu::MenuConfig::new().style(menu::style))
-                .ui(&mut menu_ui, |ui| menus(ui, app));
+            menu_bar(&mut menu_ui, app);
 
             // Keep the title centred in the actual free span. Long names are clipped
             // before reaching the menus or controls, never painted over them.
@@ -271,12 +282,18 @@ pub fn show(ctx: &egui::Context, app: &mut App3d, viewport_texture: Option<egui:
         crate::tablet::chrome(ctx, &mut root, app, &mut rects);
     } else {
         crate::theme::undock(ctx);
+        let titlebar = draws_titlebar(ctx);
         #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-        native_titlebar(&mut root, app);
+        if titlebar {
+            native_titlebar(&mut root, app);
+        }
         let top = egui::Panel::top("menu")
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(root.visuals().panel_fill).inner_margin(egui::Margin::symmetric(10, 4)))
             .show(&mut root, |ui| {
+                if !titlebar {
+                    ui.horizontal(|ui| menu_bar(ui, app));
+                }
                 crate::documents::panel(ui, app);
                 ui.add_space(2.);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
@@ -1592,5 +1609,45 @@ mod toolbar_tests {
             );
         }
         assert_eq!(super::LEFT_TOOLS.iter().filter(|slot| !matches!(slot, super::Slot::Gap)).count(), 16);
+    }
+}
+
+#[cfg(test)]
+mod menu_bar_tests {
+    use super::*;
+
+    fn count(shape: &egui::Shape, label: &str) -> usize {
+        match shape {
+            egui::Shape::Text(text) => usize::from(text.galley.text() == label),
+            egui::Shape::Vec(shapes) => shapes.iter().map(|shape| count(shape, label)).sum(),
+            _ => 0,
+        }
+    }
+
+    #[test]
+    fn the_menus_are_there_with_and_without_a_title_bar() {
+        for titlebar in [true, false] {
+            let ctx = egui::Context::default();
+            crate::theme::install(&ctx);
+            if !titlebar {
+                ctx.data_mut(|data| data.insert_temp(egui::Id::unique("rysmo-no-titlebar"), ()));
+            }
+            let mut app = App3d::new(rysmo_model::Editor::new());
+            app.welcome = false;
+            let mut shapes = Vec::new();
+            for _ in 0..4 {
+                let input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))),
+                    ..Default::default()
+                };
+                let mut output = ctx.run_ui(input, |ui| show(ui.ctx(), &mut app, None, false));
+                output.textures_delta.clear();
+                shapes = output.shapes;
+            }
+            for menu in ["File", "Edit", "Model", "Camera", "Window", "Help"] {
+                let found: usize = shapes.iter().map(|clipped| count(&clipped.shape, menu)).sum();
+                assert_eq!(found, 1, "{menu}, title bar {titlebar}");
+            }
+        }
     }
 }
